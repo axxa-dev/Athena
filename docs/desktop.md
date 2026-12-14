@@ -12,18 +12,25 @@ cargo run -p athena-desktop --features demo -- --demo   # the read-only demo, on
 
 ## The background service
 
-The window is only a view. This computer's host (devices beside it pair, paired ones run commands here) and the phones
-it reaches live in `athena-daemon`, a background service of its own that the window starts from beside itself when it is
-not running, and that stays when the window is closed: a paired phone still runs commands here, and phones that were
-connected stay connected for `adb`. The two speak over a socket in the state folder (`daemon.sock`), readable by you
-alone; the service answers only programs of the same user, and what it says goes to `daemon.log` there.
+**Computer → Background** has two independent choices:
+
+- **Run in the background** keeps the desktop service and its existing connections alive after the last window
+  closes. The default preserves the previous behaviour: on for Linux and macOS, off for Windows. With it off,
+  closing the last window ends the service that the window started, not a separately launched server.
+- **Start at login** registers the desktop service for this user, without opening a window. Linux uses an XDG
+  autostart entry, Windows the current user's Run entry, and macOS a user LaunchAgent. This takes effect on the
+  next sign-in, does not grant remote access and does not change the separate CLI service. Once a window has
+  attached, closing the last one follows the background setting above.
+
+The host and the phones it reaches live in `athena-daemon`, started beside the window if not already running.
+Closing the UI never revokes a pairing. On Windows the control socket lives in the user's application data folder.
 
 - One service runs per state folder (`daemon.lock`); a second one leaves at once.
 - The host is on whenever the service runs. **Turn off now** on the Computer page is the emergency switch: the host
   stops and stays off, also when the service starts again, until **Turn on**.
 - A window of a newer build asks an older running service to end and starts its own, so that the two always speak the
   same calls. Should the service end while a window is open, the window starts it again.
-- SIGTERM or SIGINT ends it cleanly: the host says goodbye and every phone is closed.
+- On Unix, SIGTERM or SIGINT ends it cleanly: the host says goodbye and every phone is closed.
 - On Unix, the CLI can borrow a stream for a computer already open here. The service checks the local user and
   resolves the full device key, never the selected card. Each command or PTY has its own stream and lifetime.
 
@@ -42,6 +49,14 @@ Terminal and Console keep the newest output just above their controls, even with
 move upwards as more arrive. Scroll up to read without following new output; scroll to the end to resume.
 **Runs on** stays beside the command line and selects the device and its history together.
 
+Under **Appearance → Terminal font**, choose JetBrains Mono Nerd Font (the default), Fira Code Nerd Font, or the
+system monospace font. **Add font…** opens the system picker on desktop and Android. A valid TTF or OTF file
+up to 16 MiB is copied locally and selected immediately; **Replace font…** changes that copy. Selecting a built-in
+font keeps the custom choice available. **Ligatures** is on by default and independent of the font. The sample
+previews the operators, CJK and emoji. The setting is saved on this device;
+it affects terminal input, suggestions, output and console text. Missing glyphs use the platform's installed fallback
+fonts. A font can change how an operator looks, never the text copied or sent to the device.
+
 | Devices | Terminal | Console | Computer |
 | --- | --- | --- | --- |
 | ![Devices](images/desktop-devices.png) | ![Terminal](images/desktop-terminal.png) | ![Console](images/desktop-console.png) | ![Computer](images/desktop-computer.png) |
@@ -57,6 +72,10 @@ has **Pair**. A device stays where it is from the moment it is found, through it
 numbers; tap them here in an order you choose, then the same order on the device; **Cancel** stops it at any moment), and
 moves above the line only once it is paired. Finding a device asks nothing of it. A device that is not found (another
 network, or one whose person chose not to be discoverable) is added by its connect code, in the last card.
+
+Paired devices reconnect automatically when they announce themselves locally or their authenticated presence
+stream reports them reachable. A server on the internet needs no LAN announcement. **Disconnect** keeps the
+device closed until you choose **Connect** again, even if its network changes.
 
 | State | Meaning |
 | --- | --- |

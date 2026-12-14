@@ -20,15 +20,6 @@ pub trait Transport: Send + Sync + 'static {
     fn call(&self, call: Call) -> Answer;
 }
 
-/// The service in this very process, where there is no socket to reach one in another.
-pub struct Local(pub crate::Window);
-
-impl Transport for Local {
-    fn call(&self, call: Call) -> Answer {
-        ipc::answer(&self.0, call)
-    }
-}
-
 pub struct Remote {
     transport: Arc<dyn Transport>,
     changes: watch::Sender<u64>,
@@ -96,7 +87,50 @@ impl Remote {
     }
 }
 
+impl athena_ui::FontPicker for Remote {
+    fn pick(&self, reply: athena_ui::FontReply) -> Result<(), String> {
+        self.runtime.spawn(async move {
+            let file = rfd::AsyncFileDialog::new()
+                .set_title("Choose a terminal font")
+                .add_filter("TrueType or OpenType", &["ttf", "otf"])
+                .pick_file()
+                .await;
+            let result = match file {
+                None => Ok(None),
+                Some(file) => tokio::task::spawn_blocking(move || {
+                    athena_app::terminal_font::read(file.path())
+                })
+                .await
+                .map_err(|_| "Cannot read the font file.".to_owned())
+                .and_then(|r| r.map(Some)),
+            };
+            let _ = reply.send(result);
+        });
+        Ok(())
+    }
+
+    fn saved(&self) -> Option<Vec<u8>> {
+        athena_app::terminal_font::saved(&athena_app::state_dir(None))
+    }
+
+    fn save(&self, bytes: &[u8]) -> Result<(), String> {
+        athena_app::terminal_font::save(&athena_app::state_dir(None), bytes)
+    }
+}
+
 impl DesktopBackend for Remote {
+    fn startup(&self) -> Result<bool, String> {
+        crate::startup::startup(None)
+    }
+    fn set_startup(&self, enabled: bool) -> Result<(), String> {
+        if crate::startup::startup(Some(enabled))? != enabled {
+            return Err("The system did not keep the login setting.".into());
+        }
+        Ok(())
+    }
+    fn fonts(&self) -> Option<&dyn athena_ui::FontPicker> {
+        Some(self)
+    }
     fn identity(&self) -> String {
         self.get(Call::Identity)
     }
@@ -251,20 +285,22 @@ impl DesktopBackend for Remote {
     }
 }
 
-#[cfg(unix)]
 pub use socket::{Socket, attach};
 
-#[cfg(unix)]
 mod socket {
     use super::*;
+    use crate::startup::program;
+    #[cfg(unix)]
+    use std::os::unix::{net::UnixStream, process::CommandExt};
     use std::{
         io,
-        os::unix::{fs::DirBuilderExt, net::UnixStream, process::CommandExt},
         path::Path,
         process::{Command, Stdio},
         sync::Mutex,
         time::{Duration, Instant},
     };
+    #[cfg(windows)]
+    use uds_windows::UnixStream;
 
     /// How long a call may take before the service is taken as gone: switching the host on binds the network.
     const CALL_TIME: Duration = Duration::from_secs(30);
@@ -322,14 +358,6 @@ mod socket {
         }
     }
 
-    /// `athena-daemon`, next to this program.
-    fn program() -> Result<PathBuf, String> {
-        let window =
-            std::env::current_exe().map_err(|e| format!("this program cannot be found: {e}"))?;
-        let directory = window.parent().ok_or("this program is in no folder")?;
-        Ok(directory.join(format!("athena-daemon{}", std::env::consts::EXE_SUFFIX)))
-    }
-
     /// Start the service in `home`, in a process group of its own so that it stays when the window goes, writing to its log.
     fn start(home: &Path) -> Result<(), String> {
         let program = program()?;
@@ -345,11 +373,15 @@ mod socket {
         let error = log
             .try_clone()
             .map_err(|e| format!("the background service's log cannot be opened: {e}"))?;
-        let mut child = Command::new(&program)
+        let mut command = Command::new(&program);
+        command
+            .arg("--window")
             .stdin(Stdio::null())
             .stdout(log)
-            .stderr(error)
-            .process_group(0)
+            .stderr(error);
+        #[cfg(unix)]
+        command.process_group(0);
+        let mut child = command
             .spawn()
             .map_err(|e| format!("{} could not be started: {e}", program.display()))?;
         // Reaped when it ends, so that a service that ends while the window is open leaves nothing behind.
@@ -409,11 +441,7 @@ mod socket {
     /// Have the service of the build next to this window run in `home`: started when it is not running, and started again
     /// when another build is.
     pub fn ensure(home: &Path) -> Result<(), String> {
-        std::fs::DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(home)
-            .map_err(|e| format!("the state folder cannot be made: {e}"))?;
+        ipc::prepare_home(home)?;
         let wanted = program().ok().and_then(|program| ipc::stamp(&program));
         match running_stamp(home) {
             Some(running) if wanted.is_none() || running == wanted => return Ok(()),

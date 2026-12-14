@@ -28,6 +28,7 @@ desktop = [
     "dep:image",
     "dep:clap",
     "dep:rustix",
+    "dep:vt100",
     "dep:tracing-subscriber",
     "tokio/process",
 ]
@@ -48,6 +49,9 @@ image = { workspace = true, optional = true }
 base64 = { workspace = true, optional = true }
 # Raw terminals and same-user checks when borrowing a stream from the desktop service.
 rustix = { workspace = true, optional = true, features = ["termios", "process"] }
+
+[target.'cfg(unix)'.dependencies]
+vt100 = { workspace = true, optional = true }
 
 [dev-dependencies]
 

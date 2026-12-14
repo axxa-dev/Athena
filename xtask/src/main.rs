@@ -404,12 +404,18 @@ fn android_play() -> Result<(), String> {
         .ok_or("keytool did not say the upload key's SHA-256")?;
     let printed = output_of("keytool", &["-printcert", "-jarfile", bundle_text])?;
     let signed_by = lines_after(&printed, "SHA256: ");
-    if signed_by != [wanted.as_str()] {
+    let expected = env::var("ATHENA_PLAY_UPLOAD_SHA256").unwrap_or_default();
+    let pinned = expected.is_empty()
+        || expected
+            .replace(':', "")
+            .eq_ignore_ascii_case(&wanted.replace(':', ""));
+    if !pinned || signed_by != [wanted.as_str()] {
         let _ = std::fs::remove_file(&bundle);
-        return Err("the bundle is not signed by the upload key alone; it was removed".into());
+        return Err(
+            "the bundle does not have the expected Play upload signer alone; it was removed".into(),
+        );
     }
     stage_symbols(&linked, output)?;
-    eprintln!("upload key SHA-256: {wanted}");
     eprintln!("bundle: {}", bundle.display());
     Ok(())
 }

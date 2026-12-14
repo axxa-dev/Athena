@@ -381,6 +381,42 @@ public class MainActivity extends NativeActivity {
         });
     }
 
+    private static final int PICK_FONT = 7302;
+    private int fontLimit;
+    private static native void fontPicked(byte[] bytes, String problem);
+
+    public void pickFont(int limit) {
+        runOnUiThread(() -> {
+            fontLimit = limit;
+            // Providers often label .ttf and .otf as generic binary data. Skia validates the contents.
+            android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT)
+                    .setType("*/*").addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            try {
+                startActivityForResult(android.content.Intent.createChooser(pick, "Choose a terminal font"), PICK_FONT);
+            } catch (RuntimeException e) {
+                fontPicked(null, "No app here can choose a font.");
+            }
+        });
+    }
+
+    private void readFont(android.net.Uri uri, int limit) {
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new java.io.IOException();
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[16384];
+            for (int n; (n = in.read(buffer)) != -1; ) {
+                if (n > limit - bytes.size()) {
+                    fontPicked(null, "Choose a font file up to 16 MiB.");
+                    return;
+                }
+                bytes.write(buffer, 0, n);
+            }
+            fontPicked(bytes.toByteArray(), null);
+        } catch (java.io.IOException | RuntimeException e) {
+            fontPicked(null, "Cannot read the font file.");
+        }
+    }
+
     /** The request code of the picture the person chooses for this phone's profile. */
     private static final int PICK_PICTURE = 7301;
     /** The side of a profile picture, as Rust keeps it (`profile::SIDE`). */
@@ -409,6 +445,16 @@ public class MainActivity extends NativeActivity {
     @Override
     protected void onActivityResult(int request, int result, android.content.Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == PICK_FONT) {
+            android.net.Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+            if (uri == null) {
+                fontPicked(null, null);
+            } else {
+                int limit = fontLimit;
+                new Thread(() -> readFont(uri, limit), "athena-font").start();
+            }
+            return;
+        }
         if (request != PICK_PICTURE || result != RESULT_OK || data == null || data.getData() == null) {
             return;
         }

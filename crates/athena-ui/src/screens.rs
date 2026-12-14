@@ -1627,13 +1627,62 @@ pub(crate) fn credits_card(p: &Palette) -> Rect {
 }
 
 pub(crate) fn notices_card(p: &Palette) -> Rect {
-    let mut notices = card(p).child(kicker(p, "Notices"));
-    for notice in about::NOTICES {
-        notices = notices.child(body(p, *notice).font_size(13.));
+    card(p)
+        .child(kicker(p, "Athena · Notice"))
+        .child(
+            label()
+                .text(about::paragraphs(about::PROJECT_NOTICE))
+                .color(p.muted)
+                .font_size(12.),
+        )
+        .child(kicker(p, "Licences"))
+        .child(NoticeList(*p))
+}
+
+#[derive(PartialEq)]
+struct NoticeList(Palette);
+
+impl Component for NoticeList {
+    fn render(&self) -> impl IntoElement {
+        let p = &self.0;
+        let opened = use_state(|| None::<usize>);
+        let mut list = rect().width(Size::fill());
+        let documents = [("Third-party notices", None)];
+        let licences = about::LICENCES
+            .iter()
+            .map(|&(name, text)| (name, Some(text)));
+        for (index, (name, text)) in documents.into_iter().chain(licences).enumerate() {
+            let visible = *opened.read() == Some(index);
+            let sign = if visible { "−" } else { "+" };
+            list = list.child(
+                rect()
+                    .width(Size::fill())
+                    .height(Size::px(44.))
+                    .horizontal()
+                    .cross_align(Alignment::center())
+                    .content(Content::flex())
+                    .a11y_role(AccessibilityRole::Button)
+                    .a11y_alt(name.to_owned())
+                    .on_press(move |_| {
+                        let mut opened = opened;
+                        opened.set((!visible).then_some(index));
+                    })
+                    .child(
+                        rect()
+                            .width(Size::flex(1.))
+                            .child(label().text(name).color(p.text).font_size(14.)),
+                    )
+                    .child(label().text(sign).color(p.muted).font_size(17.)),
+            );
+            if visible {
+                let words = text
+                    .map(about::paragraphs)
+                    .unwrap_or_else(|| about::NOTICES.join("\n\n"));
+                list = list.child(body(p, words).font_size(13.));
+            }
+        }
+        list
     }
-    notices
-        .child(kicker(p, "Athena's notice"))
-        .child(body(p, about::paragraphs(about::PROJECT_NOTICE)).font_size(13.))
 }
 /// The ways to start the privileged process when it does not run, as Shizuku and Stellar offer them: over this phone's own
 /// wireless debugging (pair once, then Start), with root, or from a computer. What the last start said is shown under them.
@@ -1905,7 +1954,7 @@ pub(crate) fn service_card(ctx: &Ctx) -> Rect {
     )
 }
 /// Shared layout for stored flags and switches that open a confirmation or system page.
-fn switch_row(
+pub(crate) fn switch_row(
     p: &Palette,
     title: &'static str,
     help: &'static str,
@@ -2391,6 +2440,62 @@ pub(crate) fn appearance_card(ctx: &Ctx) -> Rect {
             }
         }),
     };
+    use crate::terminal_font::TerminalFont;
+    let font = ctx.terminal_font.read().clone();
+    let custom = ctx.custom_font.read().clone();
+    let name = |f: &TerminalFont| {
+        f.display_name
+            .as_deref()
+            .filter(|s| !s.is_empty())
+            .unwrap_or(f.name)
+            .to_owned()
+    };
+    let fonts = Select::new()
+        .theme(SelectThemePartial::default().width(Size::fill()))
+        .list_match_width(true)
+        .selected_item(
+            rect()
+                .width(Size::flex(1.))
+                .child(font.line(name(&font), p.text, 15.).max_lines(1)),
+        )
+        .children(
+            TerminalFont::ALL
+                .into_iter()
+                .chain(custom.clone())
+                .map(|mut choice| {
+                    let ctx = ctx.clone();
+                    choice.ligatures = font.ligatures;
+                    let selected = choice.id == font.id;
+                    let preview = rect()
+                        .spacing(3.)
+                        .child(
+                            choice
+                                .line(name(&choice), if selected { p.accent } else { p.text }, 15.)
+                                .max_lines(1),
+                        )
+                        .child(
+                            choice
+                                .line("Aa 0O 1lI  =>  !=  ->  {}", p.muted, 13.)
+                                .max_lines(1),
+                        );
+                    MenuItem::new()
+                        .selected(selected)
+                        .child(preview)
+                        .on_press(move |_| {
+                            match ctx
+                                .link
+                                .0
+                                .set_preference(TerminalFont::PREFERENCE, choice.id)
+                            {
+                                Ok(()) => {
+                                    let mut current = ctx.terminal_font;
+                                    current.set(choice.clone());
+                                }
+                                Err(error) => ctx.say(Err(error)),
+                            }
+                        })
+                }),
+        );
     card(p)
         .child(kicker(p, "Appearance"))
         .child(grid)
@@ -2407,6 +2512,52 @@ pub(crate) fn appearance_card(ctx: &Ctx) -> Rect {
         })
         .child(kicker(p, "Switch slime rests on"))
         .child(side)
+        .child(kicker(p, "Terminal font"))
+        .child(fonts)
+        .maybe_child(ctx.link.0.fonts().map(|_| {
+            let ctx = ctx.clone();
+            let action = if custom.is_some() {
+                "Replace font…"
+            } else {
+                "Add font…"
+            };
+            rect()
+                .width(Size::fill())
+                .spacing(6.)
+                .child(pill(p, action, Kind::Quiet, move || {
+                    crate::terminal_font::choose(&ctx)
+                }))
+                .child(
+                    body(
+                        p,
+                        custom
+                            .as_ref()
+                            .and_then(|f| f.display_name.as_deref())
+                            .unwrap_or("TrueType or OpenType · up to 16 MiB"),
+                    )
+                    .font_size(13.),
+                )
+        }))
+        .child(switch_row(
+            p,
+            "Ligatures",
+            "Join operators like => and != without changing the text.",
+            font.ligatures,
+            {
+                let ctx = ctx.clone();
+                move |enabled| {
+                    let setting = if enabled { "on" } else { "off" };
+                    match ctx.link.0.set_preference(TerminalFont::LIGATURES, setting) {
+                        Ok(()) => {
+                            let mut current = ctx.terminal_font;
+                            current.write().ligatures = enabled;
+                        }
+                        Err(error) => ctx.say(Err(error)),
+                    }
+                }
+            },
+        ))
+        .child(font.line("~/src  =>  !=  ->  日本語  한글  中文  🌍", p.text, 13.))
 }
 
 /// What a window would look like in `page`: a ground, a card on it, and the accent and muted words, in a small picture; `half`

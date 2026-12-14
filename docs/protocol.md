@@ -36,8 +36,8 @@ holds an Ed25519 key and speaks what is written here is a client, whoever made i
   A relay learns which keys talk and from which addresses, never what they say: the connection is encrypted between the
   two keys. One address and a relay are never had together (a relay is reached from whatever address the system picks),
   and a choice that cannot be kept opens nothing rather than something wider.
-* A **connect code** is how one side tells another where it is: `KEY` alone, or `KEY@ip:port[,ip:port…]` with the
-  addresses it listens on in this network. The phone's Connect page shows it; `athena add` takes it. The port is kept from
+* A **connect code** is a key alone or `KEY@host:port[,host:port…]`. A host is an IP address (brackets around IPv6)
+  or a DNS name resolved at connection time. The Connect page lists local addresses; `athena add` accepts either. The port is kept from
   one start of the host to the next, so a code stays good.
 * **Discovery.** A host that is on and `discoverable` announces itself with DNS-SD over multicast DNS: service
   `_athena._udp.local.`, instance `athena-` and the first 16 characters of its key, the port it listens on, and the TXT

@@ -22,6 +22,7 @@ mod sequence;
 mod sliding_line;
 mod slime_switch;
 mod support;
+mod terminal_font;
 mod theme;
 
 use dock::{Nav, NavItem, Shell};
@@ -29,6 +30,7 @@ pub use flags::Flag;
 use freya::{icons::lucide, prelude::*};
 pub use slime_switch::Side;
 use std::{rc::Rc, sync::Arc};
+pub use terminal_font::{FontPicker, FontReply};
 use theme::Palette;
 pub use theme::{Accent, Appearance};
 
@@ -511,6 +513,9 @@ impl ServiceInfo {
 
 /// Everything the screen shows and asks for.
 pub trait Backend: Send + Sync + 'static {
+    fn fonts(&self) -> Option<&dyn FontPicker> {
+        None
+    }
     /// This device's identity, to be given to the device that should trust it.
     fn identity(&self) -> String;
     fn host_on(&self) -> bool;
@@ -706,7 +711,7 @@ impl PartialEq for Link {
 
 /// The window's configuration, for the frontend to launch (adding its own plugins and event loop).
 pub fn config(link: Link) -> LaunchConfig {
-    LaunchConfig::new()
+    terminal_font::launch()
         .with_window(WindowConfig::new(move || Root { link: link.clone() }).with_title("Athena"))
 }
 
@@ -738,6 +743,8 @@ pub(crate) struct Ctx {
     pub activity_tab: State<String>,
     /// The side the Access switch's slime rests on.
     pub slime_side: State<Side>,
+    pub terminal_font: State<terminal_font::TerminalFont>,
+    pub custom_font: State<Option<terminal_font::TerminalFont>>,
     /// What the Access page's search field holds.
     pub access_search: State<String>,
     /// Where the cards of the Connect and Device pages stand, as the person arranged them.
@@ -876,6 +883,12 @@ fn use_ctx(link: &Link, top_inset: f32) -> Ctx {
     let mut toolkit = use_init_theme(move || theme::theme(palette, dark));
     toolkit.set_if_modified(theme::theme(palette, dark));
 
+    let custom_font = use_state(|| {
+        let bytes = backend.fonts()?.saved()?;
+        let font = terminal_font::TerminalFont::custom(&bytes).ok()?;
+        Platform::get().load_font(font.family.clone(), bytes);
+        Some(font)
+    });
     Ctx {
         link: link.clone(),
         palette,
@@ -895,6 +908,20 @@ fn use_ctx(link: &Link, top_inset: f32) -> Ctx {
         }),
         access_sort: use_state(AccessSort::default),
         activity_tab: use_state(|| "activity".to_owned()),
+        custom_font,
+        terminal_font: use_state({
+            let backend = backend.clone();
+            move || {
+                use terminal_font::TerminalFont;
+                let mut font = backend
+                    .preference(TerminalFont::PREFERENCE)
+                    .and_then(|id| TerminalFont::from_id(&id, custom_font.peek().as_ref()))
+                    .unwrap_or_else(|| TerminalFont::ALL[0].clone());
+                font.ligatures =
+                    backend.preference(TerminalFont::LIGATURES).as_deref() != Some("off");
+                font
+            }
+        }),
         slime_side: use_state({
             let backend = backend.clone();
             move || {

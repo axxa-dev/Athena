@@ -1,6 +1,5 @@
 """Build once per platform, then deploy only the explicitly selected targets."""
 import argparse
-import base64
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
@@ -14,7 +13,6 @@ import tarfile
 import tempfile
 import time
 import tomllib
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 # Deployment destinations belong to the developer, not to the public source tree.
@@ -76,13 +74,7 @@ def build(targets, version_code=0):
 
 
 def desktop_payload():
-    artwork = base64.b64encode((ROOT / 'assets/valkyrie-launcher.png').read_bytes()).decode('ascii')
-    svg = ET.Element('svg', xmlns='http://www.w3.org/2000/svg', viewBox='0 0 512 512', width='512', height='512')
-    clip = ET.SubElement(svg, 'clipPath', id='mask')
-    ET.SubElement(clip, 'rect', width='512', height='512', rx='108')
-    ET.SubElement(svg, 'image', width='512', height='512', **{
-        'clip-path': 'url(#mask)', '{http://www.w3.org/1999/xlink}href': 'data:image/png;base64,' + artwork,
-    })
+    svg = (ROOT / 'site/assets/favicon.svg').read_bytes()
     desktop = (b'[Desktop Entry]\nType=Application\nName=Athena\nExec=athena-desktop\nIcon=ro.athena.Desktop\n'
                b'Terminal=false\nCategories=Utility;\nStartupWMClass=ro.athena.Desktop\n')
     buf = io.BytesIO()
@@ -92,7 +84,7 @@ def desktop_payload():
             path = ROOT / 'target/release' / name
             hashes.append(digest(path))
             archive.add(path, arcname=name, recursive=False)
-        for name, body in [('ro.athena.Desktop.desktop', desktop), ('ro.athena.Desktop.svg', ET.tostring(svg))]:
+        for name, body in [('ro.athena.Desktop.desktop', desktop), ('ro.athena.Desktop.svg', svg)]:
             info = tarfile.TarInfo(name)
             info.size = len(body)
             archive.addfile(info, io.BytesIO(body))

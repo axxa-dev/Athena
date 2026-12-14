@@ -112,6 +112,30 @@ impl Activity {
         })
     }
 
+    pub fn pick_font(&self, reply: athena_ui::FontReply) -> Result<(), String> {
+        {
+            let mut slot = FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner());
+            if slot.as_ref().is_some_and(|sender| !sender.is_closed()) {
+                return Err("A font picker is already open.".into());
+            }
+            *slot = Some(reply);
+        }
+        let result = attach(|env| {
+            let signature = RuntimeMethodSignature::from_str("(I)V")?;
+            env.call_method(
+                &self.object,
+                JNIString::new("pickFont"),
+                signature.method_signature(),
+                &[JValue::Int(athena_app::terminal_font::LIMIT as i32)],
+            )?;
+            Ok(())
+        });
+        if result.is_err() {
+            FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take();
+        }
+        result
+    }
+
     /// Ask the person for a picture with the system's chooser; what they choose arrives at `MainActivity.profilePicture`.
     pub fn pick_picture(&self) -> Result<(), String> {
         attach(|env| {
@@ -894,6 +918,34 @@ fn attach<T>(body: impl FnOnce(&mut jni::Env<'_>) -> Result<T, Error>) -> Result
         result
     })
     .map_err(|_| "the call into Android failed".to_owned())
+}
+
+static FONT_REPLY: std::sync::Mutex<Option<athena_ui::FontReply>> = std::sync::Mutex::new(None);
+
+/// A null array means cancellation. Only bytes from the chosen document cross JNI.
+// SAFETY: this is the only export corresponding to MainActivity.fontPicked.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_MainActivity_fontPicked<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    data: JByteArray<'local>,
+    problem: JString<'local>,
+) {
+    let Some(reply) = FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take() else {
+        return;
+    };
+    let outcome = env.with_env(|env| -> Result<(), Error> {
+        let result = if !problem.is_null() {
+            Err(problem.try_to_string(env)?)
+        } else if data.is_null() {
+            Ok(None)
+        } else {
+            Ok(Some(env.convert_byte_array(&data)?))
+        };
+        let _ = reply.send(result);
+        Ok(())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
 
 /// `MainActivity.profilePicture`: the picture the person chose for this phone's profile, already made square by the system;

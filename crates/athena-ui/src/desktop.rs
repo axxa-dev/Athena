@@ -118,6 +118,16 @@ pub struct ConsoleItem {
 /// Everything the computer's window shows and asks for. Calls return at once; what takes time (connecting, a command, a
 /// file dialog) is told through [`DesktopBackend::changes`] when it is done.
 pub trait DesktopBackend: Send + Sync + 'static {
+    /// The user's login entry, separate from the host's network access switch.
+    fn startup(&self) -> Result<bool, String> {
+        Err("Startup cannot be changed in this preview.".into())
+    }
+    fn set_startup(&self, _enabled: bool) -> Result<(), String> {
+        Err("Startup cannot be changed in this preview.".into())
+    }
+    fn fonts(&self) -> Option<&dyn crate::FontPicker> {
+        None
+    }
     /// This computer's key.
     fn identity(&self) -> String;
     fn appearance(&self) -> Appearance;
@@ -243,6 +253,9 @@ impl PartialEq for DeskLink {
 struct Bridge(Arc<dyn DesktopBackend>);
 
 impl Backend for Bridge {
+    fn fonts(&self) -> Option<&dyn crate::FontPicker> {
+        self.0.fonts()
+    }
     fn identity(&self) -> String {
         self.0.identity()
     }
@@ -382,7 +395,7 @@ impl Backend for Bridge {
 
 /// The computer's window, for the frontend to launch.
 pub fn config(backend: Arc<dyn DesktopBackend>) -> LaunchConfig {
-    LaunchConfig::new().with_window(
+    crate::terminal_font::launch().with_window(
         WindowConfig::new(move || DeskRoot::new(backend.clone()))
             .with_title("Athena")
             .with_app_id("ro.athena.Desktop")
@@ -769,7 +782,7 @@ fn add_line(dx: &Dx, words: &'static str) -> Rect {
     };
     let input = crate::field::field(crate::field::Profile::ADDRESS, dx.code).with(|input| {
         input
-            .placeholder("Connect code: key@ip:port")
+            .placeholder("key@ip:port or key@dns:port")
             .width(Size::fill())
     });
     rect()
@@ -1217,9 +1230,9 @@ fn terminal_into(dx: &Dx, mut page: Rect) -> Rect {
         page = page.child(
             card(p)
                 .child(kicker(p, "Try"))
-                .child(mono("uname -a", p.text, 13.))
-                .child(mono("df -h", p.text, 13.))
-                .child(mono("uptime", p.text, 13.))
+                .child(dx.ctx.terminal_font.read().line("uname -a", p.text, 13.))
+                .child(dx.ctx.terminal_font.read().line("df -h", p.text, 13.))
+                .child(dx.ctx.terminal_font.read().line("uptime", p.text, 13.))
                 .child(
                     body(
                         p,
@@ -1232,17 +1245,32 @@ fn terminal_into(dx: &Dx, mut page: Rect) -> Rect {
     } else if runs.is_empty() {
         let mut tries = card(p)
             .child(kicker(p, "Try"))
-            .child(mono("getprop ro.product.model", p.text, 13.))
-            .child(mono("pm list packages -3", p.text, 13.));
+            .child(
+                dx.ctx
+                    .terminal_font
+                    .read()
+                    .line("getprop ro.product.model", p.text, 13.),
+            )
+            .child(
+                dx.ctx
+                    .terminal_font
+                    .read()
+                    .line("pm list packages -3", p.text, 13.),
+            );
         tries = if dx.on_phone {
             // A phone speaks to the other phone's shell itself; there is no adb program to give other commands to.
             tries
-                .child(mono("dumpsys battery", p.text, 13.))
+                .child(
+                    dx.ctx
+                        .terminal_font
+                        .read()
+                        .line("dumpsys battery", p.text, 13.),
+                )
                 .child(body(p, "A line runs in the other device's shell.").font_size(13.))
         } else {
             tries
-                .child(mono("adb install app.apk", p.text, 13.))
-                .child(mono("adb push notes.txt /sdcard/Download/", p.text, 13.))
+                .child(dx.ctx.terminal_font.read().line("adb install app.apk", p.text, 13.))
+                .child(dx.ctx.terminal_font.read().line("adb push notes.txt /sdcard/Download/", p.text, 13.))
                 .child(
                     body(
                         p,
@@ -1378,20 +1406,20 @@ pub(crate) fn terminal_line(ctx: &Ctx) -> Option<Element> {
 /// One line of output as a terminal shows it: a tab moves to the next column that is a multiple of eight, and other control
 /// characters, which the font has no glyph for (a box was drawn), are left out. Copy keeps the output as it came.
 fn printable(line: &str) -> String {
+    use unicode_width::UnicodeWidthStr;
     let mut shown = String::with_capacity(line.len());
-    let mut column = 0;
+    let mut segment = 0;
     for c in line.chars() {
         match c {
             '\t' => {
-                let to = (column / 8 + 1) * 8;
-                shown.extend(std::iter::repeat_n(' ', to - column));
-                column = to;
+                // A tab stop is eight display cells, not eight code points. Measure the
+                // whole span so combining marks and emoji sequences stay together.
+                let spaces = 8 - shown[segment..].width() % 8;
+                shown.extend(std::iter::repeat_n(' ', spaces));
+                segment = shown.len();
             }
             c if c.is_control() => {}
-            c => {
-                shown.push(c);
-                column += 1;
-            }
+            c => shown.push(c),
         }
     }
     shown
@@ -1451,7 +1479,10 @@ fn run_card(dx: &Dx, run: &RunItem) -> Rect {
             .spacing(8.)
             .child(
                 rect().width(Size::flex(1.)).child(
-                    mono(format!("{} $ {}", run.phone, run.line), p.text, 13.)
+                    dx.ctx
+                        .terminal_font
+                        .read()
+                        .line(format!("{} $ {}", run.phone, run.line), p.text, 13.)
                         .font_weight(FontWeight::BOLD),
                 ),
             )
@@ -1464,7 +1495,7 @@ fn run_card(dx: &Dx, run: &RunItem) -> Rect {
                 .padding(10.)
                 .corner_radius(10.)
                 .background(tint(p.text, p.background, 0.04))
-                .child(mono(shown, p.text, 12.)),
+                .child(dx.ctx.terminal_font.read().line(shown, p.text, 12.)),
         );
     }
     card.child(actions)
@@ -1569,7 +1600,11 @@ impl Component for TerminalLine {
                 }
             })
         };
-        let mut column = rect()
+        let mut column = dx
+            .ctx
+            .terminal_font
+            .read()
+            .style(rect())
             .width(Size::fill())
             .padding((6., 16., 8., 16.))
             .spacing(6.);
@@ -1603,7 +1638,13 @@ impl Component for TerminalLine {
                             put(&candidate);
                             input_id.request_focus();
                         })
-                        .child(mono(shown, p.text, 12.).max_lines(1)),
+                        .child(
+                            dx.ctx
+                                .terminal_font
+                                .read()
+                                .line(shown, p.text, 12.)
+                                .max_lines(1),
+                        ),
                 );
             }
             column = column.child(
@@ -1706,7 +1747,7 @@ fn console_page(dx: &Dx) -> Element {
         } else {
             format!("{}  {}", line.when, line.text)
         };
-        lines = lines.child(mono(text, ink, 12.));
+        lines = lines.child(dx.ctx.terminal_font.read().line(text, ink, 12.));
     }
     if console.is_empty() {
         lines = lines.child(body(
@@ -1719,11 +1760,69 @@ fn console_page(dx: &Dx) -> Element {
 
 // ---- Computer ----------------------------------------------------------------------------------------------------------
 
+#[derive(PartialEq)]
+struct Background(Dx);
+
+impl Component for Background {
+    fn render(&self) -> impl IntoElement {
+        let dx = &self.0;
+        let p = &dx.ctx.palette;
+        let startup = use_state(|| dx.backend().startup());
+        let keep = use_state(|| {
+            dx.backend()
+                .preference("background")
+                .map_or(cfg!(unix), |s| s == "on")
+        });
+        let mut panel = card(p).spacing(14.).child(kicker(p, "Background"));
+        panel = panel.child(crate::screens::switch_row(
+            p,
+            "Run in the background",
+            "Keep the host and connections running after the last window closes.",
+            *keep.read(),
+            {
+                let dx = dx.clone();
+                move |on| {
+                    let mut keep = keep;
+                    match dx
+                        .backend()
+                        .set_preference("background", if on { "on" } else { "off" })
+                    {
+                        Ok(()) => keep.set(on),
+                        Err(error) => dx.ctx.say(Err(error)),
+                    }
+                }
+            },
+        ));
+        let state = startup.read().clone();
+        panel = panel.child(crate::screens::switch_row(
+            p,
+            "Start at login",
+            "Start the background service when you sign in, without opening a window.",
+            state == Ok(true),
+            {
+                let dx = dx.clone();
+                move |on| {
+                    let mut startup = startup;
+                    if let Err(error) = dx.backend().set_startup(on) {
+                        dx.ctx.say(Err(error));
+                    }
+                    startup.set(dx.backend().startup());
+                }
+            },
+        ));
+        if let Err(reason) = state {
+            panel = panel.child(body(p, reason).font_size(13.));
+        }
+        panel
+    }
+}
+
 fn computer_page(dx: &Dx) -> Element {
     let p = &dx.ctx.palette;
     page(&dx.ctx)
         .child(identity_card(&dx.ctx))
         .child(host_card(&dx.ctx))
+        .child(Background(dx.clone()))
         .child(guests_card(&dx.ctx))
         .maybe_child(network_card(&dx.ctx))
         .child(
@@ -1766,5 +1865,7 @@ mod tests {
         assert_eq!(printable("ab\tc"), "ab      c");
         assert_eq!(printable("\tx"), "        x");
         assert_eq!(printable("done\r"), "done");
+        assert_eq!(printable("中文\tx"), "中文    x");
+        assert_eq!(printable("e\u{301}🌍\tx"), "e\u{301}🌍     x");
     }
 }

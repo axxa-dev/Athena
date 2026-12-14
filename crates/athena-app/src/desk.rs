@@ -463,8 +463,8 @@ impl Desk {
             match kept.iter().find(|phone| phone.key == key) {
                 Some(phone) => {
                     let code = crate::connect_code(&device.key, &device.addrs);
-                    if phone.code != code {
-                        let _ = self.inner.phones.add(&code);
+                    if phone.code != code && !phone.has_dns() {
+                        let _ = self.inner.phones.refresh_local(&key, &code);
                     }
                 }
                 None => new.push(device),
@@ -491,16 +491,25 @@ impl Desk {
         }
     }
 
-    /// Connect, by itself, every phone kept here that is announced on this network now, wants to be connected by itself and is
-    /// neither open nor opening. Use one snapshot of discovery and one read of the saved list per pass.
+    /// Discovery only sees the local network. A paired device can also prove it is reachable
+    /// through its authenticated presence stream, including when it is on another network.
     pub fn connect_present(&self) {
         let found = self.found_here();
         let phones = self.inner.phones.list();
-        let present: Vec<String> = found.iter().map(|f| f.key.to_string()).collect();
+        let mut present: Vec<String> = found.iter().map(|f| f.key.to_string()).collect();
         // A restarted phone may have a new address. connect and follow read its updated code when dialing.
         self.update_addresses(found, &phones);
         let (links, waiting) = {
             let state = self.state();
+            present.extend(
+                state
+                    .presence
+                    .iter()
+                    .filter_map(|(key, status)| match status {
+                        Presence::Online | Presence::Sleeping => Some(key.clone()),
+                        Presence::Offline => None,
+                    }),
+            );
             let now = Instant::now();
             let links: HashMap<String, LinkState> = state
                 .links
@@ -586,8 +595,7 @@ impl Desk {
         self.bump();
     }
 
-    /// Keep every phone that wants it connected while it is reachable, as long as the desk lives: a phone that comes onto the
-    /// network, or whose host comes back, is connected without a press.
+    /// Reopen paired devices that want it when discovery or their presence stream reports them reachable.
     pub fn keep_connected(&self) {
         let inner = Arc::downgrade(&self.inner);
         let mut reconnect = self.inner.reconnect.subscribe();
@@ -1598,9 +1606,8 @@ async fn falls_asleep(sleeping: Option<watch::Receiver<bool>>) {
     }
 }
 
-/// The phones a desk connects by itself now: paired, wanting it ([`crate::phones::Phone::auto`]: neither disconnected by the
-/// person nor unpaired by the phone), announced on this network, neither open nor opening, and not `waiting` after a
-/// failure (see [`retry_wait`]).
+/// A paired, reachable device can reconnect unless it was disconnected manually, is already
+/// opening or open, or is waiting to retry after an error.
 fn to_connect(
     phones: &[crate::phones::Phone],
     present: &[String],
@@ -1634,6 +1641,31 @@ mod tests {
             "{}@10.0.0.2:4000",
             athena_net::peer_key(athena_net::SecretKey::generate().public())
         )
+    }
+
+    #[test]
+    fn discovery_refreshes_lan_addresses_but_keeps_manual_dns() {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let home = tempfile::tempdir().unwrap();
+        let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
+        let code = a_code();
+        let key = desk.inner.phones.add(&code).unwrap();
+        let found = super::Found {
+            key: key.parse().unwrap(),
+            name: "lab".into(),
+            addrs: vec!["127.0.0.1:8080".parse().unwrap()],
+        };
+        let old = desk.inner.phones.list();
+        desk.update_addresses(vec![found.clone()], &old);
+        assert_eq!(
+            desk.inner.phones.list()[0].code,
+            format!("{key}@127.0.0.1:8080")
+        );
+        let manual = format!("{key}@localhost:4040,[::1]:4040");
+        desk.inner.phones.add(&manual).unwrap();
+        desk.update_addresses(vec![found.clone()], &old);
+        desk.update_addresses(vec![found], &desk.inner.phones.list());
+        assert_eq!(desk.inner.phones.list()[0].code, manual);
     }
 
     /// A device's name and picture are its own: asked of it, so only of one that lets this device in and is there.
@@ -1753,6 +1785,39 @@ mod tests {
         assert!(waits.windows(2).all(|pair| pair[0] <= pair[1]));
         assert_eq!(waits.last(), Some(&FOLLOW_LAST));
         assert!(athena_api::presence::ASLEEP_AGAIN >= Duration::from_secs(60));
+    }
+
+    #[test]
+    fn a_remote_shell_without_discovery_reconnects_on_presence_but_respects_disconnect() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let home = tempfile::tempdir().unwrap();
+        let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
+        let key = desk.inner.phones.add(&a_code()).unwrap();
+        desk.inner
+            .phones
+            .offered(&key, &["shell".to_owned()])
+            .unwrap();
+        desk.set_presence(&key, Presence::Offline);
+        desk.connect_present();
+        assert!(!desk.state().links.contains_key(&key));
+
+        // The current-thread runtime starts only in shutdown. Check the actual transition
+        // and abort the pending attempt before it can dial.
+        desk.set_presence(&key, Presence::Online);
+        desk.connect_present();
+        assert!(matches!(
+            desk.state().links[&key].state,
+            LinkState::Opening(_)
+        ));
+        desk.disconnect(&key);
+        desk.set_presence(&key, Presence::Offline);
+        desk.set_presence(&key, Presence::Online);
+        desk.connect_present();
+        assert_eq!(desk.state().links[&key].state, LinkState::Off);
+        desk.shutdown();
     }
 
     /// What the people did decides what the desk does by itself: only a paired phone is connected by itself; one the person

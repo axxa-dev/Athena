@@ -568,7 +568,24 @@ impl Bridge {
     }
 }
 
+impl athena_ui::FontPicker for Bridge {
+    fn pick(&self, reply: athena_ui::FontReply) -> Result<(), String> {
+        self.activity.pick_font(reply)
+    }
+
+    fn saved(&self) -> Option<Vec<u8>> {
+        athena_app::terminal_font::saved(self.owner.home())
+    }
+
+    fn save(&self, bytes: &[u8]) -> Result<(), String> {
+        athena_app::terminal_font::save(self.owner.home(), bytes)
+    }
+}
+
 impl Backend for Bridge {
+    fn fonts(&self) -> Option<&dyn athena_ui::FontPicker> {
+        Some(self)
+    }
     fn identity(&self) -> String {
         self.owner.identity().to_string()
     }

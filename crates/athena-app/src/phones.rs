@@ -48,6 +48,14 @@ fn yes() -> bool {
 }
 
 impl Phone {
+    pub(crate) fn has_dns(&self) -> bool {
+        self.code.split_once('@').is_some_and(|(_, addresses)| {
+            addresses
+                .split(',')
+                .any(|address| address.parse::<std::net::SocketAddr>().is_err())
+        })
+    }
+
     pub fn pixels(&self) -> Option<Vec<u8>> {
         let encoded = self.picture.as_ref()?;
         if encoded.len() != PICTURE_BYTES.div_ceil(3) * 4 {
@@ -144,6 +152,20 @@ impl Phones {
         }
         self.save(&phones)?;
         Ok(key)
+    }
+
+    /// Discovery can refresh numeric addresses, but must never erase a DNS name the
+    /// person supplied, even if it was added after the discovery snapshot was taken.
+    pub(crate) fn refresh_local(&self, key: &str, code: &str) -> Result<(), String> {
+        let (_lock, mut phones) = self.for_update()?;
+        let Some(phone) = phones.iter_mut().find(|phone| phone.key == key) else {
+            return Ok(());
+        };
+        if phone.code == code || phone.has_dns() {
+            return Ok(());
+        }
+        phone.code = code.to_owned();
+        self.save(&phones)
     }
 
     /// Remember a phone found on this network, by the code made from its announcement, shown by the name it announced until

@@ -22,6 +22,7 @@ pub mod settings;
 pub mod shell_link;
 pub mod still;
 mod store;
+pub mod terminal_font;
 
 use athena_core::{Lifetime, PeerKey};
 use athena_net::{EndpointAddr, endpoint_id};

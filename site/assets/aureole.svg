@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="aureole" viewBox="0 0 1672 941" fill="none" focusable="false">
+  <!-- The diadem sits behind the portrait; its geometry follows the painted astrolabe. -->
+  <defs>
+    <linearGradient id="gilt" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#b07830" stop-opacity=".04"/>
+      <stop offset=".26" stop-color="#f3ae4f"/>
+      <stop offset=".57" stop-color="#fff1ae"/>
+      <stop offset=".84" stop-color="#efaf4c"/>
+      <stop offset="1" stop-color="#c68832" stop-opacity=".12"/>
+    </linearGradient>
+    <radialGradient id="sunfire">
+      <stop stop-color="#fff1b6"/><stop offset=".12" stop-color="#ffcd63" stop-opacity=".82"/>
+      <stop offset=".5" stop-color="#e99634" stop-opacity=".24"/><stop offset="1" stop-color="#d67921" stop-opacity="0"/>
+    </radialGradient>
+    <path id="zenith" pathLength="100" d="M926 367 C935 157 1137 5 1345 56"/>
+    <path id="inner-ring" pathLength="100" d="M1092 264 C1122 173 1219 119 1316 158"/>
+    <path id="horizon-ring" pathLength="100" d="M775 289 C839 185 974 165 1063 247"/>
+    <path id="intersect" pathLength="100" d="M819 310 C844 102 1049 54 1162 216"/>
+    <path id="glint" fill="#fff1bd" d="M0 -23 Q2 -2 14 0 Q2 2 0 23 Q-2 2 -14 0 Q-2 -2 0 -23"/>
+  </defs>
+  <g class="diadem" fill="none" stroke="url(#gilt)" stroke-linecap="round">
+    <g class="aura-light" stroke="#f6ac3c" stroke-width="9" opacity=".27">
+      <use href="#zenith"/><use href="#inner-ring"/><use href="#intersect"/>
+    </g>
+    <g stroke-width="1.7">
+      <use href="#zenith"/><use href="#inner-ring"/><use href="#horizon-ring"/><use href="#intersect"/>
+    </g>
+    <g stroke-width=".9" opacity=".85">
+      <use href="#zenith" x="6" y="6"/><use href="#inner-ring" y="6"/>
+      <use href="#horizon-ring" y="6"/><use href="#intersect" y="5"/>
+    </g>
+    <use href="#zenith" x="3" y="3" stroke-width="6" stroke-dasharray=".15 2.35"/>
+    <use href="#inner-ring" y="3" stroke-width="5" stroke-dasharray=".14 3.86"/>
+    <g class="current" stroke="#ffebac" stroke-width="2.6">
+      <use href="#zenith"/><use href="#intersect"/><use href="#inner-ring"/><use href="#horizon-ring"/>
+    </g>
+    <g class="crown" transform="translate(1139 175) rotate(-35)" stroke="#ffda80">
+      <circle r="108" stroke="none" fill="url(#sunfire)" opacity=".48"/>
+      <circle r="22" stroke-width=".9"/><circle r="16" stroke-dasharray="1 4"/>
+      <path d="M-79 -9 -41 -5 -24 0 -41 5 -79 9 M79 -9 41 -5 24 0 41 5 79 9 M0 -70 9 -19 0 -8 -9 -19Z M0 50 6 18 0 8 -6 18Z"/>
+      <path d="M-22 -8 -52 -32 -12 -18 M22 -8 52 -32 12 -18" stroke-width="1.2"/>
+      <use href="#glint" stroke="none"/>
+    </g>
+    <g class="satellites" stroke="none">
+      <use href="#glint" transform="translate(978 202) scale(.66)"/>
+      <use href="#glint" transform="translate(1043 122) scale(.52)"/>
+      <use href="#glint" transform="translate(1244 146) scale(.5)"/>
+    </g>
+  </g>
+</svg>

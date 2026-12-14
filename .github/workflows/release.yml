@@ -14,6 +14,11 @@ on:
         description: Build number, greater than every released build (it is the Android version code)
         type: string
         required: true
+      play:
+        description: Google Play testing only (draft for an unpublished app)
+        type: choice
+        options: ['off', draft-internal, internal-alpha]
+        default: 'off'
 permissions:
   contents: read
 concurrency:
@@ -31,6 +36,7 @@ jobs:
     env:
       ATHENA_BUILD_NUMBER: ${{ inputs.build }}
       CHANNEL: ${{ inputs.channel }}
+      PLAY_MODE: ${{ inputs.play }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,6 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          case "$PLAY_MODE" in off|draft-internal|internal-alpha) ;; *) exit 1 ;; esac
           case "$ATHENA_BUILD_NUMBER" in ''|*[!0-9]*|0*) echo "build must be a whole number of at least 1"; exit 1 ;; esac
           case "$CHANNEL" in dev|pre|stable) ;; *) echo "unknown channel $CHANNEL"; exit 1 ;; esac
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
@@ -100,17 +107,25 @@ jobs:
       - name: Forget the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/app-signing.p12"
-      # Google Play: the bundle, signed with the upload key (Google signs what phones install with the key it keeps). Built
-      # only when the upload key is configured; it is an artifact of the run, not part of the GitHub release.
+      # Keep the bundle out of the public GitHub release. An explicitly requested upload must never silently skip signing.
       - name: Google Play bundle
+        id: bundle
         env:
           PLAY_UPLOAD_KEYSTORE: ${{ secrets.PLAY_UPLOAD_KEYSTORE }}
           ATHENA_PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          PLAY_MODE: ${{ inputs.play }}
+          ATHENA_PLAY_UPLOAD_SHA256: ${{ vars.PLAY_UPLOAD_SHA256 || vars.ANDROID_SIGNER_SHA256 }}
         run: |
-          if [ -z "$PLAY_UPLOAD_KEYSTORE" ]; then echo "no Play upload key is configured: no bundle is built"; exit 0; fi
+          set -euo pipefail
+          if [ -z "$PLAY_UPLOAD_KEYSTORE" ] && [ "$PLAY_MODE" = off ]; then exit 0; fi
+          test -n "$PLAY_UPLOAD_KEYSTORE" && test -n "$ATHENA_PLAY_UPLOAD_KEYSTORE_PASSWORD" || {
+            echo 'Both Play signing secrets are required'; exit 1;
+          }
+          test -n "$ATHENA_PLAY_UPLOAD_SHA256"
           umask 077
           printf '%s' "$PLAY_UPLOAD_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.p12"
           ATHENA_PLAY_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.p12" cargo xtask android-play
+          echo 'built=true' >> "$GITHUB_OUTPUT"
       - name: Forget the Play upload key
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.p12"
@@ -127,10 +142,11 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.bundle.outputs.built == 'true'
         with:
           name: play-bundle
           path: target/distribution/android/play/*.aab
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 3
 
   windows:
@@ -174,3 +190,28 @@ jobs:
           # A draft: the tag is made, and the release shown, only when a person publishes it.
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft $kind \
             --title "Athena ${TAG#v}" --generate-notes -- *
+
+  play:
+    name: Google Play testing
+    if: inputs.play != 'off' && github.ref == 'refs/heads/main'
+    needs: [identity, draft]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/play-upload.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: play-bundle
+          path: play
+      - name: Upload the signed artifact, commit one edit and read back each test track
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_MODE: ${{ inputs.play }}
+          BUILD: ${{ inputs.build }}
+          VERSION: ${{ needs.identity.outputs.version }}
+          TAG: ${{ needs.identity.outputs.tag }}
+        run: python3 scripts/play-upload.py "play/athena-$VERSION-$BUILD.aab" "$BUILD" "${TAG#v}" "$PLAY_MODE"

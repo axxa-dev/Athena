@@ -44,6 +44,8 @@ Every action is pinned by commit, as in Peersus. The compiler is the one `Cargo.
 | Secret | `ANDROID_APP_SIGNING_PASSWORD` | Its password. |
 | Variable | `ANDROID_SIGNER_SHA256` | The SHA-256 of the application's signing certificate. A package signed by any other key is refused and removed. |
 | Secret, optional | `PLAY_UPLOAD_KEYSTORE`, `PLAY_UPLOAD_KEYSTORE_PASSWORD` | The Play upload keystore (PKCS#12, alias `upload`), base64, and its password. Without them no bundle is built. |
+| Variable, optional | `PLAY_UPLOAD_SHA256` | Upload certificate SHA-256. Defaults to the application certificate, since the current upload keystore holds the same key. Set separately if the upload key changes. |
+| Secret, only for Play uploads | `PLAY_SERVICE_ACCOUNT_JSON` | Service account JSON authorised to manage testing releases of this app. Not used for builds or GitHub drafts. |
 
 ## The keys
 
@@ -104,6 +106,18 @@ Read from Peersus's `release.yml` and `xtask` on 2026-12-13; nothing of it is co
 * A release is asked for by hand, from `main`, with a channel and a build number that is also the version code.
 
 ## Google Play
+
+The manual Release workflow defaults to `play: off`. With an upload keystore configured it still signs and verifies
+the bundle and keeps it as a private build artifact. Choosing a Play mode requires the signing secrets and certificate
+pin. Only after the GitHub draft succeeds does a separate job send that exact signed bundle to Android Publisher:
+
+* `draft-internal`: save a draft on the internal track, without distributing it to testers. Use this for an unpublished app.
+* `internal-alpha`: release to internal and closed alpha testers together, as in Peersus. Only choose this when the
+  app is eligible for completed test releases. Neither mode publishes to production.
+
+The job compares Google's upload SHA-256 and version code with the artifact and build, validates the edit before
+committing it, and checks both version and status in a new edit. If the commit or read-back fails, inspect Play Console
+before retrying: a failed response does not imply the commit failed. There is no automatic retry or promotion.
 
 Before a first submission, verify the signing certificate in Play Console and complete the following steps.
 

@@ -9,6 +9,7 @@ pub mod ipc;
 pub mod remote;
 #[cfg(target_os = "linux")]
 pub mod sleep;
+mod startup;
 pub mod system_theme;
 
 use athena_app::{

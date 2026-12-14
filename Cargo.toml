@@ -52,6 +52,8 @@ rfd = "0.18"
 tempfile = "3"
 # A terminal for a paired device on a computer (athena-net, shell.rs): the pseudo-terminal and the shell on it.
 pty-process = { version = "0.5.4", features = ["async"] }
+vt100 = "0.18.1"
+unicode-width = "0.2.2"
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
 clap = { version = "4", features = ["derive"] }

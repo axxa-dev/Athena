@@ -64,11 +64,15 @@ fn main() -> ExitCode {
     };
     let home = state_dir(None);
     let theme = athena_desktop::desktop_theme(&runtime);
-    // The host and the phones live in the background service, which stays when this window is closed.
-    #[cfg(unix)]
+    // Every open window holds a shared lock, released by the OS even on a crash.
+    let _lease = match athena_desktop::ipc::window_lease(&home) {
+        Ok(lease) => lease,
+        Err(error) => {
+            eprintln!("athena-desktop: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
     let remote = athena_desktop::remote::attach(&home, theme, runtime.handle().clone());
-    #[cfg(not(unix))]
-    let remote = in_process(&home, theme, &runtime);
     let remote = match remote {
         Ok(remote) => Arc::new(remote),
         Err(error) => {
@@ -78,49 +82,4 @@ fn main() -> ExitCode {
     };
     freya::prelude::launch(athena_ui::desktop::config(remote));
     ExitCode::SUCCESS
-}
-
-/// Where there is no socket for a background service, the window holds the host and the phones itself, for as long as it
-/// is open.
-#[cfg(not(unix))]
-fn in_process(
-    home: &std::path::Path,
-    theme: tokio::sync::watch::Receiver<Option<bool>>,
-    runtime: &tokio::runtime::Runtime,
-) -> Result<athena_desktop::remote::Remote, String> {
-    use athena_app::{desk::Desk, owner::Owner};
-    use athena_desktop::{Window, remote::Local, start_host};
-    let owner = Arc::new(Owner::open_computer(home)?);
-    let desk = Desk::open_sharing(
-        home,
-        runtime.handle().clone(),
-        owner.shared_settings(),
-        None,
-    )?;
-    let host = Arc::downgrade(&owner);
-    desk.share_endpoint(move || host.upgrade()?.endpoint());
-    // A paired device may rename this computer: the console says who did.
-    let console = desk.clone();
-    owner.accept_card_changes(move |words| console.say(athena_app::desk::Tone::Info, words));
-    if !owner.turned_off()
-        && let Err(error) = start_host(&owner, &desk)
-    {
-        eprintln!("athena-desktop: the host could not start: {error}");
-    }
-    desk.keep_connected();
-    let changes = desk.changes();
-    let window = Window::hosting(desk, Some(owner), runtime);
-    let remote = athena_desktop::remote::Remote::new(
-        Arc::new(Local(window)),
-        theme,
-        runtime.handle().clone(),
-    );
-    let wake = remote.changed();
-    let mut changes = changes;
-    runtime.spawn(async move {
-        while changes.changed().await.is_ok() {
-            wake.send_modify(|n| *n = n.wrapping_add(1));
-        }
-    });
-    Ok(remote)
 }

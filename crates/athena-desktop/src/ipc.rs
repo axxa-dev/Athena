@@ -26,7 +26,48 @@ pub const WATCH_BEAT: Duration = Duration::from_secs(20);
 
 pub use athena_app::shell_link::socket;
 
-/// The file the one running service holds locked, in `home`.
+/// Prepare the same per-user state folder on both sides of the desktop connection.
+pub fn prepare_home(home: &Path) -> Result<(), String> {
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    #[cfg(windows)]
+    {
+        // AF_UNIX uses the pathname's access controls on Windows. Do not bind a
+        // desktop control socket in an arbitrary shared working directory.
+        let profile = std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .ok_or("No user profile.")?;
+        if !profile.is_absolute() || home != profile.join("athena") {
+            return Err("The Windows desktop requires its private application data folder.".into());
+        }
+    }
+    builder
+        .recursive(true)
+        .create(home)
+        .map_err(|e| format!("Cannot open the application folder: {e}"))
+}
+
+pub fn lease_file(home: &Path) -> io::Result<std::fs::File> {
+    std::fs::File::options()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(home.join("windows.lock"))
+}
+
+pub fn window_lease(home: &Path) -> Result<std::fs::File, String> {
+    prepare_home(home)?;
+    let file = lease_file(home).map_err(|e| e.to_string())?;
+    file.lock_shared().map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
+/// The file the one running service holds locked, in the state folder.
 pub fn lock(home: &Path) -> PathBuf {
     home.join("daemon.lock")
 }

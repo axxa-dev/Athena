@@ -98,19 +98,9 @@ pub fn title_bar(p: &Palette, note: Option<&str>, maximised: bool) -> Rect {
         .cross_align(Alignment::center())
         .spacing(10.)
         .child(
-            rect()
+            SvgViewer::new(include_bytes!("../../../site/assets/favicon.svg"))
                 .width(Size::px(30.))
-                .height(Size::px(30.))
-                .corner_radius(7.)
-                .overflow(Overflow::Clip)
-                .child(
-                    ImageViewer::new((
-                        "athena-title-icon",
-                        include_bytes!("../../../assets/valkyrie-launcher.png"),
-                    ))
-                    .width(Size::px(30.))
-                    .height(Size::px(30.)),
-                ),
+                .height(Size::px(30.)),
         )
         .child(
             label()

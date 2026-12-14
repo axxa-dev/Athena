@@ -173,6 +173,22 @@ pub const NOTICES: &[&str] = &[
     "Skia is used under the BSD 3-Clause licence.",
     "The icons are Lucide's, under the ISC licence: Copyright (c) Lucide Contributors 2022, and for the portions that are part of Feather (MIT), Copyright (c) Cole Bemis 2013-2022.",
     "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software.",
+    "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1.",
+];
+
+pub const LICENCES: &[(&str, &str)] = &[
+    (
+        "JetBrains Mono · OFL",
+        include_str!("../../../assets/fonts/JetBrainsMono/OFL.txt"),
+    ),
+    (
+        "Fira Code · OFL",
+        include_str!("../../../assets/fonts/FiraCode/LICENSE"),
+    ),
+    (
+        "Nerd Fonts · Licences",
+        include_str!("../../../assets/fonts/NERD-FONTS-LICENSE"),
+    ),
 ];
 
 /// A text whose lines were broken at a fixed width, as a NOTICE file is, as paragraphs the page wraps to its own width: the

@@ -4,6 +4,9 @@
 //!
 //! Commands that only read or edit local state open no socket. `serve`, `connect`, `caps`, `adb`, `shell` and `logcat`
 //! open one endpoint, for as long as they run.
+#[cfg(unix)]
+mod scrollback;
+
 use athena_api::Capability;
 use athena_app::{
     adb, lifetime,
@@ -83,7 +86,7 @@ enum Command {
     /// Connect to a device, as `ssh` does. A computer: a terminal on it, until its shell ends. A phone: a local port
     /// that forwards to its ADB, with this computer's `adb` connected to it, until Ctrl-C.
     Connect {
-        /// The device: its name here, the start of its key, or its connect code (`KEY@ip:port`), which is remembered.
+        /// A name, key prefix or connect code (KEY@ip:port or KEY@dns:port). A code is remembered.
         phone: String,
         /// For a phone: the local port. A free one by default.
         #[arg(long, default_value_t = 0)]
@@ -159,7 +162,7 @@ enum Command {
     /// Remember a device by its connect code.
     Add {
         /// The connect code the device shows (a phone on its Connect page, a server when `athena serve` starts):
-        /// `KEY@ip:port`, or `KEY@name:port` for one behind a name.
+        /// KEY@ip:port or KEY@dns:port. DNS names are resolved again on reconnect.
         code: String,
     },
     /// Rename a device: it is asked to take the name, and keeps it itself. It has to be paired with this one and
@@ -181,7 +184,7 @@ enum Command {
     /// Pair with a device: both screens show five numbers, and a person at each taps them in the same order. Only a
     /// paired device lets this computer in. A device that is reached on its own network only pairs there only.
     Pair {
-        /// The device: its name here, the start of its key, or its connect code (`KEY@ip:port`).
+        /// A name, key prefix or connect code (KEY@ip:port or KEY@dns:port).
         phone: String,
         /// Reach the device beyond this network even when Network says this network only.
         #[arg(long)]
@@ -732,7 +735,7 @@ async fn terminal_on(
 ) -> Result<ExitCode, String> {
     use athena_net::shell::Keys;
     use rustix::termios::{self, OptionalActions};
-    use std::io::{Read, Write};
+    use std::io::Read;
     let (keyboard, screen) = (std::io::stdin(), std::io::stdout());
     if !termios::isatty(&keyboard) || !termios::isatty(&screen) {
         return Err(
@@ -741,11 +744,15 @@ async fn terminal_on(
                 .into(),
         );
     }
-    let size = |screen: &std::io::Stdout| {
-        termios::tcgetwinsize(screen)
+    // Register before sampling the controlling terminal: a resize during connection setup
+    // must not be lost, and a transient zero size must not reset a live PTY to 80x24.
+    let mut changes = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::window_change())
+        .map_err(|e| e.to_string())?;
+    let size = || {
+        termios::tcgetwinsize(std::io::stdin())
             .ok()
-            .filter(|size| size.ws_row > 0 && size.ws_col > 0)
-            .map_or((24, 80), |size| (size.ws_row, size.ws_col))
+            .filter(|s| s.ws_row > 0 && s.ws_col > 0)
+            .map(|s| (s.ws_row, s.ws_col))
     };
     // The kind of this terminal, as the computer's programs must know it; one with a name that cannot travel is a plain
     // one there.
@@ -773,11 +780,14 @@ async fn terminal_on(
     termios::tcsetattr(&keyboard, OptionalActions::Now, &raw).map_err(|e| e.to_string())?;
     let restore = Restore(saved);
 
+    let initial = size().unwrap_or((24, 80));
+    let history = Arc::new(std::sync::Mutex::new(scrollback::History::new(initial)));
     let (typing, typed) = tokio::sync::mpsc::channel(64);
     // A thread of its own reads the keys: it waits in the system for the next one, which nothing can interrupt, and a
     // runtime would wait for it when this program ends. It says when the person left (`~.`) or no key can come any more.
     let (leave, left) = tokio::sync::oneshot::channel::<()>();
     let keys = typing.clone();
+    let input_history = history.clone();
     std::thread::spawn(move || {
         let mut keyboard = std::io::stdin().lock();
         let mut leaving = Leaving::default();
@@ -787,7 +797,22 @@ async fn terminal_on(
                 Ok(0) | Err(_) => break,
                 Ok(count) => count,
             };
-            let (bytes, gone) = leaving.through(&buffer[..count]);
+            let bytes = {
+                let mut history = input_history.lock().unwrap_or_else(|e| e.into_inner());
+                let bytes = history.after_zoom(&buffer[..count]);
+                let Ok(bytes) = history.pane_input(bytes, &mut std::io::stdout()) else {
+                    break;
+                };
+                if bytes.is_empty() {
+                    continue;
+                }
+                match history.input(&bytes, &mut std::io::stdout()) {
+                    Ok(true) => continue,
+                    Err(_) => break,
+                    Ok(false) => bytes,
+                }
+            };
+            let (bytes, gone) = leaving.through(&bytes);
             if !bytes.is_empty() && keys.blocking_send(Keys::Typed(bytes)).is_err() {
                 return;
             }
@@ -797,29 +822,31 @@ async fn terminal_on(
         }
         let _ = leave.send(());
     });
-    let resized = {
-        let typing = typing.clone();
-        let screen = std::io::stdout();
-        async move {
-            let Ok(mut changes) =
-                tokio::signal::unix::signal(tokio::signal::unix::SignalKind::window_change())
-            else {
-                return std::future::pending::<()>().await;
+    let resized_history = history.clone();
+    let resizing = tokio::spawn(async move {
+        let mut last = initial;
+        while changes.recv().await.is_some() {
+            let Some(current @ (rows, columns)) = size() else {
+                continue;
             };
-            while changes.recv().await.is_some() {
-                let (rows, columns) = size(&screen);
-                if typing.send(Keys::Resized { rows, columns }).await.is_err() {
-                    return;
-                }
+            if current == last {
+                continue;
+            }
+            last = current;
+            let _ = resized_history
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .resize(current, &mut std::io::stdout());
+            if typing.send(Keys::Resized { rows, columns }).await.is_err() {
+                break;
             }
         }
-    };
-    drop(typing);
-    let resizing = tokio::spawn(resized);
-    let mut out = std::io::stdout();
-    let session = athena_net::shell::terminal(tx, rx, "", &term, size(&screen), typed, |bytes| {
-        let _ = out.write_all(bytes);
-        let _ = out.flush();
+    });
+    let session = athena_net::shell::terminal(tx, rx, "", &term, initial, typed, |bytes| {
+        let _ = history
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .output(bytes, &mut std::io::stdout());
     });
     let outcome = tokio::select! {
         outcome = session => outcome,
@@ -827,6 +854,10 @@ async fn terminal_on(
         _ = left => Ok(None),
     };
     resizing.abort();
+    let _ = history
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .resume(&mut std::io::stdout());
     drop(restore);
     let code = outcome?;
     eprintln!("Connection to {device} closed.");

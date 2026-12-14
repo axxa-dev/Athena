@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="athena_ink">#02071C</color>
+    <color name="athena_gold">#F1C47D</color>
+    <color name="athena_star">#FFF1C9</color>
 </resources>
