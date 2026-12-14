@@ -1,0 +1,17 @@
+// Same plugin versions as Peersus. The Kotlin plugin line is AGP's minimum, pinned to a version that no longer
+// calls Gradle's deprecated setVisible API.
+buildscript {
+    dependencies {
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21'
+    }
+}
+
+plugins {
+    id 'com.android.application' version '9.5.0' apply false
+}
+
+// Keep generated Android files alongside Cargo output, never in the source tree.
+layout.buildDirectory.set(file('../target/android/gradle/root'))
+subprojects {
+    layout.buildDirectory.set(rootProject.file("../target/android/gradle/${project.name}"))
+}

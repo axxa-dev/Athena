@@ -1,0 +1,10 @@
+// Compile-time shape of framework classes that are not in the public SDK. It is `compileOnly` for the app: nothing here is packaged,
+// the running system supplies the real classes.
+plugins { id 'com.android.library' }
+android {
+    namespace = 'ro.athena.stubs'
+    compileSdk = 36
+    enableKotlin = false
+    defaultConfig { minSdk = 30 }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}

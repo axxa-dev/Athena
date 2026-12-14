@@ -1,0 +1,54 @@
+[package]
+name = "athena-desktop"
+description = "Athena's window on a computer: the phones it reaches, a terminal and a console. The work is athena-app's; the interface is athena-ui's."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "athena_desktop"
+
+# The window. It shows what the background service holds, and starts that service when it is not running.
+[[bin]]
+name = "athena-desktop"
+path = "src/main.rs"
+
+# The background service: this computer's host and the phones it reaches, kept running after the window is closed.
+[[bin]]
+name = "athena-daemon"
+path = "src/daemon.rs"
+
+[features]
+# The read-only `--demo` window on a fixture (src/demo.rs): for showing and for looking at the window without a phone.
+# Off in a release build, so `--demo` is an unknown argument there.
+demo = []
+
+[dependencies]
+athena-app = { workspace = true, features = ["desktop"] }
+athena-ui.workspace = true
+athena-api.workspace = true
+athena-core.workspace = true
+athena-net.workspace = true
+freya.workspace = true
+tokio.workspace = true
+tracing-subscriber.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+# Who is at the other end of the service's socket, so that only this person's own programs are answered.
+rustix = { version = "1.1.6", features = ["net", "process"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The desktop's dark or light preference from the freedesktop portal (src/system_theme.rs), as Peersus reads it.
+zbus = { version = "6.6.0", default-features = false, features = ["tokio", "proxy"] }
+futures-lite = "2.7.0"
+
+[dev-dependencies]
+freya-testing = "=0.6.0-alpha.5"
+
+[lints]
+workspace = true

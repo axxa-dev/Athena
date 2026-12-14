@@ -1,0 +1,23 @@
+// A third-party app, for development only: it uses Athena's own API through the client library (`:api`), exactly as any app that
+// supports Athena does. It is how the API is tried on a phone.
+plugins { id 'com.android.application' }
+android {
+    namespace = 'ro.athena.clientathena'
+    compileSdk = 36
+    enableKotlin = false
+    defaultConfig {
+        applicationId = 'ro.athena.clientathena'
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0'
+    }
+    buildTypes {
+        debug { debuggable = true }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation project(':api')
+}

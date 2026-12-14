@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Multicast on Wi-Fi, which the system drops unless it is asked for: what finds other Athena devices on the network and
+         lets them find this one (multicast DNS). Given at installation; nothing is asked of the person. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Native clients become visible when they contact our provider or service. The two managers and the
+         legacy Peersus integration are looked up without such an incoming interaction. Visibility is not trust. -->
+    <queries>
+        <!-- Resolve launcher artwork for an existing request or grant, never enumerate installed apps. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="roro.stellar.manager" />
+        <package android:name="ro.peersus" />
+    </queries>
+    <!-- To put an app's request in front of the person the moment it is made, as a card over the screen (PermissionPanel). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- allowBackup is off: the data directory holds the device's identity, which a backup would copy elsewhere. -->
+    <application
+        android:label="Athena"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data android:name="android.app.lib_name" android:value="athena_android" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".CopyAddressActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Keeps the host alive after the window is closed, with the notification the system requires of such a service. The
+             one thing it does is hold the process; the host itself is the Rust owner. Not exported: only Athena starts it. -->
+        <service
+            android:name=".HostService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Hosts an encrypted tunnel to this phone's own ADB port for computers the owner has approved" />
+        </service>
+        <!-- Pairs this app with the phone's own wireless debugging: the person types the code shown by Settings into this
+             service's notification, so that Settings' pairing dialog stays open. Not exported. -->
+        <service
+            android:name=".PairingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Pairs this app with the phone's own wireless debugging while the person types the pairing code" />
+        </service>
+        <!-- Told by the system that the phone has started or that this app was updated, to switch the host on again when the
+             person asked for that. The system is the only sender of these actions; the receiver reads nothing from the intent. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- The Quick Settings tile that starts and stops the privileged service. Bound only by the system UI. -->
+        <service
+            android:name=".ServiceTile"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_monochrome"
+            android:label="Athena"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+        <!-- The answers of a request's notification; reached only by this app's own pending intents. -->
+        <receiver
+            android:name=".PanelReceiver"
+            android:exported="false" />
+        <!-- Exported on purpose: any app may knock. The service learns who it is from the system and asks the owner; an app that
+             is not allowed is refused and left for a person to answer in the Access page. -->
+        <service
+            android:name=".BrokerService"
+            android:exported="true" />
+        <!-- Brevent's command API, for the apps written for it: the command runs only for an app the person allows, judged by who
+             started the activity as the system says. -->
+        <activity
+            android:name=".BreventCommandActivity"
+            android:exported="true"
+            android:label="Athena command"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Dialog">
+            <intent-filter>
+                <action android:name="me.piebridge.brevent.intent.action.COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- How the privileged process finds this app: it calls this provider with its Binder, the way it hands the service to the
+             provider of a client of the Shizuku or Stellar API. The system lets in only a caller with INTERACT_ACROSS_USERS_FULL (the
+             shell, root) and the provider checks the uid again. -->
+        <provider
+            android:name=".ServerProvider"
+            android:authorities="ro.athena.server"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <!-- Where an app gets Athena's own API. Exported to every app on purpose: holding the Binder decides nothing, every call on
+             it is judged by the privileged process from the caller's uid. -->
+        <provider
+            android:name=".ApiProvider"
+            android:authorities="ro.athena.api"
+            android:exported="true"
+            android:multiprocess="false" />
+    </application>
+</manifest>

@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a reproducible problem with the app, CLI or protocol.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Do not post security vulnerabilities here. Read SECURITY.md for private reporting. Remove keys, connect codes, addresses and identifying output.
+  - type: input
+    id: builds
+    attributes:
+      label: Builds and platforms on both sides
+      description: Include the revision, operating systems and whether each side uses the CLI, desktop service or Android app.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: State the network mode and pairing state. Use invented device names and commands that reveal no private data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual result
+      description: Include a redacted error message and exit status, if available.
+    validations:
+      required: true

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Without this the system hides Athena from this app, and it could not bind to it. -->
+    <queries>
+        <package android:name="ro.athena" />
+    </queries>
+    <application android:label="Athena probe" android:allowBackup="false">
+        <activity android:name=".ProbeActivity" android:exported="true" />
+    </application>
+</manifest>

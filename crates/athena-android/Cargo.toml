@@ -1,0 +1,51 @@
+[package]
+name = "athena-android"
+description = "Athena on Android: the entry the system calls. The interface is athena-ui; the owner is athena-app."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# `cdylib` is what the Android host loads (`libathena_android.so`); `rlib` lets the host's tests link it.
+[lib]
+name = "athena_android"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+# Everything here is for Android. On any other target the crate is empty, so that `cargo build --workspace` on a
+# desktop neither needs the Android toolchain nor pulls its libraries.
+[target.'cfg(target_os = "android")'.dependencies]
+athena-api.workspace = true
+athena-app = { workspace = true, features = ["desk"] }
+athena-adb.workspace = true
+athena-core.workspace = true
+athena-net.workspace = true
+athena-ui.workspace = true
+tokio.workspace = true
+bytes.workspace = true
+jni.workspace = true
+freya.workspace = true
+freya-android.workspace = true
+# The keyboard bridge (text_input.rs) speaks to the window through the toolkit's plugin and platform-event layer.
+freya-core.workspace = true
+freya-winit.workspace = true
+# Asking the window to bring the focused field into view above the keyboard: the toolkit's own "scroll into view"
+# accessibility action, which its renderer takes as an accesskit window event. The versions the toolkit already uses.
+accesskit = "0.25.2"
+accesskit_xplat = "0.2.2"
+# The one thing the platform asks of the build: which Android activity to use. The host's `MainActivity` extends
+# `NativeActivity`.
+winit = { workspace = true, features = ["android-native-activity"] }
+log = "0.4"
+# A panic's frames as library and offset, for a crash nobody can reproduce (crash.rs).
+backtrace = "0.3.77"
+libc = "0.2.191"
+android_logger = "0.15"
+
+# Android platform crates are the only place `unsafe` is permitted, and only for the symbols the system looks up by name.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+correctness = "deny"

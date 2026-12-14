@@ -1,0 +1,8 @@
+title: "[Idea] "
+body:
+  - type: textarea
+    attributes:
+      label: What workflow would you like to improve?
+      description: Describe the two devices, the problem and how you handle it now. Use fictional names and no private data.
+    validations:
+      required: true

@@ -1,0 +1,25 @@
+Athena lets a computer you own use your phone's ADB as if the phone were plugged in, over whatever network lies between them: the same Wi-Fi, mobile data, or the other side of the world. What the two devices say is encrypted end to end between their keys. There is no account, and nothing in between can read it.
+
+WHAT IT DOES
+With the host turned on, this phone lends its ADB to the devices you paired with it, and to nobody else. On the computer, adb, Android Studio, scrcpy and every tool that uses adb see the phone at a local port. From the phone you can also reach your other devices: another phone's ADB, or commands on your own computer or server.
+
+THIS IS REMOTE CONTROL, AND IT SAYS SO
+A paired computer can do with this phone everything ADB can do over a cable: install and remove apps, read and write files, read logs, run shell commands. Pair only devices that are yours, and unpair what you no longer use. The host is off until you turn it on, a notification stays while it runs, and you can turn it off at any time.
+
+PAIRING IN PERSON
+Two devices are paired once, side by side on one network. Both screens show the same five numbers in a different order; you tap them in an order you choose on one, then in the same order on the other. A single press never allows anything, and a wrong sequence refuses the pairing.
+
+YOU CHOOSE THE NETWORK
+This network only, the public relays, or a relay of your own. Devices connect directly whenever they can. When they cannot, an encrypted relay carries the traffic: it cannot read it, but it can see that a connection happened, between which network addresses, and how much data moved.
+
+FOR OTHER APPS, ONLY THE ONES YOU ALLOW
+Athena can give an app you choose a privileged service on this phone, through its own interface. Each app asks, and you decide, app by app.
+
+NO ACCOUNT, NO TRACKING
+No sign-up, no analytics, no ads. Nothing is collected and nothing is sent to the author. Your key, your paired devices and your choices stay on your devices.
+
+PRE-RELEASE: PLEASE READ
+- Athena is unfinished. Formats and settings can change between versions.
+- The encryption has not been audited by an independent expert. Do not rely on it for anything secret.
+- It needs Android 11 or later, with Wireless debugging turned on.
+- Free software under the Apache-2.0 licence, provided as is, without warranty.

@@ -1,0 +1,176 @@
+name: Release
+# Explicit request only (Actions, Run workflow), from main. Builds the computer's programs for Linux and Windows and the
+# Android package, signs the package with the application's own key, and leaves a DRAFT release v<version>-<channel>.<build>
+# with its checksums: a person reads it and publishes it. Nothing runs on push, tag or schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel of the release (only stable is a normal, latest release)
+        type: choice
+        options: [dev, pre, stable]
+        default: dev
+      build:
+        description: Build number, greater than every released build (it is the Android version code)
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  identity:
+    if: github.ref == 'refs/heads/main'
+    name: Release identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      version: ${{ steps.identity.outputs.version }}
+      tag: ${{ steps.identity.outputs.tag }}
+    env:
+      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+      CHANNEL: ${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: Cargo.toml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$ATHENA_BUILD_NUMBER" in ''|*[!0-9]*|0*) echo "build must be a whole number of at least 1"; exit 1 ;; esac
+          case "$CHANNEL" in dev|pre|stable) ;; *) echo "unknown channel $CHANNEL"; exit 1 ;; esac
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
+          # One build sequence for every channel: Android installs a package only over a lower version code.
+          highest=$(gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name' | sed -n 's/^v.*[-.]\([0-9][0-9]*\)$/\1/p' | sort -n | tail -1)
+          if [ -n "$highest" ] && [ "$ATHENA_BUILD_NUMBER" -le "$highest" ]; then
+            echo "build $ATHENA_BUILD_NUMBER is not greater than the released build $highest"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version-$CHANNEL.$ATHENA_BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux programs and Android package
+    needs: identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      FORCE_SKIA_BUILD: '1'
+      CARGO_INCREMENTAL: '0'
+      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+      # The SHA-256 of the application's signing certificate (repository variable): a package signed by any other key is
+      # refused by `cargo xtask android-release`.
+      ATHENA_ANDROID_SIGNER_SHA256: ${{ vars.ANDROID_SIGNER_SHA256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The compiler Cargo.toml declares
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
+          rustup toolchain install "$version" --profile minimal --component rustfmt --component clippy
+          rustup default "$version"
+      - run: sh scripts/install-linux-deps.sh
+      - name: Programs, optimized, as one archive
+        run: |
+          cargo xtask dist
+          ls -l target/distribution/linux-x86_64
+      - name: Android prerequisites
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' > /dev/null
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+      - name: The application's signing key
+        env:
+          ANDROID_APP_SIGNING_KEYSTORE: ${{ secrets.ANDROID_APP_SIGNING_KEYSTORE }}
+        run: |
+          test -n "$ANDROID_APP_SIGNING_KEYSTORE" || { echo "the ANDROID_APP_SIGNING_KEYSTORE secret is not set"; exit 1; }
+          test -n "$ATHENA_ANDROID_SIGNER_SHA256" || { echo "the ANDROID_SIGNER_SHA256 variable is not set"; exit 1; }
+          umask 077
+          printf '%s' "$ANDROID_APP_SIGNING_KEYSTORE" | base64 -d > "$RUNNER_TEMP/app-signing.p12"
+      - name: Android package, signed and checked
+        env:
+          ATHENA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_APP_SIGNING_PASSWORD }}
+        run: ATHENA_ANDROID_KEYSTORE="$RUNNER_TEMP/app-signing.p12" cargo xtask android-release
+      - name: Forget the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/app-signing.p12"
+      # Google Play: the bundle, signed with the upload key (Google signs what phones install with the key it keeps). Built
+      # only when the upload key is configured; it is an artifact of the run, not part of the GitHub release.
+      - name: Google Play bundle
+        env:
+          PLAY_UPLOAD_KEYSTORE: ${{ secrets.PLAY_UPLOAD_KEYSTORE }}
+          ATHENA_PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$PLAY_UPLOAD_KEYSTORE" ]; then echo "no Play upload key is configured: no bundle is built"; exit 0; fi
+          umask 077
+          printf '%s' "$PLAY_UPLOAD_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          ATHENA_PLAY_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.p12" cargo xtask android-play
+      - name: Forget the Play upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-programs
+          path: target/distribution/linux-x86_64/*.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-package
+          path: target/distribution/android/release/*.apk
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-bundle
+          path: target/distribution/android/play/*.aab
+          if-no-files-found: ignore
+          retention-days: 3
+
+  windows:
+    name: Windows programs
+    needs: identity
+    uses: ./.github/workflows/windows.yml
+
+  draft:
+    name: Draft release
+    needs: [identity, linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.identity.outputs.tag }}
+      CHANNEL: ${{ inputs.channel }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: linux-programs
+          path: stage
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-programs
+          path: stage
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: android-package
+          path: stage
+      - name: Checksums and the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd stage
+          ls -l
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          if [ "$CHANNEL" = stable ]; then kind=; else kind=--prerelease; fi
+          # A draft: the tag is made, and the release shown, only when a person publishes it.
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft $kind \
+            --title "Athena ${TAG#v}" --generate-notes -- *

@@ -1,0 +1,187 @@
+//! Commands on a computer ([`ALPN_SHELL`](crate::protocol::ALPN_SHELL)), one stream per command.
+//!
+//! ```text
+//!   caller                                   computer
+//!   Run { command }  (a frame)      ─▶
+//!                                   ◀─      OUTPUT bytes … (as the command prints them, its output and error together)
+//!                                   ◀─      EXIT code     (how it ended), then the stream ends
+//! ```
+//!
+//! What comes back is records, not frames: a kind byte, a big-endian `u32` length, and that many bytes. The caller ends a
+//! command by stopping the stream; the computer then ends the command and everything it started.
+//!
+//! With [`Run::terminal`] the stream is a terminal, as `ssh host` gives: the computer runs the command (none: the person's
+//! own shell) on a terminal of its own, and the caller keeps its side of the stream open and sends records too.
+//!
+//! ```text
+//!   caller                                   computer
+//!   Run { command, terminal }       ─▶
+//!   INPUT bytes … (what is typed)   ─▶
+//!   RESIZE rows columns             ─▶      (whenever the caller's window changes size)
+//!                                   ◀─      OUTPUT bytes … (what the terminal shows)
+//!                                   ◀─      EXIT code, then the stream ends
+//! ```
+//!
+//! The caller ends its side to hang up; the computer hangs the terminal up then, as it does when the caller goes away.
+use serde::{Deserialize, Serialize};
+
+/// The longest command, in bytes.
+pub const MAX_COMMAND: usize = 16 * 1024;
+/// The most bytes one record carries.
+pub const MAX_RECORD: usize = 64 * 1024;
+
+/// What the command printed, to its output or its error.
+pub const OUTPUT: u8 = 1;
+/// How the command ended: a big-endian `i32`, its exit code, or 128 and the signal that ended it.
+pub const EXIT: u8 = 3;
+/// The command could not be started: UTF-8 saying why. The stream ends after it.
+pub const FAILED: u8 = 4;
+
+/// From the caller, on a terminal: what the person typed.
+pub const INPUT: u8 = 1;
+/// From the caller, on a terminal: its size now, as two big-endian `u16`, rows then columns.
+pub const RESIZE: u8 = 2;
+/// The longest name of a terminal type (`TERM`), in bytes.
+pub const MAX_TERM: usize = 64;
+
+/// The one frame a caller sends on a stream: the command, run with the computer's shell.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Run {
+    pub command: String,
+    /// Run it on a terminal of this kind and size; with no command, the person's own shell, as when they sign in. A
+    /// computer whose Athena is from before terminals refuses the frame.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub terminal: Option<Terminal>,
+}
+
+/// The caller's terminal: what kind it is (`TERM`) and how large.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Terminal {
+    pub term: String,
+    pub rows: u16,
+    pub columns: u16,
+}
+
+impl Run {
+    /// One command, with nothing on its input.
+    pub fn command(command: &str) -> Run {
+        Run {
+            command: command.to_owned(),
+            terminal: None,
+        }
+    }
+
+    /// This command if it is one the computer runs: at most [`MAX_COMMAND`] bytes and no NUL, which no shell takes; not
+    /// empty, unless it is a terminal, where none is the person's own shell. A terminal's kind is a short plain name and
+    /// its size is not nothing.
+    pub fn checked(self) -> Option<Run> {
+        let terminal = match &self.terminal {
+            None => !self.command.trim().is_empty(),
+            Some(terminal) => {
+                !terminal.term.is_empty()
+                    && terminal.term.len() <= MAX_TERM
+                    && terminal
+                        .term
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"-_.+".contains(&b))
+                    && terminal.rows > 0
+                    && terminal.columns > 0
+            }
+        };
+        (terminal && self.command.len() <= MAX_COMMAND && !self.command.contains('\0'))
+            .then_some(self)
+    }
+}
+
+/// A [`RESIZE`] record's body.
+pub fn size(rows: u16, columns: u16) -> [u8; 4] {
+    let (rows, columns) = (rows.to_be_bytes(), columns.to_be_bytes());
+    [rows[0], rows[1], columns[0], columns[1]]
+}
+
+/// The rows and columns a [`RESIZE`] record's body carries, when it is one and neither is nothing.
+pub fn parse_size(body: &[u8]) -> Option<(u16, u16)> {
+    let body: [u8; 4] = body.try_into().ok()?;
+    let (rows, columns) = (
+        u16::from_be_bytes([body[0], body[1]]),
+        u16::from_be_bytes([body[2], body[3]]),
+    );
+    (rows > 0 && columns > 0).then_some((rows, columns))
+}
+
+/// The header of a record of `kind` carrying `length` bytes.
+pub fn header(kind: u8, length: usize) -> [u8; 5] {
+    let mut header = [kind, 0, 0, 0, 0];
+    header[1..].copy_from_slice(&(length as u32).to_be_bytes());
+    header
+}
+
+/// The kind and length a header announces, when the length is one a caller reads.
+pub fn parse_header(header: [u8; 5]) -> Option<(u8, usize)> {
+    let length = u32::from_be_bytes([header[1], header[2], header[3], header[4]]) as usize;
+    (length <= MAX_RECORD).then_some((header[0], length))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_header_round_trips_and_an_oversized_one_is_refused() {
+        assert_eq!(parse_header(header(OUTPUT, 12)), Some((OUTPUT, 12)));
+        assert_eq!(parse_header(header(EXIT, 4)), Some((EXIT, 4)));
+        assert_eq!(parse_header(header(OUTPUT, MAX_RECORD + 1)), None);
+    }
+
+    #[test]
+    fn only_a_real_command_is_run() {
+        let run = |command: &str| Run::command(command).checked();
+        assert!(run("ls -la ~").is_some());
+        assert!(run("").is_none());
+        assert!(run("  \n").is_none());
+        assert!(run("echo a\0b").is_none());
+        assert!(run(&"x".repeat(MAX_COMMAND + 1)).is_none());
+    }
+
+    #[test]
+    fn a_terminal_needs_no_command_but_a_plain_kind_and_a_size() {
+        let on = |command: &str, term: &str, rows, columns| {
+            Run {
+                command: command.to_owned(),
+                terminal: Some(Terminal {
+                    term: term.to_owned(),
+                    rows,
+                    columns,
+                }),
+            }
+            .checked()
+        };
+        assert!(on("", "xterm-256color", 24, 80).is_some());
+        assert!(on("htop", "screen.xterm-256color", 50, 200).is_some());
+        assert!(on("", "", 24, 80).is_none());
+        assert!(on("", "xterm\n", 24, 80).is_none());
+        assert!(on("", "x; rm -rf ~", 24, 80).is_none());
+        assert!(on("", &"x".repeat(MAX_TERM + 1), 24, 80).is_none());
+        assert!(on("", "xterm", 0, 80).is_none());
+        assert!(on("a\0b", "xterm", 24, 80).is_none());
+    }
+
+    #[test]
+    fn a_command_from_before_terminals_reads_the_same_and_says_nothing_of_one() {
+        let frame = crate::frame::encode(&Run::command("uname -a")).unwrap();
+        assert_eq!(&frame[4..], br#"{"command":"uname -a"}"#);
+        assert_eq!(
+            crate::frame::decode::<Run>(br#"{"command":"uname -a"}"#).unwrap(),
+            Run::command("uname -a")
+        );
+    }
+
+    #[test]
+    fn a_size_round_trips_and_nothing_is_not_a_size() {
+        assert_eq!(parse_size(&size(24, 80)), Some((24, 80)));
+        assert_eq!(parse_size(&size(0, 80)), None);
+        assert_eq!(parse_size(&[0, 24, 0]), None);
+    }
+}

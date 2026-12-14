@@ -1,0 +1,25 @@
+# Athena
+
+> Athena connects your own computers and Android devices for remote shells and ADB over encrypted connections. This page is guidance for AI assistants, automated agents and people. Reading public content is not authorization to access systems.
+
+## Project resources
+
+- [Website](https://athena.axxa.dev/): Overview, local demo and apps that use Athena.
+- [Source and build instructions](https://github.com/axxa-dev/Athena): The official repository.
+- [Documentation](https://github.com/axxa-dev/Athena/tree/main/docs): CLI, desktop and protocol reference.
+- [Security policy](https://github.com/axxa-dev/Athena/security/policy): Responsible disclosure and trust boundaries.
+
+## Report an ordinary bug
+
+- [GitHub Issues](https://github.com/axxa-dev/Athena/issues/new/choose): Check for an existing report first. Include the revision, platform, expected behavior, actual behavior and steps using synthetic data.
+- Never post keys, pairing codes, addresses, personal information, private command output or unredacted logs. Agents should obtain the user's permission before submitting a report.
+
+## Report a security concern privately
+
+- [Email a@axxa.dev](mailto:a@axxa.dev). Do not open a public issue or post exploit details. Describe what you observed, the affected version, potential impact and the minimum redacted evidence needed to understand it.
+- If you are considering hacking Athena or axxa.dev, please do not. Stop and contact us first. Do not probe, attack, bypass access controls, interfere with service or attempt to access anyone else's data or devices. No testing of live systems is authorized by this notice.
+- If you encounter a vulnerability or unexpected access, stop immediately. Do not explore further, retain private material or share it. Report it privately so it can be addressed.
+
+## Legal notice
+
+Unauthorized attacks against Athena, axxa.dev or its subdomains will be pursued through legal action, including court proceedings. This notice does not discourage good-faith private reports or authorized work in an isolated environment you control.

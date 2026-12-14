@@ -1,0 +1,19 @@
+// A second app, for development only: it knocks at the broker service of Athena the way any other app would, so that the
+// path from a foreign caller to the permission table can be tried on a phone. It is never part of Athena and holds no logic.
+plugins { id 'com.android.application' }
+android {
+    namespace = 'ro.athena.probe'
+    compileSdk = 36
+    enableKotlin = false
+    defaultConfig {
+        applicationId = 'ro.athena.probe'
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0'
+    }
+    buildTypes {
+        debug { debuggable = true }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}

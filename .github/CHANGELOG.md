@@ -1,0 +1,15 @@
+# Change log
+
+## Unreleased
+
+This is the initial source preview. No stable release or compatibility guarantee is implied.
+
+- Android ADB hosting, explicit device pairing and per-app access to privileged services.
+- Encrypted connections with local discovery, DNS connect codes, direct paths and relay support.
+- A desktop window, Unix background service and CLI for phones and computers.
+- Interactive Unix terminals and single commands on a computer, including time-limited grants for headless hosts.
+- Device-owned profiles, separate command histories and output anchored above the command line.
+- Shared shell streams between the CLI and an open desktop connection, without changing the window's target.
+
+For an older host that accepts commands but cannot allocate a terminal, update the host executable and restart its
+service. No new pairing is necessary. See [the release process](../docs/release.md) for the draft workflow and signing.

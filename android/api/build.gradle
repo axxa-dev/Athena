@@ -1,0 +1,11 @@
+// Athena's own API on Android: the interfaces of the privileged service (AIDL) and the small client library an app includes to use
+// it. The Athena app builds its privileged process on the same interfaces, so the two can never disagree.
+plugins { id 'com.android.library' }
+android {
+    namespace = 'ro.athena.api'
+    compileSdk = 36
+    enableKotlin = false
+    defaultConfig { minSdk = 30 }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    buildFeatures { aidl = true }
+}

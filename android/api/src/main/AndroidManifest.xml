@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Merged into every app that uses the library: since Android 11 an app sees another app's provider only when it says so. -->
+    <queries>
+        <provider android:authorities="ro.athena.api" />
+    </queries>
+</manifest>

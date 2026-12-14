@@ -1,0 +1,55 @@
+[package]
+name = "athena-app"
+description = "Athena's owner of the key, the permissions and the network for one process; on a computer also the phones it reaches, the command line and what the window drives."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "athena_app"
+
+[[bin]]
+name = "athena"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[features]
+default = ["desktop"]
+# A device that reaches other phones: the phones it knows, opening their ADB, the terminal and the console. A phone that
+# controls another has it too; it needs no `adb` program (it speaks ADB itself, see `athena_adb::exec`).
+desk = ["dep:base64"]
+# What a computer needs and a phone does not: the pictures a person chooses (decoded here), the command line, and driving
+# the computer's own `adb`. The Android build leaves it out.
+desktop = [
+    "desk",
+    "athena-net/shell",
+    "dep:image",
+    "dep:clap",
+    "dep:rustix",
+    "dep:tracing-subscriber",
+    "tokio/process",
+]
+
+[dependencies]
+athena-adb.workspace = true
+athena-api.workspace = true
+athena-core.workspace = true
+athena-net.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber = { workspace = true, optional = true }
+tempfile.workspace = true
+clap = { workspace = true, optional = true }
+image = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
+# Raw terminals and same-user checks when borrowing a stream from the desktop service.
+rustix = { workspace = true, optional = true, features = ["termios", "process"] }
+
+[dev-dependencies]
+
+[lints]
+workspace = true

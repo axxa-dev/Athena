@@ -1,0 +1,53 @@
+// The Rust library is built first by `cargo xtask android-dev`; this module only packages it.
+plugins { id 'com.android.application' }
+def nativeLibraries = rootProject.file('../target/android/app-jni')
+android {
+    namespace = 'ro.athena'
+    compileSdk = 36
+    // Java and JNI only: no Kotlin compiler or stdlib in this module.
+    enableKotlin = false
+    defaultConfig {
+        applicationId = 'ro.athena'
+        minSdk = 30
+        targetSdk = 36
+        // A release's version code is its build number. A local development package has no build number: it only has to
+        // be accepted over what a phone holds, which ATHENA_ANDROID_VERSION_CODE says (`./dev.sh deploy`).
+        versionCode = Math.max(1, (providers.environmentVariable('ATHENA_ANDROID_VERSION_CODE').orNull
+                ?: providers.environmentVariable('ATHENA_BUILD_NUMBER').orNull ?: '0').toInteger())
+        // The workspace's version, given by `cargo xtask`; the literal is only for a build started from Gradle itself.
+        versionName = providers.environmentVariable('ATHENA_VERSION').orNull ?: '0.1.0'
+    }
+    sourceSets {
+        main.jniLibs.srcDirs = [nativeLibraries]
+    }
+    buildTypes {
+        debug { debuggable = true }
+        // What people install. Packaged unsigned: `cargo xtask android-release` signs it with the application's key and
+        // `cargo xtask android-play` the bundle with the upload key, so that no key and no password ever reaches Gradle.
+        // Not shrunk: the Java here is small and is called from Rust by name.
+        release { debuggable = false; minifyEnabled = false }
+    }
+    ndkVersion = '27.2.12479018'
+    packaging { jniLibs { useLegacyPackaging = false } }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    buildFeatures { aidl = true }
+}
+
+dependencies {
+    // The process observer of the activity manager, in shape only: the system provides the class.
+    compileOnly project(':stubs')
+    // Athena's own API: the privileged process implements its interfaces.
+    implementation project(':api')
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// Refuse to package without the library of the ABI the phones use: a stale or partial build must not become an APK.
+tasks.register('verifyNativeLibraries') {
+    doLast {
+        def expected = new File(nativeLibraries, 'arm64-v8a/libathena_android.so')
+        if (fileTree(nativeLibraries).matching { include '**/*.so' }.files != [expected].toSet()) {
+            throw new GradleException('Missing or unexpected native libraries; run cargo xtask android-dev first')
+        }
+    }
+}
+tasks.configureEach { if (name.startsWith('merge') && name.endsWith('NativeLibs')) dependsOn('verifyNativeLibraries') }

@@ -1,0 +1,24 @@
+[package]
+name = "athena-ui"
+description = "Athena interface (Freya): renders what the owner says and sends it commands. No business logic."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+freya.workspace = true
+freya-skia-safe.workspace = true
+tokio.workspace = true
+bytes.workspace = true
+png.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+freya-testing = "=0.6.0-alpha.5"
+# The toolkit's own input test, run from here (`toolkit_input_editor` in `src/lib.rs`), names platform events.
+freya-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,21 @@
+pluginManagement { repositories { google(); mavenCentral() } }
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        // Only the development client of the Stellar API comes from here, and only that group.
+        maven {
+            url = uri('https://jitpack.io')
+            content { includeGroup 'com.github.roro2239.Stellar-API' }
+        }
+    }
+}
+rootProject.name = 'Athena'
+include ':app'
+include ':probe'
+include ':stubs'
+include ':client-shizuku'
+include ':client-stellar'
+include ':api'
+include ':client-athena'

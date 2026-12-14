@@ -1,0 +1,20 @@
+[package]
+name = "athena-core"
+description = "Athena domain: who may do what. Principals, capability grants with lifetimes, and a bounded audit log. No I/O."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+athena-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+hex.workspace = true
+# The pairing code and its commitment (pairing.rs): a keyed, domain-separated hash; already in the tree through the transport.
+blake3.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,24 @@
+// A third-party app, for development only: it uses the Shizuku API through the upstream client library, unmodified, exactly as any
+// app that supports Shizuku does. It is how compatibility is tried on a phone: if this app works, the library works.
+plugins { id 'com.android.application' }
+android {
+    namespace = 'ro.athena.clientshizuku'
+    compileSdk = 36
+    enableKotlin = false
+    defaultConfig {
+        applicationId = 'ro.athena.clientshizuku'
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0'
+    }
+    buildTypes {
+        debug { debuggable = true }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}

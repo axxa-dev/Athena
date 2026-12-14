@@ -1,0 +1,11 @@
+title: "[Question] "
+body:
+  - type: textarea
+    attributes:
+      label: What are you trying to do?
+      description: Include platform and version information. Redact connect codes, addresses and anything personal.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What have you tried?

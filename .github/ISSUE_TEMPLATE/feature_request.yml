@@ -1,0 +1,22 @@
+name: Feature request
+description: Describe a device workflow that Athena does not yet support.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Give the platforms and a concrete example without real device identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How should it work?
+      description: Include who grants access, what happens offline and how a user can stop it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

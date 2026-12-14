@@ -1,0 +1,43 @@
+[package]
+name = "athena-net"
+description = "Athena identity, encrypted transport, persisted permissions and the ADB tunnel. Independent of any interface."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+athena-adb.workspace = true
+athena-api.workspace = true
+athena-core.workspace = true
+iroh.workspace = true
+# Waiting on a connection's paths (endpoint.rs), the stream helpers iroh itself uses.
+n0-future = "0.3.2"
+mdns-sd = "0.22"
+# The addresses this device has, for its person to choose where it listens (endpoint.rs); what mdns-sd itself reads them with.
+if-addrs = "0.15"
+tokio.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+# The random numbers of a pairing (pair.rs), from the operating system.
+getrandom.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+# `process`: ending a command and what it started (shell.rs).
+rustix = { workspace = true, features = ["process"] }
+pty-process = { workspace = true, optional = true }
+
+[features]
+# Serving commands to paired devices, as a computer does (shell.rs); a phone only runs them elsewhere.
+shell = ["tokio/process", "dep:pty-process"]
+
+[dev-dependencies]
+# The tests cover the computer's side too (tests/shell.rs).
+athena-net = { path = ".", features = ["shell"] }
+
+[lints]
+workspace = true

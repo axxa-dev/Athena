@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="-5.65%"
+    android:insetTop="-5%"
+    android:insetRight="-7.35%"
+    android:insetBottom="-8%">
+    <bitmap android:src="@drawable/valkyrie" android:gravity="fill" android:filter="true" />
+</inset>

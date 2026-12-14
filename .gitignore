@@ -1,0 +1,43 @@
+/target/
+/templates/*/target/
+/vendor/sctk-adwaita/target/
+# Local handoff and development notes are not public project documentation.
+/Peersus-handoff.md
+/docs/engineering-log.md
+/plugins/
+/languages/
+/.flatpak-builder/
+/.backup/
+/.shots/
+# Device captures can contain names, pictures and pairing information.
+/shots/
+/dist/
+/benchmark-results/
+/.direnv/
+/result
+/result-*
+/android/.gradle/
+/android/local.properties
+/android/**/build/
+/.wrangler/
+/packaging/cloudflare/.wrangler/
+# Legacy native staging is not an input; canonical artifacts live under target/android/.
+/android/app/src/*/jniLibs/
+**/.DS_Store
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.pfx
+keystore.properties
+google-services.json
+service-account*.json
+__pycache__/
+*.pyc
+.cargo-ok
+/vms/
+# Owner-only notes (repository secrets, variables, setup steps); never published.
+/docs/user/

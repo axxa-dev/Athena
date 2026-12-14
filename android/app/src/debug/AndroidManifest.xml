@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- These clients talk to the separate privileged process, not to the app's provider. -->
+    <queries>
+        <package android:name="ro.athena.clientathena" />
+        <package android:name="ro.athena.clientshizuku" />
+        <package android:name="ro.athena.clientstellar" />
+    </queries>
+    <application android:name=".WirelessRestore">
+        <!-- Debug build only. The sender must hold INTERACT_ACROSS_USERS_FULL (the shell does; an ordinary app cannot), so an app
+             cannot allow itself through this. -->
+        <receiver
+            android:name=".DebugReceiver"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <!-- Debug build only: the way to try the boot path from a shell without restarting the phone. The receiver of the main
+             manifest gets this action added here; a release build does not listen for it at all. -->
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="ro.athena.TEST_BOOT" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

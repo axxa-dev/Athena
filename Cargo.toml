@@ -1,0 +1,109 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/athena-api",
+    "crates/athena-core",
+    "crates/athena-net",
+    "crates/athena-adb",
+    "crates/athena-app",
+    "crates/athena-ui",
+    "crates/athena-android",
+    "crates/athena-desktop",
+    "xtask",
+]
+default-members = ["crates/athena-app", "crates/athena-desktop"]
+exclude = [
+    "vendor/netwatch", "vendor/winit", "vendor/winit-android", "vendor/winit-wayland", "vendor/freya-core",
+    "vendor/freya-components", "vendor/torin", "vendor/freya-winit", "vendor/freya-skia-bindings", "vendor/rav1e",
+    "vendor/mundy", "vendor/atspi", "vendor/atspi-common", "vendor/atspi-proxies", "vendor/accesskit_atspi_common",
+    "vendor/accesskit_unix", "vendor/zbus-lockstep", "vendor/zbus-lockstep-macros", "vendor/sctk-adwaita",
+    "vendor/iroh",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+athena-api = { path = "crates/athena-api" }
+athena-core = { path = "crates/athena-core" }
+athena-net = { path = "crates/athena-net" }
+athena-adb = { path = "crates/athena-adb" }
+jni = "0.22.4"
+athena-app = { path = "crates/athena-app", default-features = false }
+athena-ui = { path = "crates/athena-ui" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bytes = "1"
+thiserror = "2"
+hex = "0.4"
+blake3 = "1.8.9"
+# The operating system's randomness, for the pairing numbers.
+getrandom = "0.4.4"
+base64 = "0.23.1"
+# Pictures: a profile picture a person chooses on their own disk is decoded (image, bounded) on the computer only; the
+# window encodes the small raw pictures that travel into PNG to draw them (png). Pinned as Peersus pins them.
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
+png = "0.18.1"
+rfd = "0.18"
+tempfile = "3"
+# A terminal for a paired device on a computer (athena-net, shell.rs): the pseudo-terminal and the shell on it.
+pty-process = { version = "0.5.4", features = ["async"] }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+clap = { version = "4", features = ["derive"] }
+iroh = "1.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util", "net", "signal"] }
+rustix = { version = "1", features = ["fs"] }
+# The interface toolkit, pinned exactly as Peersus pins it (prereleases change APIs between versions), with the same
+# vendored patches below. The renderer (Skia) is built from source: set FORCE_SKIA_BUILD=1.
+freya = { version = "=0.6.0-alpha.5", features = ["engine", "icons-lucide"] }
+freya-android = "=0.6.0-alpha.5"
+freya-core = "=0.6.0-alpha.5"
+freya-winit = "=0.6.0-alpha.5"
+# Named only to switch on one feature of the renderer's bindings: compile FreeType from source instead of looking for its
+# headers in the operating system. Features only add, so this reaches the whole graph (athena-ui depends on it).
+freya-skia-safe = { version = "=0.105.0-beta.5", features = ["embed-freetype"] }
+winit = "=0.31.0-beta.5"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+correctness = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[patch.crates-io]
+# iroh's network monitor without the unmaintained `chrono` that `wmi` brings on Windows (RUSTSEC-2026-0543), so
+# the advisory audit passes without an exception. Copied from Peersus; see vendor/netwatch/PATCHES.md.
+netwatch = { path = "vendor/netwatch" }
+# The network library with one change: an address-discovery connection kept to a relay answers the next report instead
+# of being ignored, so an idle device does not shake hands with every relay again every twenty seconds. See
+# vendor/iroh/PATCHES.md.
+iroh = { path = "vendor/iroh" }
+# The toolkit's patched copies, copied from Peersus at the same pins. Each records its upstream revision, its changes and
+# when to drop it in its own PATCHES.md.
+winit = { path = "vendor/winit" }
+winit-android = { path = "vendor/winit-android" }
+winit-wayland = { path = "vendor/winit-wayland" }
+freya-core = { path = "vendor/freya-core" }
+freya-components = { path = "vendor/freya-components" }
+torin = { path = "vendor/torin" }
+freya-winit = { path = "vendor/freya-winit" }
+freya-skia-bindings = { path = "vendor/freya-skia-bindings" }
+rav1e = { path = "vendor/rav1e" }
+mundy = { path = "vendor/mundy" }
+atspi = { path = "vendor/atspi" }
+atspi-common = { path = "vendor/atspi-common" }
+atspi-proxies = { path = "vendor/atspi-proxies" }
+accesskit_atspi_common = { path = "vendor/accesskit_atspi_common" }
+accesskit_unix = { path = "vendor/accesskit_unix" }
+zbus-lockstep = { path = "vendor/zbus-lockstep" }
+zbus-lockstep-macros = { path = "vendor/zbus-lockstep-macros" }

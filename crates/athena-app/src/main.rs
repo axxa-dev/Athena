@@ -1,0 +1,1012 @@
+//! `athena`: control a device's ADB from anywhere, from a terminal. Everything prints to standard output; a failure is
+//! one line on standard error and a nonzero exit code. The window (`athena-desktop`) does the same through the same
+//! library.
+//!
+//! Commands that only read or edit local state open no socket. `serve`, `connect`, `caps`, `adb`, `shell` and `logcat`
+//! open one endpoint, for as long as they run.
+use athena_api::Capability;
+use athena_app::{
+    adb, lifetime,
+    network::{Choices, Mode},
+    phones::Phones,
+    profile::Profile,
+    session::{self, Step},
+    settings::Settings,
+    state_dir,
+};
+use athena_core::{Lifetime, PeerKey, Principal};
+use athena_net::{
+    Host, Network, Permissions, bind, control, identity, peer_key, permissions::now,
+    tunnel::LoopbackTarget,
+};
+use clap::{Parser, Subcommand};
+use std::{net::SocketAddr, path::PathBuf, process::ExitCode, sync::Arc};
+
+#[derive(Parser)]
+#[command(
+    name = "athena",
+    version,
+    about = "Reach your devices over any network: a terminal on a computer, as ssh gives one, and a phone's ADB"
+)]
+struct Cli {
+    /// Where the key and permissions are kept.
+    #[arg(long, global = true, value_name = "DIR")]
+    home: Option<PathBuf>,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Print this computer's identity. Give it to the device that should trust it.
+    Id,
+    /// Make this computer a new one: a new key, which every device must allow again. The old key is kept once beside it.
+    ResetIdentity {
+        /// Yes, make the new identity.
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Let a device use this one. Nothing is allowed until it is granted.
+    Grant {
+        /// The device's key: 64 hexadecimal characters.
+        peer: String,
+        /// How long, as 90s, 15m, 2h or 7d.
+        #[arg(long = "for", value_name = "TIME")]
+        duration: Option<String>,
+        /// Until revoked.
+        #[arg(long)]
+        always: bool,
+        /// What it may use: `adb_tunnel` (this device's ADB) or `shell` (commands on this computer, as the person
+        /// signed in: what `authorized_keys` gives).
+        #[arg(long, value_name = "WHAT", default_value = "adb_tunnel")]
+        allow: String,
+    },
+    /// Take back a device's access. Sessions it has open end at once.
+    Revoke { peer: String },
+    /// Who is let in here: the devices that may use this computer, and what each may do. The devices this computer
+    /// reaches are another list: `athena devices`.
+    List,
+    /// Be a host without a window: this computer's commands (`--shell`, a server) or an ADB port (`--adb`), for the
+    /// devices it granted.
+    Serve {
+        /// The ADB daemon to reach, on loopback. For example 127.0.0.1:5555.
+        #[arg(long, value_name = "ADDR", required_unless_present = "shell")]
+        adb: Option<SocketAddr>,
+        /// Run the commands of granted devices as the person who started this, as `sshd` does for `ssh host command`.
+        #[arg(long, conflicts_with = "adb")]
+        shell: bool,
+        /// Be reachable from anywhere, whatever is chosen under Network. Without this, as chosen there (anywhere, until
+        /// someone chooses this network only).
+        #[arg(long)]
+        internet: bool,
+    },
+    /// Connect to a device, as `ssh` does. A computer: a terminal on it, until its shell ends. A phone: a local port
+    /// that forwards to its ADB, with this computer's `adb` connected to it, until Ctrl-C.
+    Connect {
+        /// The device: its name here, the start of its key, or its connect code (`KEY@ip:port`), which is remembered.
+        phone: String,
+        /// For a phone: the local port. A free one by default.
+        #[arg(long, default_value_t = 0)]
+        port: u16,
+        /// Reach the device beyond this network even when Network says this network only.
+        #[arg(long)]
+        internet: bool,
+        /// For a phone: only open the port and print it; do not run `adb connect`.
+        #[arg(long)]
+        no_adb: bool,
+    },
+    /// Ask a device what it lets this computer do: `shell` (a computer's commands and terminal), `adb_tunnel` (a
+    /// phone's ADB).
+    Caps {
+        /// The device: its name here, the start of its key, or its connect code.
+        phone: String,
+        /// Reach the device beyond this network even when Network says this network only.
+        #[arg(long)]
+        internet: bool,
+    },
+    /// Run one `adb` command on a phone through Athena: `athena adb NX install app.apk`. Its output is adb's own.
+    #[command(trailing_var_arg = true)]
+    Adb {
+        /// The device: its name here, the start of its key, or its connect code.
+        phone: String,
+        /// What follows `adb -s <phone>`.
+        #[arg(required = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+        /// Reach the device beyond this network even when Network says this network only.
+        #[arg(long)]
+        internet: bool,
+    },
+    /// A shell on a device, or one command in it: `athena shell NAME`, `athena shell NAME ls`. On a computer its own
+    /// shell, as `ssh` gives; on a phone `adb shell`.
+    #[command(trailing_var_arg = true)]
+    Shell {
+        /// The device: its name here, the start of its key, or its connect code.
+        phone: String,
+        /// The command; none opens an interactive shell.
+        #[arg(allow_hyphen_values = true)]
+        command: Vec<String>,
+        /// Reach the device beyond this network even when Network says this network only.
+        #[arg(long)]
+        internet: bool,
+    },
+    /// Follow a phone's log, until Ctrl-C: `athena logcat NX -s ActivityManager`.
+    #[command(trailing_var_arg = true)]
+    Logcat {
+        /// The device: its name here, the start of its key, or its connect code.
+        phone: String,
+        /// What follows `adb logcat`.
+        #[arg(allow_hyphen_values = true)]
+        args: Vec<String>,
+        /// Reach the device beyond this network even when Network says this network only.
+        #[arg(long)]
+        internet: bool,
+    },
+    /// Show or change who this computer says it is to other devices: a name and a picture.
+    Profile {
+        /// The name other devices show: 1 to 40 characters on one line.
+        #[arg(long)]
+        name: Option<String>,
+        /// A PNG or JPEG picture; its middle square is kept.
+        #[arg(long, value_name = "FILE", conflicts_with = "no_picture")]
+        picture: Option<PathBuf>,
+        /// Show no picture.
+        #[arg(long)]
+        no_picture: bool,
+    },
+    /// The devices this computer knows: what each is, whether it lets this computer in, and when it was last reached.
+    #[command(alias = "phones")]
+    Devices,
+    /// Remember a device by its connect code.
+    Add {
+        /// The connect code the device shows (a phone on its Connect page, a server when `athena serve` starts):
+        /// `KEY@ip:port`, or `KEY@name:port` for one behind a name.
+        code: String,
+    },
+    /// Rename a device: it is asked to take the name, and keeps it itself. It has to be paired with this one and
+    /// reachable now; nothing is kept here to be sent later.
+    Rename {
+        /// The device: its name here, or the start of its key.
+        phone: String,
+        /// The new name.
+        name: String,
+        /// Reach the device beyond this network even when Network says this network only.
+        #[arg(long)]
+        internet: bool,
+    },
+    /// Forget a device.
+    Forget {
+        /// The device: its name here, or the start of its key.
+        phone: String,
+    },
+    /// Pair with a device: both screens show five numbers, and a person at each taps them in the same order. Only a
+    /// paired device lets this computer in. A device that is reached on its own network only pairs there only.
+    Pair {
+        /// The device: its name here, the start of its key, or its connect code (`KEY@ip:port`).
+        phone: String,
+        /// Reach the device beyond this network even when Network says this network only.
+        #[arg(long)]
+        internet: bool,
+    },
+    /// Unpair a device: it is told to forget this computer, and is forgotten here.
+    Unpair {
+        /// The device: its name here, or the start of its key.
+        phone: String,
+    },
+    /// Keep this computer a host: a service of yours that the system starts with the computer and brings back when it
+    /// fails. Linux with systemd.
+    Service {
+        #[command(subcommand)]
+        action: ServiceAction,
+    },
+}
+
+#[derive(Subcommand)]
+enum ServiceAction {
+    /// Write the service for `athena serve` with these choices and start it; again, to change what it offers.
+    Install {
+        /// The ADB daemon to reach, on loopback. For example 127.0.0.1:5555.
+        #[arg(long, value_name = "ADDR", required_unless_present = "shell")]
+        adb: Option<SocketAddr>,
+        /// Run the commands of granted devices as you, as `sshd` does for `ssh host command`.
+        #[arg(long, conflicts_with = "adb")]
+        shell: bool,
+        /// Be reachable from anywhere, whatever is chosen under Network. Without this, as chosen there (anywhere, until
+        /// someone chooses this network only).
+        #[arg(long)]
+        internet: bool,
+    },
+    /// Stop the service and take it away. The key and what was granted stay.
+    Remove,
+    /// Whether the service runs.
+    Status,
+}
+
+/// The network a command goes out on: what this computer's person chose under Network (anywhere, until they choose;
+/// this network only, on the address they chose to listen on; their own relay), or, when the command asks to reach
+/// further than "this network only", their own relay when they named one and the public ones otherwise. A choice
+/// that cannot be read opens nothing.
+fn network(home: &std::path::Path, internet: bool) -> Result<Network, String> {
+    let choices = Choices::read(&Settings::open(home)?)?;
+    let mode = match (internet, choices.mode) {
+        (false, mode) => mode,
+        (true, Mode::Lan) if choices.relay.is_some() => Mode::Relay,
+        (true, Mode::Lan) => Mode::Public,
+        (true, mode) => mode,
+    };
+    Choices { mode, ..choices }.network()
+}
+
+fn principal(peer: &str) -> Result<Principal, String> {
+    Ok(Principal::peer(peer.parse::<PeerKey>()?))
+}
+
+async fn run(cli: Cli) -> Result<ExitCode, String> {
+    let chosen_home = cli.home.clone();
+    let home = state_dir(cli.home);
+    match cli.command {
+        Command::ResetIdentity { yes } => {
+            if !yes {
+                return Err(
+                    "this makes a new identity that every device must allow again; add --yes to do it".into(),
+                );
+            }
+            let key = identity::reset(&home).map_err(|e| e.to_string())?;
+            println!("{}", peer_key(key.public()));
+        }
+        Command::Id => {
+            let key = identity::load(&home).map_err(|e| e.to_string())?;
+            println!("{}", peer_key(key.public()));
+        }
+        Command::Grant {
+            peer,
+            duration,
+            always,
+            allow,
+        } => {
+            let principal = principal(&peer)?;
+            let capability = Capability::from_name(&allow).ok_or_else(|| {
+                format!("`{allow}` is not something to allow: adb_tunnel or shell")
+            })?;
+            let lifetime = lifetime(always, duration.as_deref(), now())?;
+            let permissions = Permissions::open(&home).map_err(|e| e.to_string())?;
+            permissions
+                .grant(principal.clone(), capability, lifetime)
+                .map_err(|e| e.to_string())?;
+            match lifetime {
+                Lifetime::Always => println!("{principal} may use {capability} until revoked"),
+                Lifetime::Until { unix } => {
+                    println!(
+                        "{principal} may use {capability} for {}s",
+                        unix.saturating_sub(now())
+                    )
+                }
+            }
+        }
+        Command::Revoke { peer } => {
+            let principal = principal(&peer)?;
+            let permissions = Permissions::open(&home).map_err(|e| e.to_string())?;
+            let count = permissions
+                .revoke_principal(&principal)
+                .map_err(|e| e.to_string())?;
+            println!("{count} grant(s) revoked for {principal}");
+            if count > 0 {
+                println!(
+                    "a running `athena serve` applies this when it gets SIGHUP (kill -HUP <pid>)"
+                );
+            }
+        }
+        Command::List => {
+            let permissions = Permissions::open(&home).map_err(|e| e.to_string())?;
+            let grants = permissions.list();
+            // Said beside the list, not in it: these are the devices let in here, not the ones this computer reaches.
+            if grants.is_empty() {
+                println!("nothing is granted");
+                eprintln!(
+                    "nobody is let in here. The devices this computer reaches: athena devices"
+                );
+            } else {
+                eprintln!(
+                    "let in here (may use this computer). The devices this computer reaches: athena devices"
+                );
+            }
+            for grant in grants {
+                let left = permissions.seconds_left(&grant.principal, grant.capability);
+                let name = permissions
+                    .card(&grant.principal)
+                    .map_or_else(String::new, |card| format!("  {}", card.name));
+                match (grant.lifetime, left) {
+                    (Lifetime::Until { .. }, Some(0)) => {
+                        println!("{}  {}  expired{name}", grant.principal, grant.capability)
+                    }
+                    (_, Some(seconds)) => {
+                        println!(
+                            "{}  {}  {seconds}s left{name}",
+                            grant.principal, grant.capability
+                        )
+                    }
+                    (_, None) => {
+                        println!(
+                            "{}  {}  until revoked{name}",
+                            grant.principal, grant.capability
+                        )
+                    }
+                }
+            }
+        }
+        Command::Serve {
+            adb,
+            shell,
+            internet,
+        } => {
+            let target = adb
+                .map(LoopbackTarget::new)
+                .transpose()
+                .map_err(|e| e.to_string())?;
+            let key = identity::load(&home).map_err(|e| e.to_string())?;
+            let permissions = Permissions::open(&home).map_err(|e| e.to_string())?;
+            permissions.set_own_card(Profile::load(&home).card());
+            // A device let in here may rename this one, as `athena profile --name` does here: kept in the profile, and said.
+            let profile_home = home.clone();
+            permissions.keep_changes_with(move |permissions, who, change| {
+                let kept =
+                    athena_app::profile::keep_change(&profile_home, permissions, who, change)?;
+                println!("{}", kept.words);
+                Ok(())
+            });
+            let network = network(&home, internet)?;
+            let anywhere = network.reach == athena_net::Reach::Internet;
+            let endpoint = bind(key, network).await.map_err(|e| e.to_string())?;
+            let me = peer_key(endpoint.id());
+            println!("identity {me}");
+            if !anywhere {
+                // Where this device listens on this network, for `athena connect`: not a loopback address.
+                let here: Vec<SocketAddr> = endpoint
+                    .addr()
+                    .ip_addrs()
+                    .copied()
+                    .filter(|a| !a.ip().is_loopback() && !a.ip().is_unspecified())
+                    .collect();
+                println!("connect  {}", athena_app::connect_code(&me, &here));
+            }
+            let host = match (target, adb) {
+                (Some(target), Some(adb)) => {
+                    println!("serving ADB at {adb}; Ctrl-C to stop; `kill -HUP` reloads grants");
+                    Host::start(endpoint, permissions.clone(), Some(Arc::new(target)))
+                }
+                _ => {
+                    debug_assert!(shell);
+                    println!(
+                        "serving this computer's commands; Ctrl-C to stop; `kill -HUP` reloads grants"
+                    );
+                    Host::start_shell(endpoint, permissions.clone())
+                }
+            };
+            host.pair_from_anywhere(anywhere);
+            wait_for_stop(&permissions).await;
+            host.close().await;
+        }
+        Command::Connect {
+            phone,
+            port,
+            internet,
+            no_adb,
+        } => {
+            return operate(&home, &phone, internet, Action::Connect { port, no_adb }).await;
+        }
+        Command::Caps { phone, internet } => {
+            let phones = Phones::new(&home);
+            let found = phones.find(&phone)?;
+            let (_, address) = athena_app::parse_connect_code(&found.code)?;
+            let endpoint = endpoint(&home, internet).await?;
+            let result = control::hello(&endpoint, address, Profile::load(&home).card()).await;
+            endpoint.close().await;
+            let welcome = result.map_err(|e| e.to_string())?;
+            let _ = phones.answered(&found.key, welcome.card.as_ref(), now());
+            let _ = phones.offered(&found.key, &welcome.offered);
+            if let Some(card) = &welcome.card {
+                println!("name {}", card.name);
+            }
+            for name in &welcome.offered {
+                println!("{name}");
+            }
+            if welcome.offered.is_empty() {
+                println!("nothing offered");
+            }
+        }
+        Command::Adb {
+            phone,
+            args,
+            internet,
+        } => return operate(&home, &phone, internet, Action::Adb(args)).await,
+        Command::Shell {
+            phone,
+            command,
+            internet,
+        } => return operate(&home, &phone, internet, Action::Shell(command)).await,
+        Command::Logcat {
+            phone,
+            args,
+            internet,
+        } => {
+            let mut all = vec!["logcat".to_owned()];
+            all.extend(args);
+            return operate(&home, &phone, internet, Action::Adb(all)).await;
+        }
+        Command::Profile {
+            name,
+            picture,
+            no_picture,
+        } => {
+            if let Some(name) = name {
+                Profile::set_name(&home, &name)?;
+            }
+            if let Some(path) = picture {
+                Profile::set_picture_file(&home, &path)?;
+            }
+            if no_picture {
+                Profile::clear_picture(&home)?;
+            }
+            let profile = Profile::load(&home);
+            let key = identity::load(&home).map_err(|e| e.to_string())?;
+            println!("name     {}", profile.name);
+            println!(
+                "picture  {}",
+                if profile.picture.is_some() {
+                    "set"
+                } else {
+                    "none"
+                }
+            );
+            println!("identity {}", peer_key(key.public()));
+        }
+        Command::Devices => {
+            let phones = Phones::new(&home).list();
+            if phones.is_empty() {
+                println!("no devices yet: athena add <connect code>");
+            }
+            let widest = phones
+                .iter()
+                .map(|phone| phone.name.chars().count())
+                .max()
+                .unwrap_or(0);
+            for phone in &phones {
+                let seen = if phone.seen == 0 {
+                    "never reached".to_owned()
+                } else {
+                    format!("reached {}s ago", now().saturating_sub(phone.seen))
+                };
+                // What it is, as it last said: known once it answered (`athena caps NAME` asks it).
+                let kind = if phone.is_computer() {
+                    "computer"
+                } else if phone.offers.is_empty() {
+                    "-"
+                } else {
+                    "phone"
+                };
+                let lets_in = if phone.paired { "paired" } else { "not paired" };
+                println!(
+                    "{}  {:widest$}  {kind:8}  {lets_in:10}  {seen}",
+                    phone.short_key(),
+                    phone.name
+                );
+            }
+            if !phones.is_empty() {
+                eprintln!(
+                    "connect: athena connect NAME (a terminal on a computer, adb for a phone); one command: athena \
+                     shell NAME COMMAND"
+                );
+            }
+        }
+        Command::Add { code } => {
+            let phones = Phones::new(&home);
+            let key = phones.add(&code)?;
+            let phone = phones.find(&key)?;
+            println!("{}  {}", phone.short_key(), phone.name);
+        }
+        Command::Rename {
+            phone,
+            name,
+            internet,
+        } => {
+            let phones = Phones::new(&home);
+            let found = phones.find(&phone)?;
+            let (_, address) = athena_app::parse_connect_code(&found.code)?;
+            let endpoint = endpoint(&home, internet).await?;
+            let result = athena_net::card_change::change(
+                &endpoint,
+                address,
+                athena_net::permissions::OwnChange::Name(name),
+            )
+            .await;
+            endpoint.close().await;
+            let card = result.map_err(|e| format!("{} was not renamed: {e}", found.name))?;
+            let _ = phones.answered(&found.key, Some(&card), now());
+            println!("{}  {}", found.short_key(), card.name);
+        }
+        Command::Forget { phone } => {
+            let phones = Phones::new(&home);
+            let found = phones.find(&phone)?;
+            phones.forget(&found.key)?;
+            println!("forgot {}", found.name);
+        }
+        Command::Pair { phone, internet } => {
+            let phones = Phones::new(&home);
+            let found = phones.find(&phone)?;
+            let (_, address) = athena_app::parse_connect_code(&found.code)?;
+            let endpoint = endpoint(&home, internet).await?;
+            let result = athena_net::pair::pair(
+                &endpoint,
+                address,
+                Profile::load(&home).card(),
+                |numbers| {
+                    let (answer, answered) = tokio::sync::oneshot::channel();
+                    let shown: Vec<String> = numbers.iter().map(u8::to_string).collect();
+                    eprintln!("numbers  {}", shown.join("  "));
+                    eprintln!(
+                        "Type the five numbers in an order you choose (\"5 22 1 67 23\"), then tap the same order on the \
+                         phone. An empty line cancels."
+                    );
+                    // The person's sequence is read on a thread of its own: the ceremony goes on meanwhile, and stops if the
+                    // phone's side cancels first.
+                    std::thread::spawn(move || {
+                        let mut line = String::new();
+                        let sequence = std::io::stdin()
+                            .read_line(&mut line)
+                            .ok()
+                            .map(|_| line.split_whitespace().filter_map(|n| n.parse::<u8>().ok()).collect::<Vec<_>>())
+                            .filter(|sequence| !sequence.is_empty());
+                        let _ = answer.send(sequence);
+                    });
+                    answered
+                },
+            )
+            .await;
+            endpoint.close().await;
+            let paired = result.map_err(|e| e.to_string())?;
+            let _ = phones.answered(&found.key, paired.card.as_ref(), now());
+            phones.set_paired(&found.key, true)?;
+            println!("paired with {}", phones.find(&found.key)?.name);
+        }
+        Command::Unpair { phone } => {
+            let phones = Phones::new(&home);
+            let found = phones.find(&phone)?;
+            let (_, address) = athena_app::parse_connect_code(&found.code)?;
+            let endpoint = endpoint(&home, false).await?;
+            let told = athena_net::pair::unpair(&endpoint, address).await;
+            endpoint.close().await;
+            phones.forget(&found.key)?;
+            match told {
+                Ok(()) => println!("unpaired {}", found.name),
+                Err(_) => println!(
+                    "forgot {} here; it could not be told: unpair this computer on it as well",
+                    found.name
+                ),
+            }
+        }
+        Command::Service { action } => {
+            let said = match action {
+                ServiceAction::Install {
+                    adb,
+                    shell,
+                    internet,
+                } => {
+                    let serve = match adb {
+                        Some(adb) => {
+                            LoopbackTarget::new(adb).map_err(|e| e.to_string())?;
+                            vec!["--adb".to_owned(), adb.to_string()]
+                        }
+                        None => {
+                            debug_assert!(shell);
+                            vec!["--shell".to_owned()]
+                        }
+                    };
+                    // Made now, so that the key the service runs with is the one `athena id` shows.
+                    identity::load(&home).map_err(|e| e.to_string())?;
+                    athena_app::service::install(&athena_app::service::Offer {
+                        serve,
+                        internet,
+                        home: chosen_home,
+                    })?
+                }
+                ServiceAction::Remove => athena_app::service::remove()?,
+                ServiceAction::Status => vec![athena_app::service::status()],
+            };
+            for line in said {
+                println!("{line}");
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+async fn endpoint(home: &std::path::Path, internet: bool) -> Result<athena_net::Endpoint, String> {
+    let key = identity::load(home).map_err(|e| e.to_string())?;
+    bind(key, network(home, internet)?)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+enum Action {
+    Connect { port: u16, no_adb: bool },
+    Shell(Vec<String>),
+    Adb(Vec<String>),
+}
+
+/// Use the window's open shell when possible. Otherwise negotiate once, exactly as the window does.
+/// The control exchange and the selected service use the same local endpoint.
+async fn operate(
+    home: &std::path::Path,
+    device: &str,
+    internet: bool,
+    action: Action,
+) -> Result<ExitCode, String> {
+    let phones = Phones::new(home);
+    let found = phones.find(device)?;
+    #[cfg(unix)]
+    if !matches!(action, Action::Adb(_))
+        && (!internet || Choices::read(&Settings::open(home)?)?.mode != Mode::Lan)
+        && let Some(stream) = athena_app::shell_link::attach(home, &found.key).await?
+    {
+        let (rx, tx) = tokio::io::split(stream);
+        return on_computer(tx, rx, &found.name, action).await;
+    }
+    let (port, connect_adb) = match action {
+        Action::Connect { port, no_adb } => (port, !no_adb),
+        _ => (0, true),
+    };
+    let endpoint = endpoint(home, internet).await?;
+    let result = async {
+        let opened = session::open(
+            &endpoint,
+            &phones,
+            &found.key,
+            Profile::load(home).card(),
+            port,
+            connect_adb,
+            |step| {
+                if let Step::Tunnel(at) = step
+                    && matches!(action, Action::Connect { .. })
+                {
+                    eprintln!("tunnel {at}");
+                }
+            },
+        )
+        .await?;
+        let result = if let Some(shell) = opened.shell() {
+            match shell.open_bi().await {
+                Ok((tx, rx)) => on_computer(tx, rx, &found.name, action).await,
+                Err(error) => Err(error),
+            }
+        } else {
+            on_phone(&opened.serial, action).await
+        };
+        opened.close().await;
+        result
+    }
+    .await;
+    endpoint.close().await;
+    result
+}
+
+async fn on_computer(
+    tx: impl tokio::io::AsyncWrite + Unpin,
+    rx: impl tokio::io::AsyncRead + Unpin,
+    device: &str,
+    action: Action,
+) -> Result<ExitCode, String> {
+    use std::io::Write;
+    let command = match action {
+        Action::Shell(args) if !args.is_empty() => args.join(" "),
+        Action::Connect { .. } | Action::Shell(_) => return terminal_on(tx, rx, device).await,
+        Action::Adb(_) => return Err("a computer does not offer ADB".into()),
+    };
+    let mut out = std::io::stdout();
+    let code = athena_net::shell::run(
+        tx,
+        rx,
+        &command,
+        |bytes| {
+            let _ = out.write_all(bytes);
+            let _ = out.flush();
+        },
+        async {
+            let _ = tokio::signal::ctrl_c().await;
+        },
+    )
+    .await?;
+    Ok(match code {
+        Some(code) => ExitCode::from(u8::try_from(code.rem_euclid(256)).unwrap_or(255)),
+        // Stopped from here, or the computer did not say how it ended.
+        None => ExitCode::from(130),
+    })
+}
+
+/// A terminal on the computer `device`, as `ssh host` gives one: this terminal is handed over to the computer's (every key
+/// goes there, Ctrl-C too) until the shell there ends or, as with `ssh`, `~.` is typed at the start of a line. The shell's
+/// exit code is this program's; 255 when Athena itself failed.
+#[cfg(unix)]
+async fn terminal_on(
+    tx: impl tokio::io::AsyncWrite + Unpin,
+    rx: impl tokio::io::AsyncRead + Unpin,
+    device: &str,
+) -> Result<ExitCode, String> {
+    use athena_net::shell::Keys;
+    use rustix::termios::{self, OptionalActions};
+    use std::io::{Read, Write};
+    let (keyboard, screen) = (std::io::stdin(), std::io::stdout());
+    if !termios::isatty(&keyboard) || !termios::isatty(&screen) {
+        return Err(
+            "a terminal on a computer needs a terminal here: run this from one, or give a command, as in `athena \
+             shell NAME uname -a`"
+                .into(),
+        );
+    }
+    let size = |screen: &std::io::Stdout| {
+        termios::tcgetwinsize(screen)
+            .ok()
+            .filter(|size| size.ws_row > 0 && size.ws_col > 0)
+            .map_or((24, 80), |size| (size.ws_row, size.ws_col))
+    };
+    // The kind of this terminal, as the computer's programs must know it; one with a name that cannot travel is a plain
+    // one there.
+    let term = std::env::var("TERM")
+        .ok()
+        .filter(|term| {
+            !term.is_empty()
+                && term.len() <= athena_api::shell::MAX_TERM
+                && term
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"-_.+".contains(&b))
+        })
+        .unwrap_or_else(|| "xterm".to_owned());
+    // From here every key belongs to the computer: this terminal no longer echoes, edits lines or makes signals of keys.
+    // Put back however this ends.
+    struct Restore(termios::Termios);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            let _ = termios::tcsetattr(std::io::stdin(), OptionalActions::Now, &self.0);
+        }
+    }
+    let saved = termios::tcgetattr(&keyboard).map_err(|e| e.to_string())?;
+    let mut raw = saved.clone();
+    raw.make_raw();
+    termios::tcsetattr(&keyboard, OptionalActions::Now, &raw).map_err(|e| e.to_string())?;
+    let restore = Restore(saved);
+
+    let (typing, typed) = tokio::sync::mpsc::channel(64);
+    // A thread of its own reads the keys: it waits in the system for the next one, which nothing can interrupt, and a
+    // runtime would wait for it when this program ends. It says when the person left (`~.`) or no key can come any more.
+    let (leave, left) = tokio::sync::oneshot::channel::<()>();
+    let keys = typing.clone();
+    std::thread::spawn(move || {
+        let mut keyboard = std::io::stdin().lock();
+        let mut leaving = Leaving::default();
+        let mut buffer = [0u8; 4096];
+        loop {
+            let count = match keyboard.read(&mut buffer) {
+                Ok(0) | Err(_) => break,
+                Ok(count) => count,
+            };
+            let (bytes, gone) = leaving.through(&buffer[..count]);
+            if !bytes.is_empty() && keys.blocking_send(Keys::Typed(bytes)).is_err() {
+                return;
+            }
+            if gone {
+                break;
+            }
+        }
+        let _ = leave.send(());
+    });
+    let resized = {
+        let typing = typing.clone();
+        let screen = std::io::stdout();
+        async move {
+            let Ok(mut changes) =
+                tokio::signal::unix::signal(tokio::signal::unix::SignalKind::window_change())
+            else {
+                return std::future::pending::<()>().await;
+            };
+            while changes.recv().await.is_some() {
+                let (rows, columns) = size(&screen);
+                if typing.send(Keys::Resized { rows, columns }).await.is_err() {
+                    return;
+                }
+            }
+        }
+    };
+    drop(typing);
+    let resizing = tokio::spawn(resized);
+    let mut out = std::io::stdout();
+    let session = athena_net::shell::terminal(tx, rx, "", &term, size(&screen), typed, |bytes| {
+        let _ = out.write_all(bytes);
+        let _ = out.flush();
+    });
+    let outcome = tokio::select! {
+        outcome = session => outcome,
+        // Leaving lets go of the stream, which hangs the terminal up there.
+        _ = left => Ok(None),
+    };
+    resizing.abort();
+    drop(restore);
+    let code = outcome?;
+    eprintln!("Connection to {device} closed.");
+    Ok(match code {
+        Some(code) => ExitCode::from(u8::try_from(code.rem_euclid(256)).unwrap_or(255)),
+        None => ExitCode::SUCCESS,
+    })
+}
+
+#[cfg(not(unix))]
+async fn terminal_on(
+    _tx: impl tokio::io::AsyncWrite + Unpin,
+    _rx: impl tokio::io::AsyncRead + Unpin,
+    _device: &str,
+) -> Result<ExitCode, String> {
+    Err("a terminal on a computer is not offered from this system yet: give a command, as in `athena shell NAME uname -a`".into())
+}
+
+/// Finds `~.` typed at the start of a line, which leaves the terminal as it leaves `ssh`: the computer never sees it. `~~`
+/// there sends one `~`.
+#[derive(Debug)]
+struct Leaving {
+    /// The last key ended a line, or nothing was typed yet.
+    line_start: bool,
+    /// A `~` at the start of a line is held back until the next key says what it meant.
+    held: bool,
+}
+
+impl Default for Leaving {
+    fn default() -> Self {
+        Leaving {
+            line_start: true,
+            held: false,
+        }
+    }
+}
+
+impl Leaving {
+    /// What of `typed` goes to the computer, and whether the person left.
+    fn through(&mut self, typed: &[u8]) -> (Vec<u8>, bool) {
+        let mut sent = Vec::with_capacity(typed.len() + 1);
+        for &key in typed {
+            if self.held {
+                self.held = false;
+                match key {
+                    b'.' => return (sent, true),
+                    b'~' => sent.push(b'~'),
+                    other => sent.extend_from_slice(&[b'~', other]),
+                }
+                self.line_start = matches!(key, b'\r' | b'\n');
+            } else if self.line_start && key == b'~' {
+                self.held = true;
+            } else {
+                sent.push(key);
+                self.line_start = matches!(key, b'\r' | b'\n');
+            }
+        }
+        (sent, false)
+    }
+}
+
+async fn on_phone(serial: &str, action: Action) -> Result<ExitCode, String> {
+    let args = match action {
+        Action::Connect { no_adb, .. } => {
+            if no_adb {
+                println!("adb connect {serial}");
+            } else {
+                println!("adb -s {serial}");
+            }
+            println!("Ctrl-C to stop");
+            let _ = tokio::signal::ctrl_c().await;
+            return Ok(ExitCode::SUCCESS);
+        }
+        Action::Adb(args) => args,
+        Action::Shell(command) => {
+            let mut args = vec!["shell".to_owned()];
+            if !command.is_empty() {
+                args.push(command.join(" "));
+            }
+            args
+        }
+    };
+    let mut child = tokio::process::Command::new(adb::program())
+        .arg("-s")
+        .arg(serial)
+        .args(&args)
+        .spawn()
+        .map_err(|e| format!("adb could not be started: {e}"));
+    let code = match &mut child {
+        Ok(child) => {
+            tokio::select! {
+                status = child.wait() => status.ok().and_then(|s| s.code()).unwrap_or(1),
+                _ = tokio::signal::ctrl_c() => {
+                    let _ = child.kill().await;
+                    130
+                }
+            }
+        }
+        Err(_) => 1,
+    };
+    child?;
+    Ok(ExitCode::from(u8::try_from(code).unwrap_or(1)))
+}
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_writer(std::io::stderr)
+        .init();
+    match run(Cli::parse()).await {
+        Ok(code) => code,
+        Err(message) => {
+            eprintln!("athena: {message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Wait for Ctrl-C. On Unix a hang-up reloads the grants from disk first, so a `grant` or `revoke`
+/// made by another run of this program reaches a host that is already serving, and cuts the
+/// sessions that lost theirs.
+#[cfg(unix)]
+async fn wait_for_stop(permissions: &Permissions) {
+    use tokio::signal::unix::{SignalKind, signal};
+    let Ok(mut hangup) = signal(SignalKind::hangup()) else {
+        let _ = tokio::signal::ctrl_c().await;
+        return;
+    };
+    loop {
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => return,
+            _ = hangup.recv() => match permissions.reload() {
+                Ok(()) => eprintln!("grants reloaded"),
+                Err(error) => eprintln!("grants were not reloaded, the old ones stay: {error}"),
+            },
+        }
+    }
+}
+
+#[cfg(not(unix))]
+async fn wait_for_stop(_permissions: &Permissions) {
+    let _ = tokio::signal::ctrl_c().await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Leaving;
+
+    /// What reaches the computer of what is typed in `chunks`, and whether the person left.
+    fn typed(chunks: &[&[u8]]) -> (Vec<u8>, bool) {
+        let mut leaving = Leaving::default();
+        let mut all = Vec::new();
+        for chunk in chunks {
+            let (sent, left) = leaving.through(chunk);
+            all.extend(sent);
+            if left {
+                return (all, true);
+            }
+        }
+        (all, false)
+    }
+
+    #[test]
+    fn tilde_dot_at_the_start_of_a_line_leaves_and_never_reaches_the_computer() {
+        assert_eq!(typed(&[b"~."]), (Vec::new(), true));
+        assert_eq!(typed(&[b"ls\r", b"~", b"."]), (b"ls\r".to_vec(), true));
+        // What was typed after it in the same read is not sent either.
+        assert_eq!(typed(&[b"ls\r~.rm -rf\r"]), (b"ls\r".to_vec(), true));
+    }
+
+    #[test]
+    fn a_tilde_elsewhere_is_only_a_tilde() {
+        assert_eq!(
+            typed(&[b"cd ~.config\r"]),
+            (b"cd ~.config\r".to_vec(), false)
+        );
+        assert_eq!(typed(&[b"~/bin\r"]), (b"~/bin\r".to_vec(), false));
+        assert_eq!(typed(&[b"~~."]), (b"~.".to_vec(), false));
+        // A held tilde is sent with what follows it, and a line it ended starts another.
+        assert_eq!(typed(&[b"~", b"\r", b"~."]), (b"~\r".to_vec(), true));
+    }
+}
