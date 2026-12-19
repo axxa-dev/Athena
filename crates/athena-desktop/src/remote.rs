@@ -702,13 +702,18 @@ mod socket {
         runtime: Handle,
     ) -> Result<Remote, String> {
         ensure(home)?;
-        let mut remote = Remote::with_feed(
+        let remote = Remote::with_feed(
             Arc::new(Socket::new(ipc::socket(home))),
             theme,
             runtime,
             Feed::Devices,
         );
-        remote.home = Some(home.to_owned());
+        // Only Unix opens a shell through the service's home (`shell_link`).
+        #[cfg(unix)]
+        let remote = Remote {
+            home: Some(home.to_owned()),
+            ..remote
+        };
         let subscriber = remote.clone();
         let home = home.to_owned();
         std::thread::Builder::new()
