@@ -80,6 +80,28 @@ final class Core {
         /** Whether the Athena app has the request for the person. One made while the app was away is kept, unanswered,
          *  and handed to it when it is back. Changed with `lock` held. */
         boolean asked;
+        boolean checking;
+        boolean changedDuringCheck;
+
+        enum Result { WAIT, PROMPT, CANCEL, ALLOW, DENY }
+
+        /** Called under lock. A policy check, an expired deadline or a missing
+         * manager is never a negative answer to a permission request. */
+        Result resolve(List<Pending> waiting, long result) {
+            if (!waiting.contains(this)) return Result.WAIT;
+            if (result > 0 || result == USER_DENIED) {
+                waiting.remove(this);
+                return result > 0 ? Result.ALLOW : Result.DENY;
+            }
+            // An acknowledged question may disappear on cancellation or queue
+            // eviction. Retire the route without fabricating a client refusal.
+            if (result == -1 && asked) {
+                waiting.remove(this);
+                return Result.CANCEL;
+            }
+            if (result == 0 && markAsked(waiting)) return Result.PROMPT;
+            return Result.WAIT;
+        }
 
         Pending(int uid, int pid, Flavor flavor, int code, String permission, boolean asked) {
             this.uid = uid;
@@ -105,6 +127,8 @@ final class Core {
 
     /** What `query` gives while the Athena app cannot be asked: not an answer, so nothing is refused for it. */
     static final long UNREACHABLE = Long.MIN_VALUE;
+    // Internal manager result only. Never expose this as a grant deadline.
+    static final long USER_DENIED = -2;
 
     private final Object lock = new Object();
     // Timers for cleanup only. A deadline must never authorize a call.
@@ -198,6 +222,7 @@ final class Core {
                 return;
             }
             managerBinder = null;
+            for (Pending request : pending) request.asked = false;
         }
         userServices.removeNative();
         // No new privileged operation can start without the manager. Keep timers for processes already running.
@@ -234,10 +259,16 @@ final class Core {
         try {
             long reply = !ask ? manager.peek(uid)
                     : flavor == null ? manager.decide(uid) : manager.decideVia(uid, flavor.name());
+            // Only a pending request needs to distinguish an actual decision
+            // from NOT_ALLOWED. Passive checks retain their public contract.
             long answer = normalize(reply, System.currentTimeMillis());
             synchronized (lock) {
                 if (manager != managerBinder) {
                     return UNREACHABLE;
+                }
+                if (flavor != null && reply == USER_DENIED) return USER_DENIED;
+                if (flavor == null && answer == -1) {
+                    for (Pending request : pending) if (request.uid == uid) return 0;
                 }
                 if (answer == Long.MAX_VALUE) {
                     if (deadlines.remove(uid) != null) {
@@ -276,7 +307,7 @@ final class Core {
 
     private void enforce(int uid, String what) {
         if (!allowed(uid)) {
-            report(uid, "refused", what);
+            report(uid, "blocked", what);
             throw new SecurityException("Permission Denial: " + what + " is not allowed for uid " + uid + "; allow it in Athena");
         }
     }
@@ -451,36 +482,58 @@ final class Core {
     // ---- permission requests ----
 
     /**
-     * The client asks to be allowed. An app that is already allowed is told so, and one the person refused is told no; any other
-     * is left as a request in Athena for the person, and told when the answer is made (see `grantsChanged`). While the Athena
-     * app is away the request is kept and given to it when it is back: an app is never refused because Athena was not running.
-     * `permission` is what the client named, null for the one of the Shizuku API.
+     * Register before crossing Binder: the user can answer before decideVia returns.
+     * Repeat requests on one client/code share the outstanding answer. A different
+     * API, process or request code must still get its own callback.
      */
     void requestPermission(int uid, int pid, Flavor flavor, int code, String permission) {
         Client client = clientOf(uid, pid, flavor);
         if (client == null) {
             throw new IllegalStateException("attach first");
         }
-        long answer = query(uid, true, flavor);
-        if (answer > 0) {
-            // "One time" is a grant that ends by itself; one until revoked is not.
-            answer(client, code, true, answer != Long.MAX_VALUE, permission);
-            return;
-        }
-        if (answer != UNREACHABLE && answer < 0) {
-            answer(client, code, false, false, permission);
-            return;
-        }
-        boolean first;
+        Pending request = new Pending(uid, pid, flavor, code, permission, false);
         synchronized (lock) {
             if (!clients.contains(client)) return;
-            Pending request = new Pending(uid, pid, flavor, code, permission, false);
+            for (Pending other : pending) {
+                if (other.matches(client) && other.code == code) return;
+            }
             pending.add(request);
-            first = answer != UNREACHABLE && request.markAsked(pending);
-            pending.removeIf(p -> p != request && p.matches(client) && p.code == code);
         }
-        if (first) {
-            report(uid, "ask", flavor.name());
+        refreshPending(request);
+    }
+
+    private void refreshPending(Pending request) {
+        boolean ask;
+        synchronized (lock) {
+            if (!pending.contains(request)) return;
+            if (request.checking) {
+                request.changedDuringCheck = true;
+                return;
+            }
+            request.checking = true;
+            ask = !request.asked;
+        }
+        while (true) {
+            long reply = query(request.uid, ask, request.flavor);
+            Pending.Result result;
+            boolean repeat;
+            Client client = null;
+            synchronized (lock) {
+                result = request.resolve(pending, reply);
+                if (result == Pending.Result.DENY || result == Pending.Result.ALLOW) {
+                    for (Client each : clients) if (request.matches(each)) client = each;
+                }
+                repeat = request.changedDuringCheck && pending.contains(request);
+                request.changedDuringCheck = false;
+                request.checking = repeat;
+                ask = !request.asked;
+            }
+            if (result == Pending.Result.PROMPT) report(request.uid, "ask", request.flavor.name());
+            if (client != null) {
+                boolean allowed = result == Pending.Result.ALLOW;
+                answer(client, request.code, allowed, allowed && reply != Long.MAX_VALUE, request.permission);
+            }
+            if (!repeat) return;
         }
     }
 
@@ -536,43 +589,7 @@ final class Core {
         synchronized (lock) {
             waiting = new ArrayList<>(pending);
         }
-        for (Pending request : waiting) {
-            boolean asked;
-            synchronized (lock) {
-                asked = request.asked;
-            }
-            // A request kept while the app was away is put to it now, as it would have been then.
-            long answer = query(request.uid, !asked, request.flavor);
-            if (answer == UNREACHABLE) {
-                continue;
-            }
-            boolean yes = answer > 0;
-            if (answer == 0) {
-                if (!asked) {
-                    boolean first;
-                    synchronized (lock) {
-                        first = request.markAsked(pending);
-                    }
-                    if (first) report(request.uid, "ask", request.flavor.name());
-                }
-                continue;
-            }
-            Client client;
-            synchronized (lock) {
-                if (!pending.remove(request)) {
-                    continue;
-                }
-                client = null;
-                for (Client each : clients) {
-                    if (request.matches(each)) {
-                        client = each;
-                    }
-                }
-            }
-            if (client != null) {
-                answer(client, request.code, yes, yes && answer != Long.MAX_VALUE, request.permission);
-            }
-        }
+        for (Pending request : waiting) refreshPending(request);
         Set<Integer> uids = new LinkedHashSet<>();
         synchronized (lock) {
             for (Client client : clients) {

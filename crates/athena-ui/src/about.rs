@@ -57,42 +57,33 @@ const fn credit(
 pub const SECTIONS: &[Section] = &[
     Section {
         title: "INTERFACE",
-        credits: &[
-            credit(
-                "Freya",
-                "The window, its layout and components. Local patches of its core and its window layer are kept as Peersus keeps them, with their upstream MIT attribution.",
-                "MIT",
-                "https://github.com/marc2332/freya",
-            ),
-            credit(
-                "winit",
-                "Opens the window and hears touches and keys, on Android and on a computer. A patched copy, recorded in vendor/winit.",
-                "Apache-2.0",
-                "https://github.com/rust-windowing/winit",
-            ),
-            credit("Lucide", "The icons.", "ISC", "https://lucide.dev"),
-        ],
+        credits: &[credit(
+            "xen-ui",
+            "The native window, input, components and scene compositor.",
+            "Apache-2.0",
+            "https://github.com/axxa-dev/Xen",
+        )],
     },
     Section {
         title: "RENDERING",
         credits: &[
             credit(
-                "Skia",
-                "Draws everything on the screen, text and shapes alike, the slime too.",
+                "harfrust",
+                "Shapes the text in the window: which glyph each letter becomes and where it sits.",
+                "MIT",
+                "https://github.com/harfbuzz/harfrust",
+            ),
+            credit(
+                "read-fonts",
+                "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks.",
+                "MIT OR Apache-2.0",
+                "https://github.com/googlefonts/fontations",
+            ),
+            credit(
+                "tiny-skia",
+                "Rasterises vector shapes in the window.",
                 "BSD-3-Clause",
-                "https://skia.org",
-            ),
-            credit(
-                "FreeType",
-                "Shapes the letters of the text.",
-                "FTL",
-                "https://freetype.org",
-            ),
-            credit(
-                "rav1e",
-                "AV1 encoding in the image dependency chain, with a local dependency patch.",
-                "BSD-2-Clause",
-                "https://github.com/xiph/rav1e",
+                "https://github.com/RazrFalcon/tiny-skia",
             ),
         ],
     },
@@ -169,10 +160,31 @@ pub const SECTIONS: &[Section] = &[
 
 /// What the licences above ask to be said, in Athena's own words. Each is a statement about Athena as it is built.
 pub const NOTICES: &[&str] = &[
-    "FreeType is used under the FreeType Licence (FTL). Portions of this software are copyright The FreeType Project (freetype.org). All rights reserved.",
-    "Skia is used under the BSD 3-Clause licence.",
-    "The icons are Lucide's, under the ISC licence: Copyright (c) Lucide Contributors 2022, and for the portions that are part of Feather (MIT), Copyright (c) Cole Bemis 2013-2022.",
     "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software.",
+    "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1.",
+];
+
+pub const LICENCES: &[(&str, &str)] = &[
+    (
+        "Attyx vtcore · MIT",
+        include_str!("../../../vendor/vtcore/LICENSE"),
+    ),
+    (
+        "JetBrains Mono · OFL",
+        include_str!("../../../assets/fonts/JetBrainsMono/OFL.txt"),
+    ),
+    (
+        "Fira Code · OFL",
+        include_str!("../../../assets/fonts/FiraCode/LICENSE"),
+    ),
+    (
+        "Nerd Fonts · Licences",
+        include_str!("../../../assets/fonts/NERD-FONTS-LICENSE"),
+    ),
+    (
+        "Newsreader · OFL",
+        include_str!("../../../site/assets/OFL.txt"),
+    ),
 ];
 
 /// A text whose lines were broken at a fixed width, as a NOTICE file is, as paragraphs the page wraps to its own width: the
@@ -193,7 +205,6 @@ pub fn paragraphs(text: &str) -> String {
 pub mod support {
     /// The creator's page, the same as Peersus's.
     pub const KO_FI_URL: &str = "https://ko-fi.com/DarkPhilosophy";
-    pub const TITLE: &str = "Support Athena — entirely optional";
     pub const DESCRIPTION: &str = "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access.";
     pub const PAYMENT_NOTE: &str = "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details.";
     pub const TERMS: &str = "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised.";
@@ -212,18 +223,14 @@ mod tests {
             .collect()
     }
 
-    /// A credit for a crate names a crate that is really in the build, so that the list cannot drift from it. Skia and
-    /// FreeType are built inside the renderer's bindings, Lucide's icons inside Freya's, and the compatibility credits name
-    /// interfaces, not code.
+    /// A credit for a crate names a crate that is really in the build, so that the list cannot drift from it. The
+    /// compatibility credits name interfaces, not code.
     #[test]
     fn every_credited_crate_is_really_in_the_build() {
         let locked = locked_packages();
         for section in SECTIONS {
             for credit in section.credits {
                 let package = match credit.name {
-                    "Skia" => "freya-skia-safe",
-                    "FreeType" => continue,
-                    "Lucide" => "freya-icons",
                     "Shizuku" | "Shizuku-Next" | "Stellar" => continue,
                     name => &name.to_ascii_lowercase(),
                 };
@@ -259,7 +266,7 @@ mod tests {
         assert!(PROJECT_NOTICE.starts_with("Athena\nCopyright "));
         assert!(PROJECT_NOTICE.contains("section 4(d)"));
         assert_eq!(APPLICATION_LICENCE, "Apache-2.0");
-        assert!(NOTICES.iter().any(|notice| notice.contains("FreeType")));
+        assert!(NOTICES.iter().any(|notice| notice.contains("Nerd Fonts")));
     }
 
     #[test]

@@ -25,10 +25,12 @@ what is a decision, and what is not built or not verified. How to use it: [the c
 | `athena-core` | `Principal`, `Grant`, `GrantTable`, `AuditLog`. Pure; the clock is passed in. | all |
 | `athena-net` | Identity key file (and its reset), iroh endpoint, persisted `Permissions` with the cards devices sent, `Host` accept loop, ADB tunnel, control protocol. | all |
 | `athena-app` | The `Owner`, settings and profile the Android app also uses; with the `desktop` feature (on by default, off for Android) the `athena` command line, the phones a computer knows, picture reading, driving the computer's `adb`, and the `Desk` the window drives. | desktop, Android |
-| `athena-ui` | The Freya interface over a `Backend` trait (phone) and a `DesktopBackend` trait (computer window, with its own title bar and resize grips); no network, no permission rule. | all |
-| `athena-desktop` | Two programs. `athena-daemon`, the background service: this computer's host and the `athena_app::desk`, kept after the window closes. `athena-desktop`, the window: `athena_ui::desktop` over a `Remote` that asks the service on its socket (`ipc.rs`) and starts it when needed; `--demo` with the `demo` feature; `examples/snapshot.rs` draws the pages headless. | desktop |
+| `athena-ui` | XEN scenes over Backend (phone) and DesktopBackend (computer), shared preferences and view models. XEN is the only renderer. | desktop, Android |
+| `athena-desktop` | Two programs. `athena-daemon`, the background service: this computer's host and the `athena_app::desk`, kept after the window closes. `athena-desktop`, the window: `athena_ui::desktop` over a `Remote` that asks the service on its socket (`ipc.rs`) and starts it when needed; `--demo` with the `demo` feature. | desktop |
 | `athena-android` | The Android entry, JNI, the adapter from the interface to the owner. | Android |
 | `android/` | Java activity, broker, privileged process, the native `:api` library, Shizuku/Stellar adapters, Brevent command activity and development clients. | Android |
+
+The interface runtime is the XEN engine from crates.io (`xen-ui`, `xen-kit`, `xen-terminal`), every crate pinned to the same development pre-release with `=`; moving to another is a deliberate change that adapts the interface to its API. Nothing of it is kept in the repository: `cargo xtask` copies the engine's Android activity from the resolved `xen-ui` package to `target/android/xen-java` before Gradle runs. The window names itself `ro.athena.Desktop` (Wayland `app_id`, X11 class), the identity of the installed desktop entry and icon. Android uses XenActivity, one activity-scoped JNI editor session and the same scene host as desktop. Host, permissions, storage, IPC and device commands are independent of the renderer.
 
 Not built yet: extensions and PTY processes in the privileged server. Shizuku user services are supported.
 

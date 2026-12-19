@@ -83,8 +83,8 @@ transfer. [Interoperability through an extension](../docs/peersus-extension.md) 
 
 ## Build
 
-Use Rust 1.96 or later. Building the desktop renderer from source needs a C++ toolchain; the
-[Linux dependency installer](../scripts/install-linux-deps.sh) lists the Debian and Ubuntu packages.
+Use Rust 1.96 or later. On Linux a C compiler and `pkg-config` are the only system tools the build needs; the window loads
+its display libraries at run time.
 
 ```sh
 cargo build --locked -p athena-app                # CLI only

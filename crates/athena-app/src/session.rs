@@ -171,7 +171,7 @@ pub async fn open(
 }
 
 /// Open the phone `key` (one of `phones`) for this process to speak ADB to, saying `card` about this device, telling `step`
-/// how it goes. No port is opened. Whether the phone really speaks ADB for this device is learnt at the first command.
+/// how it goes. Verify adbd, not just the peer's control channel, before reporting an open link.
 pub async fn open_direct(
     endpoint: &Endpoint,
     phones: &Phones,
@@ -183,8 +183,13 @@ pub async fn open_direct(
     if offered == Offered::Shell {
         return Ok(computer(endpoint, address, card));
     }
+    step(Step::Adb);
+    let direct = Direct::new(endpoint.clone(), address);
+    athena_adb::exec::check_ready(direct.open().await?)
+        .await
+        .map_err(|e| e.to_string())?;
     Ok(Opened {
-        way: Way::Direct(Direct::new(endpoint.clone(), address)),
+        way: Way::Direct(direct),
         serial: String::new(),
         card,
     })

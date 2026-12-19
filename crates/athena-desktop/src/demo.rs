@@ -1,9 +1,9 @@
-//! The read-only demo the `demo` feature builds into the window, as Peersus has one: the same window and the same pages,
+//! The isolated preview uses the same window and pages,
 //! drawn from a fixture held in memory and from nothing else.
 //!
 //! What keeps it a demo and never a real run in disguise:
 //!
-//! * It exists only in a build made with `--features demo`; elsewhere `--demo` is an unknown argument.
+//! * Both preview flags are handled before normal startup.
 //! * It reads no file and opens no socket: no key is loaded, no phone is dialled, no `adb` is started. It is chosen before
 //!   the real desk is opened, so a demo run cannot reach the person's state.
 //! * Every action that would change something is refused with the same sentence, said in the console and on the page.
@@ -23,18 +23,11 @@ pub const REFUSED: &str =
 /// The demo's own name, said everywhere a computer's name is drawn.
 const MARK: &str = "Synthetic Demo (read-only)";
 
-/// The arguments of a demo run: only `--demo` is known.
+/// Require a single preview flag; never fall through to a real run on a typo.
 pub fn parse(args: &[String]) -> Result<(), String> {
     match args {
-        [only] if only == "--demo" => Ok(()),
-        _ => Err(format!(
-            "a demo run takes only --demo, not {}",
-            args.iter()
-                .filter(|a| *a != "--demo")
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(" ")
-        )),
+        [only] if matches!(only.as_str(), "--demo" | "--demot") => Ok(()),
+        _ => Err("use --demo or --demot alone".into()),
     }
 }
 
@@ -162,6 +155,17 @@ impl Default for Demo {
 }
 
 impl DesktopBackend for Demo {
+    fn record_event(&self, event: athena_api::diagnostics::Event) {
+        crate::diagnostics::record(event);
+    }
+    fn diagnostic_reports(
+        &self,
+    ) -> (
+        athena_api::diagnostics::Report,
+        Option<athena_api::diagnostics::Report>,
+    ) {
+        (crate::diagnostics::report(), None)
+    }
     fn identity(&self) -> String {
         "d3m0".repeat(16)
     }
@@ -372,6 +376,8 @@ mod tests {
     #[test]
     fn only_demo_is_a_demo_argument() {
         assert!(parse(&["--demo".into()]).is_ok());
+        assert!(parse(&["--demot".into()]).is_ok());
+        assert!(parse(&["--demot".into(), "--demo".into()]).is_err());
         assert!(parse(&["--demo".into(), "--demo-x".into()]).is_err());
     }
 

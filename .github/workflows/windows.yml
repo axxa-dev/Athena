@@ -13,7 +13,6 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 180
     env:
-      FORCE_SKIA_BUILD: '1'
       CARGO_INCREMENTAL: '0'
     defaults:
       run:
@@ -27,22 +26,6 @@ jobs:
           version=$(python -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
           rustup toolchain install "$version" --profile minimal
           rustup default "$version"
-      - name: Skia's build tools
-        run: |
-          # Skia is built from source (FORCE_SKIA_BUILD) with the LLVM that ships with the runner's Visual Studio: its C++
-          # library accepts only that Clang (the separate LLVM install was older and refused). ninja comes pinned from PyPI.
-          python -m pip install --disable-pip-version-check ninja==1.13.0
-          vs=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -property installationPath | tr -d '\r')
-          llvm="$vs\\VC\\Tools\\Llvm\\x64"
-          "$(cygpath -u "$llvm")/bin/clang-cl.exe" --version
-          test -f "$(cygpath -u "$llvm")/bin/libclang.dll"
-          echo "LLVM_HOME=$llvm" >> "$GITHUB_ENV"
-          echo "LIBCLANG_PATH=$llvm\\bin" >> "$GITHUB_ENV"
-          echo "SKIA_NINJA_COMMAND=$(python -c 'import ninja, os; print(os.path.join(ninja.BIN_DIR, "ninja.exe"))')" >> "$GITHUB_ENV"
-          # The runner's separate, older LLVM is moved aside: its headers were still picked up with the newer Clang.
-          if [ -d "/c/Program Files/LLVM" ]; then mv "/c/Program Files/LLVM" "/c/Program Files/LLVM-runner"; fi
-          # Short paths: Skia's tree is deep and Windows paths are limited.
-          echo 'CARGO_TARGET_DIR=C:\t' >> "$GITHUB_ENV"
       - name: Programs, optimized, as one archive
         run: |
           cargo xtask dist

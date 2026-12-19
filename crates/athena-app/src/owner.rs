@@ -4,7 +4,7 @@
 //! Switched off, nothing of the network exists: no runtime, no thread, no socket. Switching on builds a small
 //! runtime and the endpoint; switching off closes the endpoint and drops the runtime.
 use crate::{
-    events::Events,
+    events::{Event, Events, Kind},
     network::Choices,
     profile::Profile,
     settings::Settings,
@@ -144,6 +144,64 @@ impl Owner {
         &self.events
     }
 
+    /// Both Access and the system overlay resolve the same pending question.
+    /// Do not log a stale click, a failed save or a passive lack of permission.
+    pub fn answer_app(
+        &self,
+        principal: &Principal,
+        grant: Option<Lifetime>,
+    ) -> Result<bool, String> {
+        let Some(who) = principal.app_id() else {
+            return Ok(false);
+        };
+        if !self
+            .permissions
+            .answer_app(principal, grant)
+            .map_err(|e| e.to_string())?
+        {
+            return Ok(false);
+        }
+        let kind = if grant.is_some() {
+            Kind::Granted
+        } else {
+            Kind::DeniedByUser
+        };
+        self.events.record(now(), &who, kind, "");
+        self.permissions.touch();
+        Ok(true)
+    }
+
+    /// Pair each historical event with whether it is still awaiting a decision.
+    /// The live queue is authoritative even before an asynchronous broker report,
+    /// and after clearing the history. Persisted requests never stay pending by themselves.
+    pub fn app_activity(&self) -> Vec<(Event, bool)> {
+        let mut rows: Vec<_> = self.events.list().into_iter().map(|e| (e, false)).collect();
+        for request in self.permissions.requests() {
+            let Some(who) = request.principal.app_id() else {
+                continue;
+            };
+            if let Some((_, waiting)) = rows
+                .iter_mut()
+                .find(|(e, _)| e.who == who && e.kind == Kind::Ask && e.at >= request.at)
+            {
+                *waiting = true;
+            } else {
+                rows.push((
+                    Event {
+                        who,
+                        at: request.at,
+                        kind: Kind::Ask,
+                        detail: String::new(),
+                        count: 1,
+                    },
+                    true,
+                ));
+            }
+        }
+        rows.sort_by_key(|(e, _)| std::cmp::Reverse(e.at));
+        rows
+    }
+
     fn running(&self) -> MutexGuard<'_, Option<Running>> {
         self.running.lock().unwrap_or_else(|e| e.into_inner())
     }
@@ -216,14 +274,21 @@ impl Owner {
     /// error. A choice that cannot be kept opens nothing.
     pub fn start(&self) -> Result<(), String> {
         let mut running = self.running();
+        // A service worker may have checked this before a concurrent manual stop.
+        // Stop records the choice before taking this same lock to close the host.
+        if self.turned_off() {
+            return Err("Host was turned off".into());
+        }
         if running.is_some() {
             return Ok(());
         }
         let network = Choices::read(&self.settings)?.network()?;
         let anywhere = network.reach == athena_net::Reach::Internet;
         let listen = network.listen;
+        // One worker: a second one is woken for every packet to share work that one does easily, which only costs
+        // wakeups on an idle device.
         let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
+            .worker_threads(1)
             .enable_all()
             .thread_name("athena-net")
             .build()
@@ -454,8 +519,8 @@ impl Owner {
 
 /// Whether the app the system named as `package`, installed for Android `user` and signed with the certificate whose SHA-256
 /// is `cert` (64 hexadecimal characters), may call this device's privileged service now. The caller is whatever the system's
-/// Binder said, never what the app claims. The answer is recorded, and an app that is refused is left among the requests for
-/// a person to answer. Text that is not a valid name is refused outright and asked about by no one.
+/// Binder said, never what the app claims. False means not authorized now, not a user decision.
+/// A valid caller without a grant waits for an answer. Invalid identities cannot request access.
 pub fn admit_app(permissions: &Permissions, user: u32, package: &str, cert: &str) -> bool {
     match Principal::from_app_id(&format!("{user}:{package}:{cert}")) {
         Ok(principal) => permissions.admit(&principal, Capability::LocalApi),
@@ -468,9 +533,11 @@ pub fn admit_app(permissions: &Permissions, user: u32, package: &str, cert: &str
 pub enum AppState {
     /// Allowed, for this many more seconds, or until revoked when `None`.
     Allowed(Option<u64>),
-    /// Refused, and left among the requests for a person to answer.
+    /// Waiting for an explicit answer. Access is not granted yet.
     Asking,
-    /// Refused, and nobody is being asked.
+    /// No grant. Nothing has been asked, the request was cancelled or the grant expired.
+    NotAllowed,
+    /// The user explicitly answered Deny.
     Refused,
 }
 
@@ -483,6 +550,7 @@ pub fn app_state(permissions: &Permissions, user: u32, package: &str, cert: &str
             AppState::Allowed(Some(unix.saturating_sub(now())))
         }
         Standing::Asking => AppState::Asking,
+        Standing::NotAllowed => AppState::NotAllowed,
         Standing::Refused => AppState::Refused,
     }
 }
@@ -491,7 +559,7 @@ pub fn app_state(permissions: &Permissions, user: u32, package: &str, cert: &str
 pub fn app_standing(permissions: &Permissions, user: u32, package: &str, cert: &str) -> Standing {
     match Principal::from_app_id(&format!("{user}:{package}:{cert}")) {
         Ok(principal) => permissions.standing(&principal, Capability::LocalApi),
-        Err(_) => Standing::Refused,
+        Err(_) => Standing::NotAllowed,
     }
 }
 
@@ -529,6 +597,44 @@ mod tests {
         let other_cert = "02".repeat(32);
         assert!(!owner.admit_app(0, "dev.example.tool", &other_cert));
         assert!(!owner.admit_app(10, "dev.example.tool", CERT));
+    }
+
+    #[test]
+    fn a_delayed_service_resume_cannot_reopen_after_manual_stop() {
+        use std::{sync::Barrier, thread};
+
+        let (_dir, owner) = owner();
+        Choices {
+            mode: crate::network::Mode::Lan,
+            relay: None,
+            listen: Some(std::net::Ipv4Addr::LOCALHOST.into()),
+            discoverable: false,
+        }
+        .save(owner.settings())
+        .unwrap();
+        owner.start().unwrap();
+        let checked = Barrier::new(2);
+        let stopped = Barrier::new(2);
+        thread::scope(|scope| {
+            let resume = scope.spawn(|| {
+                let enabled = !owner.turned_off();
+                checked.wait();
+                stopped.wait();
+                assert!(enabled);
+                owner.start()
+            });
+            checked.wait();
+            let saved = owner.set_turned_off(true);
+            owner.stop();
+            stopped.wait();
+            saved.unwrap();
+            let result = resume.join().unwrap();
+            assert!(!owner.is_running(), "late resume reopened the host");
+            assert!(result.is_err());
+        });
+        owner.set_turned_off(false).unwrap();
+        owner.start().unwrap();
+        assert!(owner.is_running());
     }
 
     #[test]
@@ -613,23 +719,87 @@ mod tests {
     }
 
     #[test]
+    fn pending_permission_has_no_negative_event_and_a_single_terminal_answer() {
+        let (_dir, owner) = owner();
+        assert!(!owner.admit_app(0, "dev.example.tool", CERT));
+        let app = owner.permissions().requests()[0].principal.clone();
+        let who = app.app_id().unwrap();
+        assert_eq!(
+            owner
+                .app_activity()
+                .iter()
+                .filter(|(_, pending)| *pending)
+                .count(),
+            1
+        );
+        owner.events().record(now(), &who, Kind::Ask, "shizuku");
+        assert!(!owner.admit_app(0, "dev.example.tool", CERT));
+        assert!(matches!(
+            owner.app_activity().as_slice(),
+            [(
+                Event {
+                    kind: Kind::Ask,
+                    ..
+                },
+                true
+            )]
+        ));
+        assert!(owner.answer_app(&app, Some(Lifetime::Always)).unwrap());
+        assert!(!owner.answer_app(&app, None).unwrap());
+        assert!(matches!(
+            owner.app_activity().as_slice(),
+            [
+                (
+                    Event {
+                        kind: Kind::Granted,
+                        ..
+                    },
+                    false
+                ),
+                (
+                    Event {
+                        kind: Kind::Ask,
+                        ..
+                    },
+                    false
+                )
+            ]
+        ));
+        owner.permissions().revoke_principal(&app).unwrap();
+        assert!(!owner.admit_app(0, "dev.example.tool", CERT));
+        owner.events().record(now(), &who, Kind::Ask, "shizuku");
+        assert!(owner.answer_app(&app, None).unwrap());
+        assert!(!owner.answer_app(&app, None).unwrap());
+        assert_eq!(
+            owner
+                .app_activity()
+                .iter()
+                .filter(|(e, _)| e.kind == Kind::DeniedByUser)
+                .count(),
+            1
+        );
+        assert!(!owner.app_activity().iter().any(|(_, pending)| *pending));
+        assert_eq!(Kind::from_id("refused"), Some(Kind::Blocked));
+    }
+
+    #[test]
     fn where_an_app_stands_is_read_without_leaving_a_request_and_follows_the_person() {
         let (_dir, owner) = owner();
-        // Nobody asked: refused, and nobody is waiting on a person.
+        // A missing grant is not the person's answer.
         assert_eq!(
             owner.app_state(0, "dev.example.tool", CERT),
-            AppState::Refused
+            AppState::NotAllowed
         );
         assert!(owner.permissions().requests().is_empty());
-        // It asks: refused and left for a person.
+        // While waiting no operation is authorized and no final result exists.
         assert!(!owner.admit_app(0, "dev.example.tool", CERT));
         assert_eq!(
             owner.app_state(0, "dev.example.tool", CERT),
             AppState::Asking
         );
-        // The person dismisses: refused again, nobody waiting.
+        // An explicit negative answer is distinct from a missing grant.
         let app = owner.permissions().requests()[0].principal.clone();
-        owner.permissions().dismiss(&app);
+        assert!(owner.answer_app(&app, None).unwrap());
         assert_eq!(
             owner.app_state(0, "dev.example.tool", CERT),
             AppState::Refused
@@ -650,7 +820,7 @@ mod tests {
         );
         assert_eq!(
             app_standing(owner.permissions(), 0, "dev.example.tool", &"ab".repeat(32)),
-            Standing::Refused
+            Standing::NotAllowed
         );
         match owner.app_state(0, "dev.example.tool", CERT) {
             AppState::Allowed(Some(left)) => assert!((3590..=3600).contains(&left)),

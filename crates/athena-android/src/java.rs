@@ -53,49 +53,6 @@ impl Activity {
         .map(|object| Self { object })
     }
 
-    /// Tell the activity which editor the soft keyboard needs for the focused field (see `text_input.rs`); 0 gives it up.
-    /// `show` brings back a keyboard the person closed, for a field that already had it.
-    pub fn set_text_editor(&self, kind: i32, show: bool) -> Result<(), String> {
-        attach(|env| {
-            let signature = RuntimeMethodSignature::from_str("(IZ)V")?;
-            env.call_method(
-                &self.object,
-                JNIString::new("setTextEditor"),
-                signature.method_signature(),
-                &[JValue::Int(kind), JValue::Bool(show)],
-            )?;
-            Ok(())
-        })
-    }
-
-    /// Tell the activity what the focused field holds, as an Android text field tells its keyboard: the text, the selection's
-    /// two ends and the composition's range (-1 for none), in UTF-16 units.
-    pub fn set_text_state(
-        &self,
-        text: &str,
-        selection: (i32, i32),
-        composing: (i32, i32),
-    ) -> Result<(), String> {
-        attach(|env| {
-            let text = JString::new(env, text)?;
-            let text = JObject::from(text);
-            let signature = RuntimeMethodSignature::from_str("(Ljava/lang/String;IIII)V")?;
-            env.call_method(
-                &self.object,
-                JNIString::new("setTextState"),
-                signature.method_signature(),
-                &[
-                    JValue::Object(&text),
-                    JValue::Int(selection.0),
-                    JValue::Int(selection.1),
-                    JValue::Int(composing.0),
-                    JValue::Int(composing.1),
-                ],
-            )?;
-            Ok(())
-        })
-    }
-
     /// Put `text` on the system clipboard.
     pub fn copy(&self, text: &str) -> Result<(), String> {
         attach(|env| {
@@ -110,6 +67,30 @@ impl Activity {
             )?;
             Ok(())
         })
+    }
+
+    pub fn pick_font(&self, reply: athena_ui::FontReply) -> Result<(), String> {
+        {
+            let mut slot = FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner());
+            if slot.as_ref().is_some_and(|sender| !sender.is_closed()) {
+                return Err("A font picker is already open.".into());
+            }
+            *slot = Some(reply);
+        }
+        let result = attach(|env| {
+            let signature = RuntimeMethodSignature::from_str("(I)V")?;
+            env.call_method(
+                &self.object,
+                JNIString::new("pickFont"),
+                signature.method_signature(),
+                &[JValue::Int(athena_app::terminal_font::LIMIT as i32)],
+            )?;
+            Ok(())
+        });
+        if result.is_err() {
+            FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take();
+        }
+        result
     }
 
     /// Ask the person for a picture with the system's chooser; what they choose arrives at `MainActivity.profilePicture`.
@@ -255,6 +236,10 @@ impl Activity {
         self.boolean_action("rootAvailable")
     }
 
+    pub fn reduced_motion(&self) -> bool {
+        self.boolean_action("reducedMotion")
+    }
+
     pub fn service_starting(&self) -> bool {
         self.boolean_action("serviceStarting")
     }
@@ -286,6 +271,17 @@ impl Activity {
             .z()
         })
         .unwrap_or(false)
+    }
+
+    pub fn terminal_picker(&self, voice: bool) -> Option<String> {
+        self.text_of(if voice {
+            "terminalVoice"
+        } else {
+            "terminalFile"
+        })
+    }
+    pub fn terminal_result(&self) -> Option<String> {
+        self.text_of("takeTerminalResult")
     }
 
     pub fn wireless_restore(&self) -> Option<bool> {
@@ -894,6 +890,34 @@ fn attach<T>(body: impl FnOnce(&mut jni::Env<'_>) -> Result<T, Error>) -> Result
         result
     })
     .map_err(|_| "the call into Android failed".to_owned())
+}
+
+static FONT_REPLY: std::sync::Mutex<Option<athena_ui::FontReply>> = std::sync::Mutex::new(None);
+
+/// A null array means cancellation. Only bytes from the chosen document cross JNI.
+// SAFETY: this is the only export corresponding to MainActivity.fontPicked.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_MainActivity_fontPicked<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    data: JByteArray<'local>,
+    problem: JString<'local>,
+) {
+    let Some(reply) = FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take() else {
+        return;
+    };
+    let outcome = env.with_env(|env| -> Result<(), Error> {
+        let result = if !problem.is_null() {
+            Err(problem.try_to_string(env)?)
+        } else if data.is_null() {
+            Ok(None)
+        } else {
+            Ok(Some(env.convert_byte_array(&data)?))
+        };
+        let _ = reply.send(result);
+        Ok(())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
 
 /// `MainActivity.profilePicture`: the picture the person chose for this phone's profile, already made square by the system;

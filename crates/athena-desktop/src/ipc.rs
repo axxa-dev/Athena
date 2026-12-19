@@ -11,22 +11,64 @@
 //! user (see `daemon.rs`).
 use crate::Window;
 use athena_ui::{Accent, Appearance, DeviceId, NetworkChoices, desktop::DesktopBackend};
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use athena_ui::{
+    DeviceRequest, DeviceRow, Face,
+    desktop::{ConsoleItem, Feed, NearbyItem, PhoneItem, RunItem},
+};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
-    io::{self, Read, Write},
+    io,
     path::{Path, PathBuf},
-    time::Duration,
 };
 
-/// The largest frame either side reads: the terminal may hold many commands' output.
-pub const MAX_FRAME: usize = 256 * 1024 * 1024;
-/// How often a watching connection is written to while nothing changes.
-pub const WATCH_BEAT: Duration = Duration::from_secs(20);
+mod wire;
+pub use wire::{MAX_FRAME, WATCH_BEAT, frame, read_frame, write_frame};
 
 pub use athena_app::shell_link::socket;
 
-/// The file the one running service holds locked, in `home`.
+/// Prepare the same per-user state folder on both sides of the desktop connection.
+pub fn prepare_home(home: &Path) -> Result<(), String> {
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    #[cfg(windows)]
+    {
+        // AF_UNIX uses the pathname's access controls on Windows. Do not bind a
+        // desktop control socket in an arbitrary shared working directory.
+        let profile = std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .ok_or("No user profile.")?;
+        if !profile.is_absolute() || home != profile.join("athena") {
+            return Err("The Windows desktop requires its private application data folder.".into());
+        }
+    }
+    builder
+        .recursive(true)
+        .create(home)
+        .map_err(|e| format!("Cannot open the application folder: {e}"))
+}
+
+pub fn lease_file(home: &Path) -> io::Result<std::fs::File> {
+    std::fs::File::options()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(home.join("windows.lock"))
+}
+
+pub fn window_lease(home: &Path) -> Result<std::fs::File, String> {
+    prepare_home(home)?;
+    let file = lease_file(home).map_err(|e| e.to_string())?;
+    file.lock_shared().map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
+/// The file the one running service holds locked, in the state folder.
 pub fn lock(home: &Path) -> PathBuf {
     home.join("daemon.lock")
 }
@@ -53,6 +95,8 @@ pub enum Call {
     Hello,
     Quit,
     Watch,
+    Snapshot(Feed),
+    Diagnostics,
     Identity,
     Appearance,
     SetAppearance(Appearance),
@@ -100,6 +144,65 @@ pub enum Call {
     Shell(athena_app::shell_link::Request),
 }
 
+/// Decoded presentation data. Render calls never cross the process boundary.
+/// Only the active feed needs its potentially large history copied from IPC.
+#[derive(Default, Serialize, Deserialize)]
+pub(crate) struct Snapshot {
+    pub identity: String,
+    pub appearance: Appearance,
+    pub accent: Accent,
+    pub profile_name: String,
+    pub profile_face: Option<Face>,
+    pub phones: Vec<PhoneItem>,
+    pub runs: Vec<RunItem>,
+    pub console: Vec<ConsoleItem>,
+    pub logcat: bool,
+    pub nearby: Vec<NearbyItem>,
+    pub host_on: bool,
+    pub endpoints: Vec<String>,
+    pub guests: Vec<DeviceRow>,
+    pub guest_requests: Vec<DeviceRequest>,
+    pub network: Option<NetworkChoices>,
+}
+impl Snapshot {
+    fn capture(window: &Window, feed: Feed) -> Self {
+        let mut data = Snapshot {
+            appearance: window.appearance(),
+            accent: window.accent(),
+            profile_name: window.profile_name(),
+            profile_face: window.profile_face(),
+            host_on: window.host_on(),
+            guest_requests: window.guest_requests(),
+            ..Default::default()
+        };
+        if matches!(feed, Feed::Devices | Feed::Terminal | Feed::All) {
+            data.phones = window.phones();
+        }
+        if matches!(feed, Feed::Devices | Feed::All) {
+            data.nearby = window.nearby();
+        }
+        if matches!(feed, Feed::Computer | Feed::All) {
+            data.guests = window.guests();
+            data.network = window.network();
+            data.identity = window.identity();
+            data.endpoints = window.endpoints();
+        }
+        if matches!(feed, Feed::Terminal | Feed::All) {
+            let target = data
+                .phones
+                .iter()
+                .find(|phone| phone.target)
+                .map(|phone| phone.key.as_str());
+            data.runs = window.runs_for(target);
+        }
+        if matches!(feed, Feed::Console | Feed::All) {
+            data.console = window.console();
+            data.logcat = window.logcat();
+        }
+        data
+    }
+}
+
 /// What a call is answered with: its value, or the words of what went wrong, as the window shows them.
 pub type Answer = Result<Value, String>;
 
@@ -123,6 +226,8 @@ pub fn answer(window: &Window, call: Call) -> Answer {
         Call::Hello | Call::Quit | Call::Watch | Call::Shell(_) => {
             Err("that is the socket's own call".to_owned())
         }
+        Call::Snapshot(feed) => value(Snapshot::capture(window, feed)),
+        Call::Diagnostics => value(crate::diagnostics::report()),
         Call::Identity => value(window.identity()),
         Call::Appearance => value(window.appearance()),
         Call::SetAppearance(appearance) => done(window.set_appearance(appearance)),
@@ -167,37 +272,6 @@ pub fn answer(window: &Window, call: Call) -> Answer {
         Call::Network => value(window.network()),
         Call::SetNetwork(choices) => window.set_network(&choices).and_then(value),
     }
-}
-
-/// `value` as one frame's bytes.
-pub fn frame(value: &impl Serialize) -> io::Result<Vec<u8>> {
-    let body = serde_json::to_vec(value).map_err(io::Error::other)?;
-    if body.len() > MAX_FRAME {
-        return Err(io::Error::other("a frame larger than allowed"));
-    }
-    let mut bytes = Vec::with_capacity(4 + body.len());
-    bytes.extend_from_slice(&(body.len() as u32).to_be_bytes());
-    bytes.extend_from_slice(&body);
-    Ok(bytes)
-}
-
-/// Write `value` as one frame.
-pub fn write_frame(to: &mut impl Write, value: &impl Serialize) -> io::Result<()> {
-    to.write_all(&frame(value)?)?;
-    to.flush()
-}
-
-/// Read one frame as a `T`.
-pub fn read_frame<T: DeserializeOwned>(from: &mut impl Read) -> io::Result<T> {
-    let mut head = [0u8; 4];
-    from.read_exact(&mut head)?;
-    let length = u32::from_be_bytes(head) as usize;
-    if length > MAX_FRAME {
-        return Err(io::Error::other("a frame larger than allowed"));
-    }
-    let mut body = vec![0u8; length];
-    from.read_exact(&mut body)?;
-    serde_json::from_slice(&body).map_err(io::Error::other)
 }
 
 #[cfg(test)]

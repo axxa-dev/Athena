@@ -24,6 +24,57 @@ public class CoreTest {
     }
 
     @Test
+    public void onlyAnExplicitDecisionCompletesARequestExactlyOnce() {
+        for (long decision : new long[] {Core.USER_DENIED, Long.MAX_VALUE, 100000L}) {
+            List<Core.Pending> waiting = new ArrayList<>();
+            Core.Pending request = new Core.Pending(10, 52, new Listener(), 7, null, false);
+            waiting.add(request);
+            assertEquals(Core.Pending.Result.WAIT, request.resolve(waiting, Core.UNREACHABLE));
+            assertEquals(Core.Pending.Result.WAIT, request.resolve(waiting, -1));
+            assertEquals(Core.Pending.Result.PROMPT, request.resolve(waiting, 0));
+            for (long check : new long[] {0, 0, Core.UNREACHABLE}) {
+                assertEquals(Core.Pending.Result.WAIT, request.resolve(waiting, check));
+                assertTrue(waiting.contains(request));
+            }
+            assertEquals(decision > 0 ? Core.Pending.Result.ALLOW : Core.Pending.Result.DENY,
+                    request.resolve(waiting, decision));
+            assertTrue(waiting.isEmpty());
+            assertEquals(Core.Pending.Result.WAIT, request.resolve(waiting, decision));
+        }
+    }
+
+    @Test
+    public void cancellationAllowsTheSameClientAndCodeToAskAgainWithoutDenial() {
+        List<Core.Pending> waiting = new ArrayList<>();
+        Core.Flavor client = new Listener();
+        Core.Pending old = new Core.Pending(10, 52, client, 7, null, false);
+        waiting.add(old);
+        assertEquals(Core.Pending.Result.PROMPT, old.resolve(waiting, 0));
+        assertEquals(Core.Pending.Result.CANCEL, old.resolve(waiting, Core.normalize(20, 21)));
+        assertTrue(waiting.isEmpty());
+        Core.Pending retry = new Core.Pending(10, 52, client, 7, null, false);
+        waiting.add(retry);
+        assertEquals(Core.Pending.Result.PROMPT, retry.resolve(waiting, 0));
+        assertEquals(Core.Pending.Result.WAIT, old.resolve(waiting, Core.USER_DENIED));
+        assertEquals(Core.Pending.Result.ALLOW, retry.resolve(waiting, Long.MAX_VALUE));
+    }
+
+    @Test
+    public void sameApplicationGetsOnePromptButOneAnswerOnEveryWaitingRoute() {
+        List<Core.Pending> waiting = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            Core.Pending p = new Core.Pending(12, 14, new Listener(), i, null, false);
+            waiting.add(p);
+            assertEquals(i == 0 ? Core.Pending.Result.PROMPT : Core.Pending.Result.WAIT, p.resolve(waiting, 0));
+        }
+        for (Core.Pending p : new ArrayList<>(waiting)) {
+            assertEquals(Core.Pending.Result.ALLOW, p.resolve(waiting, Long.MAX_VALUE));
+            assertEquals(Core.Pending.Result.WAIT, p.resolve(waiting, Core.USER_DENIED));
+        }
+        assertTrue(waiting.isEmpty());
+    }
+
+    @Test
     public void threeRoutesShareOnePromptButNotTheirPendingReplies() {
         List<Core.Pending> waiting = new ArrayList<>();
         Core.Flavor nativeApi = new Listener();

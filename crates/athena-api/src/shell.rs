@@ -24,6 +24,7 @@
 //!
 //! The caller ends its side to hang up; the computer hangs the terminal up then, as it does when the caller goes away.
 use serde::{Deserialize, Serialize};
+pub mod managed;
 
 /// The longest command, in bytes.
 pub const MAX_COMMAND: usize = 16 * 1024;
@@ -43,6 +44,13 @@ pub const INPUT: u8 = 1;
 pub const RESIZE: u8 = 2;
 /// The longest name of a terminal type (`TERM`), in bytes.
 pub const MAX_TERM: usize = 64;
+
+/// Local input events, encoded by the terminal transport.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Keys {
+    Typed(Vec<u8>),
+    Resized { rows: u16, columns: u16 },
+}
 
 /// The one frame a caller sends on a stream: the command, run with the computer's shell.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

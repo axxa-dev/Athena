@@ -30,8 +30,11 @@ pub enum Kind {
     Service,
     /// It granted or revoked a runtime permission of an app.
     Permission,
-    /// It was refused: it is not allowed (the detail names what it tried).
-    Refused,
+    /// An operation was blocked by policy. It is not a person's answer.
+    Blocked,
+    /// Only the permission UI, never an access check, emits these decisions.
+    Granted,
+    DeniedByUser,
     /// It asked for something the process does not offer: an API mismatch.
     Unsupported,
     /// Something failed for it.
@@ -47,13 +50,19 @@ impl Kind {
             Kind::Call => "call",
             Kind::Service => "service",
             Kind::Permission => "permission",
-            Kind::Refused => "refused",
+            Kind::Blocked => "blocked",
+            Kind::Granted => "granted",
+            Kind::DeniedByUser => "denied_by_user",
             Kind::Unsupported => "unsupported",
             Kind::Error => "error",
         }
     }
 
     pub fn from_id(id: &str) -> Option<Kind> {
+        // Older brokers used this for an enforcement failure, not a user decision.
+        if id == "refused" {
+            return Some(Self::Blocked);
+        }
         [
             Kind::Attach,
             Kind::Ask,
@@ -61,7 +70,9 @@ impl Kind {
             Kind::Call,
             Kind::Service,
             Kind::Permission,
-            Kind::Refused,
+            Kind::Blocked,
+            Kind::Granted,
+            Kind::DeniedByUser,
             Kind::Unsupported,
             Kind::Error,
         ]
@@ -71,7 +82,7 @@ impl Kind {
 
     /// A problem, which the Diagnostics page lists.
     pub fn is_problem(self) -> bool {
-        matches!(self, Kind::Refused | Kind::Unsupported | Kind::Error)
+        matches!(self, Kind::Blocked | Kind::Unsupported | Kind::Error)
     }
 }
 

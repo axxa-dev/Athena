@@ -31,6 +31,7 @@ public class BreventCommandActivity extends Activity {
     private static final int MAX_OUTPUT = 256 * 1024;
 
     private TextView view;
+    private java.util.function.IntConsumer pending;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -53,7 +54,25 @@ public class BreventCommandActivity extends Activity {
             return;
         }
         view.setText("$ " + command + "\n");
-        new Thread(() -> run(uid, command), "athena-brevent").start();
+        view.append("Waiting for approval…\n");
+        pending = result -> {
+            if (isFinishing() || isDestroyed() || pending == null) return;
+            pending = null;
+            if (result != 1) {
+                done(result == 0 ? "Access denied by the user." : "Permission request unavailable.", -1);
+                return;
+            }
+            // The server rechecks the caller's live grant immediately before execution.
+            view.setText("$ " + command + "\n");
+            new Thread(() -> run(uid, command), "athena-brevent").start();
+        };
+        BrokerService.request(this, uid, pending);
+    }
+
+    @Override protected void onDestroy() {
+        if (pending != null) PermissionPanel.stopWaiting(pending);
+        pending = null;
+        super.onDestroy();
     }
 
     /** The uid of the app that started this, as the system says; -1 when it does not. */
@@ -76,10 +95,6 @@ public class BreventCommandActivity extends Activity {
     }
 
     private void run(int uid, String command) {
-        if (BrokerService.ask(this, uid) != 1) {
-            runOnUiThread(() -> done("Not allowed. Athena asked you: allow the app under Access, then try again.", -1));
-            return;
-        }
         try {
             IAthenaProcess process = ManagerLink.execFor(uid, new String[] {"sh", "-c", command});
             String output;

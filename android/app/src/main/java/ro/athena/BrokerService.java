@@ -6,24 +6,32 @@ import android.os.Binder;
 import android.os.IBinder;
 import android.os.Parcel;
 
-// The door an app on this phone knocks on. It does one thing: say who is calling, as the system knows it, and ask Rust whether
-// that caller may use the privileged service. No decision is made here, and nothing the caller sends is read: the caller's
-// identity comes from the Binder transaction (the uid the kernel attached), see Callers.
+// The caller's identity always comes from the Binder transaction, never the supplied callback.
 public class BrokerService extends Service {
-    /** The one question: "may I?". The answer is an int, 1 for yes; anything else, including an error, is no. */
+    /** Legacy synchronous access check. Only 1 means authorized. */
     public static final int TRANSACTION_ASK = IBinder.FIRST_CALL_TRANSACTION;
+    /** Nonblocking permission request. The only final negative result is an explicit Deny. */
+    public static final int TRANSACTION_REQUEST = IBinder.FIRST_CALL_TRANSACTION + 1;
     public static final String DESCRIPTOR = "ro.athena.Broker";
 
     static {
         System.loadLibrary("athena_android");
     }
 
-    /** Implemented in Rust (java.rs): 1 when the app may call, 0 when it may not; a refused app is left for a person to answer. */
+    /** Rust queues an unanswered request and returns 1 only for a valid current grant. */
     private static native int decide(int user, String packageName, String certificate, String filesDirectory);
 
     private final Binder broker = new Binder() {
         @Override
         protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+            if (code == TRANSACTION_REQUEST) {
+                data.enforceInterface(DESCRIPTOR);
+                android.os.ResultReceiver result = android.os.ResultReceiver.CREATOR.createFromParcel(data);
+                int uid = Binder.getCallingUid();
+                request(BrokerService.this, uid, status -> result.send(status, null));
+                reply.writeNoException();
+                return true;
+            }
             if (code != TRANSACTION_ASK) {
                 return false;
             }
@@ -40,18 +48,24 @@ public class BrokerService extends Service {
         }
     };
 
-    /**
-     * Whether the app with `uid` may use the privileged service now: 1 for yes. A refused app is left for a person, and the question
-     * is put in front of them now. Also asked by the doors of other APIs the Athena app answers itself (BreventCommandActivity).
-     */
-    static int ask(android.content.Context context, int uid) {
+    static void request(android.content.Context context, int uid, java.util.function.IntConsumer result) {
+        Callers.Caller caller = Callers.of(context, uid);
+        if (caller == null) { result.accept(-1); return; }
+        PermissionPanel.awaitAnswer(context, caller, result);
+    }
+
+    private static int ask(android.content.Context context, int uid) {
         Callers.Caller caller = Callers.of(context, uid);
         if (caller == null) {
             return 0;
         }
+        return ask(context, caller);
+    }
+
+    static int ask(android.content.Context context, Callers.Caller caller) {
         int answer = decide(caller.user, caller.packageName, caller.certificate, context.getFilesDir().getAbsolutePath());
         if (answer != 1) {
-            // Refused and left for a person: the question is put in front of them now.
+            // Pending: the user has not answered yet.
             PermissionPanel.request(context, caller, true);
         }
         return answer;

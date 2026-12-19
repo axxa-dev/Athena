@@ -49,7 +49,7 @@ final class PermissionPanel {
         System.loadLibrary("athena_android");
     }
 
-    /** Where the app stands, as `ManagerLink.decide` explains: -1 refused, 0 asking a person, otherwise allowed until (epoch ms). */
+    /** 0 means still awaiting an explicit answer. Other states close the prompt. */
     private static native long standing(int user, String packageName, String certificate, String files);
 
     /** 0 refuses, 1 allows for an hour, 2 until revoked. Whether it was kept. */
@@ -65,6 +65,9 @@ final class PermissionPanel {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     // The requests waiting for the person, oldest first, by "user:package:certificate"; touched on the main thread only.
     private static final Map<String, Callers.Caller> waiting = new LinkedHashMap<>();
+    // Completion listeners are independent of whether the prompt is visible.
+    // Not now, Back and tapping outside leave the request pending.
+    private static final Map<java.util.function.IntConsumer, Callers.Caller> results = new LinkedHashMap<>();
     // Put aside by the person (back, a touch outside): not drawn again until the app asks again.
     private static final List<String> asideKeys = new ArrayList<>();
     private static String shownKey;
@@ -123,7 +126,38 @@ final class PermissionPanel {
         watcher.start();
     }
 
+    static void awaitAnswer(Context context, Callers.Caller caller, java.util.function.IntConsumer result) {
+        Context app = context.getApplicationContext();
+        MAIN.post(() -> {
+            if (results.size() >= 64) { result.accept(-1); return; }
+            results.put(result, caller);
+            // Install the listener first. Even an immediate answer between
+            // registration and the first manager notification is observed.
+            watch(app);
+            try {
+                BrokerService.ask(app, caller);
+            } catch (RuntimeException unavailable) {
+                results.remove(result);
+                result.accept(-1);
+                return;
+            }
+            recheck(app);
+        });
+    }
+
+    static void stopWaiting(java.util.function.IntConsumer result) {
+        MAIN.post(() -> results.remove(result));
+    }
+
     private static void recheck(Context app) {
+        for (java.util.function.IntConsumer result : new ArrayList<>(results.keySet())) {
+            Callers.Caller c = results.get(result);
+            if (c == null) continue;
+            long state = standing(c.user, c.packageName, c.certificate, files(app));
+            if (state == 0) continue;
+            results.remove(result);
+            result.accept(state > 0 ? 1 : state == -2 ? 0 : -1);
+        }
         List<String> answered = new ArrayList<>();
         for (Map.Entry<String, Callers.Caller> entry : waiting.entrySet()) {
             Callers.Caller c = entry.getValue();
@@ -167,6 +201,7 @@ final class PermissionPanel {
     /** The answer from the card or from the notification. Main thread. The key alone names the app, so a notification answered
      *  after this process was ended and started again still reaches the right request. */
     static void answered(Context app, String key, int how) {
+        if (how != DENY && how != HOUR && how != ALWAYS) return;
         waiting.remove(key);
         app.getSystemService(NotificationManager.class).cancel(CHANNEL, key.hashCode());
         if (key.equals(shownKey)) {

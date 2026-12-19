@@ -36,8 +36,8 @@ holds an Ed25519 key and speaks what is written here is a client, whoever made i
   A relay learns which keys talk and from which addresses, never what they say: the connection is encrypted between the
   two keys. One address and a relay are never had together (a relay is reached from whatever address the system picks),
   and a choice that cannot be kept opens nothing rather than something wider.
-* A **connect code** is how one side tells another where it is: `KEY` alone, or `KEY@ip:port[,ip:port…]` with the
-  addresses it listens on in this network. The phone's Connect page shows it; `athena add` takes it. The port is kept from
+* A **connect code** is a key alone or `KEY@host:port[,host:port…]`. A host is an IP address (brackets around IPv6)
+  or a DNS name resolved at connection time. The Connect page lists local addresses; `athena add` accepts either. The port is kept from
   one start of the host to the next, so a code stays good.
 * **Discovery.** A host that is on and `discoverable` announces itself with DNS-SD over multicast DNS: service
   `_athena._udp.local.`, instance `athena-` and the first 16 characters of its key, the port it listens on, and the TXT
@@ -269,6 +269,11 @@ is known. The `service` provider call returns `ro.athena.api.IAthenaService` or 
 On a worker, connect, check `describe()` for the required mode, then `listen()` before requesting
 access. `standing()` returns `NOT_ALLOWED`, `WAITING`, a deadline in Unix milliseconds or `FOREVER`.
 Attachment is not approval. Request only on user intent and recheck `allowed()` before work.
+For supported requests, `WAITING` is nonterminal: keep the original listener attached.
+Only a current grant or an explicit **Deny** completes a permission request. Backgrounding
+the prompt, checking before a grant, expiration and an unavailable manager do not produce
+a negative user decision. A denied caller may ask again. A blocked operation is separate
+from an answer and remains blocked until there is a valid grant.
 Failure of a running command is not itself proof of revocation; query the live state.
 
 The SDK and manager ship together. Restart the privileged service after an update: `connect()`

@@ -1,0 +1,18 @@
+# A read-only Linux monitor on the published engine; it is its own workspace and no release builds it.
+[workspace]
+
+[package]
+name = "athena-xen"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+xen-ui = { version = "=0.1.0-dev.2", default-features = false, features = ["bundled-font"] }
+xen-kit = { version = "=0.1.0-dev.2", default-features = false, features = ["bundled-font"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rustix = { version = "1", features = ["net", "process"] }
+
+[profile.dev]
+debug = 0

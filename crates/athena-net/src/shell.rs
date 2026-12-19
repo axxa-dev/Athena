@@ -149,14 +149,7 @@ async fn records(
     }
 }
 
-/// What the caller's side of a terminal sends.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Keys {
-    /// What the person typed, as their own terminal gave it.
-    Typed(Vec<u8>),
-    /// Their window is this large now.
-    Resized { rows: u16, columns: u16 },
-}
+pub use athena_api::shell::Keys;
 
 /// A terminal on the computer at the other end of `tx`/`rx`, as `ssh host` gives one: `command` runs on it, or the
 /// person's own shell when it is empty. `term` and `size` (rows, columns) are the caller's terminal; `keys` is what is

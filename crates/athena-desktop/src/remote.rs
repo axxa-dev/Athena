@@ -20,20 +20,22 @@ pub trait Transport: Send + Sync + 'static {
     fn call(&self, call: Call) -> Answer;
 }
 
-/// The service in this very process, where there is no socket to reach one in another.
-pub struct Local(pub crate::Window);
+use crate::{
+    diagnostics::{self, Event},
+    ipc::Snapshot,
+};
+use athena_ui::desktop::Feed;
 
-impl Transport for Local {
-    fn call(&self, call: Call) -> Answer {
-        ipc::answer(&self.0, call)
-    }
-}
-
+#[derive(Clone)]
 pub struct Remote {
     transport: Arc<dyn Transport>,
     changes: watch::Sender<u64>,
+    snapshot: Arc<std::sync::RwLock<Snapshot>>,
+    feed: Arc<std::sync::Mutex<Feed>>,
     theme: watch::Receiver<Option<bool>>,
     runtime: Handle,
+    #[cfg(unix)]
+    home: Option<PathBuf>,
 }
 
 impl Remote {
@@ -43,6 +45,14 @@ impl Remote {
         theme: watch::Receiver<Option<bool>>,
         runtime: Handle,
     ) -> Remote {
+        Self::with_feed(transport, theme, runtime, Feed::All)
+    }
+    fn with_feed(
+        transport: Arc<dyn Transport>,
+        theme: watch::Receiver<Option<bool>>,
+        runtime: Handle,
+        feed: Feed,
+    ) -> Self {
         let (changes, _) = watch::channel(0u64);
         let mut follow = theme.clone();
         let wake = changes.clone();
@@ -51,12 +61,18 @@ impl Remote {
                 wake.send_modify(|n| *n = n.wrapping_add(1));
             }
         });
-        Remote {
+        let remote = Remote {
+            #[cfg(unix)]
+            home: None,
             transport,
             changes,
+            snapshot: Default::default(),
+            feed: Arc::new(std::sync::Mutex::new(feed)),
             theme,
             runtime,
-        }
+        };
+        remote.refresh(None);
+        remote
     }
 
     /// Wake the window: something it shows changed in the service.
@@ -64,24 +80,62 @@ impl Remote {
         self.changes.clone()
     }
 
-    fn get<T: DeserializeOwned + Default>(&self, call: Call) -> T {
-        match self.transport.call(call) {
-            Ok(value) => serde_json::from_value(value).unwrap_or_default(),
-            Err(_) => T::default(),
+    fn snapshot(&self) -> std::sync::RwLockReadGuard<'_, Snapshot> {
+        self.snapshot.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+    // Serialize publishers, never readers. A slow service cannot hold the draw
+    // lock while the next data set is being received and decoded.
+    fn refresh(&self, feed: Option<Feed>) {
+        let mut current = self.feed.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(next) = feed {
+            if *current == next {
+                return;
+            }
+            *current = next;
         }
+        let started = std::time::Instant::now();
+        let data = self.get(Call::Snapshot(*current));
+        diagnostics::refreshed(started);
+        *self.snapshot.write().unwrap_or_else(|e| e.into_inner()) = data;
+        self.changes.send_modify(|n| *n = n.wrapping_add(1));
+    }
+
+    fn mutate(&self, call: Call) -> Answer {
+        let settings_only = matches!(call, Call::SetPreference(..));
+        diagnostics::request();
+        let result = self.transport.call(call);
+        if result.is_err() {
+            diagnostics::record(Event::RequestFailed);
+        }
+        if !settings_only {
+            self.refresh(None);
+        }
+        result
+    }
+
+    fn get<T: DeserializeOwned + Default>(&self, call: Call) -> T {
+        diagnostics::request();
+        if let Ok(value) = self.transport.call(call)
+            && let Ok(value) = serde_json::from_value(value)
+        {
+            return value;
+        }
+        diagnostics::record(Event::RequestFailed);
+        T::default()
     }
 
     fn act(&self, call: Call) -> Result<(), String> {
-        self.transport.call(call).map(|_| ())
+        self.mutate(call).map(|_| ())
     }
 
     fn send(&self, call: Call) {
-        let _ = self.transport.call(call);
+        let _ = self.mutate(call);
     }
 
     /// Ask the person for a picture, then send its path with `call`.
     fn pick_picture(&self, call: impl FnOnce(PathBuf) -> Call + Send + 'static) {
-        let transport = self.transport.clone();
+        let remote = self.clone();
         self.runtime.spawn(async move {
             let chosen = rfd::AsyncFileDialog::new()
                 .set_title("Choose a picture")
@@ -90,24 +144,82 @@ impl Remote {
                 .await;
             if let Some(file) = chosen {
                 // What went wrong is said in the console by the service.
-                let _ = transport.call(call(file.path().to_owned()));
+                let _ = remote.mutate(call(file.path().to_owned()));
             }
         });
     }
 }
 
+impl athena_ui::FontPicker for Remote {
+    fn pick(&self, reply: athena_ui::FontReply) -> Result<(), String> {
+        self.runtime.spawn(async move {
+            let file = rfd::AsyncFileDialog::new()
+                .set_title("Choose a terminal font")
+                .add_filter("TrueType or OpenType", &["ttf", "otf"])
+                .pick_file()
+                .await;
+            let result = match file {
+                None => Ok(None),
+                Some(file) => tokio::task::spawn_blocking(move || {
+                    athena_app::terminal_font::read(file.path())
+                })
+                .await
+                .map_err(|_| "Cannot read the font file.".to_owned())
+                .and_then(|r| r.map(Some)),
+            };
+            let _ = reply.send(result);
+        });
+        Ok(())
+    }
+
+    fn saved(&self) -> Option<Vec<u8>> {
+        athena_app::terminal_font::saved(&athena_app::state_dir(None))
+    }
+
+    fn save(&self, bytes: &[u8]) -> Result<(), String> {
+        athena_app::terminal_font::save(&athena_app::state_dir(None), bytes)
+    }
+}
+
 impl DesktopBackend for Remote {
+    fn startup(&self) -> Result<bool, String> {
+        crate::startup::startup(None)
+    }
+    fn set_startup(&self, enabled: bool) -> Result<(), String> {
+        if crate::startup::startup(Some(enabled))? != enabled {
+            return Err("The system did not keep the login setting.".into());
+        }
+        Ok(())
+    }
+    fn fonts(&self) -> Option<&dyn athena_ui::FontPicker> {
+        Some(self)
+    }
+    fn record_event(&self, event: Event) {
+        diagnostics::record(event);
+    }
+    fn diagnostic_reports(
+        &self,
+    ) -> (
+        athena_api::diagnostics::Report,
+        Option<athena_api::diagnostics::Report>,
+    ) {
+        let service = self.get(Call::Diagnostics);
+        (diagnostics::report(), service)
+    }
+    fn observe(&self, feed: Feed) {
+        self.refresh(Some(feed));
+    }
     fn identity(&self) -> String {
-        self.get(Call::Identity)
+        self.snapshot().identity.clone()
     }
     fn appearance(&self) -> Appearance {
-        self.get(Call::Appearance)
+        self.snapshot().appearance
     }
     fn set_appearance(&self, appearance: Appearance) -> Result<(), String> {
         self.act(Call::SetAppearance(appearance))
     }
     fn accent(&self) -> Accent {
-        self.get(Call::Accent)
+        self.snapshot().accent
     }
     fn set_accent(&self, accent: Accent) -> Result<(), String> {
         self.act(Call::SetAccent(accent))
@@ -139,10 +251,10 @@ impl DesktopBackend for Remote {
         *self.theme.borrow()
     }
     fn profile_name(&self) -> String {
-        self.get(Call::ProfileName)
+        self.snapshot().profile_name.clone()
     }
     fn profile_face(&self) -> Option<Face> {
-        self.get(Call::ProfileFace)
+        self.snapshot().profile_face.clone()
     }
     fn set_profile_name(&self, name: &str) -> Result<(), String> {
         self.act(Call::SetProfileName(name.to_owned()))
@@ -157,7 +269,7 @@ impl DesktopBackend for Remote {
         self.act(Call::ResetIdentity)
     }
     fn phones(&self) -> Vec<PhoneItem> {
-        self.get(Call::Phones)
+        self.snapshot().phones.clone()
     }
     fn add_phone(&self, code: &str) -> Result<(), String> {
         self.act(Call::AddPhone(code.to_owned()))
@@ -190,6 +302,47 @@ impl DesktopBackend for Remote {
     fn set_target(&self, key: &str) {
         self.send(Call::SetTarget(key.to_owned()));
     }
+    #[cfg(unix)]
+    fn terminal(&self, key: &str, serial: &str, io: athena_ui::desktop::TerminalIo) -> bool {
+        // Desktop ADB links always have a forwarded serial. An open computer
+        // instead has an authenticated shell stream owned by the daemon.
+        if !serial.is_empty() {
+            let serial = serial.to_owned();
+            self.runtime.spawn(async move {
+                let result = adb_terminal(&serial, io.size, io.keys, io.output).await;
+                (io.finish)(result.map_err(|e| e.to_string()));
+            });
+            return true;
+        }
+        let Some(home) = self.home.clone() else {
+            return false;
+        };
+        let key = key.to_owned();
+        self.runtime.spawn(async move {
+            let result = async {
+                let socket = athena_app::shell_link::attach(&home, &key)
+                    .await?
+                    .ok_or("Session unavailable. Reconnect this computer.")?;
+                if io.keys.is_closed() {
+                    return Ok(None);
+                }
+                let (rx, tx) = socket.into_split();
+                athena_net::shell::terminal(
+                    tx,
+                    rx,
+                    "",
+                    "xterm-256color",
+                    io.size,
+                    io.keys,
+                    io.output,
+                )
+                .await
+            }
+            .await;
+            (io.finish)(result);
+        });
+        true
+    }
     fn run(&self, line: &str) -> Result<(), String> {
         self.act(Call::Run(line.to_owned()))
     }
@@ -197,74 +350,192 @@ impl DesktopBackend for Remote {
         self.send(Call::StopRun(id));
     }
     fn runs(&self) -> Vec<RunItem> {
-        self.get(Call::Runs)
+        self.snapshot().runs.clone()
     }
     fn clear_runs(&self) {
         self.send(Call::ClearRuns);
     }
     fn console(&self) -> Vec<ConsoleItem> {
-        self.get(Call::Console)
+        self.snapshot().console.clone()
     }
     fn clear_console(&self) {
         self.send(Call::ClearConsole);
     }
     fn logcat(&self) -> bool {
-        self.get(Call::Logcat)
+        self.snapshot().logcat
     }
     fn set_logcat(&self, on: bool) -> Result<(), String> {
         self.act(Call::SetLogcat(on))
     }
     fn nearby(&self) -> Vec<NearbyItem> {
-        self.get(Call::Nearby)
+        self.snapshot().nearby.clone()
     }
     fn add_nearby(&self, key: &str) -> Result<(), String> {
         self.act(Call::AddNearby(key.to_owned()))
     }
     fn host_on(&self) -> bool {
-        self.get(Call::HostOn)
+        self.snapshot().host_on
     }
     fn set_host(&self, on: bool) -> Result<(), String> {
         self.act(Call::SetHost(on))
     }
     fn endpoints(&self) -> Vec<String> {
-        self.get(Call::Endpoints)
+        self.snapshot().endpoints.clone()
     }
     fn guests(&self) -> Vec<DeviceRow> {
-        self.get(Call::Guests)
+        self.snapshot().guests.clone()
     }
     fn unpair_guest(&self, device: &DeviceId) -> Result<(), String> {
         self.act(Call::UnpairGuest(device.clone()))
     }
     fn guest_requests(&self) -> Vec<DeviceRequest> {
-        self.get(Call::GuestRequests)
+        self.snapshot().guest_requests.clone()
     }
     fn answer_guest(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), String> {
         self.act(Call::AnswerGuest(device.clone(), sequence))
     }
     fn network(&self) -> Option<NetworkChoices> {
-        self.get(Call::Network)
+        self.snapshot().network.clone()
     }
     fn set_network(&self, choices: &NetworkChoices) -> Result<bool, String> {
-        self.transport
-            .call(Call::SetNetwork(choices.clone()))
+        self.mutate(Call::SetNetwork(choices.clone()))
             .map(|restarted| restarted.as_bool().unwrap_or(false))
     }
 }
 
 #[cfg(unix)]
+async fn adb_terminal(
+    serial: &str,
+    size: (u16, u16),
+    mut keys: tokio::sync::mpsc::Receiver<athena_api::shell::Keys>,
+    output: athena_ui::desktop::TerminalOutput,
+) -> Result<Option<i32>, pty_process::Error> {
+    use athena_api::shell::Keys;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let (pty, slave) = pty_process::open()?;
+    pty.resize(pty_process::Size::new(size.0, size.1))?;
+    let mut child = pty_process::Command::new(athena_app::adb::program())
+        .arg("-s")
+        .arg(serial)
+        .arg("shell")
+        .arg("-tt")
+        .env("TERM", "xterm-256color")
+        .kill_on_drop(true)
+        .spawn(slave)?;
+    let (mut screen, mut keyboard) = pty.into_split();
+    let read = async {
+        let mut buf = [0; 8192];
+        loop {
+            match screen.read(&mut buf).await {
+                Ok(0) | Err(_) => break,
+                Ok(n) => output(&buf[..n]),
+            }
+        }
+    };
+    let write = async {
+        while let Some(key) = keys.recv().await {
+            match key {
+                Keys::Typed(data) => keyboard.write_all(&data).await?,
+                Keys::Resized { rows, columns } => {
+                    keyboard.resize(pty_process::Size::new(rows, columns))?
+                }
+            }
+        }
+        Ok::<_, pty_process::Error>(())
+    };
+    tokio::select! {_ = read=>Ok(child.wait().await?.code()),result=write=>{result?;let _=child.kill().await;Ok(None)}}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
+    #[derive(Default)]
+    struct Service {
+        calls: AtomicUsize,
+        host: AtomicBool,
+        history: AtomicUsize,
+    }
+    impl Transport for Service {
+        fn call(&self, call: Call) -> Answer {
+            self.calls.fetch_add(1, Relaxed);
+            match call {
+                Call::Snapshot(feed) => {
+                    if matches!(feed, Feed::Terminal | Feed::Console | Feed::All) {
+                        self.history.fetch_add(1, Relaxed);
+                    }
+                    return serde_json::to_value(Snapshot {
+                        host_on: self.host.load(Relaxed),
+                        profile_name: "fixture".into(),
+                        ..Default::default()
+                    })
+                    .map_err(|e| e.to_string());
+                }
+                Call::SetHost(value) => self.host.store(value, Relaxed),
+                Call::Runs | Call::Console => {
+                    self.history.fetch_add(1, Relaxed);
+                }
+                _ => {}
+            }
+            Ok(serde_json::Value::Null)
+        }
+    }
+    #[tokio::test]
+    async fn rendering_reads_only_the_published_snapshot() {
+        let service = Arc::new(Service::default());
+        let remote = Remote::with_feed(
+            service.clone(),
+            watch::channel(None).1,
+            Handle::current(),
+            Feed::Devices,
+        );
+        assert_eq!(remote.profile_name(), "fixture");
+        remote.observe(Feed::Computer);
+        assert_eq!(remote.profile_name(), "fixture");
+        let before = service.calls.load(Relaxed);
+        assert_eq!(before, 2, "one response per feed");
+        for _ in 0..120 {
+            assert!(!remote.host_on());
+            remote.network();
+            remote.appearance();
+            remote.accent();
+            remote.profile_face();
+            remote.profile_name();
+            remote.guests();
+            remote.guest_requests();
+            remote.identity();
+            remote.phones();
+            remote.runs();
+            remote.console();
+        }
+        assert_eq!(service.calls.load(Relaxed), before);
+        assert_eq!(service.history.load(Relaxed), 0);
+        remote.set_host(true).unwrap();
+        assert!(remote.host_on());
+        service.host.store(false, Relaxed);
+        remote.refresh(None);
+        assert!(!remote.host_on());
+        remote.observe(Feed::Console);
+        assert_eq!(service.history.load(Relaxed), 1);
+    }
+}
+
 pub use socket::{Socket, attach};
 
-#[cfg(unix)]
 mod socket {
     use super::*;
+    use crate::startup::program;
+    #[cfg(unix)]
+    use std::os::unix::{net::UnixStream, process::CommandExt};
     use std::{
         io,
-        os::unix::{fs::DirBuilderExt, net::UnixStream, process::CommandExt},
         path::Path,
         process::{Command, Stdio},
         sync::Mutex,
         time::{Duration, Instant},
     };
+    #[cfg(windows)]
+    use uds_windows::UnixStream;
 
     /// How long a call may take before the service is taken as gone: switching the host on binds the network.
     const CALL_TIME: Duration = Duration::from_secs(30);
@@ -322,14 +593,6 @@ mod socket {
         }
     }
 
-    /// `athena-daemon`, next to this program.
-    fn program() -> Result<PathBuf, String> {
-        let window =
-            std::env::current_exe().map_err(|e| format!("this program cannot be found: {e}"))?;
-        let directory = window.parent().ok_or("this program is in no folder")?;
-        Ok(directory.join(format!("athena-daemon{}", std::env::consts::EXE_SUFFIX)))
-    }
-
     /// Start the service in `home`, in a process group of its own so that it stays when the window goes, writing to its log.
     fn start(home: &Path) -> Result<(), String> {
         let program = program()?;
@@ -345,11 +608,15 @@ mod socket {
         let error = log
             .try_clone()
             .map_err(|e| format!("the background service's log cannot be opened: {e}"))?;
-        let mut child = Command::new(&program)
+        let mut command = Command::new(&program);
+        command
+            .arg("--window")
             .stdin(Stdio::null())
             .stdout(log)
-            .stderr(error)
-            .process_group(0)
+            .stderr(error);
+        #[cfg(unix)]
+        command.process_group(0);
+        let mut child = command
             .spawn()
             .map_err(|e| format!("{} could not be started: {e}", program.display()))?;
         // Reaped when it ends, so that a service that ends while the window is open leaves nothing behind.
@@ -409,11 +676,7 @@ mod socket {
     /// Have the service of the build next to this window run in `home`: started when it is not running, and started again
     /// when another build is.
     pub fn ensure(home: &Path) -> Result<(), String> {
-        std::fs::DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(home)
-            .map_err(|e| format!("the state folder cannot be made: {e}"))?;
+        ipc::prepare_home(home)?;
         let wanted = program().ok().and_then(|program| ipc::stamp(&program));
         match running_stamp(home) {
             Some(running) if wanted.is_none() || running == wanted => return Ok(()),
@@ -439,33 +702,45 @@ mod socket {
         runtime: Handle,
     ) -> Result<Remote, String> {
         ensure(home)?;
-        let remote = Remote::new(Arc::new(Socket::new(ipc::socket(home))), theme, runtime);
-        let wake = remote.changed();
+        let mut remote = Remote::with_feed(
+            Arc::new(Socket::new(ipc::socket(home))),
+            theme,
+            runtime,
+            Feed::Devices,
+        );
+        remote.home = Some(home.to_owned());
+        let subscriber = remote.clone();
         let home = home.to_owned();
         std::thread::Builder::new()
             .name("athena-watch".to_owned())
-            .spawn(move || watch_service(&home, &wake))
+            .spawn(move || watch_service(&home, &subscriber))
             .map_err(|e| format!("the window cannot follow the service: {e}"))?;
         Ok(remote)
     }
 
     /// Follow the service's changes for as long as the window lives, starting the service again whenever it is gone.
-    fn watch_service(home: &Path, wake: &watch::Sender<u64>) {
-        let bump = || wake.send_modify(|n| *n = n.wrapping_add(1));
+    fn watch_service(home: &Path, remote: &Remote) {
+        let wake = &remote.changes;
         loop {
             if let Ok(mut stream) = UnixStream::connect(ipc::socket(home))
                 && stream.set_read_timeout(Some(ipc::WATCH_BEAT * 3)).is_ok()
                 && ipc::write_frame(&mut stream, &Call::Watch).is_ok()
             {
-                while ipc::read_frame::<u64>(&mut stream).is_ok() {
-                    bump();
+                diagnostics::record(Event::ServiceConnected);
+                let mut generation = None;
+                while let Ok(next) = ipc::read_frame::<u64>(&mut stream) {
+                    if generation.replace(next) != Some(next) {
+                        remote.refresh(None);
+                    }
                 }
             }
             if wake.is_closed() {
                 return;
             }
             // Gone: what the window shows now says so, and the service is started again.
-            bump();
+            diagnostics::record(Event::ServiceDisconnected);
+            *remote.snapshot.write().unwrap_or_else(|e| e.into_inner()) = Snapshot::default();
+            wake.send_modify(|n| *n = n.wrapping_add(1));
             std::thread::sleep(Duration::from_secs(1));
             if let Err(error) = ensure(home) {
                 eprintln!("athena-desktop: {error}");

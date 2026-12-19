@@ -43,7 +43,7 @@ Connection to lab closed.
 ```
 
 The computer runs the shell of the person its Athena runs as, as when they sign in, on a terminal of this terminal's
-kind (`TERM`) and size; a window that changes size is followed. Every key goes there, Ctrl-C too. The shell's exit
+kind (`TERM`) and size; a window that changes size is followed. Live input, including Ctrl-C, goes to the shell. Its exit
 code is `athena`'s. To leave a session that no longer answers, type `~.` at the start of a line, as with `ssh`
 (`~~` there sends one `~`). It needs a terminal here: with input from a pipe, give a command instead
 (`athena shell NAME COMMAND`). A computer whose Athena is from before terminals says so; update it there.
@@ -52,6 +52,21 @@ On Unix, if the desktop service already has that computer open, both commands an
 on its shell connection. Closing one stream does not close the window's connection. Without the service, with an
 older service, or when explicitly overriding a local-only network, the CLI uses the same session opener as the UI.
 The capability check and the operation share one local endpoint. The control and shell protocols remain distinct.
+
+### Scrollback on Unix
+
+In a regular shell, press **Page Up** to read earlier output without sending navigation keys to the remote host.
+The viewer keeps up to 2,000 screen rows in memory for this session, not on disk. Use the mouse wheel, arrow keys,
+Page Up / Page Down, or Home. Press **q** or **End** to return; ordinary typing also resumes live input. Resizing or receiving
+more than 256 KiB of output while reading also returns you to live output. The live stream itself is not reformatted.
+
+When tmux negotiates SGR button-motion reporting, the plain wheel browses rows seen by this client without
+entering tmux copy mode. Scroll down to return, or type: the live cursor is restored before the first key is sent.
+For tmux's complete pane history (including before attachment), use your prefix and `[`; leave with `q`.
+Other full-screen programs retain their mouse controls. Scrollback does not keep a shell alive after disconnection.
+
+The terminal emulator launching `athena connect` controls fonts and zoom. The app's font preference applies to its
+own Terminal and Console, not to the emulator.
 
 ## A phone: Athena as `adb`
 
@@ -105,7 +120,8 @@ Wherever a command takes `DEVICE`, give one of:
 * its name, without regard to case (`pocket`, `lab`);
 * the start of its key, at least 4 characters (`0123`);
 * a whole connect code, `KEY@ip:port`, `KEY@name:port` (a DNS name, looked up each time, so a device behind a name
-  that moves is found where it is) or the key alone; it is remembered as if `add` had been run.
+  that moves is found where it is) or the key alone; it is remembered as if `add` had been run. Local discovery never
+  replaces a saved DNS name with a transient LAN address.
 
 A device's name and picture are its own: what is kept here is what it sent the last time it answered. Nothing is
 given to a device here only. `athena rename DEVICE NAME` asks the device itself to take the name, so it has to be

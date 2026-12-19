@@ -19,7 +19,7 @@ public final class ManagerLink {
         System.loadLibrary("athena_android");
     }
 
-    /** Implemented in Rust (java.rs). See `app_answer`: -1 refused, 0 waiting for a person, otherwise allowed until (epoch ms). */
+    /** Rust app_answer: -2 user denied, -1 no grant, 0 pending, otherwise allowed until (epoch ms). */
     private static native long decide(int user, String packageName, String certificate, String filesDirectory);
 
     private static native long peek(int user, String packageName, String certificate, String filesDirectory);
@@ -96,7 +96,7 @@ public final class ManagerLink {
             app = context;
         }
         if (app == null) {
-            return -1;
+            return Long.MIN_VALUE;
         }
         Callers.Caller caller = Callers.of(app, uid);
         if (caller == null) {
@@ -114,7 +114,7 @@ public final class ManagerLink {
             }
             return answer;
         } catch (RuntimeException e) {
-            return -1;
+            return Long.MIN_VALUE;
         }
     }
 
@@ -149,6 +149,7 @@ public final class ManagerLink {
         } catch (RemoteException | RuntimeException e) {
             return e.toString();
         }
+        BootReceiver.serviceReady();
         touch(files);
         ServiceTile.refresh();
         if (app.getApplicationContext() instanceof WirelessPolicy policy) policy.serverChanged();

@@ -4,6 +4,32 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class WirelessSessionTest {
+    @Test public void aFailedWorkerDoesNotConsumeTheWholeBootRequest() {
+        BootRetry retry = new BootRetry();
+        assertFalse(retry.begin());
+        retry.arm();
+        assertTrue(retry.begin());
+        assertFalse(retry.begin());
+        assertTrue(retry.finished());
+        assertTrue(retry.begin());
+        retry.cancel(); // Binder attached before the worker returned.
+        assertFalse(retry.finished());
+        assertFalse(retry.begin());
+    }
+
+    @Test public void bootRetriesAreBoundedAndStopCancelsQueuedWork() {
+        BootRetry retry = new BootRetry();
+        retry.arm();
+        for (int i = 0; i < 3; i++) {
+            assertTrue(retry.begin());
+            assertEquals(i < 2, retry.finished());
+        }
+        assertFalse(retry.begin());
+        retry.arm();
+        retry.cancel();
+        assertFalse(retry.begin());
+    }
+
     @Test public void requiresConsentHostAndLiveServer() {
         Object server = new Object();
         assertNull(WirelessSession.start(false, true, server));

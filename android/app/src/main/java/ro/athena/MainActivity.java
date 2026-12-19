@@ -1,34 +1,17 @@
 package ro.athena;
 
-import android.app.NativeActivity;
+import dev.xen.ui.XenActivity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 
-// The interface is drawn by Rust onto a SurfaceView. This class exists because the system needs an activity to start, and
-// to give Rust the one thing only an activity can do: put text on the clipboard. No application logic is written in Java.
-public class MainActivity extends NativeActivity {
-    private TextInputTarget textInput;
+// NativeActivity owns the surface. The Java class loader must also know the
+// library before the editor can deliver JNI callbacks, even with hosting off.
+public class MainActivity extends XenActivity {
+    static { System.loadLibrary("athena_android"); }
+
     private boolean startAfterWirelessSettings;
-
-    /** Called by the text-input bridge (any thread) whenever the focused field, and so the editor the keyboard needs, changes. */
-    public void setTextEditor(int kind, boolean show) {
-        runOnUiThread(() -> {
-            if (textInput != null) {
-                textInput.setEditor(kind, show);
-            }
-        });
-    }
-
-    /** Called by the text-input bridge (any thread) with what the focused field holds; never a secret field's text. */
-    public void setTextState(String text, int anchor, int cursor, int composeFrom, int composeTo) {
-        runOnUiThread(() -> {
-            if (textInput != null) {
-                textInput.setState(text, anchor, cursor, composeFrom, composeTo);
-            }
-        });
-    }
 
     private static android.view.View findSurface(android.view.View view) {
         if (view instanceof android.view.SurfaceView) {
@@ -52,20 +35,6 @@ public class MainActivity extends NativeActivity {
         // Finding other Athena devices on the network, and being found while the host is on (see Multicast).
         Multicast.hold(this);
         android.view.View decor = getWindow().getDecorView();
-        // The keyboard takes the bottom of the window. A NativeActivity's surface stays the whole window, so the keyboard's
-        // height goes to Rust (TextInputTarget), which lays the interface out above it, and the focused field is brought back
-        // into view once the keyboard has settled. The window draws under the system bars as before; only the keyboard is
-        // kept out of it.
-        decor.setOnApplyWindowInsetsListener((view, insets) -> {
-            int keyboard = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
-            view.setPadding(0, 0, 0, keyboard);
-            if (textInput != null) {
-                textInput.keyboardInsetChanged(keyboard);
-            }
-            return android.view.WindowInsets.CONSUMED;
-        });
-        textInput = new TextInputTarget(this);
-        addContentView(textInput, new android.view.ViewGroup.LayoutParams(1, 1));
         decor.post(() -> {
             android.view.View surface = findSurface(decor);
             if (surface != null) {
@@ -76,9 +45,14 @@ public class MainActivity extends NativeActivity {
         });
     }
 
+    public boolean reducedMotion() {
+        return !android.animation.ValueAnimator.areAnimatorsEnabled();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        HostService.resumed(this);
         // Back from a page of the system (drawing over apps, Wireless debugging): what the window shows is read again.
         ManagerLink.refresh(this);
         // Back from drawing over apps, asked for by a first Pair: pairing goes on, whatever was answered there.
@@ -92,6 +66,12 @@ public class MainActivity extends NativeActivity {
                 Starter.startWireless(this);
             }
         }
+    }
+
+    @Override
+    protected void onPause() {
+        HostService.paused();
+        super.onPause();
     }
 
     /** Declared compatibility APIs, or an empty string when Android cannot identify them. */
@@ -369,16 +349,48 @@ public class MainActivity extends NativeActivity {
      */
     public void hostService(boolean on) {
         runOnUiThread(() -> {
-            if (on) {
-                if (android.os.Build.VERSION.SDK_INT >= 33
-                        && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 1);
-                }
-                HostService.start(this);
-            } else {
-                HostService.stop(this);
+            HostService.request(this, on);
+            if (on && android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 1);
             }
         });
+    }
+
+    private static final int PICK_FONT = 7302;
+    private int fontLimit;
+    private static native void fontPicked(byte[] bytes, String problem);
+
+    public void pickFont(int limit) {
+        runOnUiThread(() -> {
+            fontLimit = limit;
+            // Providers often label .ttf and .otf as generic binary data. Skia validates the contents.
+            android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT)
+                    .setType("*/*").addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            try {
+                startActivityForResult(android.content.Intent.createChooser(pick, "Choose a terminal font"), PICK_FONT);
+            } catch (RuntimeException e) {
+                fontPicked(null, "No app here can choose a font.");
+            }
+        });
+    }
+
+    private void readFont(android.net.Uri uri, int limit) {
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new java.io.IOException();
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[16384];
+            for (int n; (n = in.read(buffer)) != -1; ) {
+                if (n > limit - bytes.size()) {
+                    fontPicked(null, "Choose a font file up to 16 MiB.");
+                    return;
+                }
+                bytes.write(buffer, 0, n);
+            }
+            fontPicked(bytes.toByteArray(), null);
+        } catch (java.io.IOException | RuntimeException e) {
+            fontPicked(null, "Cannot read the font file.");
+        }
     }
 
     /** The request code of the picture the person chooses for this phone's profile. */
@@ -406,9 +418,89 @@ public class MainActivity extends NativeActivity {
         });
     }
 
+    private static final int TERMINAL_FILE = 18420, TERMINAL_VOICE = 18421;
+    private final java.util.concurrent.atomic.AtomicReference<String> terminalResult =
+            new java.util.concurrent.atomic.AtomicReference<>();
+    private volatile String terminalRequest;
+
+    public String takeTerminalResult() { return terminalResult.getAndSet(null); }
+    public String terminalFile() { return terminalPicker(TERMINAL_FILE); }
+    public String terminalVoice() { return terminalPicker(TERMINAL_VOICE); }
+
+    private synchronized String terminalPicker(int request) {
+        if (terminalRequest != null) return null;
+        String id = java.util.UUID.randomUUID().toString();
+        terminalRequest = id;
+        terminalResult.set(null);
+        runOnUiThread(() -> {
+            android.content.Intent intent;
+            if (request == TERMINAL_FILE) {
+                intent = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("*/*");
+            } else {
+                intent = new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+            }
+            try { startActivityForResult(intent, request); }
+            catch (RuntimeException unavailable) {
+                completeTerminal(id, request == TERMINAL_FILE ? "!File picker unavailable" : "!Speech recognition unavailable");
+            }
+        });
+        return id;
+    }
+
+    private synchronized void completeTerminal(String id, String value) {
+        if (!id.equals(terminalRequest)) return;
+        terminalResult.set(id + ":" + value);
+        terminalRequest = null;
+    }
+
+    private void readTerminalFile(String id, android.net.Uri uri) {
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new java.io.IOException();
+            java.io.ByteArrayOutputStream data = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            for (int n; (n = in.read(buf)) >= 0;) {
+                if (data.size() + n > 4 * 1024 * 1024) {
+                    completeTerminal(id, "!Choose a file up to 4 MiB");
+                    return;
+                }
+                data.write(buf, 0, n);
+            }
+            completeTerminal(id, "+" + android.util.Base64.encodeToString(data.toByteArray(), android.util.Base64.NO_WRAP));
+        } catch (java.io.IOException | RuntimeException e) {
+            completeTerminal(id, "!Could not read the selected file");
+        }
+    }
+
     @Override
     protected void onActivityResult(int request, int result, android.content.Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == TERMINAL_FILE || request == TERMINAL_VOICE) {
+            String id = terminalRequest;
+            if (id == null) return;
+            if (result != RESULT_OK || data == null) completeTerminal(id, "");
+            else if (request == TERMINAL_VOICE) {
+                java.util.List<String> words = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                completeTerminal(id, words == null || words.isEmpty() ? "" : "=" + words.get(0));
+            } else if (data.getData() != null && "content".equals(data.getData().getScheme())) {
+                android.net.Uri uri = data.getData();
+                new Thread(() -> readTerminalFile(id, uri), "terminal-file").start();
+            } else completeTerminal(id, "!Invalid file selection");
+            return;
+        }
+        if (request == PICK_FONT) {
+            android.net.Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+            if (uri == null) {
+                fontPicked(null, null);
+            } else {
+                int limit = fontLimit;
+                new Thread(() -> readFont(uri, limit), "athena-font").start();
+            }
+            return;
+        }
         if (request != PICK_PICTURE || result != RESULT_OK || data == null || data.getData() == null) {
             return;
         }

@@ -6,6 +6,8 @@ use std::collections::VecDeque;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Allowed,
+    /// A local application is waiting for a decision, not a rejected request.
+    Waiting,
     Denied(Deny),
     /// A session that was allowed was cut off because the grant went away.
     Cut,

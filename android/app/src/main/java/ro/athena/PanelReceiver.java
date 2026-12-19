@@ -21,8 +21,9 @@ public final class PanelReceiver extends BroadcastReceiver {
             return;
         }
         String key = intent.getStringExtra("key");
-        if (key != null) {
-            PermissionPanel.answered(context.getApplicationContext(), key, intent.getIntExtra("how", 0));
+        int how = intent.getIntExtra("how", -1);
+        if (key != null && how >= 0 && how <= 2) {
+            PermissionPanel.answered(context.getApplicationContext(), key, how);
         }
     }
 }

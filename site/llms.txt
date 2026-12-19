@@ -4,9 +4,10 @@
 
 ## Project resources
 
-- [Website](https://athena.axxa.dev/): Overview, local demo and apps that use Athena.
+- [Website](https://athena.axxa.dev/): Overview and local terminal demo.
+- [Apps](https://athena.axxa.dev/apps/): Curated integrations and supported editions.
 - [Source and build instructions](https://github.com/axxa-dev/Athena): The official repository.
-- [Documentation](https://github.com/axxa-dev/Athena/tree/main/docs): CLI, desktop and protocol reference.
+- [Documentation](https://athena.axxa.dev/docs/): CLI, desktop and protocol reference.
 - [Security policy](https://github.com/axxa-dev/Athena/security/policy): Responsible disclosure and trust boundaries.
 
 ## Report an ordinary bug

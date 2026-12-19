@@ -32,6 +32,8 @@ pub(crate) const LARGEST: u32 = 1024 * 1024;
 pub enum AdbError {
     #[error("the phone's ADB could not be reached: {0}")]
     Io(#[from] std::io::Error),
+    #[error("Phone reachable, but ADB did not respond. Check Wireless debugging on that phone.")]
+    Unavailable,
     #[error("the phone's ADB refused this app's key; pair again in Wireless debugging: {0}")]
     NotPaired(rustls::Error),
     #[error(

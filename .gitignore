@@ -1,6 +1,5 @@
 /target/
 /templates/*/target/
-/vendor/sctk-adwaita/target/
 # Local handoff and development notes are not public project documentation.
 /Peersus-handoff.md
 /docs/engineering-log.md

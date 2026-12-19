@@ -40,6 +40,10 @@ const TASKS: &[(&str, &str)] = &[
         "the computer's programs, optimized, as one archive for this system; publishes nothing",
     ),
     (
+        "android-check",
+        "Android-only code linted for the phones (warnings denied) and the app's JUnit tests; builds no package",
+    ),
+    (
         "android-dev",
         "debuggable APK for the phones (arm64), built fresh; installs nothing",
     ),
@@ -70,10 +74,9 @@ fn cargo(args: &[&str]) -> Result<(), String> {
     run("cargo", args)
 }
 
-/// What the Android builds use under `ANDROID_HOME`: the NDK version the Gradle module names, the platform compiled
-/// against, and the build tools that align, sign and inspect a package.
+/// What the Android builds use under `ANDROID_HOME`: the NDK version the Gradle module names and the build tools that
+/// align, sign and inspect a package.
 const NDK: &str = "ndk/27.2.12479018";
-const PLATFORM_JAR: &str = "platforms/android-36/android.jar";
 const BUILD_TOOLS: &str = "build-tools/36.0.0";
 /// The one ABI built: the phones Athena is tested on.
 const ABI: &str = "arm64-v8a";
@@ -98,10 +101,7 @@ impl Android {
             ("ANDROID_HOME", sdk.clone()),
             ("ANDROID_NDK_HOME", ndk.clone()),
             ("ANDROID_NDK", ndk),
-            ("ANDROID_JAR", format!("{sdk}/{PLATFORM_JAR}")),
             ("CARGO_TARGET_DIR", "target/android".to_owned()),
-            // The renderer is built from source, never fetched as a prebuilt archive.
-            ("FORCE_SKIA_BUILD", "1".to_owned()),
             // The version name Gradle writes into the package: the workspace's, never a second copy.
             ("ATHENA_VERSION", VERSION.to_owned()),
         ];
@@ -125,29 +125,31 @@ impl Android {
     /// back into functions and lines with this one.
     fn native(&self) -> Result<PathBuf, String> {
         // cargo-ndk's -o copies unrelated .so files left by previous builds too. Stage only this target.
-        run_with(
-            "cargo",
-            &[
-                "ndk",
-                "--platform",
-                "30",
-                "-t",
-                ABI,
-                "build",
-                "--locked",
-                "--release",
-                "-p",
-                "athena-android",
-            ],
-            &self.environment(),
-        )?;
+        // With its symbols, unlike the computer's programs (`strip = true` in the workspace's release profile).
+        self.ndk(&[
+            "build",
+            "--locked",
+            "--release",
+            "--config",
+            "profile.release.strip=\"debuginfo\"",
+            "-p",
+            "athena-android",
+        ])?;
         // Gradle tracks this file as an input and strips symbols when packaging the library.
         let linked =
             PathBuf::from("target/android/aarch64-linux-android/release/libathena_android.so");
         let abi = Path::new("target/android/app-jni").join(ABI);
         std::fs::create_dir_all(&abi).map_err(|e| e.to_string())?;
         std::fs::copy(&linked, abi.join("libathena_android.so")).map_err(|e| e.to_string())?;
+        stage_engine_java()?;
         Ok(linked)
+    }
+
+    /// `cargo <args>` for the phones' ABI through cargo-ndk, which names the NDK's compilers and linker.
+    fn ndk(&self, args: &[&str]) -> Result<(), String> {
+        let mut all = vec!["ndk", "--platform", "30", "-t", ABI];
+        all.extend(args);
+        run_with("cargo", &all, &self.environment())
     }
 
     fn gradle(&self, tasks: &[&str]) -> Result<(), String> {
@@ -155,6 +157,88 @@ impl Android {
         args.extend(tasks);
         run_with("sh", &args, &self.environment())
     }
+}
+
+/// Gradle compiles the engine's activity class from the same `xen-ui` version the native library was built with: the
+/// class is copied from the resolved package, never kept in this repository.
+fn stage_engine_java() -> Result<(), String> {
+    let metadata = output_of("cargo", &["metadata", "--format-version", "1", "--locked"])?;
+    let metadata: serde_json::Value =
+        serde_json::from_str(&metadata).map_err(|error| format!("cargo metadata: {error}"))?;
+    let source = engine_package_directory(&metadata)?.join("android/java");
+    let destination = Path::new("target/android/xen-java");
+    if destination.exists() {
+        std::fs::remove_dir_all(destination)
+            .map_err(|error| format!("{}: {error}", destination.display()))?;
+    }
+    let mut pending = vec![source.clone()];
+    let mut copied = 0;
+    while let Some(folder) = pending.pop() {
+        let entries =
+            std::fs::read_dir(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
+        for entry in entries {
+            let path = entry
+                .map_err(|error| format!("{}: {error}", folder.display()))?
+                .path();
+            if path.is_dir() {
+                pending.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "java")
+            {
+                let relative = path
+                    .strip_prefix(&source)
+                    .map_err(|error| error.to_string())?;
+                let target = destination.join(relative);
+                if let Some(parent) = target.parent() {
+                    std::fs::create_dir_all(parent)
+                        .map_err(|error| format!("{}: {error}", parent.display()))?;
+                }
+                std::fs::copy(&path, &target)
+                    .map_err(|error| format!("{}: {error}", target.display()))?;
+                copied += 1;
+            }
+        }
+    }
+    if copied == 0 {
+        return Err(format!("no Java source in {}", source.display()));
+    }
+    Ok(())
+}
+
+/// The folder of the one `xen-ui` package in `cargo metadata`'s output.
+fn engine_package_directory(metadata: &serde_json::Value) -> Result<PathBuf, String> {
+    let mut manifests = metadata["packages"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|package| package["name"] == "xen-ui")
+        .filter_map(|package| package["manifest_path"].as_str());
+    match (manifests.next(), manifests.next()) {
+        (Some(manifest), None) => Path::new(manifest)
+            .parent()
+            .map(Path::to_path_buf)
+            .ok_or_else(|| format!("xen-ui manifest has no folder: {manifest}")),
+        (None, _) => Err("the build resolves no xen-ui package".into()),
+        (Some(_), Some(_)) => Err("the build resolves more than one xen-ui package".into()),
+    }
+}
+
+/// What the host gate cannot see: `athena-android` and the Android branches of `athena-ui` linted for the phones' target,
+/// and the app's JUnit tests on the engine activity of the resolved `xen-ui`. Nothing is packaged or signed.
+fn android_check() -> Result<(), String> {
+    let android = Android::find()?;
+    android.ndk(&[
+        "clippy",
+        "--locked",
+        "-p",
+        "athena-android",
+        "--",
+        "-D",
+        "warnings",
+    ])?;
+    stage_engine_java()?;
+    android.gradle(&[":app:testDebugUnitTest"])
 }
 
 /// A debuggable APK for the phones, from a fresh build. Rust is built optimized for arm64 (the phones Athena is tested
@@ -404,12 +488,18 @@ fn android_play() -> Result<(), String> {
         .ok_or("keytool did not say the upload key's SHA-256")?;
     let printed = output_of("keytool", &["-printcert", "-jarfile", bundle_text])?;
     let signed_by = lines_after(&printed, "SHA256: ");
-    if signed_by != [wanted.as_str()] {
+    let expected = env::var("ATHENA_PLAY_UPLOAD_SHA256").unwrap_or_default();
+    let pinned = expected.is_empty()
+        || expected
+            .replace(':', "")
+            .eq_ignore_ascii_case(&wanted.replace(':', ""));
+    if !pinned || signed_by != [wanted.as_str()] {
         let _ = std::fs::remove_file(&bundle);
-        return Err("the bundle is not signed by the upload key alone; it was removed".into());
+        return Err(
+            "the bundle does not have the expected Play upload signer alone; it was removed".into(),
+        );
     }
     stage_symbols(&linked, output)?;
-    eprintln!("upload key SHA-256: {wanted}");
     eprintln!("bundle: {}", bundle.display());
     Ok(())
 }
@@ -522,6 +612,7 @@ fn task(name: &str) -> Result<(), String> {
         }
         "build" => cargo(&["build", "--release", "--locked", "-p", "athena-app"]),
         "dist" => dist(),
+        "android-check" => android_check(),
         "android-dev" => android_dev(),
         "android-release" => android_release(),
         "android-play" => android_play(),
@@ -544,5 +635,38 @@ fn main() -> ExitCode {
             eprintln!("xtask: {message}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::engine_package_directory;
+    use serde_json::json;
+
+    fn package(name: &str, manifest: &str) -> serde_json::Value {
+        json!({ "name": name, "manifest_path": manifest })
+    }
+
+    #[test]
+    fn the_engine_activity_comes_from_the_one_resolved_package() {
+        let metadata = json!({ "packages": [
+            package("xen-kit", "/registry/xen-kit-1/Cargo.toml"),
+            package("xen-ui", "/registry/xen-ui-1/Cargo.toml"),
+        ]});
+        assert_eq!(
+            engine_package_directory(&metadata).unwrap(),
+            std::path::PathBuf::from("/registry/xen-ui-1")
+        );
+    }
+
+    #[test]
+    fn a_build_without_or_with_two_engines_is_refused() {
+        let none = json!({ "packages": [package("xen-kit", "/registry/xen-kit-1/Cargo.toml")] });
+        assert!(engine_package_directory(&none).is_err());
+        let two = json!({ "packages": [
+            package("xen-ui", "/registry/xen-ui-1/Cargo.toml"),
+            package("xen-ui", "/registry/xen-ui-2/Cargo.toml"),
+        ]});
+        assert!(engine_package_directory(&two).is_err());
     }
 }

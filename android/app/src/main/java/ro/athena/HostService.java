@@ -31,6 +31,8 @@ public class HostService extends Service {
     private static final String HELD_IN_START = "held_in_start";
     private static final String CHANNEL = "host";
     private static final int NOTIFICATION = 1;
+    private static final HostLifecycle lifecycle = new HostLifecycle();
+    private static HostService current;
     private int latestStart;
     private AdbDiscovery.Search discovery;
     // Main thread only. Nothing is stored in the notification intent or survives stopping the host.
@@ -77,15 +79,39 @@ public class HostService extends Service {
         }
     };
 
-    /** Start or update the service for a host that is on. */
-    public static void start(Context context) {
-        context.startForegroundService(new Intent(context, HostService.class));
+    static void resumed(Context context) {
+        // A service object can survive the system withdrawing foreground status.
+        // specialUse has a defined type on API 34+; older releases can report NONE.
+        boolean demoted = current != null && android.os.Build.VERSION.SDK_INT >= 34
+                && current.getForegroundServiceType() == android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE;
+        apply(context, lifecycle.resumed(demoted));
     }
 
-    /** Take the service and its notification away: the host is off, or its person no longer keeps it running. */
-    public static void stop(Context context) {
-        noteHeld(context, false);
-        context.stopService(new Intent(context, HostService.class));
+    static void paused() { lifecycle.paused(); }
+
+    static void request(Context context, boolean on) {
+        if (!on) noteHeld(context, false);
+        apply(context, lifecycle.request(on));
+    }
+
+    private static void apply(Context context, HostLifecycle.Action action) {
+        if (action == HostLifecycle.Action.START) {
+            launch(context, new Intent(context, HostService.class));
+        } else if (action == HostLifecycle.Action.STOP) {
+            context.stopService(new Intent(context, HostService.class));
+        }
+    }
+
+    private static boolean launch(Context context, Intent intent) {
+        try {
+            context.startForegroundService(intent);
+            return true;
+        } catch (RuntimeException refused) {
+            // Android can withdraw eligibility between onResume and the posted JNI call.
+            lifecycle.startRefused();
+            android.util.Log.w("athena", "Host service start refused: " + refused.getClass().getSimpleName());
+            return false;
+        }
     }
 
     /**
@@ -95,9 +121,7 @@ public class HostService extends Service {
      * word alone, and a host turned off here would stay off when they open Athena.
      */
     static void hold(Context context) {
-        try {
-            start(context);
-        } catch (RuntimeException refused) {
+        if (lifecycle.beginRestore() && !launch(context, new Intent(context, HostService.class))) {
             releaseHost(context.getFilesDir().getAbsolutePath());
         }
     }
@@ -141,10 +165,8 @@ public class HostService extends Service {
         Context app = context.getApplicationContext();
         int starts = starts(app);
         if (starts < 0 || app.getSharedPreferences(HELD, MODE_PRIVATE).getInt(HELD_IN_START, -1) != starts) return;
-        try {
-            app.startForegroundService(new Intent(app, HostService.class).setAction(ACTION_RESUME));
-        } catch (RuntimeException refused) {
-            // Not allowed from the background.
+        if (lifecycle.beginRestore()) {
+            launch(app, new Intent(app, HostService.class).setAction(ACTION_RESUME));
         }
     }
 
@@ -164,41 +186,52 @@ public class HostService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        current = this;
         // Registered here and not in the manifest: the system delivers the screen broadcasts only to a receiver made at run
         // time.
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
         registerReceiver(sleepWatch, filter);
-        // A service that starts with the screen already off is asleep from the first moment.
-        reportSleep();
     }
 
     @Override
     public void onDestroy() {
         latestStart = 0;
+        current = null;
         stopDiscovery();
         if (getApplication() instanceof WirelessPolicy policy) policy.hostActive(false);
         unregisterReceiver(sleepWatch);
         // Without the service nothing follows the screen: the host, if it still runs with the window, reads as awake.
         asleepChanged(getFilesDir().getAbsolutePath(), false);
         super.onDestroy();
+        apply(getApplicationContext(), lifecycle.destroyed());
+    }
+
+    @Override
+    public void onTimeout(int startId, int foregroundServiceType) {
+        // Honour the system deadline. Never restart in a loop from onDestroy.
+        finishService(true);
+    }
+
+    private void finishService(boolean waitForResume) {
+        latestStart = 0;
+        lifecycle.stopping(waitForResume);
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         latestStart = startId;
-        // The host announces itself on the network while it runs (see Multicast).
-        Multicast.hold(this);
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-            latestStart = 0;
+            lifecycle.request(false);
             noteHeld(this, false);
             stopDiscovery();
             if (getApplication() instanceof WirelessPolicy policy) policy.hostActive(false);
             try {
                 stopHost(getFilesDir().getAbsolutePath());
             } finally {
-                stopForeground(STOP_FOREGROUND_REMOVE);
-                stopSelf();
+                finishService(false);
             }
             return START_NOT_STICKY;
         }
@@ -209,27 +242,32 @@ public class HostService extends Service {
             // Use the type declared in the manifest, not an API 34 constant on older devices.
             startForeground(NOTIFICATION, notification());
         } catch (RuntimeException refused) {
-            stopSelf();
+            android.util.Log.w("athena", "Host foreground promotion refused: " + refused.getClass().getSimpleName());
+            finishService(true);
             return START_NOT_STICKY;
         }
         // A restricted app is refused in silence: the service is not in the foreground, the system stops it within a minute and
         // freezes the process. Nothing holds the host then, so none is brought back here; it runs with the window.
         if (batteryUse(this) == RESTRICTED) {
-            stopSelf();
+            finishService(true);
             return START_NOT_STICKY;
         }
+        if (!lifecycle.promoted()) {
+            finishService(false);
+            return START_NOT_STICKY;
+        }
+        // Do native and multicast work only after promotion. Do not reacquire
+        // multicast unconditionally after reportSleep released it in Doze.
+        reportSleep();
         if (intent == null || ACTION_RESUME.equals(intent.getAction())) {
             // Brought back by the system after it killed the process: the host is started again here, off the main thread,
             // and the service goes when it is not to run.
             new Thread(() -> {
                 boolean running = resume(getFilesDir().getAbsolutePath());
                 getMainExecutor().execute(() -> {
-                    if (latestStart != startId) return;
+                    if (latestStart != startId || !lifecycle.active()) return;
                     if (running) hostReady();
-                    else {
-                        stopForeground(STOP_FOREGROUND_REMOVE);
-                        stopSelf();
-                    }
+                    else finishService(false);
                 });
             }, "athena-host-resume").start();
         } else {
@@ -245,12 +283,14 @@ public class HostService extends Service {
             discovery = AdbDiscovery.watch(this, found -> getMainExecutor().execute(() -> {
                 if (discovery == null || discovery.found.get() != found) return;
                 address = found;
+                if (found != null) BootReceiver.listenerReady(this);
                 getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
             }));
         }
     }
 
     private void stopDiscovery() {
+        BootReceiver.serviceReady();
         if (discovery != null) discovery.close();
         discovery = null;
         address = null;
@@ -269,7 +309,7 @@ public class HostService extends Service {
                 .setSmallIcon(R.drawable.ic_notification)
                 .setOnlyAlertOnce(true)
                 .setContentTitle("Athena host is on")
-                .setContentText(address == null ? "Waiting for Wireless debugging" : "ADB · " + address.endpoint())
+                .setContentText(address == null ? "Looking for the local ADB listener…" : "ADB · " + address.endpoint())
                 .setContentIntent(open)
                 .setOngoing(true);
         if (address != null) {
@@ -281,7 +321,7 @@ public class HostService extends Service {
             builder.addAction(action.build());
         }
         return builder
-                .addAction(new Notification.Action.Builder(null, "Turn off", stop).build())
+                .addAction(new Notification.Action.Builder(null, "Stop host", stop).build())
                 .build();
     }
 

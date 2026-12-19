@@ -9,7 +9,7 @@ yanked = "deny"
 unmaintained = "none"
 
 [licenses]
-# Permissive licences, and file-level copyleft that is compatible with distributing under Apache-2.0.
+# Permissive licences only, as the dependency graph has them today.
 # A new licence is a decision, not a default.
 allow = [
     "0BSD",
@@ -24,8 +24,6 @@ allow = [
     "ISC",
     "MIT",
     "MIT-0",
-    "MPL-2.0",
-    "NCSA",
     "Unicode-3.0",
     "Unlicense",
     "Zlib",

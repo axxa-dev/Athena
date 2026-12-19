@@ -22,27 +22,12 @@ pub mod settings;
 pub mod shell_link;
 pub mod still;
 mod store;
+pub mod terminal_font;
 
 use athena_core::{Lifetime, PeerKey};
 use athena_net::{EndpointAddr, endpoint_id};
-use std::path::PathBuf;
-
-/// Where this computer keeps its key and permissions: `--home`, else `ATHENA_HOME`, else the
-/// platform's data folder.
-pub fn state_dir(explicit: Option<PathBuf>) -> PathBuf {
-    if let Some(path) = explicit.or_else(|| std::env::var_os("ATHENA_HOME").map(PathBuf::from)) {
-        return path;
-    }
-    if let Some(data) = std::env::var_os("XDG_DATA_HOME").filter(|v| !v.is_empty()) {
-        return PathBuf::from(data).join("athena");
-    }
-    if let Some(data) = std::env::var_os("APPDATA").filter(|v| !v.is_empty()) {
-        return PathBuf::from(data).join("athena");
-    }
-    std::env::var_os("HOME")
-        .map(|home| PathBuf::from(home).join(".local/share/athena"))
-        .unwrap_or_else(|| PathBuf::from(".athena"))
-}
+pub mod paths;
+pub use paths::state_dir;
 
 /// `90s`, `15m`, `2h` or `7d`, in seconds. A bare number is refused: a unit is never guessed.
 pub fn parse_duration(text: &str) -> Result<u64, String> {

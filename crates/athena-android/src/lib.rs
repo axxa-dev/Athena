@@ -7,7 +7,6 @@ mod crash;
 mod java;
 mod phones;
 mod start;
-mod text_input;
 
 use athena_api::Capability;
 use athena_app::{
@@ -19,15 +18,14 @@ use athena_core::{Lifetime, Outcome, PeerKey, Principal};
 use athena_net::permissions::{Standing, now};
 use athena_ui::{
     Accent, ActivityRow, Allow, AppId, AppRequest, AppRow, Appearance, Backend, DeviceId,
-    DeviceRequest, DeviceRow, Face, Flag, Link, NetworkChoices, ServiceInfo, StartMethod, Tone,
+    DeviceRequest, DeviceRow, Face, Flag, NetworkChoices, ServiceInfo, StartMethod, Tone,
 };
-use freya::winit::platform::android::{EventLoopBuilderExtAndroid, activity::AndroidApp};
-use freya::{prelude::*, winit::event_loop::EventLoop};
 use std::{
     path::Path,
     process::Command,
     sync::{Arc, Mutex, OnceLock},
 };
+use xen::AndroidApp;
 
 /// The one owner of this process. A knock at the broker service can start the process with no window at all, and the window
 /// can come later into the same process: both must judge by the same permissions, so whoever asks first opens it.
@@ -57,8 +55,8 @@ pub(crate) fn admit_app(directory: &Path, user: u32, package: &str, certificate:
     }
 }
 
-/// Where an app stands with the privileged service, as the number the Java side reads: -1 refused and nobody asked, 0 refused
-/// and waiting for a person, otherwise the moment it is allowed until, in milliseconds since the epoch (`i64::MAX` for ever).
+/// Internal manager replies: -2 is an explicit Deny, -1 no active grant, 0 an unanswered request,
+/// otherwise the grant's absolute deadline in milliseconds (i64::MAX for an unlimited grant).
 /// `ask` first records the app as one that asks, so that it is left for a person to answer. A phone where the owner cannot be
 /// opened refuses everyone.
 pub(crate) fn app_answer(
@@ -85,7 +83,8 @@ pub(crate) fn app_answer(
             .and_then(|ms| i64::try_from(ms).ok())
             .unwrap_or(-1),
         Standing::Asking => 0,
-        Standing::Refused => -1,
+        Standing::NotAllowed => -1,
+        Standing::Refused => -2,
     }
 }
 
@@ -96,6 +95,8 @@ pub(crate) fn record_event(directory: &Path, who: &str, what: &str, detail: &str
         return;
     };
     let (kind, detail) = match athena_app::events::Kind::from_id(what) {
+        // A broker report describes an operation, never a user's decision.
+        Some(athena_app::events::Kind::Granted | athena_app::events::Kind::DeniedByUser) => return,
         Some(kind) => (kind, detail.to_owned()),
         None => (athena_app::events::Kind::Error, format!("{what}: {detail}")),
     };
@@ -118,18 +119,13 @@ pub(crate) fn answer_app(
     let Ok(principal) = Principal::from_app_id(&format!("{user}:{package}:{certificate}")) else {
         return false;
     };
-    let allow = match how {
-        1 => Allow::OneHour,
-        2 => Allow::Always,
-        _ => {
-            owner.permissions().dismiss(&principal);
-            return true;
-        }
+    let grant = match how {
+        0 => None,
+        1 => Some(lifetime(Allow::OneHour)),
+        2 => Some(lifetime(Allow::Always)),
+        _ => return false,
     };
-    owner
-        .permissions()
-        .grant(principal, Capability::LocalApi, lifetime(allow))
-        .is_ok()
+    owner.answer_app(&principal, grant).unwrap_or(false)
 }
 
 /// The colours the window is drawn with now, for what is drawn outside it (the request panel): background, surface, raised,
@@ -317,14 +313,19 @@ pub(crate) fn profile_picture(directory: &Path, rgba: &[u8]) -> Result<(), Strin
 
 /// What this phone is called in its answers to a computer: the name it is sold under, else its model.
 fn phone_name() -> String {
-    ["ro.product.marketname", "ro.product.model"]
-        .iter()
-        .find_map(|name| {
-            let output = Command::new("getprop").arg(name).output().ok()?;
-            let text = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-            (!text.is_empty()).then_some(text)
+    static MODEL: OnceLock<String> = OnceLock::new();
+    MODEL
+        .get_or_init(|| {
+            ["ro.product.marketname", "ro.product.model"]
+                .iter()
+                .find_map(|name| {
+                    let output = Command::new("getprop").arg(name).output().ok()?;
+                    let text = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+                    (!text.is_empty()).then_some(text)
+                })
+                .unwrap_or_else(|| "Android phone".to_owned())
         })
-        .unwrap_or_else(|| "Android phone".to_owned())
+        .clone()
 }
 
 /// What a computer is called on this phone: the name it gave when it knocked, else one made from its key.
@@ -483,7 +484,7 @@ impl Bridge {
     }
 
     /// One thing an app did, as the Activity page lists it.
-    fn event_row(&self, event: &athena_app::events::Event) -> ActivityRow {
+    fn event_row(&self, event: &athena_app::events::Event, waiting: bool) -> ActivityRow {
         use athena_app::events::Kind;
         let api = |detail: &str| match detail {
             "shizuku" => "Shizuku".to_owned(),
@@ -497,11 +498,21 @@ impl Bridge {
                 format!("Attached via {}", api(&event.detail)),
                 String::new(),
             ),
-            Kind::Ask => (
-                Tone::Warn,
-                format!("Asked for access via {}", api(&event.detail)),
-                String::new(),
-            ),
+            Kind::Ask => {
+                let state = if waiting {
+                    "Waiting for approval"
+                } else {
+                    "Requested access"
+                };
+                let label = if event.detail.is_empty() {
+                    state.to_owned()
+                } else {
+                    format!("{state} via {}", api(&event.detail))
+                };
+                (Tone::Warn, label, String::new())
+            }
+            Kind::Granted => (Tone::Good, "Access granted".into(), String::new()),
+            Kind::DeniedByUser => (Tone::Bad, "Access refused by you".into(), String::new()),
             Kind::Run => (Tone::Good, "Ran a command".to_owned(), event.detail.clone()),
             Kind::Call => (
                 Tone::Good,
@@ -518,9 +529,9 @@ impl Bridge {
                 "Changed an app's permission".to_owned(),
                 event.detail.clone(),
             ),
-            Kind::Refused => (
+            Kind::Blocked => (
                 Tone::Warn,
-                "Refused: not allowed".to_owned(),
+                "Call blocked: no active permission".into(),
                 event.detail.clone(),
             ),
             Kind::Unsupported => (
@@ -568,7 +579,24 @@ impl Bridge {
     }
 }
 
+impl athena_ui::FontPicker for Bridge {
+    fn pick(&self, reply: athena_ui::FontReply) -> Result<(), String> {
+        self.activity.pick_font(reply)
+    }
+
+    fn saved(&self) -> Option<Vec<u8>> {
+        athena_app::terminal_font::saved(self.owner.home())
+    }
+
+    fn save(&self, bytes: &[u8]) -> Result<(), String> {
+        athena_app::terminal_font::save(self.owner.home(), bytes)
+    }
+}
+
 impl Backend for Bridge {
+    fn fonts(&self) -> Option<&dyn athena_ui::FontPicker> {
+        Some(self)
+    }
     fn identity(&self) -> String {
         self.owner.identity().to_string()
     }
@@ -587,15 +615,9 @@ impl Backend for Bridge {
             }
             return self.activity.host_service(false);
         }
-        if self.host_up()? {
-            Ok(())
-        } else {
-            Err(
-                "The host is on, but no ADB port was found: turn on Wireless debugging, then turn the host off and on \
-                 under Device, Background."
-                    .into(),
-            )
-        }
+        // A missing property is not evidence that wireless debugging is off.
+        // Discovery and Binder update the listener after the host starts.
+        self.host_up().map(|_| ())
     }
 
     fn connect_code(&self) -> Option<String> {
@@ -658,8 +680,8 @@ impl Backend for Bridge {
                 let seconds = permissions.seconds_left(&grant.principal, grant.capability);
                 Some(DeviceRow {
                     id: DeviceId(key.to_string()),
-                    who: name_of(&permissions, &grant.principal),
-                    face: face_of(&permissions, &grant.principal),
+                    who: name_of(permissions, &grant.principal),
+                    face: face_of(permissions, &grant.principal),
                     left: left(seconds),
                     always: seconds.is_none(),
                     seconds_left: seconds,
@@ -692,7 +714,7 @@ impl Backend for Bridge {
                         id: DeviceId(text),
                         numbers: pairing.numbers.clone(),
                         name: card.as_ref().map(|card| card.name.clone()),
-                        face: face_of(&permissions, &pairing.principal),
+                        face: face_of(permissions, &pairing.principal),
                     })
                 }
                 Principal::App { .. } => None,
@@ -792,51 +814,64 @@ impl Backend for Bridge {
 
     fn allow_app(&self, app: &AppId, how: Allow) -> Result<(), String> {
         let principal = Principal::from_app_id(&app.0)?;
-        self.owner
-            .permissions()
-            .grant(principal, Capability::LocalApi, lifetime(how))
-            .map_err(|e| e.to_string())
+        if self.owner.answer_app(&principal, Some(lifetime(how)))? {
+            Ok(())
+        } else {
+            Err("This request has already ended.".into())
+        }
     }
 
     fn dismiss_app(&self, app: &AppId) {
         if let Ok(principal) = Principal::from_app_id(&app.0) {
-            self.owner.permissions().dismiss(&principal);
+            let _ = self.owner.answer_app(&principal, None);
         }
     }
 
     fn activity(&self) -> Vec<ActivityRow> {
-        let audit = self.owner.permissions().audit();
+        let permissions = self.owner.permissions();
+        let audit = permissions.audit();
         // A device retrying in a loop is one line, not a screenful.
         let mut network: Vec<(u64, ActivityRow)> = Vec::with_capacity(audit.len());
+        let mut previous = None;
         for entry in audit {
+            // Local calls have their own request/decision timeline. An audit
+            // check alone neither establishes a connection nor refuses a user.
+            if !matches!(&entry.principal, Principal::Peer { .. }) {
+                continue;
+            }
             let (tone, what) = match entry.outcome {
                 Outcome::Allowed => (Tone::Good, "Connected"),
-                Outcome::Denied(_) => (Tone::Warn, "Refused"),
+                Outcome::Denied(_) => (Tone::Warn, "Connection blocked: no active grant"),
+                Outcome::Waiting => continue,
                 Outcome::Cut => (Tone::Bad, "Cut off"),
             };
             let row = ActivityRow {
                 tone,
                 what: what.to_owned(),
-                who: name_of(&self.owner.permissions(), &entry.principal),
+                who: name_of(permissions, &entry.principal),
                 detail: String::new(),
                 when: ago(entry.at),
                 count: 1,
             };
+            let identity = (entry.principal, entry.capability, entry.outcome);
             match network.last_mut() {
-                Some((at, last)) if last.what == row.what && last.who == row.who => {
+                Some((at, last))
+                    if previous.as_ref() == Some(&identity)
+                        && entry.at.saturating_sub(*at) <= 120 =>
+                {
                     last.count += 1;
                     last.when = row.when;
                     *at = entry.at;
                 }
                 _ => network.push((entry.at, row)),
             }
+            previous = Some(identity);
         }
-        let mut rows: Vec<(u64, ActivityRow)> = self
+        let mut rows: Vec<_> = self
             .owner
-            .events()
-            .list()
-            .iter()
-            .map(|event| (event.at, self.event_row(event)))
+            .app_activity()
+            .into_iter()
+            .map(|(event, waiting)| (event.at, self.event_row(&event, waiting)))
             .collect();
         rows.extend(network);
         // Newest first, the computers' and the apps' together.
@@ -850,7 +885,7 @@ impl Backend for Bridge {
             .list()
             .iter()
             .filter(|event| event.kind.is_problem())
-            .map(|event| self.event_row(event))
+            .map(|event| self.event_row(event, false))
             .collect()
     }
 
@@ -864,18 +899,7 @@ impl Backend for Bridge {
     }
 
     fn reduced_motion(&self) -> bool {
-        // "Remove animations" sets the scale to 0.
-        Command::new("settings")
-            .args(["get", "global", "animator_duration_scale"])
-            .output()
-            .ok()
-            .and_then(|out| {
-                String::from_utf8_lossy(&out.stdout)
-                    .trim()
-                    .parse::<f32>()
-                    .ok()
-            })
-            .is_some_and(|scale| scale == 0.)
+        self.activity.reduced_motion()
     }
 
     fn system_dark(&self) -> Option<bool> {
@@ -1026,6 +1050,13 @@ impl Backend for Bridge {
         self.activity.begin_pairing()
     }
 
+    fn terminal_picker(&self, voice: bool) -> Option<String> {
+        self.activity.terminal_picker(voice)
+    }
+    fn terminal_result(&self) -> Option<String> {
+        self.activity.terminal_result()
+    }
+
     fn wireless_restore(&self) -> Option<bool> {
         self.activity.wireless_restore()
     }
@@ -1147,17 +1178,7 @@ pub fn android_main(app: AndroidApp) {
             return;
         }
     };
-    let mut builder = EventLoop::builder();
-    builder.with_android_app(app.clone());
-    let event_loop = match builder.build() {
-        Ok(event_loop) => event_loop,
-        Err(error) => {
-            log::error!("event loop: {error}");
-            return;
-        }
-    };
     let activity = Arc::new(activity);
-    let text_input = text_input::TextInputPlugin::new(activity.clone());
     let desk = match phones::PhoneDesk::open(owner.clone(), activity.clone()) {
         Ok(desk) => Some(Arc::new(desk)),
         Err(error) => {
@@ -1177,14 +1198,7 @@ pub fn android_main(app: AndroidApp) {
     {
         log::error!("host: {error}");
     }
-    let link = Link(bridge);
-    launch(
-        athena_ui::config(link)
-            .with_global_context(text_input::pressed_again())
-            .with_global_context(text_input::editor_observer())
-            .with_global_context(text_input::editor_requests())
-            .with_plugin(freya_android::AndroidPlugin::new(app))
-            .with_plugin(text_input)
-            .with_event_loop(event_loop),
-    );
+    if let Err(error) = athena_ui::native::android(bridge, app) {
+        log::error!("window: {error}");
+    }
 }

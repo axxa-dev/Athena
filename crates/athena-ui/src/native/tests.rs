@@ -1,0 +1,983 @@
+use super::*;
+use std::sync::Mutex;
+
+// A deterministic phone, with no network, system services or real permissions.
+// Unexpected writes fail instead of silently turning into successful operations.
+#[derive(Default)]
+struct PhoneFixture {
+    answers: Mutex<Vec<(DeviceId, Option<Vec<u8>>)>>,
+    requests: Mutex<Vec<DeviceRequest>>,
+    sample_app: bool,
+    // Plausible, fictional names for the Play screenshots instead of the tests' markers.
+    store: bool,
+    icon_reads: std::sync::atomic::AtomicUsize,
+}
+impl Backend for PhoneFixture {
+    fn terminal_picker(&self, voice: bool) -> Option<String> {
+        Some(if voice { "voice" } else { "file" }.to_owned())
+    }
+    fn network(&self) -> Option<NetworkChoices> {
+        Some(NetworkChoices {
+            reach: NetworkChoices::LAN.into(),
+            listen: String::new(),
+            relay: String::new(),
+            discoverable: false,
+            addresses: vec!["fixture-local".into(), "fixture-local".into()],
+        })
+    }
+    fn identity(&self) -> String {
+        if self.store { "Pixel" } else { "Test identity" }.into()
+    }
+    fn host_on(&self) -> bool {
+        true
+    }
+    fn set_host(&self, _: bool) -> Result<(), String> {
+        panic!("unexpected host change")
+    }
+    fn connect_code(&self) -> Option<String> {
+        Some("test fixture".into())
+    }
+    fn endpoints(&self) -> Vec<String> {
+        Vec::new()
+    }
+    fn devices(&self) -> Vec<DeviceRow> {
+        ["Studio", "Notebook"]
+            .map(|name| DeviceRow {
+                id: DeviceId(name.into()),
+                who: name.into(),
+                face: None,
+                left: "Always".into(),
+                always: true,
+                seconds_left: None,
+                since: 0,
+            })
+            .into()
+    }
+    fn revoke_device(&self, _: &DeviceId) -> Result<(), String> {
+        panic!("unexpected revocation")
+    }
+    fn device_requests(&self) -> Vec<DeviceRequest> {
+        self.requests.lock().unwrap().clone()
+    }
+    fn answer_pairing(&self, id: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), String> {
+        self.answers.lock().unwrap().push((id.clone(), sequence));
+        Ok(())
+    }
+    fn apps(&self) -> Vec<AppRow> {
+        if !self.sample_app {
+            return Vec::new();
+        }
+        let (label, package) = self.sample();
+        vec![AppRow {
+            id: AppId("fixture".into()),
+            label,
+            package,
+            place: String::new(),
+            left: "Always".into(),
+            always: true,
+            seconds_left: None,
+            since: 0,
+            apis: vec![],
+        }]
+    }
+    fn revoke_app(&self, _: &AppId) -> Result<(), String> {
+        panic!("unexpected revocation")
+    }
+    fn app_requests(&self) -> Vec<AppRequest> {
+        if !self.sample_app {
+            return Vec::new();
+        }
+        let (label, package) = self.sample();
+        vec![AppRequest {
+            id: AppId("fixture".into()),
+            signed_by: if self.store {
+                label.clone()
+            } else {
+                "test".into()
+            },
+            label,
+            package,
+            place: String::new(),
+            apis: vec![],
+        }]
+    }
+    fn app_icon(&self, package: &str) -> Option<bytes::Bytes> {
+        assert_eq!(package, self.sample().1);
+        self.icon_reads
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        // A fictional app has no icon of its own: the store pictures must not show Athena's mark as another's.
+        (!self.store)
+            .then(|| bytes::Bytes::from_static(include_bytes!("../../../../assets/auric-mark.png")))
+    }
+    fn allow_app(&self, _: &AppId, _: Allow) -> Result<(), String> {
+        panic!("unexpected grant")
+    }
+    fn dismiss_app(&self, _: &AppId) {
+        panic!("unexpected dismissal")
+    }
+    fn activity(&self) -> Vec<ActivityRow> {
+        vec![ActivityRow {
+            tone: Tone::Good,
+            what: "Connected".into(),
+            who: "Studio".into(),
+            detail: "Session started".into(),
+            when: "Now".into(),
+            count: 1,
+        }]
+    }
+    fn copy(&self, _: &str) -> Result<(), String> {
+        panic!("unexpected copy")
+    }
+    fn reduced_motion(&self) -> bool {
+        true
+    }
+    fn appearance(&self) -> Appearance {
+        Appearance::Auric
+    }
+    fn set_appearance(&self, _: Appearance) -> Result<(), String> {
+        panic!("unexpected theme change")
+    }
+    fn accent(&self) -> Accent {
+        Accent::Amber
+    }
+    fn set_accent(&self, _: Accent) -> Result<(), String> {
+        panic!("unexpected accent change")
+    }
+    fn service(&self) -> Option<ServiceInfo> {
+        Some(ServiceInfo {
+            runs_as: "Shell".into(),
+            apis: vec!["Local".into()],
+            clients: vec![],
+        })
+    }
+    fn stop_service(&self) -> Result<(), String> {
+        panic!("unexpected service change")
+    }
+    fn start_service(&self, _: StartMethod) -> Result<(), String> {
+        panic!("unexpected service change")
+    }
+    fn start_progress(&self) -> Option<String> {
+        None
+    }
+    fn adb_paired(&self) -> bool {
+        false
+    }
+    fn root_available(&self) -> bool {
+        false
+    }
+    fn begin_pairing(&self) -> Result<(), String> {
+        panic!("unexpected service pairing")
+    }
+    fn service_command(&self) -> String {
+        String::new()
+    }
+    fn flag(&self, flag: Flag) -> bool {
+        flag.default()
+    }
+    fn set_flag(&self, _: Flag, _: bool) -> Result<(), String> {
+        panic!("unexpected flag change")
+    }
+    fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        tokio::sync::watch::channel(0).1
+    }
+}
+impl PhoneFixture {
+    fn sample(&self) -> (String, String) {
+        let (label, package) = if self.store {
+            ("Shell Tools", "app.shelltools")
+        } else {
+            ("App", "example.fixture")
+        };
+        (label.into(), package.into())
+    }
+}
+#[test]
+fn circular_mask_preserves_center_alpha_and_cuts_the_corners() {
+    let image = Assets::circle(16, vec![172; 16 * 16 * 4]).unwrap();
+    let pixels = image.resource().bytes();
+    assert_eq!(pixels[3], 0);
+    assert_eq!(pixels[(8 * 16 + 8) * 4 + 3], 172);
+    assert_eq!(pixels[(2 * 16 + 2) * 4 + 3], pixels[(13 * 16 + 13) * 4 + 3]);
+    assert!((1..172).contains(&pixels[(2 * 16 + 2) * 4 + 3]));
+}
+#[test]
+fn app_requests_and_grants_share_a_decoded_launcher_icon() {
+    let phone = Arc::new(PhoneFixture {
+        sample_app: true,
+        ..Default::default()
+    });
+    let mut app = App::new(phone.clone(), None).unwrap();
+    app.go(Page::Access);
+    app.access = AccessTab::Apps;
+    for _ in 0..2 {
+        let scene = frame(&mut app, 1800.);
+        let ids = scene
+            .primitives
+            .iter()
+            .filter_map(|p| match p {
+                xen::Primitive::Image { rect, image, .. } if rect.w == 44. && rect.h == 44. => {
+                    Some(image.resource().id())
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(ids.len(), 2);
+        assert_eq!(ids[0], ids[1]);
+    }
+    assert_eq!(
+        phone.icon_reads.load(std::sync::atomic::Ordering::Relaxed),
+        1
+    );
+}
+#[test]
+fn narrow_hero_preserves_source_aspect_ratio() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    let scene = frame(&mut app, 780.);
+    let rect = scene
+        .primitives
+        .iter()
+        .find_map(|p| match p {
+            xen::Primitive::Image { rect, image, .. }
+                if image.resource().id() == app.assets.hero.resource().id() =>
+            {
+                Some(*rect)
+            }
+            _ => None,
+        })
+        .unwrap();
+    let (w, h) = app.assets.hero.size();
+    assert!((rect.w / rect.h - w as f32 / h as f32).abs() < 0.001);
+}
+#[test]
+fn listen_options_are_collapsed_until_requested_and_never_duplicated() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Device);
+    let mut scene = frame(&mut app, 6000.);
+    assert!(!scene.text.contains("fixture-local"));
+    let id = app
+        .actions
+        .current
+        .iter()
+        .find(|(_, a)| *a == Action::Expand("listen".into()))
+        .unwrap()
+        .0;
+    app.event(id, UiEvent::Press);
+    scene = frame(&mut app, 6000.);
+    assert_eq!(scene.text.matches("fixture-local").count(), 1);
+    app.event(scene.key_target(Key::Back).unwrap(), UiEvent::Press);
+    assert!(!frame(&mut app, 6000.).text.contains("fixture-local"));
+}
+fn frame(app: &mut App, h: f32) -> Scene<u64> {
+    let mut scene = Scene::default();
+    let bounds = Rect::new(0., 0., 390., h);
+    scene.reset(bounds);
+    app.render(&mut scene, bounds);
+    scene
+}
+#[test]
+fn input_identity_survives_frames_but_rejects_replaced_fields_and_sessions() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Access);
+    app.apply(Action::Edit(Field::Rename("one".into()), "a".into()));
+    let old = app.editor().unwrap().0;
+    app.apply(Action::Edit(Field::Rename("two".into()), "b".into()));
+    let current = app.editor().unwrap().0;
+    assert_ne!(old, current);
+    assert!(!app.event(old, UiEvent::Input(Input::Blur)));
+    assert_eq!(app.editor().unwrap().1.text(), "b");
+    app.go(Page::Terminal);
+    let (live, mut io) = live::Live::mobile(None, (30, 50));
+    app.live = Some(live);
+    app.apply(Action::Terminal(TermKey::Keyboard));
+    let draft = app.editor().unwrap().0;
+    app.editor().unwrap().1.insert("a界");
+    for height in [810., 372., 810.] {
+        frame(&mut app, height);
+        assert_eq!(app.editor().unwrap().0, draft);
+    }
+    assert!(!app.event(current, UiEvent::Input(Input::Dismiss)));
+    assert_eq!(app.editor().unwrap().1.text(), "a界");
+    let (mut second, _other) = live::Live::mobile(None, (30, 50));
+    second.press(TermKey::Keyboard).unwrap();
+    app.live = Some(second);
+    assert!(!app.event(draft, UiEvent::Input(Input::Submit)));
+    assert_ne!(app.editor().unwrap().0, draft);
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, athena_api::shell::Keys::Resized { .. }));
+    }
+}
+
+#[test]
+fn headless_routes_pointer_and_unicode_input_to_the_rendered_field() {
+    use xen::{Headless, KeyValue, Keystroke, NamedKey};
+    let app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    let mut window = Headless::new(app, 390, 810);
+    window.frame();
+    window.click(145., 780.);
+    window.frame();
+    assert_eq!(window.app().page, Page::Access);
+    press(window.app_mut(), Action::Edit(Field::Search, String::new()));
+    window.frame();
+    window.type_text("e\u{301}界");
+    window.key(Keystroke::new(KeyValue::Named(NamedKey::Backspace)));
+    assert_eq!(window.app().query, "e\u{301}");
+    window.key(Keystroke::new(KeyValue::Named(NamedKey::Backspace)));
+    assert_eq!(window.app().query, "");
+}
+
+#[test]
+fn target_picker_blocks_the_shell_and_closes_without_losing_the_draft() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (live, mut io) = live::Live::mobile(None, (30, 50));
+    app.live = Some(live);
+    app.apply(Action::Terminal(TermKey::Keyboard));
+    let (draft, editor) = app.editor().unwrap();
+    editor.insert("pending");
+    for outside in [true, false] {
+        press(&mut app, Action::Expand("targets".into()));
+        let menu = frame(&mut app, 810.);
+        assert!(app.editor().is_none());
+        assert!(!app.event(draft, UiEvent::Input(Input::Submit)));
+        assert_eq!(menu.scroll_target(180., 480.), None);
+        let close = if outside {
+            menu.target(349., 775.).unwrap()
+        } else {
+            menu.key_target(Key::Back).unwrap()
+        };
+        assert!(app.event(close, UiEvent::Press));
+        assert!(!app.targets_open());
+        assert_eq!(app.page, Page::Terminal);
+        app.apply(Action::Terminal(TermKey::Keyboard));
+        assert_eq!(app.editor().unwrap().1.text(), "pending");
+    }
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, athena_api::shell::Keys::Resized { .. }));
+    }
+}
+
+#[test]
+fn keyboard_shortcut_repeat_does_not_toggle_or_leak_into_the_session() {
+    use xen::{KeyValue, Keystroke, Modifiers};
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (live, mut io) = live::Live::new(None, (20, 40));
+    app.live = Some(live);
+    let key =
+        Keystroke::new(KeyValue::Character("E")).modifiers(Modifiers::CONTROL | Modifiers::SHIFT);
+    assert!(app.key(&key));
+    assert!(app.key(&key.repeat(true)));
+    assert!(app.live.as_ref().unwrap().active(TermKey::Compose));
+    assert!(!app.key(&Keystroke::new(KeyValue::Character("a"))));
+    assert!(!app.key_up(&key));
+    assert!(io.keys.try_recv().is_err());
+}
+
+fn press(app: &mut App, a: Action) {
+    let scene = frame(app, 810.);
+    let id = app
+        .actions
+        .current
+        .iter()
+        .find(|(_, value)| *value == a)
+        .expect("command must be visible")
+        .0;
+    assert!(scene.controls().any(|c| c == id));
+    app.event(id, UiEvent::Press);
+}
+#[test]
+fn system_back_unwinds_dialog_editor_and_route_before_arming_exit() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    let back = |app: &mut App| {
+        let id = frame(app, 810.).key_target(Key::Back).unwrap();
+        app.event(id, UiEvent::Press);
+    };
+    app.go(Page::Access);
+    app.apply(Action::Edit(Field::Search, String::new()));
+    back(&mut app);
+    assert!(app.editor().is_none());
+    assert_eq!(app.page, Page::Access);
+    app.go(Page::Device);
+    app.go(Page::About);
+    app.go(Page::Licences);
+    app.apply(Action::Confirm(
+        "Cancel me?".into(),
+        Box::new(Action::Host(false)),
+    ));
+    back(&mut app);
+    assert!(app.confirm.is_none());
+    assert_eq!(app.page, Page::Licences);
+    for wanted in [Page::About, Page::Device, Page::Access, Page::Connect] {
+        back(&mut app);
+        assert_eq!(app.page, wanted);
+        assert!(app.exit_until.is_none());
+        assert!(app.take_window_command().is_none());
+    }
+    back(&mut app);
+    assert!(app.take_window_command().is_none());
+    let scene = frame(&mut app, 810.);
+    assert!(scene.next_frame().is_some());
+    capture(&scene, "BackConfirm", 810);
+    app.exit_until = Some(std::time::Instant::now() - Duration::from_secs(1));
+    back(&mut app);
+    assert!(app.take_window_command().is_none());
+    app.focus_changed(false);
+    back(&mut app);
+    assert!(app.take_window_command().is_none());
+    app.go(Page::Access);
+    app.go(Page::Device);
+    app.go(Page::Access);
+    back(&mut app);
+    assert_eq!(app.page, Page::Connect);
+    assert!(app.exit_until.is_none());
+    back(&mut app);
+    assert!(app.take_window_command().is_none());
+    back(&mut app);
+    assert!(app.take_window_command() == Some(xen::WindowCommand::Close));
+    assert!(app.take_window_command().is_none());
+}
+fn capture(scene: &Scene<u64>, name: &str, height: u32) {
+    if let Some(dir) = std::env::var_os("XEN_TEST_FRAMES") {
+        let mut raster = xen::Raster::new();
+        raster.prepare(scene, 1.);
+        let mut px = vec![0; 390 * height as usize];
+        raster.software(&mut px, 390, height);
+        let rgb: Vec<_> = px
+            .into_iter()
+            .flat_map(|v| {
+                let [_, r, g, b] = v.to_be_bytes();
+                [r, g, b]
+            })
+            .collect();
+        image::save_buffer(
+            std::path::Path::new(&dir).join(format!("{name}.png")),
+            &rgb,
+            390,
+            height,
+            image::ColorType::Rgb8,
+        )
+        .unwrap();
+    }
+}
+#[test]
+fn cancelled_switch_keeps_the_session_and_default_shell_forwards_direct_input() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (live, io) = live::Live::mobile(None, (30, 50));
+    app.live = Some(live);
+    app.apply(Action::Terminal(TermKey::Keyboard));
+    app.editor().unwrap().1.insert("keep this");
+    app.apply(Action::Preference("terminal.shell", "default").confirm("Switch?"));
+    app.apply(Action::Cancel);
+    assert_eq!(app.editor().unwrap().1.text(), "keep this");
+    assert!(!io.keys.is_closed());
+    let (mut direct, mut raw) = live::Live::new(None, (30, 50));
+    assert!(raw.session.is_none());
+    direct.press(TermKey::Keyboard).unwrap();
+    direct.editor(false).unwrap().insert("z");
+    direct.edited(Input::Type).unwrap();
+    assert_eq!(
+        raw.keys.try_recv().unwrap(),
+        athena_api::shell::Keys::Typed(b"z".to_vec())
+    );
+}
+
+#[test]
+fn mobile_history_recalls_into_the_session_without_opening_a_command_page() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (mut live, mut io) = live::Live::mobile(None, (30, 50));
+    live.recent.push_back("echo previous".to_owned());
+    app.live = Some(live);
+    let closed = frame(&mut app, 810.);
+    app.event(closed.control_at(247., 775.).unwrap(), UiEvent::Press);
+    let scene = frame(&mut app, 436.);
+    assert!(!app.commands && app.field.is_none());
+    let id = app
+        .actions
+        .current
+        .iter()
+        .find(|(_, a)| matches!(a,Action::Suggest(s) if s=="echo previous"))
+        .unwrap()
+        .0;
+    assert!(scene.controls().any(|c| c == id));
+    app.event(id, UiEvent::Press);
+    assert_eq!(app.editor().unwrap().1.text(), "echo previous");
+    assert_eq!(app.editor().unwrap().1.kind, InputKind::Draft);
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, athena_api::shell::Keys::Resized { .. }));
+    }
+}
+
+#[test]
+fn mobile_pm_completion_edits_the_same_draft_without_a_transport_write() {
+    for simple in [false, true] {
+        let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+        app.go(Page::Terminal);
+        let (live, mut io) = live::Live::mobile(None, (30, 50));
+        app.live = Some(live);
+        app.apply(if simple {
+            Action::PlainInput
+        } else {
+            Action::Terminal(TermKey::Keyboard)
+        });
+        let (target, editor) = app.editor().unwrap();
+        editor.insert("pm");
+        assert!(app.event(target, UiEvent::Input(Input::Type)));
+        let scene = frame(&mut app, 436.);
+        let id = app
+            .actions
+            .current
+            .iter()
+            .find(|(_, a)| matches!(a,Action::Suggest(s) if s=="pm list users"))
+            .unwrap()
+            .0;
+        assert!(scene.controls().any(|c| c == id));
+        app.event(id, UiEvent::Press);
+        assert!(app.field.is_none());
+        let e = app.editor().unwrap().1;
+        assert_eq!(e.text(), "pm list users");
+        assert_eq!(e.selection(), (13, 13));
+        while let Ok(event) = io.keys.try_recv() {
+            assert!(matches!(event, athena_api::shell::Keys::Resized { .. }));
+        }
+    }
+}
+
+#[test]
+fn speech_replaces_only_the_selection_and_never_submits_or_crosses_sessions() {
+    let (mut live, mut io) = live::Live::mobile(None, (20, 40));
+    let backend = PhoneFixture::default();
+    live.press(TermKey::Keyboard).unwrap();
+    let editor = live.editor(false).unwrap();
+    editor.insert("before old after");
+    editor.select(7, 10);
+    live.pick(&backend, true).unwrap();
+    live.picked("other:=wrong").unwrap();
+    assert_eq!(live.editor(false).unwrap().text(), "before old after");
+    live.picked("voice:=nou").unwrap();
+    assert_eq!(live.editor(false).unwrap().text(), "before nou after");
+    live.pick(&backend, false).unwrap();
+    live.picked("file:+AP8AJCgp").unwrap();
+    live.pick(&backend, false).unwrap();
+    assert!(!live.picking());
+    assert!(io.keys.try_recv().is_err());
+}
+
+#[test]
+fn phone_command_has_no_remote_input_until_run_and_keeps_a_rejected_draft() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (live, mut io) = live::Live::mobile(None, (30, 50));
+    app.live = Some(live);
+    let closed = frame(&mut app, 810.);
+    app.event(closed.control_at(349., 775.).unwrap(), UiEvent::Press);
+    let (draft, editor) = app.editor().unwrap();
+    editor.insert("echo Ω");
+    assert!(app.event(draft, UiEvent::Input(Input::Type)));
+    let glyph = |scene: &Scene<u64>| {
+        scene
+            .primitives
+            .iter()
+            .find_map(|p| match p {
+                xen::Primitive::Text { y, range, .. } if &scene.text[range.clone()] == "Ω" => {
+                    Some(*y)
+                }
+                _ => None,
+            })
+            .expect("draft glyph missing from the rendered scene")
+    };
+    let before = glyph(&frame(&mut app, 372.));
+    assert!((240.0..300.0).contains(&before));
+    app.editor().unwrap().1.select(0, 4);
+    assert!(app.event(draft, UiEvent::Input(Input::Submit)));
+    assert_eq!(glyph(&frame(&mut app, 372.)), before);
+    assert_eq!(app.editor().unwrap().1.selection(), (0, 4));
+    assert_eq!(app.editor().unwrap().1.text(), "echo Ω");
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, athena_api::shell::Keys::Resized { .. }));
+    }
+}
+
+#[test]
+fn terminal_colors_and_wide_cells_survive_split_utf8_and_fallback() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (mut live, io2) = live::Live::open(
+        None,
+        (30, 50),
+        Some(athena_api::shell::managed::Session::new(1)),
+    );
+    live.press(TermKey::Keyboard).unwrap();
+    app.live = Some(live);
+    (io2.output)(b"\x1eATH0000000000000001:0\x1f");
+    for byte in
+        "\x1b[31mA\x1b[38;5;46m中\x1b[38;2;25;150;230mZ\x1b[0m\r\n日本語 한글 e\u{301} ășț  "
+            .as_bytes()
+    {
+        (io2.output)(std::slice::from_ref(byte));
+    }
+    let scene = frame(&mut app, 436.);
+    let pos = |value: &str| {
+        scene
+            .primitives
+            .iter()
+            .find_map(|p| match p {
+                xen::Primitive::Text {
+                    x, color, range, ..
+                } if &scene.text[range.clone()] == value => Some((*x, *color)),
+                _ => None,
+            })
+            .unwrap()
+    };
+    let (a, red) = pos("A");
+    let (c, green) = pos("中");
+    let (z, blue) = pos("Z");
+    assert_eq!((red, green, blue), (0xe06c75, 0x00ff00, 0x1996e6));
+    assert!(((z - c) - 2. * (c - a)).abs() < 0.01);
+    capture(&scene, "TerminalUnicode", 436);
+}
+
+#[test]
+fn twenty_commands_keep_editor_and_late_results_keep_the_next_draft() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (live, mut io) = live::Live::open(
+        None,
+        (30, 50),
+        Some(athena_api::shell::managed::Session::new(1)),
+    );
+    app.live = Some(live);
+    let done = b"\x1eATH0000000000000001:0\x1f";
+    (io.output)(done);
+    app.apply(Action::Terminal(TermKey::Keyboard));
+    let (draft, editor) = app.editor().unwrap();
+    editor.insert("echo 0");
+    for i in 1..=20 {
+        assert!(app.event(draft, UiEvent::Input(Input::Submit)));
+        let next = format!("echo {i}");
+        assert_eq!(app.editor().unwrap().1.text(), "");
+        app.editor().unwrap().1.insert(&next);
+        assert!(app.event(draft, UiEvent::Input(Input::Type)));
+        (io.output)(done);
+        frame(&mut app, 436.);
+        assert_eq!(app.editor().unwrap().1.text(), next);
+        let mut sends = 0;
+        while let Ok(event) = io.keys.try_recv() {
+            if matches!(event, athena_api::shell::Keys::Typed(_)) {
+                sends += 1;
+            }
+        }
+        assert_eq!(sends, 1);
+    }
+}
+
+#[test]
+fn phone_live_keyboard_uses_the_grid_not_the_command_history() {
+    use athena_api::shell::Keys;
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Terminal);
+    let (live, mut io) = live::Live::open(
+        None,
+        (30, 50),
+        Some(athena_api::shell::managed::Session::new(1)),
+    );
+    app.live = Some(live);
+    let done_record = b"\x1eATH0000000000000001:0\x1f";
+    (io.output)(done_record);
+    let closed = frame(&mut app, 810.);
+    assert!(app.editor().is_none());
+    capture(&closed, "TerminalClosed", 810);
+    app.event(closed.control_at(349., 775.).unwrap(), UiEvent::Press);
+    let (target, editor) = app.editor().unwrap();
+    assert_eq!(editor.kind, InputKind::Draft);
+    assert!(app.event(target, UiEvent::Input(Input::Dismiss)));
+    assert!(app.editor().is_none());
+    let closed = frame(&mut app, 810.);
+    app.event(closed.control_at(301., 775.).unwrap(), UiEvent::Press);
+    let (draft, editor) = app.editor().unwrap();
+    editor.insert("Salut, lume! Acest mesaj ramane local pana la Enter.");
+    assert!(app.event(draft, UiEvent::Input(Input::Type)));
+    let scene = frame(&mut app, 436.);
+    assert!(scene.text.contains("Salut, lume!"));
+    assert!(!scene.text.contains("Enter command"));
+    capture(&scene, "TerminalDraft", 436);
+    assert!(
+        app.actions
+            .current
+            .iter()
+            .any(|(_, a)| *a == Action::Attach)
+    );
+    assert!(
+        app.actions
+            .current
+            .iter()
+            .any(|(_, a)| *a == Action::Dictate)
+    );
+    assert!(app.event(draft, UiEvent::Input(Input::Dismiss)));
+    assert!(app.editor().is_none());
+    let restored = frame(&mut app, 810.);
+    app.event(restored.target(180., 480.).unwrap(), UiEvent::Press);
+    frame(&mut app, 436.);
+    assert!(
+        !app.actions
+            .current
+            .iter()
+            .any(|(_, a)| matches!(a, Action::Attach | Action::Dictate))
+    );
+    assert_eq!(
+        app.editor().unwrap().1.text(),
+        "Salut, lume! Acest mesaj ramane local pana la Enter."
+    );
+    let smaller = frame(&mut app, 372.);
+    assert!(smaller.text.contains("Salut, lume!"));
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, Keys::Resized { .. }));
+    }
+    app.event(smaller.control_at(365., 336.).unwrap(), UiEvent::Press);
+    assert!(matches!(io.keys.try_recv(), Ok(Keys::Typed(_))));
+    assert!(io.keys.try_recv().is_err());
+    assert_eq!(app.editor().unwrap().1.text(), "");
+    (io.output)(b"result\r\n\x1b[4;12H\x1b[6n");
+    assert_eq!(
+        io.keys.try_recv().unwrap(),
+        Keys::Typed(b"\x1b[4;12R".to_vec())
+    );
+    let output = frame(&mut app, 372.);
+    assert!(output.text.contains("result"));
+    assert!(!output.text.contains("Salut, lume!"));
+    app.event(output.control_at(330., 29.).unwrap(), UiEvent::Press);
+    let (direct, editor) = app.editor().unwrap();
+    assert_eq!(editor.kind, InputKind::Direct);
+    assert!(!app.event(draft, UiEvent::Input(Input::Submit)));
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, Keys::Resized { .. }));
+    }
+    app.apply(Action::Terminal(TermKey::Control));
+    app.editor().unwrap().1.insert("c");
+    assert!(app.event(direct, UiEvent::Input(Input::Type)));
+    assert_eq!(io.keys.try_recv().unwrap(), Keys::Typed(vec![3]));
+    app.apply(Action::Terminal(TermKey::Pad));
+    let pad = frame(&mut app, 372.);
+    capture(&pad, "TerminalPad", 372);
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, Keys::Resized { .. }));
+    }
+    let left = app
+        .actions
+        .current
+        .iter()
+        .find(|(_, a)| *a == Action::Terminal(TermKey::Left))
+        .unwrap()
+        .0;
+    assert!(pad.controls().any(|id| id == left));
+    app.event(left, UiEvent::Press);
+    assert_eq!(io.keys.try_recv().unwrap(), Keys::Typed(b"\x1b[D".to_vec()));
+    (io.output)(done_record);
+    frame(&mut app, 372.);
+    assert!(app.editor().is_some());
+    assert!(!io.keys.is_closed());
+    let (draft, editor) = app.editor().unwrap();
+    assert_eq!(editor.kind, InputKind::Draft);
+    editor.insert("Ω");
+    assert!(!app.event(direct, UiEvent::Input(Input::Dismiss)));
+    assert!(app.event(draft, UiEvent::Input(Input::Type)));
+    let again = frame(&mut app, 372.);
+    let glyph_y = |value: &str| {
+        again
+            .primitives
+            .iter()
+            .find_map(|p| match p {
+                xen::Primitive::Text { y, range, .. } if &again.text[range.clone()] == value => {
+                    Some(*y)
+                }
+                _ => None,
+            })
+            .unwrap()
+    };
+    let input_y = glyph_y("Ω");
+    assert!((54.0..90.0).contains(&glyph_y("result")));
+    assert!((240.0..300.0).contains(&input_y));
+    (io.output)(b"\r\nupdated\r\n\x1b[7;3H");
+    let updated = frame(&mut app, 372.);
+    assert!(updated.primitives.iter().any(|p|matches!(p,xen::Primitive::Text{y,range,..} if &updated.text[range.clone()]=="Ω" && *y==input_y)));
+    while let Ok(event) = io.keys.try_recv() {
+        assert!(matches!(event, Keys::Resized { .. }));
+    }
+    assert!(app.event(draft, UiEvent::Input(Input::Submit)));
+    assert!(matches!(io.keys.try_recv(), Ok(Keys::Typed(_))));
+    assert!(io.keys.try_recv().is_err());
+    (io.output)(done_record);
+    frame(&mut app, 372.);
+    assert_eq!(app.editor().unwrap().1.text(), "");
+    (io.output)(b"\r\nABCD\r\n");
+    assert!(frame(&mut app, 372.).text.contains("ABCD"));
+    (io.output)(&b"line\r\n".repeat(60));
+    assert!(!frame(&mut app, 372.).text.contains("ABCD"));
+    assert!(app.event(0, UiEvent::Scroll(Scroll::Home)));
+    assert!(frame(&mut app, 372.).text.contains("ABCD"));
+    assert!(app.event(0, UiEvent::Scroll(Scroll::End)));
+    assert!(!frame(&mut app, 372.).text.contains("ABCD"));
+    (io.finish)(Ok(Some(0)));
+    assert_eq!(app.page, Page::Terminal);
+}
+#[test]
+fn about_scrollbar_tracks_the_grip_and_releases_at_both_ends() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::About);
+    app.entered = Some(std::time::Instant::now() - Duration::from_secs(1));
+    let mut scene = Scene::default();
+    let bounds = Rect::new(0., 0., 390., 680.);
+    scene.reset(bounds);
+    scene.ui_scale = 1.5;
+    app.render(&mut scene, bounds);
+    assert!(app.limit > 0.);
+    let target = scene.target(382., 63.).unwrap();
+    let drag = |phase, point| {
+        UiEvent::Drag(xen::Drag::new(
+            phase,
+            point,
+            Rect::new(562.5, 81., 21., 834.),
+        ))
+    };
+    assert!(app.event(target, drag(DragPhase::Start, (573., 94.5))));
+    assert!(app.offset < 0.01);
+    assert!(app.event(target, drag(DragPhase::Move, (300., 440.))));
+    assert!(app.offset > 0. && app.offset < app.limit);
+    assert!(app.event(target, drag(DragPhase::End, (300., 1050.))));
+    assert_eq!(app.offset, app.limit);
+    assert!(app.thumb_drag.is_none());
+    scene.reset(bounds);
+    scene.ui_scale = 1.5;
+    app.render(&mut scene, bounds);
+    assert_eq!(
+        scene.next_frame(),
+        None,
+        "the hidden support graphic must be idle"
+    );
+    let target = scene.target(382., 600.).unwrap();
+    assert!(app.event(target, drag(DragPhase::Start, (573., 900.))));
+    assert!(app.event(target, drag(DragPhase::End, (573., 0.))));
+    assert_eq!(app.offset, 0.);
+    assert!(app.event(target, drag(DragPhase::Start, (573., 94.5))));
+    assert!(app.event(target, drag(DragPhase::Cancel, (573., 94.5))));
+    assert!(app.thumb_drag.is_none());
+}
+#[test]
+fn offscreen_mobile_editor_is_revealed_once_and_keeps_its_selection() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Device);
+    app.entered = None;
+    app.apply(Action::Edit(Field::Name, "sample".into()));
+    frame(&mut app, 810.);
+    frame(&mut app, 298.);
+    assert!(app.offset > 0.);
+    let offset = app.offset;
+    for _ in 0..3 {
+        frame(&mut app, 298.);
+        assert_eq!(app.offset, offset);
+        let e = app.editor().unwrap().1;
+        assert_eq!(e.selection(), (0, 6));
+        assert!(e.reveal_y(Rect::new(0., 54., 390., 174.)).abs() < 0.01);
+    }
+}
+#[test]
+fn phone_navigation_search_and_cancel_survive_a_keyboard_resize() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    for (i, page) in app.pages().into_iter().enumerate() {
+        let scene = frame(&mut app, 810.);
+        app.event(
+            scene.control_at(48. + 97.5 * i as f32, 780.).unwrap(),
+            UiEvent::Press,
+        );
+        assert_eq!(app.page, page);
+        let scene = frame(&mut app, 810.);
+        assert_eq!(scene.next_frame(), None);
+        capture(&scene, &format!("{page:?}"), 810);
+    }
+    press(&mut app, Action::Nav(Page::Access));
+    press(&mut app, Action::Edit(Field::Search, String::new()));
+    let (search, editor) = app.editor().unwrap();
+    editor.insert("A😀");
+    editor.select(5, 0);
+    editor.insert("studio");
+    assert!(app.event(search, UiEvent::Input(Input::Type)));
+    let small = frame(&mut app, 455.);
+    assert!(small.text.contains("Studio"));
+    assert_eq!(small.text.matches("studio").count(), 1);
+    assert!(!small.text.contains("Notebook"));
+    assert_eq!(app.editor().unwrap().1.text(), "studio");
+    app.event(small.key_target(Key::Back).unwrap(), UiEvent::Press);
+    assert!(app.editor().is_none());
+    assert!(app.event(0, UiEvent::Swipe { dx: -95. }));
+    assert_eq!(app.page, Page::Activity);
+}
+#[test]
+fn new_pairing_challenge_invalidates_old_buttons_and_partial_answers() {
+    let b = Arc::new(PhoneFixture::default());
+    let mut app = App::new(b.clone(), None).unwrap();
+    let id = DeviceId("local".into());
+    let peer = Peer::Incoming(id.clone());
+    let request = |numbers| DeviceRequest {
+        id: id.clone(),
+        key: "Synthetic".into(),
+        numbers,
+        name: None,
+        face: None,
+    };
+    b.requests.lock().unwrap().push(request(vec![1, 2, 3]));
+    press(&mut app, Action::Tap(peer.clone(), vec![1, 2, 3], 1));
+    let old = app
+        .actions
+        .current
+        .iter()
+        .find(|(_, a)| matches!(a, Action::Tap(_, _, 2)))
+        .unwrap()
+        .0;
+    b.requests.lock().unwrap()[0] = request(vec![1, 2, 4]);
+    frame(&mut app, 810.);
+    app.event(old, UiEvent::Press);
+    for n in [4, 4, 2] {
+        press(&mut app, Action::Tap(peer.clone(), vec![1, 2, 4], n));
+    }
+    assert!(b.answers.lock().unwrap().is_empty());
+    press(&mut app, Action::Tap(peer, vec![1, 2, 4], 1));
+    assert_eq!(*b.answers.lock().unwrap(), vec![(id, Some(vec![4, 2, 1]))]);
+}
+
+/// The phone screenshots of the Play listing, from the real interface over the fixture: no person's data can appear.
+/// `ATHENA_STORE_SHOTS=<folder> cargo test -p athena-ui store_screenshots -- --ignored` writes 1080x1920 PNGs.
+#[test]
+#[ignore = "writes the Play screenshots on request"]
+fn store_screenshots() {
+    let folder = std::path::PathBuf::from(
+        std::env::var_os("ATHENA_STORE_SHOTS").expect("ATHENA_STORE_SHOTS"),
+    );
+    std::fs::create_dir_all(&folder).unwrap();
+    let fixture = PhoneFixture {
+        sample_app: true,
+        store: true,
+        ..Default::default()
+    };
+    let app = App::new(Arc::new(fixture), None).unwrap();
+    let (width, height) = (1080, 1920);
+    let mut window = xen::Headless::new(app, width, height).with_scale(2.75);
+    for (n, page) in [Page::Connect, Page::Access, Page::Activity, Page::Device]
+        .into_iter()
+        .enumerate()
+    {
+        window.app_mut().go(page);
+        window.frame();
+        window.advance(Duration::from_secs(5));
+        window.frame();
+        let rgb: Vec<u8> = window
+            .pixels()
+            .iter()
+            .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])
+            .collect();
+        let file = std::fs::File::create(folder.join(format!("phone-{}.png", n + 1))).unwrap();
+        let mut png = png::Encoder::new(std::io::BufWriter::new(file), width, height);
+        png.set_color(png::ColorType::Rgb);
+        png.write_header().unwrap().write_image_data(&rgb).unwrap();
+    }
+}

@@ -22,8 +22,10 @@ use std::sync::{Arc, OnceLock};
 fn runtime() -> &'static tokio::runtime::Runtime {
     static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
     RUNTIME.get_or_init(|| {
+        // One worker: a second one is woken for every packet to share work that one does easily, which only costs
+        // wakeups (battery) on an idle phone.
         tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
+            .worker_threads(1)
             .enable_all()
             .thread_name("athena-desk")
             .build()
@@ -234,6 +236,49 @@ impl DesktopBackend for PhoneDesk {
         self.desk.set_target(key);
     }
 
+    fn terminal(&self, key: &str, _serial: &str, io: athena_ui::desktop::TerminalIo) -> bool {
+        let Some(link) = self
+            .desk
+            .open_shell(key)
+            .or_else(|| self.desk.open_direct(key))
+        else {
+            return false;
+        };
+        // Empty command is the remote login shell (or the Android shell selected by adbd).
+        let command = io.session.unwrap_or_default();
+        runtime().spawn(async move {
+            let result = async {
+                if io.keys.is_closed() {
+                    return Ok(None);
+                }
+                if !link.is_shell() {
+                    let stream = link.open().await?;
+                    return athena_adb::exec::terminal(
+                        stream, &command, io.size, io.keys, io.output,
+                    )
+                    .await
+                    .map_err(|err| err.to_string());
+                }
+                let (tx, rx) = link.open_bi().await?;
+                if io.keys.is_closed() {
+                    return Ok(None);
+                }
+                athena_net::shell::terminal(
+                    tx,
+                    rx,
+                    &command,
+                    "xterm-256color",
+                    io.size,
+                    io.keys,
+                    io.output,
+                )
+                .await
+            }
+            .await;
+            (io.finish)(result);
+        });
+        true
+    }
     fn run(&self, line: &str) -> Result<(), String> {
         self.desk.run(line)
     }

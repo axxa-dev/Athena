@@ -1,8 +1,10 @@
 {
   "name": "athena-site",
+  "main": "site-worker.js",
   "compatibility_date": "2026-01-01",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "./site" },
+  "build": { "command": "bun scripts/build-site.js" },
+  "assets": { "directory": "./target/site" },
   "routes": [{ "pattern": "athena.axxa.dev", "custom_domain": true }]
 }

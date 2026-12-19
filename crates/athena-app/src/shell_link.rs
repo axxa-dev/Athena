@@ -1,16 +1,14 @@
 //! One local socket for one command or terminal. The daemon owns the connection, not the
 //! command: the caller speaks the same shell protocol as it would on a direct QUIC stream.
-use std::path::{Path, PathBuf};
+pub use crate::paths::socket;
+#[cfg(unix)]
+use std::path::Path;
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
     /// A complete peer key, never the currently selected device or a display name.
     pub shell_stream: String,
-}
-
-pub fn socket(home: &Path) -> PathBuf {
-    home.join("daemon.sock")
 }
 
 #[cfg(unix)]

@@ -19,6 +19,8 @@ android {
     }
     sourceSets {
         main.jniLibs.srcDirs = [nativeLibraries]
+        // The engine's activity class, staged from the resolved `xen-ui` package by `cargo xtask` before every package build.
+        main.java.srcDir(rootProject.file('../target/android/xen-java'))
     }
     buildTypes {
         debug { debuggable = true }

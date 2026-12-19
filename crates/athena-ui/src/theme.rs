@@ -1,6 +1,5 @@
 //! Colours. Coral is the default accent. Replace roles on the toolkit's light or dark theme:
 //! an empty theme has no entry for any component, and the first button drawn would panic.
-use freya::prelude::*;
 
 pub type Rgb = (u8, u8, u8);
 
@@ -22,6 +21,19 @@ pub struct Palette {
     pub attention: Rgb,
     pub danger: Rgb,
 }
+
+const AURIC: Palette = Palette {
+    background: (0, 0, 0),
+    surface: (16, 16, 16),
+    raised: (29, 29, 29),
+    border: (46, 46, 46),
+    text: (244, 241, 234),
+    muted: (168, 169, 169),
+    accent: (157, 231, 189),
+    accent_ink: (11, 26, 20),
+    attention: (240, 199, 133),
+    danger: (240, 138, 133),
+};
 
 pub const DARK: Palette = Palette {
     background: (0x10, 0x17, 0x15),
@@ -53,13 +65,13 @@ pub const LIGHT: Palette = Palette {
 /// never a coloured grey that lights the panel. The mint is the same as on the green dark page.
 pub const BLACK: Palette = Palette {
     background: (0x00, 0x00, 0x00),
-    surface: (0x0b, 0x0b, 0x0b),
-    raised: (0x16, 0x16, 0x16),
-    border: (0x22, 0x22, 0x22),
-    text: (0xee, 0xf4, 0xee),
-    muted: (0x9a, 0xa1, 0x9d),
+    surface: (0, 0, 0),
+    raised: (22, 22, 22),
+    border: (44, 44, 44),
+    text: (242, 242, 242),
+    muted: (164, 164, 164),
     accent: (0x9d, 0xe7, 0xbd),
-    accent_ink: (0x0b, 0x1a, 0x14),
+    accent_ink: (12, 12, 12),
     attention: (0xf5, 0xb6, 0x98),
     danger: (0xf0, 0x8a, 0x85),
 };
@@ -231,10 +243,10 @@ impl Hsla {
 pub enum Accent {
     Mint,
     Sky,
+    #[default]
     Amber,
     Violet,
     Rose,
-    #[default]
     Coral,
     Custom(Hsla),
 }
@@ -301,7 +313,7 @@ impl Accent {
             (Accent::Mint, false) => (0x15, 0x80, 0x3d),
             (Accent::Sky, true) => (0x8f, 0xc4, 0xf5),
             (Accent::Sky, false) => (0x1d, 0x6f, 0xb8),
-            (Accent::Amber, true) => (0xe8, 0xba, 0x4c),
+            (Accent::Amber, true) => (0xf0, 0xc7, 0x85),
             (Accent::Amber, false) => (0x8a, 0x5a, 0x00),
             (Accent::Violet, true) => (0xc7, 0xa4, 0xf2),
             (Accent::Violet, false) => (0x6b, 0x3f, 0xb8),
@@ -326,7 +338,7 @@ pub fn with_accent(palette: Palette, dark: bool, accent: Accent) -> Palette {
     };
     Palette {
         accent: tone,
-        accent_ink: crate::segments::on_accent(tone),
+        accent_ink: on_accent(tone),
         ..palette
     }
 }
@@ -335,7 +347,6 @@ pub fn with_accent(palette: Palette, dark: bool, accent: Accent) -> Palette {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Appearance {
     /// Light when the system is light, black when it is dark.
-    #[default]
     System,
     Light,
     /// A cream page.
@@ -357,10 +368,13 @@ pub enum Appearance {
     Gruvbox,
     /// A dusky purple page.
     RosePine,
+    #[default]
+    Auric,
 }
 
 impl Appearance {
-    pub const ALL: [Appearance; 12] = [
+    pub const ALL: [Appearance; 13] = [
+        Appearance::Auric,
         Appearance::System,
         Appearance::Light,
         Appearance::Paper,
@@ -378,6 +392,7 @@ impl Appearance {
     /// What is kept on disk; never changes once released.
     pub fn id(self) -> &'static str {
         match self {
+            Appearance::Auric => "auric",
             Appearance::System => "system",
             Appearance::Light => "light",
             Appearance::Paper => "paper",
@@ -395,12 +410,13 @@ impl Appearance {
 
     pub fn name(self) -> &'static str {
         match self {
+            Appearance::Auric => "Auric",
             Appearance::System => "System",
             Appearance::Light => "Light",
             Appearance::Paper => "Paper",
             Appearance::Mist => "Mist",
             Appearance::Forest => "Forest",
-            Appearance::Black => "Black",
+            Appearance::Black => "Pure Black",
             Appearance::Midnight => "Midnight",
             Appearance::Nord => "Nord",
             Appearance::Mocha => "Mocha",
@@ -417,6 +433,7 @@ impl Appearance {
     /// The page of a fixed choice, and whether it is a dark one; `None` for the system's own, which depends on the system.
     pub fn page(self) -> Option<(Palette, bool)> {
         match self {
+            Appearance::Auric => Some((AURIC, true)),
             Appearance::System => None,
             Appearance::Light => Some((LIGHT, false)),
             Appearance::Paper => Some((PAPER, false)),
@@ -444,29 +461,16 @@ impl Appearance {
     }
 }
 
-fn colour((r, g, b): Rgb) -> Color {
-    Color::from_rgb(r, g, b)
-}
-
-/// The theme every component of the window is drawn with.
-pub fn theme(palette: Palette, dark: bool) -> Theme {
-    let mut theme = if dark { dark_theme() } else { light_theme() };
-    for (role, rgb) in [
-        (ColorRole::Primary, palette.accent),
-        (ColorRole::Secondary, palette.raised),
-        (ColorRole::Tertiary, palette.raised),
-        (ColorRole::Background, palette.background),
-        (ColorRole::SurfacePrimary, palette.surface),
-        (ColorRole::SurfaceSecondary, palette.raised),
-        (ColorRole::SurfaceTertiary, palette.raised),
-        (ColorRole::Border, palette.border),
-        (ColorRole::TextPrimary, palette.text),
-        (ColorRole::TextSecondary, palette.muted),
-        (ColorRole::TextInverse, palette.accent_ink),
-    ] {
-        theme.set_var(role.key(), colour(rgb));
+/// The colour of what is written on `accent`: dark on a light accent, white on a dark one.
+pub(crate) fn on_accent(rgb: (u8, u8, u8)) -> (u8, u8, u8) {
+    let light = crate::theme::luminance(rgb);
+    if light >= 0.217 {
+        (24, 24, 24)
+    } else if light > 0.18 {
+        (0, 0, 0)
+    } else {
+        (255, 255, 255)
     }
-    theme
 }
 
 /// How much of `from` shows when it is laid over `to`, as a colour (a tinted background for a banner).

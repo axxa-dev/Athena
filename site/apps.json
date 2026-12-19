@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Peersus",
+    "edition": "Android · Community edition",
+    "description": "Share files between paired devices. The Community build checks Athena first for approved tasks such as background clipboard support. The Google Play build does not use this API.",
+    "url": "https://peersus.axxa.dev/"
+  }
+]

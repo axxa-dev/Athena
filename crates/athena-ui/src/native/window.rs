@@ -1,0 +1,592 @@
+use super::*;
+use xen::{Align, Label};
+impl App {
+    const MOBILE_FOOTER: f32 = 70.;
+    pub fn content_bounds(&self, s: &mut Scene<u64>, r: Rect) -> Rect {
+        if !self.backend.is_computer() {
+            return r.at(0., 54., r.w, (r.h - 54. - Self::MOBILE_FOOTER).max(0.));
+        }
+        let width = if self.compact { 66. } else { 206. };
+        let (rail, moving) = self.rail.borrow_mut().update(
+            xen::Motion::Stretch,
+            Rect::new(0., width, 0., 0.),
+            s.now(),
+            self.duration(310),
+        );
+        if moving {
+            s.request_frame_in(Duration::from_millis(16));
+        }
+        r.at(rail.y, 54., r.w - rail.y, r.h - 54.)
+    }
+}
+impl Ui<'_> {
+    pub(super) fn caption_buttons(&mut self, r: Rect) {
+        use xen::WindowCommand::*;
+        self.app
+            .assets
+            .caption
+            .paint(self.s, r.at(r.w - 122., 10., 112., 34.));
+        for (i, cmd) in [Minimize, ToggleMaximize, Close].into_iter().enumerate() {
+            let cell = r.at(r.w - 122. + i as f32 * 38., 7., 36., 40.);
+            let id = self.ids.bind(Action::Window(cmd));
+            self.s.control(cell, id);
+            let feedback = self.s.feedback;
+            if feedback.focused == Some(id)
+                || feedback.hovered == Some(id)
+                || feedback.pressed == Some(id)
+            {
+                self.s.quad(
+                    cell,
+                    8.,
+                    if feedback.focused == Some(id) {
+                        self.p.gold
+                    } else {
+                        self.p.raised
+                    },
+                );
+                if feedback.focused == Some(id) {
+                    self.s.quad(cell.inset(2., 2.), 6., self.p.bg);
+                }
+            }
+            let hot = feedback.hovered == Some(id)
+                || feedback.focused == Some(id)
+                || feedback.pressed == Some(id);
+            let ink = if hot {
+                if cmd == Close {
+                    self.p.danger
+                } else {
+                    self.p.ink
+                }
+            } else {
+                0xffffff
+            };
+            // A narrow dark keyline keeps white strokes legible on a bright hero.
+            for (grow, color) in [(1., 0x161616), (0., ink)] {
+                let mut stroke = |x: f32, y: f32, w: f32, h: f32| {
+                    self.s.quad(
+                        cell.at(x - grow, y - grow, w + 2. * grow, h + 2. * grow),
+                        grow,
+                        color,
+                    )
+                };
+                match cmd {
+                    Minimize => stroke(13., 20., 10., 1.5),
+                    ToggleMaximize => {
+                        for d in [13., 22.] {
+                            stroke(d, 15., 1.5, 10.5);
+                            stroke(13., d + 2., 10.5, 1.5);
+                        }
+                    }
+                    Close => {
+                        for n in 0..10 {
+                            let x = n as f32;
+                            for y in [x, 9. - x] {
+                                stroke(13. + x, 15. + y, 1.5, 1.5);
+                            }
+                        }
+                    }
+                    // Only the three caption buttons above are drawn; the engine's other commands are not.
+                    _ => {}
+                }
+            }
+        }
+    }
+    pub fn window(
+        &mut self,
+        r: Rect,
+        mut body: Rect,
+        marker: &mut xen_kit::motion::Marker,
+        field: &mut Option<(Field, Editor)>,
+    ) -> (f32, f32) {
+        let app = self.app;
+        let p = self.p;
+        let desktop = app.backend.is_computer();
+        self.s.quad(r, 0., p.bg);
+        if let Some((prompt, _)) = &app.confirm {
+            let w = (r.w - 36.).min(430.);
+            let bounds = r.at((r.w - w) * 0.5, (r.h - 230.) * 0.5, w, 230.);
+            self.panel(bounds);
+            self.area = bounds.inset(20., 12.);
+            self.section("Confirm");
+            self.paragraph(prompt, p.ink);
+            self.y = 148.;
+            self.group([
+                ("Cancel", Action::Cancel, false),
+                ("Confirm", Action::Accept, true),
+            ]);
+            self.s.on_key(Key::Back, self.ids.bind(Action::Cancel));
+            return (0., 0.);
+        }
+        if app.overlay {
+            let close = self.ids.bind(Action::Back);
+            self.s.hit(r, close);
+            self.s.on_key(Key::Back, close);
+            let panel = r.at(0., 0., r.w.min(236.), r.h);
+            self.s.quad(panel, 0., p.card);
+            self.area = panel.inset(12., 16.);
+            self.y = 0.;
+            self.group([("A T H E N A     ‹", Action::Fold, false)]);
+            self.y += 14.;
+            for page in [Page::Devices, Page::Terminal, Page::Console, Page::Computer] {
+                self.group([(page.name(), Action::Nav(page), page == app.page)]);
+            }
+            let on = app.backend.host_on();
+            self.toggle("Host", on, Action::Host(!on));
+            return (0., 0.);
+        }
+        let can_back = !desktop
+            || field.is_some()
+            || app.expanded.is_some()
+            || !matches!(app.page, Page::Devices | Page::Connect);
+        if can_back {
+            self.s.on_key(Key::Back, self.ids.bind(Action::Back));
+        }
+        let side = body.x - r.x;
+        let foot = if desktop { 0. } else { App::MOBILE_FOOTER };
+        let header = r.band(0., 54.);
+        // The caption is an input region, not a third painted panel.
+        if desktop {
+            self.s.quad(r.at(0., 0., side, r.h), 0., p.card);
+            self.s.quad(r.at(side - 1., 0., 1., r.h), 0., p.line);
+        }
+        if matches!(app.page, Page::Devices | Page::Connect) {
+            let pane = r.at(side, 0., r.w - side, r.h - foot);
+            let (iw, ih) = app.assets.hero.size();
+            let aspect = iw as f32 / ih as f32;
+            let height: f32 = if pane.w < 530. { 263. } else { 300. };
+            let w = (pane.w * 0.86).min(660.).max(height * 0.85 * aspect);
+            let h = w / aspect;
+            self.s.clip(pane.band(0., height.min(pane.h)), |s| {
+                app.assets.hero.paint(
+                    s,
+                    pane.at(pane.w - w, (height - h) * 0.45 - app.offset, w, h),
+                );
+            });
+        }
+        if desktop {
+            self.surface(header.at(7., 6., side - 14., 42.), Action::Fold, p.card);
+        }
+        let toolbar = !desktop && app.page == Page::Terminal && app.live.is_some();
+        if toolbar {
+            let back = header.at(4., 5., 44., 44.);
+            self.s.control(back, self.ids.bind(Action::Back));
+            self.icon(back, "", p.gold);
+        } else {
+            app.assets.mark.paint(self.s, header.at(16., 10., 33., 33.));
+        }
+        if (!desktop && app.page != Page::Terminal) || side > 90. {
+            app.assets.serif.paint(
+                self.s,
+                header.at(
+                    if desktop { 58. } else { 54. },
+                    19.,
+                    if desktop {
+                        (side - 90.).min(112.)
+                    } else {
+                        112.
+                    },
+                    27.,
+                ),
+                17.,
+                p.ink,
+                "A T H E N A",
+            );
+        }
+        if desktop {
+            for n in 0..6 {
+                let delta = n as f32;
+                let x = if app.compact {
+                    side - 9. - delta
+                } else {
+                    side - 22. + delta
+                };
+                for y in [27. - delta, 27. + delta] {
+                    self.s.quad(header.at(x, y, 1.15, 1.15), 0., p.ink);
+                }
+            }
+        } else if app.page == Page::Terminal
+            && let Some(live) = &app.live
+        {
+            if live.running() {
+                self.button(
+                    header.at(r.w - 103., 6., 96., 42.),
+                    if live.active(TermKey::Compose) {
+                        "stdin"
+                    } else {
+                        "Editor"
+                    },
+                    Action::Terminal(TermKey::Compose),
+                    false,
+                );
+            }
+        } else {
+            let on = app.backend.host_on();
+            self.button(
+                header.at(r.w - 122., 7., 108., 40.),
+                if on { "Host is on" } else { "Host is off" },
+                Action::Host(!on),
+                on,
+            );
+        }
+        let pages = app.pages();
+        let nav = if desktop {
+            r.at(0., 54., side, r.h - 54.)
+        } else {
+            r.band(r.h - foot, foot)
+        };
+        if !desktop && !toolbar {
+            self.s.quad(nav, 0., p.card);
+        }
+        let active = match app.page {
+            Page::About | Page::Licences if desktop => Page::About,
+            Page::About | Page::Layout | Page::Licences => pages[3],
+            Page::Terminal if !desktop => Page::Activity,
+            Page::Diagnostics if desktop => Page::Computer,
+            Page::Diagnostics => Page::Activity,
+            _ => app.page,
+        };
+        let mut target = Rect::default();
+        for (i, page) in pages.into_iter().enumerate().filter(|_| !toolbar) {
+            let cell = if desktop {
+                let step = ((nav.h - 172.) / 4.).clamp(39., 54.);
+                nav.at(8., 8. + i as f32 * step, side - 16., (step - 4.).min(48.))
+            } else {
+                nav.columns::<4>(0.)[i].inset(3., 4.)
+            };
+            let selected = page == active;
+            self.surface(
+                cell,
+                Action::Nav(page),
+                if selected { p.selected } else { p.card },
+            );
+            let ink = if selected { p.gold } else { p.muted };
+            if desktop {
+                self.icon(cell.at(5., (cell.h - 42.) / 2., 40., 42.), page.icon(), ink);
+                if side > 100. {
+                    self.label(
+                        cell.at(48., 0., cell.w - 48., cell.h),
+                        page.name(),
+                        15.,
+                        ink,
+                    );
+                }
+                if selected {
+                    target = cell.at(0., (cell.h - 24.) / 2., 3., 24.);
+                }
+            } else {
+                self.icon(cell.band(4., 30.), page.icon(), ink);
+                Label::new(page.name(), 11., ink)
+                    .align(Align::Center)
+                    .paint(self.s, cell.band(33., 24.));
+                if selected {
+                    target = cell.at(cell.w * 0.25, 0., cell.w * 0.5, 2.);
+                }
+            }
+        }
+        if desktop {
+            let about = nav.at(8., nav.h - 108., side - 16., 44.);
+            let selected = active == Page::About;
+            self.surface(
+                about,
+                Action::Nav(Page::About),
+                if selected { p.selected } else { p.card },
+            );
+            let ink = if selected { p.gold } else { p.muted };
+            self.icon(about.at(5., 1., 40., 42.), "", ink);
+            if side > 100. {
+                self.label(about.at(48., 0., about.w - 48., 44.), "About", 15., ink);
+            }
+            if selected {
+                target = about.at(0., 10., 3., 24.);
+            }
+        }
+        if !toolbar {
+            // Moving the footer when the IME opens must not animate a page change.
+            target.x -= nav.x;
+            target.y -= nav.y;
+            marker.paint(
+                self.s,
+                nav,
+                target,
+                xen_kit::motion::Brush {
+                    ink: p.gold,
+                    radius: target.w.min(target.h) * 0.5,
+                },
+                &xen_kit::motion::Slime::DEFAULT,
+                app.reduced_motion(),
+            );
+        }
+        if desktop {
+            self.area = nav.inset(8., 0.);
+            self.y = nav.h - 164.;
+            let on = app.backend.host_on();
+            self.toggle(
+                if on { "Host is on" } else { "Host is off" },
+                on,
+                Action::Host(!on),
+            );
+            let profile = nav.at(10., nav.h - 60., side - 20., 54.);
+            self.surface(profile, Action::Nav(Page::Computer), p.card);
+            self.avatar(
+                profile.at(5., 8., 38., 38.),
+                app.backend.profile_face().as_ref(),
+                "",
+            );
+            if side > 110. {
+                self.label(
+                    profile.at(54., 3., profile.w - 56., 25.),
+                    &app.backend.profile_name().unwrap_or_default(),
+                    14.,
+                    p.ink,
+                );
+                self.label(
+                    profile.at(54., 25., profile.w - 56., 22.),
+                    "This computer",
+                    12.,
+                    p.muted,
+                );
+            }
+        }
+        let pane = r.at(side, 0., r.w - side, r.h - foot);
+        let pad: f32 = if body.w < 530. { 16. } else { 34. };
+        let inset = pad.max((body.w - 1050.) * 0.5);
+        if desktop && matches!(app.page, Page::Computer | Page::About) {
+            let title = app.page.name();
+            let width = (body.w - inset - 126.).max(0.);
+            let size = (27. * self.s.text_scale)
+                .min(32.)
+                .min(width / app.assets.serif.width(title, 1.).max(1.));
+            app.assets.serif.paint(
+                self.s,
+                header.at(side + inset, (54. - size * 1.25) * 0.5, width, 47.),
+                size,
+                p.ink,
+                title,
+            );
+        }
+        if let Some((kind, editor)) = field
+            && !matches!(kind, Field::Name | Field::Rename(_))
+            && (desktop || *kind != Field::Search)
+        {
+            let prompts = if *kind == Field::Command {
+                app.suggestions(editor.text())
+            } else {
+                vec![]
+            };
+            let h = if prompts.is_empty() { 48. } else { 84. };
+            let panel = body.band(body.h - h, h);
+            body.h -= h;
+            self.s.quad(panel, 0., p.card);
+            let inner = panel.inset(12., 0.);
+            let title = match kind {
+                Field::Command => "Shell command",
+                Field::Search => "Search access",
+                Field::Name => "Display name",
+                Field::Rename(_) => "Device name",
+                Field::Add => "Connect code or address",
+                Field::Relay => "Relay URL",
+                Field::Accent => "Accent · #RRGGBB",
+            };
+            let command = *kind == Field::Command;
+            let lead = if command {
+                22.
+            } else {
+                (inner.w * 0.3).min(120.)
+            };
+            self.label(
+                inner.at(0., 0., lead, 46.),
+                if command { "›" } else { title },
+                14.,
+                p.gold,
+            );
+            let input = inner.at(lead, 0., inner.w - lead - 80., 46.);
+            self.s.quad(input.band(44., 1.), 0., p.gold);
+            if *kind == Field::Command {
+                editor.typeface = app
+                    .assets
+                    .mono(app.font)
+                    .map(|font| font.ligatures(app.ligatures));
+            }
+            let font_scale = if command {
+                app.sizes.terminal(self.s.ui_scale)
+            } else {
+                self.s.text_scale
+            };
+            editor.paint(
+                self.s,
+                input.inset(8., 3.),
+                (16. * font_scale).min(28.),
+                p.ink,
+                p.bg,
+                p.selected,
+            );
+            self.button(
+                inner.at(inner.w - 80., 0., 40., 46.),
+                "↵",
+                Action::Submit,
+                false,
+            );
+            self.button(
+                inner.at(inner.w - 40., 0., 40., 46.),
+                "×",
+                Action::CloseField,
+                false,
+            );
+            for (r, cmd) in inner
+                .band(46., 36.)
+                .columns::<2>(6.)
+                .into_iter()
+                .zip(prompts)
+            {
+                self.button(r, &cmd, Action::Suggest(cmd.clone()), false);
+            }
+        } else if desktop && app.page == Page::Terminal && (app.commands || app.live.is_none()) {
+            let entry = body.band(body.h - 62., 52.).inset(inset, 0.);
+            body.h -= 66.;
+            self.surface(entry, Action::Edit(Field::Command, String::new()), p.card);
+            self.label(entry.inset(14., 0.), "›   Enter command…", 15., p.gold);
+            self.s.on_key(
+                Key::Enter,
+                self.ids.bind(Action::Edit(Field::Command, String::new())),
+            );
+        }
+        if app.page == Page::Console && body.w >= 480. {
+            self.area = r.at(side + inset, 6., body.w - inset - 138., 42.);
+            self.y = 0.;
+            self.console_header();
+        } else if app.page == Page::Console && body.h >= 118. {
+            self.area = body.inset(inset, 0.);
+            self.y = 0.;
+            self.console_header();
+            body = body.at(0., self.y, body.w, body.h - self.y);
+        }
+        if app.page == Page::Terminal
+            && !app.commands
+            && let Some(live) = &app.live
+        {
+            if desktop && body.w >= 510. {
+                self.button(
+                    header.at(side + 12., 6., 90., 42.),
+                    "Compose",
+                    Action::Terminal(TermKey::Compose),
+                    live.active(TermKey::Compose),
+                );
+            } else if toolbar {
+                self.terminal_toolbar(live, nav);
+                if live.input_visible() && !app.default_shell {
+                    let width = (body.w - 12.).min(500.);
+                    let input_height =
+                        self.mobile_input(live, body.at((body.w - width) * 0.5, 0., width, body.h));
+                    body.h = (body.h - input_height).max(0.);
+                }
+                if !live.active(TermKey::Keyboard) {
+                    self.s.hit(body, self.ids.bind(Action::PlainInput));
+                }
+            }
+            self.s.on_scroll(body, 0);
+            self.live_screen(live, body.inset(12., 2.));
+            if toolbar && live.active(TermKey::Pad) {
+                self.terminal_pad(live, body);
+            }
+            self.notices(body);
+            self.target_picker(pane, r);
+            return (body.h, body.h);
+        }
+        self.s.on_scroll(body, 0);
+        let slide = app.entered.map_or(0., |start| {
+            (1. - self.s.entrance(start, app.duration(310))) * 32.
+        });
+        let area = body
+            .inset(inset, 0.)
+            .at(0., slide, body.w - 2. * inset, body.h);
+        let mut height = 0.;
+        self.s.clip(body, |s| {
+            let mut u = Ui {
+                s,
+                app,
+                ids: self.ids,
+                p,
+                area,
+                inline: field.as_mut(),
+                font_anchor: None,
+                y: match app.page {
+                    Page::Computer | Page::About => 0.,
+                    Page::Console | Page::Terminal => 6.,
+                    _ => 18.,
+                } - app.offset,
+            };
+            if desktop && matches!(app.page, Page::Licences | Page::Diagnostics) {
+                let back = u.row(36.);
+                let page = if app.page == Page::Licences {
+                    Page::About
+                } else {
+                    Page::Computer
+                };
+                u.button(
+                    back.at(0., 0., 106., 32.),
+                    &format!("‹  {}", page.name()),
+                    Action::Nav(page),
+                    false,
+                );
+            }
+            match app.page {
+                Page::Devices => u.devices(),
+                Page::Computer => u.computer(),
+                Page::Terminal => u.terminal(),
+                Page::Console => u.console(),
+                Page::Connect | Page::Device => u.phone(),
+                Page::Access => u.access(),
+                Page::Diagnostics if desktop => u.diagnostics(),
+                Page::Activity | Page::Diagnostics => u.activity(),
+                Page::Layout => u.arrange(),
+                Page::About | Page::Licences => u.about(),
+            }
+            // Cancel subpixel accumulation from layout starting at -offset. A stationary
+            // thumb at the end must not schedule corrective frames on every redraw.
+            height = (u.y + app.offset + 24.).round();
+            if let Some(anchor) = u.font_anchor {
+                u.font_popup(anchor, body);
+            }
+        });
+        if height > body.h && body.h > 24. {
+            let h = (body.h * body.h / height).max(22.);
+            let z = self.s.ui_scale;
+            let id = self.ids.bind(Action::Scrollbar {
+                top: (body.y * z).round() as i32,
+                height: (body.h * z).round() as i32,
+                thumb: (h * z).round() as i32,
+            });
+            // Leave the outer five logical pixels to native window resizing.
+            let edge = if desktop { 6. } else { 1. };
+            let track = body.at(body.w - edge - 14., 0., 14., body.h);
+            self.s.control(track, id);
+            let hot = app.thumb_drag.is_some()
+                || self.s.feedback.hovered == Some(id)
+                || self.s.feedback.focused == Some(id);
+            let w = if hot { 7. } else { 4. };
+            let y = (body.h - h) * app.offset.min(height - body.h) / (height - body.h);
+            self.s.quad(
+                track.at((track.w - w) / 2., y, w, h),
+                w / 2.,
+                if hot { p.gold } else { p.muted },
+            );
+        }
+        self.notices(body);
+        if let Some(until) = app.exit_until.filter(|t| *t > self.s.now()) {
+            let width = (body.w - 24.).clamp(0., 278.);
+            let toast = body.at((body.w - width) * 0.5, body.h - 60., width, 44.);
+            self.s.quad(toast, 16., p.gold);
+            self.s.quad(toast.inset(1., 1.), 15., p.card);
+            Label::new("Press Back again to exit", 14., p.gold)
+                .align(Align::Center)
+                .shrink_to_fit(10.)
+                .paint(self.s, toast.inset(8., 0.));
+            self.s
+                .request_frame_in(until.saturating_duration_since(self.s.now()));
+        }
+        if app.page == Page::Terminal {
+            self.target_picker(pane, r);
+        }
+        (height, body.h)
+    }
+}

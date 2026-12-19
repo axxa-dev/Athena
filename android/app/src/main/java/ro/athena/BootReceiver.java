@@ -22,6 +22,33 @@ public class BootReceiver extends BroadcastReceiver {
     /** Implemented in Rust (java.rs): whether the person chose to have the privileged service start with the phone. */
     private static native boolean serviceOnBoot(String filesDirectory);
 
+    // Only the boot receiver arms this request. A manual stop or successful
+    // attachment must not turn into a service watchdog.
+    private static final BootRetry retry = new BootRetry();
+
+    static void serviceReady() { retry.cancel(); }
+
+    static void listenerReady(Context context) {
+        if (!retry.pending() || Starter.starting()) return;
+        String files = context.getFilesDir().getAbsolutePath();
+        if (!serviceOnBoot(files) || ManagerLink.currentServer() != null || !Starter.paired(files)) {
+            retry.cancel();
+            return;
+        }
+        if (!retry.begin()) return;
+        Context app = context.getApplicationContext();
+        Runnable done = () -> {
+            if (retry.finished()) scheduleRetry(app);
+        };
+        if (!Starter.startWireless(app, done)) done.run();
+    }
+
+    private static void scheduleRetry(Context app) {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (HostService.currentAddress() != null) listenerReady(app);
+        }, 5000);
+    }
+
     @Override
     public void onReceive(Context context, Intent intent) {
         boolean test = TEST_BOOT.equals(intent.getAction())
@@ -33,14 +60,24 @@ public class BootReceiver extends BroadcastReceiver {
             return;
         }
         String files = context.getFilesDir().getAbsolutePath();
-        if (!replaced && serviceOnBoot(files)) {
+        boolean hold = replaced ? HostService.resume(files) : boot(files);
+        if (!replaced && serviceOnBoot(files) && ManagerLink.currentServer() == null) {
+            if (hold && Starter.paired(files)) retry.arm();
             // Use an already enabled wireless debugging service. Never change device settings on boot.
-            PendingResult pending = goAsync();
-            if (!Starter.startWireless(context, pending::finish)) {
-                pending.finish();
+            // When Android has the switch off, wait for the local listener
+            // rather than issuing a doomed start and a misleading failure.
+            if (!retry.pending() || !(context.getApplicationContext() instanceof WirelessPolicy policy)
+                    || !policy.debuggingOff()) {
+                PendingResult pending = goAsync();
+                Context app = context.getApplicationContext();
+                Runnable done = () -> {
+                    pending.finish();
+                    if (retry.pending()) scheduleRetry(app);
+                };
+                if (!Starter.startWireless(app, done)) done.run();
             }
         }
-        if (replaced ? HostService.resume(files) : boot(files)) {
+        if (hold) {
             HostService.hold(context);
         }
     }

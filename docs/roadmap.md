@@ -58,6 +58,10 @@ working list holds only what is being done now. Nothing here is promised in this
 - System bars, splash screen and launcher icon in the page's colours; keyboard focus on tiles; a live preview with undo;
   a render test of every palette at 100 % and 200 % text.
 
+## Plugins and extensions — planned, low priority
+- Explore optional plugins and extensions along the lines of Peersus. Keep pairing and the ADB and shell transports
+  usable without extensions. This is not a prerequisite for the first public release.
+
 ## Before a public release
 - Localisation (English, Romanian, then more), a first-run guide, the identity in Android Keystore with an encrypted
   export, a written threat model, an audit log page, a sessions page with a kill switch.

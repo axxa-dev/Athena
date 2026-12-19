@@ -21,8 +21,7 @@ name = "athena-daemon"
 path = "src/daemon.rs"
 
 [features]
-# The read-only `--demo` window on a fixture (src/demo.rs): for showing and for looking at the window without a phone.
-# Off in a release build, so `--demo` is an unknown argument there.
+# Compatibility with older build commands; the preview is always available.
 demo = []
 
 [dependencies]
@@ -31,24 +30,27 @@ athena-ui.workspace = true
 athena-api.workspace = true
 athena-core.workspace = true
 athena-net.workspace = true
-freya.workspace = true
 tokio.workspace = true
 tracing-subscriber.workspace = true
+tracing.workspace = true
 rfd.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+uds_windows = "1.2.1"
+windows-registry = "0.101.0"
 
 [target.'cfg(unix)'.dependencies]
+pty-process.workspace = true
 # Who is at the other end of the service's socket, so that only this person's own programs are answered.
-rustix = { version = "1.1.6", features = ["net", "process"] }
+rustix = { workspace = true, features = ["net", "process", "time"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The desktop's dark or light preference from the freedesktop portal (src/system_theme.rs), as Peersus reads it.
 zbus = { version = "6.6.0", default-features = false, features = ["tokio", "proxy"] }
 futures-lite = "2.7.0"
-
-[dev-dependencies]
-freya-testing = "=0.6.0-alpha.5"
 
 [lints]
 workspace = true

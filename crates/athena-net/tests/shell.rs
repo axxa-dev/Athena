@@ -183,6 +183,82 @@ async fn on_terminal(
 }
 
 #[tokio::test]
+async fn managed_shell_keeps_state_and_receives_background_output_between_commands() {
+    use athena_api::shell::managed::{Phase, Session};
+    let rig = rig(true).await;
+    let (tx, rx) = rig.caller.open_bi().await.unwrap();
+    let (input, keys) = tokio::sync::mpsc::channel(8);
+    let mut session = Session::default();
+    let start = session.start();
+    let mut shown = String::new();
+    let mut step = 0;
+    let run = shell::terminal(tx, rx, &start, "xterm-256color", (25, 80), keys, |bytes| {
+        let status = session.receive(bytes, |part| shown.push_str(&String::from_utf8_lossy(part)));
+        if step == 2 && shown.contains("reading") {
+            input.try_send(Keys::Typed(b"17\r".to_vec())).unwrap();
+            step = 3;
+        }
+        if session.phase() != Phase::Idle {
+            return;
+        }
+        let command = match step {
+            0 => {
+                assert!(shown.is_empty());
+                "v=47; cd /; echo err >&2; (sleep 0.3; echo ABCD) &"
+            }
+            1 if shown.contains("ABCD") => {
+                assert!(shown.lines().eq(["err", "ABCD"]));
+                input
+                    .try_send(Keys::Resized {
+                        rows: 23,
+                        columns: 82,
+                    })
+                    .unwrap();
+                "echo reading; read -r n; echo $((v+n)); pwd; stty size; false"
+            }
+            3 if status == Some(1) => {
+                assert!(shown.lines().any(|line| line == "64"));
+                assert!(shown.lines().any(|line| line == "/"));
+                assert!(shown.contains("23 82"));
+                "exec >/dev/null </dev/null"
+            }
+            4 if status == Some(0) => "echo redirected >&2",
+            5 if status == Some(0) => {
+                assert!(shown.contains("redirected"));
+                "wc -c >&2"
+            }
+            6 if status == Some(0) => {
+                assert!(shown.lines().any(|line| line.trim() == "6"));
+                ":"
+            }
+            7 if status == Some(0) => "echo still-alive >&2",
+            8 if status == Some(0) => {
+                assert!(shown.contains("still-alive"));
+                "exit 7"
+            }
+            _ => return,
+        };
+        session
+            .execute_with_stdin(
+                command,
+                matches!(step, 5 | 6).then_some("AP8eJCgp"),
+                |frame| {
+                    input
+                        .try_send(Keys::Typed(frame))
+                        .map_err(|e| e.to_string())
+                },
+            )
+            .unwrap();
+        step += 1;
+    });
+    let result = tokio::time::timeout(Duration::from_secs(15), run)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!((result, step), (Some(7), 9));
+}
+
+#[tokio::test]
 async fn a_terminal_is_one_of_the_callers_kind_and_size() {
     let rig = rig(true).await;
     let (shown, code) = on_terminal(

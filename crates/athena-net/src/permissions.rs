@@ -29,7 +29,7 @@ pub enum PermissionError {
     Save(#[from] std::io::Error),
 }
 
-/// The most refused callers kept for a person to answer. A stranger can ask as often as it likes; it holds one place.
+/// Maximum pending callers per audience. A caller has at most one place.
 pub const MAX_REQUESTS: usize = 8;
 
 /// One snapshot of the decision and its exact deadline. Never infer "always" from a missing deadline.
@@ -37,10 +37,13 @@ pub const MAX_REQUESTS: usize = 8;
 pub enum Standing {
     Allowed(Lifetime),
     Asking,
+    /// No current grant, no pending question and no explicit negative answer.
+    NotAllowed,
+    /// The person actually pressed Deny on a pending application request.
     Refused,
 }
 
-/// A device that asked for something and was refused.
+/// An outstanding request. No privileged operation is authorized while waiting.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
     pub principal: Principal,
@@ -70,6 +73,9 @@ struct State {
     table: GrantTable,
     audit: AuditLog,
     requests: VecDeque<Request>,
+    // Delivery state, not authorization. Cleared on a new question for this
+    // exact installation; never persisted as a permanent ban.
+    denied_apps: VecDeque<Principal>,
     pairings: Vec<Pairing>,
     generation: u64,
 }
@@ -82,6 +88,9 @@ impl State {
     fn note_request(&mut self, principal: &Principal, capability: Capability, at: u64) -> bool {
         if principal.audience() != capability.audience() {
             return false;
+        }
+        if capability == Capability::LocalApi {
+            self.denied_apps.retain(|p| p != principal);
         }
         if self
             .requests
@@ -149,6 +158,7 @@ impl Permissions {
                     table,
                     audit: AuditLog::new(AUDIT_CAPACITY),
                     requests: VecDeque::new(),
+                    denied_apps: VecDeque::new(),
                     pairings: Vec::new(),
                     generation: 0,
                 }),
@@ -201,14 +211,20 @@ impl Permissions {
         &self,
         change: impl FnOnce(&mut GrantTable) -> Result<T, TableError>,
     ) -> Result<T, PermissionError> {
-        let mut state = self.state();
+        self.change_locked(&mut self.state(), change)
+    }
+
+    fn change_locked<T>(
+        &self,
+        state: &mut State,
+        change: impl FnOnce(&mut GrantTable) -> Result<T, TableError>,
+    ) -> Result<T, PermissionError> {
         let mut next = state.table.clone();
         let result = change(&mut next)?;
         if next != state.table {
             self.save(&next)?;
             state.table = next;
-            state.generation += 1;
-            self.inner.changed.send_replace(state.generation);
+            self.bump(state);
         }
         Ok(result)
     }
@@ -219,9 +235,25 @@ impl Permissions {
         capability: Capability,
         lifetime: Lifetime,
     ) -> Result<(), PermissionError> {
+        let mut state = self.state();
+        self.grant_locked(&mut state, principal.clone(), capability, lifetime)?;
+        state.denied_apps.retain(|p| p != &principal);
+        let before = state.requests.len();
+        state.requests.retain(|r| r.principal != principal);
+        if before != state.requests.len() {
+            self.bump(&mut state);
+        }
+        Ok(())
+    }
+    fn grant_locked(
+        &self,
+        state: &mut State,
+        principal: Principal,
+        capability: Capability,
+        lifetime: Lifetime,
+    ) -> Result<(), PermissionError> {
         let granted_at = now();
-        let cleared = principal.clone();
-        self.change(|table| {
+        self.change_locked(state, |table| {
             table.prune(granted_at);
             table.grant(Grant {
                 principal,
@@ -229,10 +261,40 @@ impl Permissions {
                 lifetime,
                 granted_at,
             })
-        })?;
-        // The question was answered.
-        self.dismiss(&cleared);
-        Ok(())
+        })
+    }
+
+    /// Apply an explicit answer from the permission UI. A stale notification,
+    /// second tap, or unrelated caller cannot create a grant or a refusal.
+    pub fn answer_app(
+        &self,
+        principal: &Principal,
+        grant: Option<Lifetime>,
+    ) -> Result<bool, PermissionError> {
+        let mut state = self.state();
+        let Some(index) = state
+            .requests
+            .iter()
+            .position(|r| r.principal == *principal && r.capability == Capability::LocalApi)
+        else {
+            return Ok(false);
+        };
+        if let Some(lifetime) = grant {
+            self.grant_locked(
+                &mut state,
+                principal.clone(),
+                Capability::LocalApi,
+                lifetime,
+            )?;
+        } else {
+            if state.denied_apps.len() == MAX_REQUESTS {
+                state.denied_apps.pop_front();
+            }
+            state.denied_apps.push_back(principal.clone());
+        }
+        state.requests.remove(index);
+        self.bump(&mut state);
+        Ok(true)
     }
 
     pub fn revoke(
@@ -264,6 +326,12 @@ impl Permissions {
             capability,
             outcome: match decision {
                 Decision::Allow => Outcome::Allowed,
+                Decision::Deny(_)
+                    if capability == Capability::LocalApi
+                        && matches!(principal, Principal::App { .. }) =>
+                {
+                    Outcome::Waiting
+                }
                 Decision::Deny(why) => Outcome::Denied(why),
             },
         });
@@ -397,7 +465,10 @@ impl Permissions {
             {
                 Standing::Asking
             }
-            _ => Standing::Refused,
+            _ if capability == Capability::LocalApi && state.denied_apps.contains(principal) => {
+                Standing::Refused
+            }
+            _ => Standing::NotAllowed,
         }
     }
 
@@ -543,18 +614,18 @@ mod tests {
         assert_eq!(permissions.standing(&caller, cap), Standing::Asking);
         assert_eq!(
             permissions.standing(&caller, Capability::Shell),
-            Standing::Refused
+            Standing::NotAllowed
         );
         let timed = Lifetime::from_now(now(), 3600);
         permissions.grant(caller.clone(), cap, timed).unwrap();
         assert_eq!(permissions.standing(&caller, cap), Standing::Allowed(timed));
         assert!(!permissions.paired(&caller));
         permissions.revoke(&caller, cap).unwrap();
-        assert_eq!(permissions.standing(&caller, cap), Standing::Refused);
+        assert_eq!(permissions.standing(&caller, cap), Standing::NotAllowed);
         permissions
             .grant(caller.clone(), cap, Lifetime::Until { unix: 1 })
             .unwrap();
-        assert_eq!(permissions.standing(&caller, cap), Standing::Refused);
+        assert_eq!(permissions.standing(&caller, cap), Standing::NotAllowed);
         permissions
             .grant(caller.clone(), cap, Lifetime::Always)
             .unwrap();
@@ -696,6 +767,36 @@ mod tests {
         // Asking for what is not for you is not a question for a person: it never reaches the list.
         assert!(permissions.requests().is_empty());
         assert!(permissions.list().is_empty());
+    }
+
+    #[test]
+    fn local_requests_wait_until_one_explicit_answer_and_retry_starts_clean() {
+        let p = Permissions::in_memory();
+        let app = an_app();
+        let cap = Capability::LocalApi;
+        assert_eq!(p.standing(&app, cap), Standing::NotAllowed);
+        assert!(!p.answer_app(&app, None).unwrap());
+        assert!(!p.answer_app(&app, Some(Lifetime::Always)).unwrap());
+        for _ in 0..3 {
+            assert!(!p.admit(&app, cap));
+            assert_eq!(p.standing(&app, cap), Standing::Asking);
+            assert!(!p.check(&app, cap).is_allowed());
+        }
+        assert_eq!(p.requests().len(), 1);
+        assert!(p.audit().iter().all(|e| e.outcome == Outcome::Waiting));
+        assert!(p.answer_app(&app, None).unwrap());
+        assert_eq!(p.standing(&app, cap), Standing::Refused);
+        assert!(!p.answer_app(&app, Some(Lifetime::Always)).unwrap());
+        assert!(!p.admit(&app, cap));
+        assert_eq!(p.standing(&app, cap), Standing::Asking);
+        assert!(p.answer_app(&app, Some(Lifetime::Always)).unwrap());
+        assert!(!p.answer_app(&app, None).unwrap());
+        assert_eq!(p.standing(&app, cap), Standing::Allowed(Lifetime::Always));
+        p.revoke_principal(&app).unwrap();
+        assert_eq!(p.standing(&app, cap), Standing::NotAllowed);
+        assert!(!p.admit(&app, cap));
+        p.dismiss(&app);
+        assert_eq!(p.standing(&app, cap), Standing::NotAllowed);
     }
 
     #[test]

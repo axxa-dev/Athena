@@ -25,9 +25,18 @@ public class ProbeActivity extends Activity {
             Parcel reply = Parcel.obtain();
             try {
                 data.writeInterfaceToken(DESCRIPTOR);
-                service.transact(IBinder.FIRST_CALL_TRANSACTION, data, reply, 0);
+                android.os.ResultReceiver receiver = new android.os.ResultReceiver(new android.os.Handler(getMainLooper())) {
+                    @Override protected void onReceiveResult(int status, android.os.Bundle ignored) {
+                        if (!isDestroyed() && !isFinishing()) show(status < 0 ? "request unavailable" : "answer=" + status);
+                    }
+                };
+                receiver.writeToParcel(data, 0);
+                if (!service.transact(IBinder.FIRST_CALL_TRANSACTION + 1, data, reply, 0)) {
+                    show("permission request not supported");
+                    return;
+                }
                 reply.readException();
-                show("answer=" + reply.readInt());
+                show("waiting for approval");
             } catch (Exception e) {
                 show("failed: " + e);
             } finally {

@@ -1,6 +1,6 @@
 [package]
 name = "athena-ui"
-description = "Athena interface (Freya): renders what the owner says and sends it commands. No business logic."
+description = "Athena native XEN interface and shared view models."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,17 +8,18 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-freya.workspace = true
-freya-skia-safe.workspace = true
+xen.workspace = true
+xen-kit.workspace = true
+xen-terminal.workspace = true
+athena-api.workspace = true
+vtcore = { path = "../../vendor/vtcore" }
+fontdb = "0.24"
+image = { workspace = true, features = ["webp"] }
 tokio.workspace = true
 bytes.workspace = true
 png.workspace = true
 serde.workspace = true
-
-[dev-dependencies]
-freya-testing = "=0.6.0-alpha.5"
-# The toolkit's own input test, run from here (`toolkit_input_editor` in `src/lib.rs`), names platform events.
-freya-core.workspace = true
+unicode-width.workspace = true
 
 [lints]
 workspace = true

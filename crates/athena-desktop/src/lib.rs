@@ -3,12 +3,13 @@
 //! the same library the `athena` command line uses. The window (`athena-desktop`) only shows it: a [`remote::Remote`]
 //! asks the service over its socket ([`ipc`]), so that closing the window leaves the host running.
 use athena_api::card::PICTURE_SIDE;
-#[cfg(feature = "demo")]
 pub mod demo;
+pub mod diagnostics;
 pub mod ipc;
 pub mod remote;
 #[cfg(target_os = "linux")]
 pub mod sleep;
+mod startup;
 pub mod system_theme;
 
 use athena_app::{
@@ -113,6 +114,22 @@ impl Window {
     /// The desk: what the service keeps running after the window is closed.
     pub fn desk(&self) -> &Desk {
         &self.desk
+    }
+
+    pub(crate) fn runs_for(&self, target: Option<&str>) -> Vec<RunItem> {
+        self.desk
+            .runs_for(target)
+            .into_iter()
+            .map(|run| RunItem {
+                id: run.id,
+                phone: run.phone,
+                line: run.line,
+                output: run.output,
+                running: run.running,
+                code: run.code,
+                cut: run.cut,
+            })
+            .collect()
     }
 
     fn permissions(&self) -> Result<&Permissions, String> {
@@ -343,19 +360,7 @@ impl DesktopBackend for Window {
     }
 
     fn runs(&self) -> Vec<RunItem> {
-        self.desk
-            .runs()
-            .into_iter()
-            .map(|run| RunItem {
-                id: run.id,
-                phone: run.phone,
-                line: run.line,
-                output: run.output,
-                running: run.running,
-                code: run.code,
-                cut: run.cut,
-            })
-            .collect()
+        self.runs_for(self.desk.target().as_deref())
     }
 
     fn clear_runs(&self) {

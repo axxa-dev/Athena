@@ -1,0 +1,18 @@
+# Terminal state core owned by this project.
+# Origin: derived from crates.io vt100 0.16.2 (https://github.com/doy/vt100-rust), MIT,
+# Copyright (c) 2016 Jesse Luehrs. The license text is kept in LICENSE next to this file.
+# Local changes: cell-preserving normal-screen reflow and mutable scrollback access.
+[package]
+name = "vtcore"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[dependencies]
+itoa = "1"
+unicode-width = "0.2"
+vte = "0.15"
+
+[dev-dependencies]
+# Reference engine for differential conformance tests only; never linked into the product.
+alacritty_terminal = { version = "=0.26.0", default-features = false }

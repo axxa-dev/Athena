@@ -8,6 +8,7 @@
 pub mod capability;
 pub mod card;
 pub mod close;
+pub mod diagnostics;
 pub mod frame;
 pub mod message;
 pub mod pair;
