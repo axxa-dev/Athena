@@ -476,7 +476,9 @@ impl Ui<'_> {
                 true,
             );
         }
-        if app.page == Page::Console && body.w >= 480. {
+        app.picker_slot.set(None);
+        // In the header bar only when title, device and tabs fit on its one row.
+        if app.page == Page::Console && body.w - inset - 138. >= 480. {
             self.area = r.at(side + inset, 6., body.w - inset - 138., 42.);
             self.y = 0.;
             self.console_header();
@@ -609,7 +611,7 @@ impl Ui<'_> {
             self.s
                 .request_frame_in(until.saturating_duration_since(self.s.now()));
         }
-        if app.page == Page::Terminal {
+        if matches!(app.page, Page::Terminal | Page::Console) {
             self.target_picker(pane, r);
         }
         (height, body.h)

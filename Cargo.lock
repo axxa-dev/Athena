@@ -5604,9 +5604,9 @@ checksum = "083a6e8d274c0502e7dc9b37f9bc26fdaf666efc9002c38815ea50d19a179aac"
 
 [[package]]
 name = "xen-android-ime"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5be790f2b0e5128610f11e39c5b83ab2a3ad36fffc2ec2102b5f90ca3637bba"
+checksum = "1c677fd68b042ffb75e6538ce42a2f32cc3ad9f85d3de3c098ea7268f4d760a6"
 dependencies = [
  "android-activity",
  "jni 0.22.5",
@@ -5614,9 +5614,9 @@ dependencies = [
 
 [[package]]
 name = "xen-appkit"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19dde59bc58d5d28acf982ab6e3350c21e3d91e48aeee5d41f9b4a829457d4f4"
+checksum = "8766f6f4cd776bc07334bdd81a05e02629f15c5e34d301fae03b783a0f0ca808"
 dependencies = [
  "objc2",
  "objc2-app-kit",
@@ -5626,25 +5626,39 @@ dependencies = [
 ]
 
 [[package]]
-name = "xen-kit"
-version = "0.1.0-dev.2"
+name = "xen-draw"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "492743022a3f5584227f9cd0d227f8b2c1b85874975035522f35c9d8107c967b"
+checksum = "f0758d09a6657ad7a73ec52041cd2886ed127d8b637138afbe8bb8c7bebf15ca"
+dependencies = [
+ "harfrust",
+ "log",
+ "read-fonts",
+ "tiny-skia",
+ "ttf-noto-sans",
+ "xen-scene",
+]
+
+[[package]]
+name = "xen-kit"
+version = "0.1.0-dev.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "79f0de2832e6e3c4ac1ea68ce3a18c1c4711ac2436ea4e5d6d7dba0ac46b20df"
 dependencies = [
  "xen-ui",
 ]
 
 [[package]]
 name = "xen-scene"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be7a6dccef2165dca663ef274f0ad2e74f52fd818ef059685dbdc0a544a8302e"
+checksum = "68798d0c2b666214c70a8115c2da12ea04a42d4f2a89e8c05dab35113d027cc8"
 
 [[package]]
 name = "xen-terminal"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "659bb8a78b4b6f2532d325a47ded70cb66c1bab8d1c2c00ece24c72784767bea"
+checksum = "4c9bc2a1d3b6ce841c794a5b1f6810756c08df3ded2b4a1f21a64b7603459c47"
 dependencies = [
  "unicode-segmentation",
  "unicode-width",
@@ -5653,15 +5667,14 @@ dependencies = [
 
 [[package]]
 name = "xen-ui"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dab3e859418ad0506c646044419ff50e71f943c68a2922665840c3574135830d"
+checksum = "e47d7419ebbf19f489bb970aad703f5b46913683b5a5baf3d1481b3030b33a23"
 dependencies = [
  "ab_glyph_rasterizer",
  "android-activity",
  "arboard",
  "bytemuck",
- "harfrust",
  "kbvm",
  "log",
  "ndk",
@@ -5669,8 +5682,6 @@ dependencies = [
  "read-fonts",
  "rustix",
  "softbuffer",
- "tiny-skia",
- "ttf-noto-sans",
  "unicode-segmentation",
  "wayland-client",
  "wayland-cursor",
@@ -5679,6 +5690,7 @@ dependencies = [
  "x11rb 0.14.0",
  "xen-android-ime",
  "xen-appkit",
+ "xen-draw",
  "xen-scene",
  "xen-wayland-handle",
  "xen-win32",
@@ -5687,9 +5699,9 @@ dependencies = [
 
 [[package]]
 name = "xen-wayland-handle"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8995bc64ca9b648eb351bac79383f01a3e082fc650ed8e4d824d3171a039334"
+checksum = "43892b2f7142ec236c5139ff96e30e8c725cae0f9eba2efa7374d5e0d4897d2b"
 dependencies = [
  "raw-window-handle",
  "wayland-backend",
@@ -5698,9 +5710,9 @@ dependencies = [
 
 [[package]]
 name = "xen-win32"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f71399150c478130dc4dad29a452acd19420f2546b689448ec1bca9882bc9e7f"
+checksum = "7e3b847cffd13e1a44ab4484e03f7d417d000c7484f9a8293f7536c69319fc5e"
 dependencies = [
  "raw-window-handle",
  "windows-sys 0.101.0",
@@ -5708,9 +5720,9 @@ dependencies = [
 
 [[package]]
 name = "xen-x11-handle"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd7d7595947649cbea12778d95e4d55d0b9a4e5a15b1955530910a1e5ba1efb5"
+checksum = "f27f9c232298989c73bc0fc8d7f950cee14116a728cb3fa77e67586df2ed5242"
 dependencies = [
  "raw-window-handle",
  "x11rb 0.14.0",

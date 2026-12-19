@@ -47,6 +47,27 @@ pub fn desktop(backend: Arc<dyn DesktopBackend>) -> Result<(), String> {
         app,
     )
 }
+/// The desktop window's console, drawn once without a screen: what a test of a backend looks at.
+#[doc(hidden)]
+#[cfg(not(target_os = "android"))]
+pub fn preview_console(
+    backend: Arc<dyn DesktopBackend>,
+    log: bool,
+    width: u32,
+    height: u32,
+) -> Result<Vec<u32>, String> {
+    let mut app = App::new(
+        Arc::new(crate::desktop::Bridge(backend.clone())),
+        Some(backend),
+    )?;
+    app.go(Page::Console);
+    app.console_log = log;
+    let mut window = xen::Headless::new(app, width, height);
+    window.frame();
+    window.advance(Duration::from_secs(2));
+    window.frame();
+    Ok(window.pixels().to_vec())
+}
 #[cfg(target_os = "android")]
 pub fn android(backend: Arc<dyn Backend>, android: xen::AndroidApp) -> Result<(), String> {
     let desk = backend.desk();
@@ -392,6 +413,8 @@ struct App {
     card_spans: std::cell::RefCell<Vec<(CardId, f32, f32)>>,
     /// Where the finger lifted the card and where it is now, in scene pixels; the origin moves with each place passed.
     drag_y: (f32, f32),
+    /// Where the console header left room for the device picker this frame.
+    picker_slot: std::cell::Cell<Option<Rect>>,
     motion: Motion,
     view: mobile::ViewData,
     left: bool,
@@ -505,6 +528,7 @@ impl App {
             lifted: None,
             card_spans: Default::default(),
             drag_y: (0., 0.),
+            picker_slot: Default::default(),
             motion,
             view: Default::default(),
             left,

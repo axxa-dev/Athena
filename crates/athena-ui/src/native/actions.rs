@@ -134,6 +134,12 @@ impl App {
                         d.set_target(&key);
                         self.expanded = None;
                         self.follow = self.page == Page::Terminal;
+                        // The console's device is the terminal's: choosing it there shows its log.
+                        if self.page == Page::Console {
+                            self.log_paused = None;
+                            self.console_log = true;
+                            d.set_logcat(Some(key))?;
+                        }
                     }
                     Phone::Terminal => {
                         d.set_target(&key);

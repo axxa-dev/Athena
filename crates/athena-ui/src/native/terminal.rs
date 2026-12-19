@@ -28,7 +28,8 @@ fn wrapped(line: &str, columns: usize, mut emit: impl FnMut(&str)) {
 }
 impl App {
     pub fn targets_open(&self) -> bool {
-        self.page == Page::Terminal && self.expanded.as_deref() == Some("targets")
+        matches!(self.page, Page::Terminal | Page::Console)
+            && self.expanded.as_deref() == Some("targets")
     }
 }
 impl Ui<'_> {
@@ -59,9 +60,13 @@ impl Ui<'_> {
             return;
         }
         let log = self.app.console_log;
-        let r = self.row(42.);
-        let wide = r.w >= 300.;
-        if wide {
+        let mut r = self.row(42.);
+        // Wide enough for title, device and tabs on one row; otherwise the device has a row of its own above the tabs.
+        let wide = r.w >= 112. + 240. + 8. + 120.;
+        if !wide {
+            self.app.picker_slot.set(Some(r));
+            r = self.row(42.);
+        } else {
             self.app.assets.serif.paint(
                 self.s,
                 r.at(0., 8., 115., 32.),
@@ -70,7 +75,18 @@ impl Ui<'_> {
                 "Console",
             );
         }
-        let width = if wide { (r.w - 112.).min(336.) } else { r.w };
+        let room = r.w - 112.;
+        let width = if wide {
+            (room - 228.).clamp(240., 336.)
+        } else {
+            r.w
+        };
+        if wide {
+            let picker = (room - width - 8.).min(220.);
+            self.app
+                .picker_slot
+                .set(Some(r.at(r.w - width - 8. - picker, 0., picker, 42.)));
+        }
         let [events, phone, copy, clear] = r.at(r.w - width, 0., width, 44.).columns(2.);
         self.button(events, "Events", Action::ConsoleLog(false), !log);
         self.button(phone, "Phone log", Action::ConsoleLog(true), log);
@@ -85,17 +101,32 @@ impl Ui<'_> {
     pub(super) fn target_picker(&mut self, pane: Rect, window: Rect) {
         let app = self.app;
         let open = app.targets_open();
-        let devices = &app.terminal_devices;
+        // The console chooses its device as the terminal does, in the slot its header left for it.
+        let console = app.page == Page::Console;
+        let fetched;
+        let devices: &[crate::desktop::PhoneItem] = if console {
+            fetched = app.desk.as_ref().map(|d| d.phones()).unwrap_or_default();
+            &fetched
+        } else {
+            &app.terminal_devices
+        };
+        let slot = app.picker_slot.get().filter(|_| console);
+        if console && slot.is_none() {
+            return;
+        }
         let target = devices.iter().find(|ph| ph.target);
         let name = target.map_or("Choose device", |ph| ph.name.as_str());
         let right = pane.w - 130.;
-        let width = (xen::Label::new(name, 14. * self.s.text_scale, self.p.ink)
-            .measure_in(self.s)
-            .width
-            + 84.)
-            .clamp(128., 242.)
-            .min((right - if app.backend.is_computer() { 8. } else { 50. }).max(0.));
-        let anchor = pane.at(right - width, 6., width, 42.);
+        let width = match slot {
+            Some(slot) => slot.w,
+            None => (xen::Label::new(name, 14. * self.s.text_scale, self.p.ink)
+                .measure_in(self.s)
+                .width
+                + 84.)
+                .clamp(128., 242.)
+                .min((right - if app.backend.is_computer() { 8. } else { 50. }).max(0.)),
+        };
+        let anchor = slot.unwrap_or_else(|| pane.at(right - width, 6., width, 42.));
         let id = self.ids.bind(Action::Expand("targets".into()));
         if open {
             // Eat outside clicks without touching the shell, its scroll position or editor.
@@ -145,7 +176,7 @@ impl Ui<'_> {
             .iter()
             .filter(|ph| ph.paired && matches!(ph.link, PhoneLink::Open { .. }))
             .collect::<Vec<_>>();
-        let footer = if app.live.is_some() || !app.backend.is_computer() {
+        let footer = if !console && (app.live.is_some() || !app.backend.is_computer()) {
             40.
         } else {
             0.
@@ -156,7 +187,15 @@ impl Ui<'_> {
         let progress = app
             .expanded_at
             .map_or(1., |start| self.s.entrance(start, app.duration(160)));
-        let popup = pane.at(x, 50. + 4. * progress, width, height);
+        let popup = match slot {
+            Some(slot) => Rect::new(
+                (slot.x + slot.w - width).max(pane.x + 8.),
+                slot.y + slot.h + 2. + 4. * progress,
+                width,
+                height,
+            ),
+            None => pane.at(x, 50. + 4. * progress, width, height),
+        };
         self.panel(popup);
         let rows = popup.at(6., 6., width - 12., height - footer - 12.);
         if choices.is_empty() {
@@ -196,7 +235,7 @@ impl Ui<'_> {
                     u.icon(row.at(row.w - 33., 3., 28., 40.), "", p.gold);
                 }
             });
-        if !app.backend.is_computer() {
+        if footer > 0. && !app.backend.is_computer() {
             let (label, value) = if app.default_shell {
                 ("Use Athena Shell", "athena")
             } else {
@@ -328,30 +367,36 @@ impl Ui<'_> {
         let app = self.app;
         let Some(desk) = &app.desk else { return };
         let followed = desk.logcat();
-        let open: Vec<_> = desk
+        let target = desk
             .phones()
             .into_iter()
-            .filter(|phone| matches!(phone.link, PhoneLink::Open { .. }))
-            .collect();
-        if open.is_empty() && followed.is_none() {
-            self.text("Connect a phone to follow its log.");
-            return;
-        }
-        for pair in open.chunks(2) {
-            let r = self.row(48.).inset(0., 4.);
-            for (cell, phone) in r.columns::<2>(6.).into_iter().zip(pair) {
-                let on = followed.as_deref() == Some(phone.key.as_str());
-                let action = if on {
-                    Action::FollowLog(None)
-                } else {
-                    Action::FollowLog(Some(phone.key.clone()))
-                };
-                self.button(cell, &phone.name, action, on);
+            .find(|phone| phone.target && matches!(phone.link, PhoneLink::Open { .. }));
+        match (&followed, &target) {
+            (None, None) => {
+                self.text("Choose a connected device above to follow its log.");
+                return;
             }
-        }
-        if followed.is_none() {
-            self.text("Choose a phone to follow its log.");
-            return;
+            (None, Some(phone)) => {
+                let label = format!("Follow the log of {}", phone.name);
+                self.group([(
+                    label.as_str(),
+                    Action::FollowLog(Some(phone.key.clone())),
+                    true,
+                )]);
+                return;
+            }
+            (Some(key), Some(phone)) if *key != phone.key => {
+                let label = format!("Follow {} instead", phone.name);
+                self.group([
+                    (
+                        label.as_str(),
+                        Action::FollowLog(Some(phone.key.clone())),
+                        true,
+                    ),
+                    ("Stop", Action::FollowLog(None), false),
+                ]);
+            }
+            _ => self.group([("Stop following", Action::FollowLog(None), false)]),
         }
         let level = app.log_level;
         self.group([

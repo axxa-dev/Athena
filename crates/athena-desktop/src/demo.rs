@@ -356,19 +356,39 @@ impl DesktopBackend for Demo {
         self.console
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .clone()
+            .iter()
+            .filter(|line| line.tone != LineTone::Log)
+            .cloned()
+            .collect()
     }
     fn clear_console(&self) {
         self.refuse();
     }
     fn logcat(&self) -> Option<String> {
-        None
+        self.phones()
+            .into_iter()
+            .find(|phone| phone.target)
+            .map(|phone| phone.key)
     }
     fn set_logcat(&self, _key: Option<String>) -> Result<(), String> {
         Err(REFUSED.to_owned())
     }
     fn log(&self) -> Vec<ConsoleItem> {
-        Vec::new()
+        self.console
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .filter(|line| line.tone == LineTone::Log)
+            .map(|line| ConsoleItem {
+                tone: match athena_app::desk::log_tone(&line.text) {
+                    athena_app::desk::Tone::Bad => LineTone::Bad,
+                    athena_app::desk::Tone::Warn => LineTone::Warn,
+                    athena_app::desk::Tone::Info => LineTone::Info,
+                    _ => LineTone::Log,
+                },
+                ..line.clone()
+            })
+            .collect()
     }
     fn clear_log(&self) {
         self.refuse();
@@ -398,5 +418,24 @@ mod tests {
         assert_eq!(demo.console().len(), before + 1);
         demo.set_appearance(Appearance::Nord).unwrap();
         assert_eq!(demo.appearance(), Appearance::Nord);
+    }
+
+    /// Draw the console (events and the phone log) to `XEN_TEST_FRAMES` as PPM, to look at; nothing is asserted on pixels.
+    #[test]
+    fn console_preview() {
+        let Some(dir) = std::env::var_os("XEN_TEST_FRAMES") else {
+            return;
+        };
+        for (log, name) in [(false, "console-events"), (true, "console-log")] {
+            let (w, h) = (1000u32, 640u32);
+            let px =
+                athena_ui::native::preview_console(std::sync::Arc::new(Demo::new()), log, w, h)
+                    .unwrap();
+            let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
+            for p in px {
+                ppm.extend([(p >> 16) as u8, (p >> 8) as u8, p as u8]);
+            }
+            std::fs::write(std::path::Path::new(&dir).join(format!("{name}.ppm")), ppm).unwrap();
+        }
     }
 }
