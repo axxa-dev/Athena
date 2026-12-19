@@ -188,6 +188,7 @@ impl DesktopBackend for PhoneDesk {
                     PairingState::Answered => PhonePairing::Answered,
                 }),
                 here: view.here,
+                computer: self.desk.is_computer(&view.phone.key),
                 key: view.phone.key,
                 name: view.phone.name,
             })

@@ -245,6 +245,7 @@ impl DesktopBackend for Demo {
             paired: true,
             pairing: None,
             here: false,
+            computer: false,
         };
         vec![
             phone(

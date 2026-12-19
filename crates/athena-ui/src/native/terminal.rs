@@ -174,7 +174,9 @@ impl Ui<'_> {
         }
         let choices = devices
             .iter()
-            .filter(|ph| ph.paired && matches!(ph.link, PhoneLink::Open { .. }))
+            .filter(|ph| {
+                ph.paired && matches!(ph.link, PhoneLink::Open { .. }) && !(console && ph.computer)
+            })
             .collect::<Vec<_>>();
         let footer = if !console && (app.live.is_some() || !app.backend.is_computer()) {
             40.
@@ -367,10 +369,9 @@ impl Ui<'_> {
         let app = self.app;
         let Some(desk) = &app.desk else { return };
         let followed = desk.logcat();
-        let target = desk
-            .phones()
-            .into_iter()
-            .find(|phone| phone.target && matches!(phone.link, PhoneLink::Open { .. }));
+        let target = desk.phones().into_iter().find(|phone| {
+            phone.target && !phone.computer && matches!(phone.link, PhoneLink::Open { .. })
+        });
         match (&followed, &target) {
             (None, None) => {
                 self.text("Choose a connected device above to follow its log.");

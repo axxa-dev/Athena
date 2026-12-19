@@ -1295,23 +1295,16 @@ impl Desk {
     }
 
     /// Follow the log of the phone `key` (any open phone, not only the terminal's target), or stop following (`None`). A
-    /// different phone starts a fresh log: the lines of two phones are never mixed.
+    /// different phone starts a fresh log: the lines of two phones are never mixed. A key that cannot be followed (a
+    /// computer, a phone not open) is refused before anything changes: the log followed until then goes on.
     pub fn set_logcat(&self, key: Option<String>) -> Result<(), String> {
-        let before = {
-            let mut state = self.state();
-            let before = state.logcat.take();
-            if let Some(logcat) = &before {
+        let Some(key) = key else {
+            if let Some(logcat) = self.state().logcat.take() {
                 logcat.task.abort();
             }
-            before.map(|logcat| logcat.key)
-        };
-        let Some(key) = key else {
             self.bump();
             return Ok(());
         };
-        if before.as_ref() != Some(&key) {
-            self.state().log.clear();
-        }
         if self.is_computer(&key) {
             return Err(format!(
                 "{} is a computer: it has no phone log",
@@ -1319,22 +1312,39 @@ impl Desk {
             ));
         }
         let not_open = || format!("{} is not open: connect it first", self.name_of(&key));
+        let direct = self.open_direct(&key);
+        #[cfg(feature = "desktop")]
+        let serial = match &direct {
+            Some(_) => None,
+            None => Some(self.open_serial(&key).ok_or_else(not_open)?),
+        };
+        #[cfg(not(feature = "desktop"))]
+        let serial: Option<String> = None;
+        if direct.is_none() && serial.is_none() {
+            return Err(not_open());
+        }
+        {
+            let mut state = self.state();
+            let before = state.logcat.take();
+            if let Some(logcat) = &before {
+                logcat.task.abort();
+            }
+            if before.as_ref().map(|logcat| &logcat.key) != Some(&key) {
+                state.log.clear();
+            }
+        }
         let desk = self.clone();
-        let task = match self.open_direct(&key) {
-            Some(direct) => self.inner.runtime.spawn(async move {
+        let task = match (direct, serial) {
+            (Some(direct), _) => self.inner.runtime.spawn(async move {
                 follow_direct(&desk, &direct).await;
                 desk.say(Tone::Info, "The phone's log ended".to_owned());
             }),
             #[cfg(feature = "desktop")]
-            None => {
-                let serial = self.open_serial(&key).ok_or_else(not_open)?;
-                self.inner.runtime.spawn(async move {
-                    follow_adb(&desk, &serial).await;
-                    desk.say(Tone::Info, "The phone's log ended".to_owned());
-                })
-            }
-            #[cfg(not(feature = "desktop"))]
-            None => return Err(not_open()),
+            (None, Some(serial)) => self.inner.runtime.spawn(async move {
+                follow_adb(&desk, &serial).await;
+                desk.say(Tone::Info, "The phone's log ended".to_owned());
+            }),
+            _ => return Err(not_open()),
         };
         let name = self.name_of(&key);
         self.state().logcat = Some(Logcat { key, task });
@@ -1749,6 +1759,24 @@ mod tests {
         desk.update_addresses(vec![found.clone()], &old);
         desk.update_addresses(vec![found], &desk.inner.phones.list());
         assert_eq!(desk.inner.phones.list()[0].code, manual);
+    }
+
+    /// A device whose log cannot be followed is refused before anything changes: the log shown until then stays.
+    #[test]
+    fn a_refused_log_source_keeps_the_log_shown() {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let home = tempfile::tempdir().unwrap();
+        let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
+        let key = desk.inner.phones.add(&a_code()).unwrap();
+        super::push_log(
+            &mut desk.state(),
+            "12-19 19:10:52.880 I/t( 1): kept".to_owned(),
+        );
+        let refused = desk.set_logcat(Some(key)).unwrap_err();
+        assert!(refused.contains("not open"), "{refused}");
+        assert_eq!(desk.log().len(), 1);
+        desk.set_logcat(None).unwrap();
+        assert_eq!(desk.log().len(), 1);
     }
 
     /// A device's name and picture are its own: asked of it, so only of one that lets this device in and is there.

@@ -76,6 +76,9 @@ pub struct PhoneItem {
     pub pairing: Option<PhonePairing>,
     /// It is announced on this network now. One that is not paired yet is then shown among the devices found here.
     pub here: bool,
+    /// A computer, not a phone: it has a terminal but no phone log.
+    #[serde(default)]
+    pub computer: bool,
 }
 
 /// A device found on this network that is not kept here yet.
