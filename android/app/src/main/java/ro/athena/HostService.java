@@ -37,6 +37,11 @@ public class HostService extends Service {
     private AdbDiscovery.Search discovery;
     // Main thread only. Nothing is stored in the notification intent or survives stopping the host.
     private static AdbDiscovery.Found address;
+    // Some systems (an ASUS ROG phone) never announce wireless debugging on the network: the phone itself is asked when no
+    // announcement came, and again each time wireless debugging is switched. Main thread only.
+    private boolean addressLocal;
+    private boolean lookingLocally;
+    private android.database.ContentObserver adbSwitch;
 
     static AdbDiscovery.Found currentAddress() {
         return address;
@@ -283,10 +288,53 @@ public class HostService extends Service {
             discovery = AdbDiscovery.watch(this, found -> getMainExecutor().execute(() -> {
                 if (discovery == null || discovery.found.get() != found) return;
                 address = found;
+                addressLocal = false;
                 if (found != null) BootReceiver.listenerReady(this);
+                else lookLocally(0, 2);
                 getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
             }));
+            adbSwitch = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+                @Override public void onChange(boolean selfChange) {
+                    if (discovery == null) return;
+                    if (addressLocal) {
+                        address = null;
+                        addressLocal = false;
+                        getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
+                    }
+                    lookLocally(2_000, 2);
+                }
+            };
+            try {
+                getContentResolver().registerContentObserver(Settings.Global.getUriFor("adb_wifi_enabled"), false, adbSwitch);
+            } catch (RuntimeException unavailable) {
+                adbSwitch = null;
+            }
+            lookLocally(3_000, 2);
         }
+    }
+
+    /** After `delayMs`, ask the phone itself for its listener unless one is known; adbd may need a moment after the switch. */
+    private void lookLocally(long delayMs, int retries) {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (discovery == null || address != null || lookingLocally) return;
+            lookingLocally = true;
+            AdbDiscovery.Search watching = discovery;
+            new Thread(() -> {
+                AdbDiscovery.Found found = AdbDiscovery.local(this);
+                getMainExecutor().execute(() -> {
+                    lookingLocally = false;
+                    if (discovery != watching || address != null) return;
+                    if (found == null) {
+                        if (retries > 0) lookLocally(3_000, retries - 1);
+                        return;
+                    }
+                    address = found;
+                    addressLocal = true;
+                    BootReceiver.listenerReady(this);
+                    getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
+                });
+            }, "athena-adb-local").start();
+        }, delayMs);
     }
 
     private void stopDiscovery() {
@@ -294,6 +342,9 @@ public class HostService extends Service {
         if (discovery != null) discovery.close();
         discovery = null;
         address = null;
+        addressLocal = false;
+        if (adbSwitch != null) getContentResolver().unregisterContentObserver(adbSwitch);
+        adbSwitch = null;
     }
 
     private Notification notification() {

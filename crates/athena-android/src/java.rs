@@ -623,6 +623,31 @@ pub extern "system" fn Java_ro_athena_Starter_paired<'local>(
     outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
 
+/// `Starter.markPaired`: the privileged service started over wireless debugging attached (see `start::mark_paired`).
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_Starter_markPaired<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    files: JString<'local>,
+) -> bool {
+    let outcome = env.with_env(|env| -> Result<bool, Error> {
+        let files = files.try_to_string(env)?;
+        Ok(crate::adb_mark_paired(std::path::Path::new(&files)))
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// `Starter.localPort`: this phone's wireless-debugging port, asked of the phone itself (see `start::local_port`); 0 when none.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_Starter_localPort<'local>(
+    _env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+) -> jint {
+    crate::start::local_port().map_or(0, jint::from)
+}
+
 /// `ManagerLink.touch`: the privileged process came or went; an open window reads its state again.
 // SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
 #[unsafe(no_mangle)]

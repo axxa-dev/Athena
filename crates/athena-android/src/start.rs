@@ -2,11 +2,12 @@
 //! `adbd` once (wireless debugging), and from then on connects to it and runs the start command as the shell user. The Java side
 //! finds the ports (the system's network-service discovery) and asks the person for the pairing code; what is done with them is
 //! here.
-use athena_adb::{AdbConnection, AdbError, AdbKey, PairError};
+use athena_adb::{AdbConnection, AdbKey, PairError, offers_tls};
 use athena_app::owner::Owner;
 use std::{
-    net::{IpAddr, SocketAddr},
+    net::{IpAddr, Ipv4Addr, SocketAddr},
     path::Path,
+    sync::atomic::{AtomicU16, Ordering},
     time::Duration,
 };
 
@@ -21,6 +22,48 @@ fn address(host: &str, port: i32) -> Result<SocketAddr, String> {
         .map_err(|_| format!("{host} is not an address"))?;
     let port = u16::try_from(port).map_err(|_| format!("{port} is not a port"))?;
     Ok(SocketAddr::new(ip, port))
+}
+
+/// The range the system hands out to a listener that asked for any port, as `adbd` does for wireless debugging.
+fn listener_ports() -> (u16, u16) {
+    std::fs::read_to_string("/proc/sys/net/ipv4/ip_local_port_range")
+        .ok()
+        .and_then(|text| {
+            let mut words = text.split_whitespace().map(|word| word.parse::<u16>().ok());
+            Some((words.next()??, words.next()??))
+        })
+        .filter(|(low, high)| low <= high)
+        .unwrap_or((32_768, 60_999))
+}
+
+/// This phone's own wireless-debugging port, asked of the phone itself: some systems (an ASUS ROG phone, for one) never announce
+/// it on the network, so the system's service discovery cannot find it. Each local port in the listener range is offered a
+/// `CNXN`; only `adbd` answers it with `STLS`. Closed local ports refuse at once, so the whole range takes about a second.
+pub(crate) fn local_port() -> Option<u16> {
+    const LANES: usize = 8;
+    let (low, high) = listener_ports();
+    let found = AtomicU16::new(0);
+    std::thread::scope(|scope| {
+        for lane in 0..LANES {
+            let found = &found;
+            scope.spawn(move || {
+                for port in (u32::from(low) + lane as u32..=u32::from(high)).step_by(LANES) {
+                    if found.load(Ordering::Relaxed) != 0 {
+                        return;
+                    }
+                    let Ok(port) = u16::try_from(port) else {
+                        return;
+                    };
+                    let address = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
+                    if offers_tls(address, Duration::from_millis(500)) {
+                        found.store(port, Ordering::Relaxed);
+                        return;
+                    }
+                }
+            });
+        }
+    });
+    Some(found.into_inner()).filter(|port| *port != 0)
 }
 
 fn key(directory: &Path) -> Result<AdbKey, String> {
@@ -62,8 +105,8 @@ pub(crate) fn speak_for_callers(owner: &Owner) {
     owner.set_adb_key(key);
 }
 
-/// Whether this app has paired with the phone's `adbd`, as far as it knows (the person can remove the pairing on the phone; the
-/// next connection finds that out and forgets it).
+/// Whether this app has paired with the phone's `adbd`, as far as it knows. A start whose privileged service attached marks it
+/// again ([`mark_paired`]), so a lost mark never asks the person to pair a phone that still trusts this app's key.
 pub(crate) fn paired(owner: &Owner) -> bool {
     owner
         .settings()
@@ -71,9 +114,22 @@ pub(crate) fn paired(owner: &Owner) -> bool {
         .is_some_and(|value| !value.is_empty())
 }
 
-/// Connect to `adbd` at `host:port` and run `command` with the shell's rights. What it printed.
+/// The privileged service started over wireless debugging attached to this app (`Starter.java`, after `ManagerLink` checked its
+/// uid): the phone's `adbd` admitted this app's key, so it is paired whatever this app remembered. A listener's answer alone is
+/// not that proof: whatever listens on this phone may speak TLS.
+pub(crate) fn mark_paired(owner: &Owner) -> Result<(), String> {
+    if paired(owner) {
+        return Ok(());
+    }
+    owner.settings().set(PAIRED, "yes")?;
+    speak_for_callers(owner);
+    owner.permissions().touch();
+    Ok(())
+}
+
+/// Connect to `adbd` at `host:port` and run `command` with the shell's rights. What it printed. A refused key never forgets the
+/// pairing: whichever listener answered is not proof that this phone's `adbd` stopped trusting the key.
 pub(crate) fn run(
-    owner: &Owner,
     directory: &Path,
     host: &str,
     port: i32,
@@ -81,17 +137,8 @@ pub(crate) fn run(
 ) -> Result<String, String> {
     let key = key(directory)?;
     let mut connection =
-        AdbConnection::connect(address(host, port)?, &key, Duration::from_secs(60)).map_err(
-            |error| {
-                if matches!(error, AdbError::NotPaired(_)) {
-                    // Removed on the phone, or never there: the next start asks for pairing again.
-                    let _ = owner.settings().set(PAIRED, "");
-                    speak_for_callers(owner);
-                    owner.permissions().touch();
-                }
-                error.to_string()
-            },
-        )?;
+        AdbConnection::connect(address(host, port)?, &key, Duration::from_secs(60))
+            .map_err(|error| error.to_string())?;
     let output = connection
         .shell(command)
         .map_err(|error| error.to_string())?;

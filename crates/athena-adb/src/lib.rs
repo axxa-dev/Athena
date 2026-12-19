@@ -15,7 +15,7 @@ pub mod spake2;
 mod tls;
 mod wire;
 
-pub use client::{AdbConnection, AdbError};
+pub use client::{AdbConnection, AdbError, offers_tls};
 pub use key::{AdbKey, KeyError};
 pub use pair::{PairError, pair};
 pub use proxy::speak_for;

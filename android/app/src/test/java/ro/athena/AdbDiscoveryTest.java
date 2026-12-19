@@ -31,4 +31,20 @@ public class AdbDiscoveryTest {
         assertEquals("192.0.2.1:41234", new AdbDiscovery.Found("192.0.2.1", 41234).endpoint());
         assertEquals("[2001:db8::1]:41234", new AdbDiscovery.Found("2001:db8::1", 41234).endpoint());
     }
+
+    @Test public void thePhoneIsAskedOnlyWithWifiAndTheSwitchNotReportedOff() throws Exception {
+        InetAddress wifi = InetAddress.getByName("192.0.2.1");
+        int[] probes = {0};
+        java.util.function.IntSupplier probe = () -> {
+            probes[0]++;
+            return 41234;
+        };
+        assertNull(AdbDiscovery.local(Set.of(), 1, probe));
+        assertNull(AdbDiscovery.local(Set.of(wifi), 0, probe));
+        assertEquals(0, probes[0]);
+        assertEquals("192.0.2.1:41234", AdbDiscovery.local(Set.of(wifi), 1, probe).endpoint());
+        assertEquals("192.0.2.1:41234", AdbDiscovery.local(Set.of(wifi), -1, probe).endpoint());
+        assertEquals(2, probes[0]);
+        assertNull(AdbDiscovery.local(Set.of(wifi), 1, () -> 0));
+    }
 }

@@ -187,13 +187,17 @@ pub(crate) fn adb_run(
     port: i32,
     command: &str,
 ) -> Result<String, String> {
-    let owner = shared_owner(directory)?;
-    start::run(&owner, directory, host, port, command)
+    start::run(directory, host, port, command)
 }
 
 /// See [`start::paired`].
 pub(crate) fn adb_paired(directory: &Path) -> bool {
     shared_owner(directory).is_ok_and(|owner| start::paired(&owner))
+}
+
+/// See [`start::mark_paired`].
+pub(crate) fn adb_mark_paired(directory: &Path) -> bool {
+    shared_owner(directory).is_ok_and(|owner| start::mark_paired(&owner).is_ok())
 }
 
 /// Allow the app for `seconds`, as the Allow button does. Only a debuggable build ever calls it (see `DebugReceiver.java`), to

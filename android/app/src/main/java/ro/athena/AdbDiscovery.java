@@ -188,6 +188,31 @@ final class AdbDiscovery {
         return find(context, CONNECT, 2_500, true);
     }
 
+    /**
+     * This phone's wireless-debugging listener asked of the phone itself (Starter.localPort), on its Wi-Fi address: some systems
+     * never announce it on the network. Blocks for about a second; null when wireless debugging is off or there is no Wi-Fi, and
+     * then nothing is asked at all.
+     */
+    static Found local(Context context) {
+        int setting;
+        try {
+            setting = android.provider.Settings.Global.getInt(context.getContentResolver(), "adb_wifi_enabled", -1);
+        } catch (SecurityException unavailable) {
+            setting = -1;
+        }
+        return local(wifi(context), setting, Starter::localPort);
+    }
+
+    /** As {@link #local(Context)}: `own` is the phone's Wi-Fi addresses, `setting` Android's switch (-1 unknown). */
+    static Found local(Set<InetAddress> own, int setting, java.util.function.IntSupplier probe) {
+        // Only a switch the system reports off skips the probe: an unknown one may still hide a listener.
+        if (setting == 0) return null;
+        InetAddress ip = preferred(new java.util.ArrayList<>(own), own);
+        if (ip == null) return null;
+        int port = probe.getAsInt();
+        return port > 0 ? new Found(ip.getHostAddress(), port) : null;
+    }
+
     private static Found find(Context context, String type, long timeoutMs, boolean wifiOnly) {
         Search search = new Search(context, wifiOnly, null);
         try {

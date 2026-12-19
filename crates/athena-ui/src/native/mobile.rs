@@ -144,14 +144,19 @@ impl Ui<'_> {
         } else if b.service_starting() {
             self.text("Starting…");
         } else {
-            self.text("Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi.");
             if b.adb_paired() {
+                self.text("Wireless debugging · Paired. Start while Wireless debugging is on.");
                 self.group([
                     ("Start", Action::Start(StartMethod::Wireless), true),
                     ("Pair again", Action::PairService, false),
                 ]);
             } else {
-                self.group([("Pair this phone", Action::PairService, true)]);
+                self.text("Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi.");
+                // A phone that still trusts this app's key starts without pairing again, and marks it paired.
+                self.group([
+                    ("Pair this phone", Action::PairService, true),
+                    ("Start", Action::Start(StartMethod::Wireless), false),
+                ]);
             }
             if b.root_available() {
                 self.group([(

@@ -28,6 +28,12 @@ public final class Starter {
     /** Implemented in Rust: whether this app has paired with the phone's own ADB. */
     static native boolean paired(String filesDirectory);
 
+    /** Implemented in Rust (start.rs): this phone's wireless-debugging port found on the phone itself, or 0. */
+    static native int localPort();
+
+    /** Implemented in Rust (start.rs): the service started over wireless debugging attached, so this app is paired. */
+    static native boolean markPaired(String filesDirectory);
+
     private static final AtomicBoolean busy = new AtomicBoolean(false);
     private static volatile String progress;
 
@@ -142,12 +148,13 @@ public final class Starter {
         new Thread(() -> {
             try {
                 String files = app.getFilesDir().getAbsolutePath();
-                if (!paired(files)) {
-                    say(app, "Pair first: open Wireless debugging, tap Pair device with pairing code, and type the code in Athena's notification.");
-                    return;
-                }
+                // The mark of a pairing can be lost while the phone still trusts this app's key: the start is tried anyway, and a
+                // service that attaches marks it again. Only a key the phone's ADB refuses asks for pairing, in the error it gives.
                 say(app, "Looking for the wireless-debugging port…");
-                AdbDiscovery.Found port = AdbDiscovery.find(app, AdbDiscovery.CONNECT, 10_000);
+                // Asked of the phone itself first: some systems never announce the port on the network.
+                int local = localPort();
+                AdbDiscovery.Found port = local > 0 ? new AdbDiscovery.Found("127.0.0.1", local)
+                        : AdbDiscovery.find(app, AdbDiscovery.CONNECT, 10_000);
                 if (port == null) {
                     say(app, "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again.");
                     return;
@@ -162,7 +169,7 @@ public final class Starter {
                     say(app, "The phone ran the start command but the process did not stay. Its log is /data/local/tmp/athena-server.log.");
                     return;
                 }
-                waitForServer(app, "shell");
+                if (waitForServer(app, "shell")) markPaired(files);
             } finally {
                 finished(app);
                 if (done != null) {
@@ -206,12 +213,13 @@ public final class Starter {
     }
 
     /** The process reaches this app through ServerProvider within a few seconds of starting; waiting longer helps nothing. */
-    private static void waitForServer(Context app, String as) {
+    private static boolean waitForServer(Context app, String as) {
         say(app, "Started as " + as + "; waiting for it to reach Athena…");
         if (ManagerLink.awaitConnected(15_000)) {
             say(app, "Running as " + as + ".");
-        } else {
-            say(app, "The process was started but did not reach Athena. Its log is /data/local/tmp/athena-server.log.");
+            return true;
         }
+        say(app, "The process was started but did not reach Athena. Its log is /data/local/tmp/athena-server.log.");
+        return false;
     }
 }

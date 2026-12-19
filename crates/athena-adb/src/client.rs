@@ -178,6 +178,19 @@ impl AdbConnection {
     }
 }
 
+/// Whether a wireless-debugging `adbd` listens at `address`: it answers the first `CNXN` with `STLS`. Nothing is authenticated or
+/// run, and the connection ends after that answer. Every failure, slow answer included, is `false`.
+pub fn offers_tls(address: SocketAddr, within: Duration) -> bool {
+    let probe = || -> Result<bool, AdbError> {
+        let mut socket = TcpStream::connect_timeout(&address, within)?;
+        socket.set_read_timeout(Some(within))?;
+        socket.set_write_timeout(Some(within))?;
+        write(&mut socket, CNXN, VERSION, MAX_DATA, b"host::\0")?;
+        Ok(read(&mut socket)?.command == STLS)
+    };
+    probe().unwrap_or(false)
+}
+
 fn write(
     channel: &mut impl Write,
     command: u32,
@@ -246,5 +259,27 @@ mod tests {
             read(&mut wire.as_slice()),
             Err(AdbError::Protocol(_))
         ));
+    }
+
+    fn answering(command: u32) -> SocketAddr {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            read(&mut socket).unwrap();
+            write(&mut socket, command, STLS_VERSION, 0, &[]).unwrap();
+        });
+        address
+    }
+
+    #[test]
+    fn only_a_listener_that_answers_stls_is_wireless_debugging() {
+        let within = Duration::from_secs(2);
+        assert!(offers_tls(answering(STLS), within));
+        assert!(!offers_tls(answering(AUTH), within));
+        let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = closed.local_addr().unwrap();
+        drop(closed);
+        assert!(!offers_tls(address, within));
     }
 }
