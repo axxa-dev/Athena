@@ -1,4 +1,5 @@
 use super::*;
+use crate::desktop::{ConsoleItem, LineTone};
 impl App {
     pub(super) fn apply(&mut self, action: Action) {
         if action != Action::Back {
@@ -94,7 +95,7 @@ impl App {
             }
             Action::Edit(field, value) => {
                 let kind = match field {
-                    Field::Search => InputKind::Search,
+                    Field::Search | Field::LogSearch => InputKind::Search,
                     Field::Relay | Field::Add => InputKind::Address,
                     _ => InputKind::Text,
                 };
@@ -223,16 +224,44 @@ impl App {
             Action::Stop(id) => desk()?.stop_run(id),
             Action::ClearRuns => desk()?.clear_runs(),
             Action::CopyConsole => {
-                let text = desk()?
-                    .console()
+                let lines = if self.console_log {
+                    self.shown_log()
+                } else {
+                    desk()?.console()
+                };
+                let text = lines
                     .iter()
-                    .map(|line| format!("{}  {}", line.when, line.text))
+                    .rev()
+                    .map(|line| {
+                        if self.console_log {
+                            line.text.clone()
+                        } else {
+                            format!("{}  {}", line.when, line.text)
+                        }
+                    })
                     .collect::<Vec<_>>()
                     .join("\n");
                 return self.execute(Action::Copy(text));
             }
             Action::ClearConsole => desk()?.clear_console(),
-            Action::Logcat(on) => desk()?.set_logcat(on)?,
+            Action::ConsoleLog(on) => {
+                self.console_log = on;
+                self.expanded = None;
+                self.offset = 0.;
+            }
+            Action::FollowLog(key) => {
+                self.expanded = None;
+                self.log_paused = None;
+                desk()?.set_logcat(key)?;
+            }
+            Action::LogLevel(level) => self.log_level = level,
+            Action::PauseLog(on) => {
+                self.log_paused = if on { Some(desk()?.log()) } else { None };
+            }
+            Action::ClearLog => {
+                self.log_paused = None;
+                desk()?.clear_log();
+            }
             Action::Renderer(choice) => {
                 b.set_preference("renderer", settings::renderer_id(choice))?;
                 self.renderer = choice;
@@ -331,7 +360,11 @@ impl App {
                 }
                 self.keep_layout(layout)?;
             }
-            Action::ResetLayout => self.keep_layout(initial_layout())?,
+            Action::ResetLayout => {
+                self.keep_layout(initial_layout())?;
+                self.notices
+                    .post("The cards are back where they were.", Kind::Success);
+            }
             Action::DoneArranging => {
                 self.arranging = false;
                 self.lifted = None;
@@ -346,24 +379,53 @@ impl App {
         self.layout = layout;
         Ok(())
     }
-    /// The lifted `card` passes a neighbour once the finger at `y` is past that neighbour's middle, as drawn last frame: a
-    /// tall and a short card swapped this way do not swap back under a resting finger.
+    /// The log lines the console shows, newest first: the paused copy or the live log, at the chosen priority and up, and
+    /// holding the searched words (any case).
+    pub(super) fn shown_log(&self) -> Vec<ConsoleItem> {
+        let lines = match &self.log_paused {
+            Some(lines) => lines.clone(),
+            None => self.desk.as_ref().map(|d| d.log()).unwrap_or_default(),
+        };
+        let query = self.log_query.to_lowercase();
+        lines
+            .into_iter()
+            .filter(|line| log_rank(line.tone) >= self.log_level)
+            .filter(|line| query.is_empty() || line.text.to_lowercase().contains(&query))
+            .collect()
+    }
+    /// The lifted `card` follows the finger to `y`, and takes a neighbour's place once it has gone over half of that
+    /// neighbour (heights as drawn last frame); the finger's origin moves by the neighbour so the card stays under it.
     pub(super) fn carry(&mut self, card: CardId, y: f32) {
+        self.drag_y.1 = y;
         let spans = self.card_spans.borrow().clone();
-        let Some(at) = spans.iter().position(|(c, ..)| *c == card) else {
+        let Some(index) = spans.iter().position(|(c, ..)| *c == card) else {
             return;
         };
-        let middle = |(_, top, bottom): (CardId, f32, f32)| (top + bottom) * 0.5;
-        let past = if at + 1 < spans.len() && y > middle(spans[at + 1]) {
-            spans[at + 1].0
-        } else if at > 0 && y < middle(spans[at - 1]) {
-            spans[at - 1].0
-        } else {
+        let heights: Vec<f32> = spans.iter().map(|(_, top, bottom)| bottom - top).collect();
+        let Some((to, shift)) = step(index, self.drag_y.1 - self.drag_y.0, &heights) else {
             return;
         };
         let page = self.layout.page_of(card);
-        if let Some(index) = self.layout.cards(page).iter().position(|c| *c == past) {
-            self.layout.place(card, index);
+        if let Some(place) = self
+            .layout
+            .cards(page)
+            .iter()
+            .position(|c| *c == spans[to].0)
+        {
+            self.layout.place(card, place);
+            self.drag_y.0 += shift;
+            // Until the next frame draws the new order, the spans are laid out as it will draw them: a second move before
+            // that frame must not pass the same neighbour again.
+            let mut top = spans[0].1;
+            let mut order = spans;
+            let moved = order.remove(index);
+            order.insert(to, moved);
+            for span in &mut order {
+                let height = span.2 - span.1;
+                *span = (span.0, top, top + height);
+                top += height;
+            }
+            *self.card_spans.borrow_mut() = order;
         }
     }
     fn submit(&mut self) -> Result<(), String> {
@@ -388,6 +450,7 @@ impl App {
                 return Ok(());
             }
             Field::Search => self.query = value.to_owned(),
+            Field::LogSearch => self.log_query = value.to_owned(),
             Field::Name => b.set_profile_name(value)?,
             Field::Add => {
                 self.desk
@@ -426,6 +489,9 @@ impl App {
             Input::Submit => self.apply(Action::Submit),
             Input::Cancel => self.field = None,
             Input::Type => {
+                if let Some((Field::LogSearch, editor)) = &self.field {
+                    self.log_query = editor.text().to_owned();
+                }
                 if let Some((Field::Search, editor)) = &self.field {
                     self.query = editor.text().to_owned();
                     if self.backend.is_computer() {
@@ -484,5 +550,27 @@ impl App {
         if let Err(e) = result {
             self.notices.post(e, Kind::Error);
         }
+    }
+}
+
+/// How much a log line matters, for the priority filter: errors 3, warnings 2, information 1, the rest 0.
+pub(super) fn log_rank(tone: LineTone) -> u8 {
+    match tone {
+        LineTone::Bad => 3,
+        LineTone::Warn => 2,
+        LineTone::Info => 1,
+        LineTone::Good | LineTone::Log => 0,
+    }
+}
+
+/// Where a card dragged `moved` pixels from its place goes among cards of `heights`, starting at `index`: past a neighbour
+/// once it has gone over half of it. The new index, and how far the finger's origin moves with it.
+pub(super) fn step(index: usize, moved: f32, heights: &[f32]) -> Option<(usize, f32)> {
+    if moved > 0. {
+        let next = *heights.get(index + 1)?;
+        (moved > next / 2.).then_some((index + 1, next))
+    } else {
+        let before = *heights.get(index.checked_sub(1)?)?;
+        (-moved > before / 2.).then_some((index - 1, -before))
     }
 }

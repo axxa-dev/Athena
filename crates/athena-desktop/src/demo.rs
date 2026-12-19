@@ -361,11 +361,17 @@ impl DesktopBackend for Demo {
     fn clear_console(&self) {
         self.refuse();
     }
-    fn logcat(&self) -> bool {
-        true
+    fn logcat(&self) -> Option<String> {
+        None
     }
-    fn set_logcat(&self, _on: bool) -> Result<(), String> {
+    fn set_logcat(&self, _key: Option<String>) -> Result<(), String> {
         Err(REFUSED.to_owned())
+    }
+    fn log(&self) -> Vec<ConsoleItem> {
+        Vec::new()
+    }
+    fn clear_log(&self) {
+        self.refuse();
     }
 }
 

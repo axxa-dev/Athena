@@ -128,7 +128,9 @@ pub enum Call {
     Console,
     ClearConsole,
     Logcat,
-    SetLogcat(bool),
+    SetLogcat(Option<String>),
+    Log,
+    ClearLog,
     Nearby,
     AddNearby(String),
     HostOn,
@@ -156,7 +158,8 @@ pub(crate) struct Snapshot {
     pub phones: Vec<PhoneItem>,
     pub runs: Vec<RunItem>,
     pub console: Vec<ConsoleItem>,
-    pub logcat: bool,
+    pub logcat: Option<String>,
+    pub log: Vec<ConsoleItem>,
     pub nearby: Vec<NearbyItem>,
     pub host_on: bool,
     pub endpoints: Vec<String>,
@@ -196,8 +199,10 @@ impl Snapshot {
             data.runs = window.runs_for(target);
         }
         if matches!(feed, Feed::Console | Feed::All) {
+            data.phones = window.phones();
             data.console = window.console();
             data.logcat = window.logcat();
+            data.log = window.log();
         }
         data
     }
@@ -259,7 +264,9 @@ pub fn answer(window: &Window, call: Call) -> Answer {
         Call::Console => value(window.console()),
         Call::ClearConsole => did(|| window.clear_console()),
         Call::Logcat => value(window.logcat()),
-        Call::SetLogcat(on) => done(window.set_logcat(on)),
+        Call::SetLogcat(key) => done(window.set_logcat(key)),
+        Call::Log => value(window.log()),
+        Call::ClearLog => did(|| window.clear_log()),
         Call::Nearby => value(window.nearby()),
         Call::AddNearby(key) => done(window.add_nearby(&key)),
         Call::HostOn => value(window.host_on()),

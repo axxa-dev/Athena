@@ -308,33 +308,27 @@ impl DesktopBackend for PhoneDesk {
     }
 
     fn console(&self) -> Vec<ConsoleItem> {
-        self.desk
-            .console()
-            .into_iter()
-            .map(|line| ConsoleItem {
-                when: ago(line.at),
-                tone: match line.tone {
-                    Tone::Info => LineTone::Info,
-                    Tone::Good => LineTone::Good,
-                    Tone::Warn => LineTone::Warn,
-                    Tone::Bad => LineTone::Bad,
-                    Tone::Log => LineTone::Log,
-                },
-                text: line.text,
-            })
-            .collect()
+        console_items(self.desk.console())
     }
 
     fn clear_console(&self) {
         self.desk.clear_console();
     }
 
-    fn logcat(&self) -> bool {
-        self.desk.logcat().is_some()
+    fn logcat(&self) -> Option<String> {
+        self.desk.logcat()
     }
 
-    fn set_logcat(&self, on: bool) -> Result<(), String> {
-        self.desk.set_logcat(on)
+    fn set_logcat(&self, key: Option<String>) -> Result<(), String> {
+        self.desk.set_logcat(key)
+    }
+
+    fn log(&self) -> Vec<ConsoleItem> {
+        console_items(self.desk.log())
+    }
+
+    fn clear_log(&self) {
+        self.desk.clear_log();
     }
 
     fn nearby(&self) -> Vec<NearbyItem> {
@@ -356,4 +350,21 @@ impl DesktopBackend for PhoneDesk {
     fn add_nearby(&self, key: &str) -> Result<(), String> {
         self.desk.add_found(key).map(|_| ())
     }
+}
+
+fn console_items(lines: Vec<athena_app::desk::ConsoleLine>) -> Vec<ConsoleItem> {
+    lines
+        .into_iter()
+        .map(|line| ConsoleItem {
+            when: ago(line.at),
+            tone: match line.tone {
+                Tone::Info => LineTone::Info,
+                Tone::Good => LineTone::Good,
+                Tone::Warn => LineTone::Warn,
+                Tone::Bad => LineTone::Bad,
+                Tone::Log => LineTone::Log,
+            },
+            text: line.text,
+        })
+        .collect()
 }

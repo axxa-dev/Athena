@@ -105,6 +105,8 @@ enum Field {
     Search,
     Command,
     Accent,
+    /// The words the console's log tab shows lines with.
+    LogSearch,
 }
 #[derive(Clone, PartialEq, Eq)]
 enum Peer {
@@ -168,7 +170,15 @@ enum Action {
     ClearRuns,
     ClearConsole,
     CopyConsole,
-    Logcat(bool),
+    /// Show the followed phone's log (true) or Athena's events.
+    ConsoleLog(bool),
+    /// Follow the log of a phone, by key, or stop following.
+    FollowLog(Option<String>),
+    /// The least priority of the log lines shown: 0 every line, 1 information, 2 warnings, 3 errors.
+    LogLevel(u8),
+    /// Freeze the shown log (true) or let it run.
+    PauseLog(bool),
+    ClearLog,
     Appearance(Appearance),
     Accent(Accent),
     Motion(Motion),
@@ -367,6 +377,12 @@ struct App {
     access: AccessTab,
     sort: AccessSort,
     query: String,
+    /// The console shows the followed phone's log rather than Athena's events.
+    console_log: bool,
+    log_level: u8,
+    log_query: String,
+    /// The log as it was when the person paused it.
+    log_paused: Option<Vec<crate::desktop::ConsoleItem>>,
     layout: Layout,
     /// Cards show where they can go (other page, hide) and hidden cards wait at the page's foot, entered by holding a card.
     arranging: bool,
@@ -374,6 +390,8 @@ struct App {
     lifted: Option<CardId>,
     /// Each drawn card's top and bottom in the last frame, in scene pixels, for the lifted card to pass its neighbours.
     card_spans: std::cell::RefCell<Vec<(CardId, f32, f32)>>,
+    /// Where the finger lifted the card and where it is now, in scene pixels; the origin moves with each place passed.
+    drag_y: (f32, f32),
     motion: Motion,
     view: mobile::ViewData,
     left: bool,
@@ -478,10 +496,15 @@ impl App {
             access,
             sort: AccessSort::Newest,
             query: String::new(),
+            console_log: false,
+            log_level: 0,
+            log_query: String::new(),
+            log_paused: None,
             layout,
             arranging: false,
             lifted: None,
             card_spans: Default::default(),
+            drag_y: (0., 0.),
             motion,
             view: Default::default(),
             left,
@@ -821,7 +844,7 @@ impl Render for App {
             }
             UiEvent::Scroll(by) => return self.scroll(id, by),
             UiEvent::Swipe { dx } => return self.swipe(id, dx),
-            UiEvent::Hold { .. } => {
+            UiEvent::Hold { point } => {
                 let Some((_, Action::Lift(card))) = self
                     .actions
                     .current
@@ -832,6 +855,7 @@ impl Render for App {
                 };
                 self.lifted = Some(*card);
                 self.arranging = true;
+                self.drag_y = (point.1, point.1);
             }
             UiEvent::Drag(drag) => match drag.phase {
                 DragPhase::Start => return self.begin_drag(id, drag.point),
@@ -909,7 +933,10 @@ impl Render for App {
             // Reveal the original editor, rather than tearing it down and
             // making the keyboard expand/collapse the viewport indefinitely.
             if !self.backend.is_computer()
-                && let Some((Field::Name | Field::Rename(_) | Field::Search, editor)) = &field
+                && let Some((
+                    Field::Name | Field::Rename(_) | Field::Search | Field::LogSearch,
+                    editor,
+                )) = &field
             {
                 let dy = editor.reveal_y(body.inset(0., 8.));
                 let offset = (self.offset + dy).clamp(0., self.limit);

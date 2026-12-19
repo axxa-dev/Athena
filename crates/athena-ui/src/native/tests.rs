@@ -1010,6 +1010,22 @@ fn holding_a_card_lifts_it_and_dragging_reorders_the_page_live() {
     window.frame();
     assert_eq!(window.app().lifted, Some(first));
     assert!(window.app().arranging);
+    window.touch(2, TouchPhase::Move, 195., middle + 60.);
+    window.frame();
+    if let Some(dir) = std::env::var_os("XEN_TEST_FRAMES") {
+        let rgb: Vec<u8> = window.pixels()[..390 * 900]
+            .iter()
+            .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])
+            .collect();
+        image::save_buffer(
+            std::path::Path::new(&dir).join("arrange-lifted.png"),
+            &rgb,
+            390,
+            900,
+            image::ColorType::Rgb8,
+        )
+        .unwrap();
+    }
     window.touch(2, TouchPhase::Move, 195., below - 2.);
     window.frame();
     let page = window.app().layout.page_of(first);
@@ -1027,4 +1043,16 @@ fn holding_a_card_lifts_it_and_dragging_reorders_the_page_live() {
     assert!(window.app().arranging);
     press(window.app_mut(), Action::DoneArranging);
     assert!(!window.app().arranging);
+}
+
+#[test]
+fn a_carried_card_passes_a_neighbour_only_past_its_half() {
+    use super::actions::step;
+    let heights = [100., 300., 50.];
+    assert_eq!(step(0, 149., &heights), None);
+    assert_eq!(step(0, 151., &heights), Some((1, 300.)));
+    assert_eq!(step(1, -51., &heights), Some((0, -100.)));
+    assert_eq!(step(1, 24., &heights), None);
+    assert_eq!(step(2, 400., &heights), None);
+    assert_eq!(step(0, -400., &heights), None);
 }

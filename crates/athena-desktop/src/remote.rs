@@ -361,11 +361,17 @@ impl DesktopBackend for Remote {
     fn clear_console(&self) {
         self.send(Call::ClearConsole);
     }
-    fn logcat(&self) -> bool {
-        self.snapshot().logcat
+    fn logcat(&self) -> Option<String> {
+        self.snapshot().logcat.clone()
     }
-    fn set_logcat(&self, on: bool) -> Result<(), String> {
-        self.act(Call::SetLogcat(on))
+    fn set_logcat(&self, key: Option<String>) -> Result<(), String> {
+        self.act(Call::SetLogcat(key))
+    }
+    fn log(&self) -> Vec<ConsoleItem> {
+        self.snapshot().log.clone()
+    }
+    fn clear_log(&self) {
+        self.send(Call::ClearLog);
     }
     fn nearby(&self) -> Vec<NearbyItem> {
         self.snapshot().nearby.clone()

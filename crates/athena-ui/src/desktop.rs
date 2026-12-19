@@ -216,12 +216,16 @@ pub trait DesktopBackend: Send + Sync + 'static {
     /// Newest first.
     fn runs(&self) -> Vec<RunItem>;
     fn clear_runs(&self);
-    /// Newest first.
+    /// Athena's own events, newest first; the followed phone's log is kept apart ([`Self::log`]).
     fn console(&self) -> Vec<ConsoleItem>;
     fn clear_console(&self);
-    /// Whether the console follows the target phone's log.
-    fn logcat(&self) -> bool;
-    fn set_logcat(&self, on: bool) -> Result<(), String>;
+    /// The phone whose log is followed, by key.
+    fn logcat(&self) -> Option<String>;
+    /// Follow the log of the phone `key`, or stop following it (`None`).
+    fn set_logcat(&self, key: Option<String>) -> Result<(), String>;
+    /// The followed phone's log, newest first; each line's tone is its priority (error, warning, information, other).
+    fn log(&self) -> Vec<ConsoleItem>;
+    fn clear_log(&self);
     /// The devices found on this network that are not kept here yet. Listening starts the first time this is asked.
     fn nearby(&self) -> Vec<NearbyItem> {
         Vec::new()

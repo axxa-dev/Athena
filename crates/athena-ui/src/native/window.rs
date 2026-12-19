@@ -365,7 +365,7 @@ impl Ui<'_> {
             );
         }
         if let Some((kind, editor)) = field
-            && !matches!(kind, Field::Name | Field::Rename(_))
+            && !matches!(kind, Field::Name | Field::Rename(_) | Field::LogSearch)
             && (desktop || *kind != Field::Search)
         {
             let prompts = if *kind == Field::Command {
@@ -386,6 +386,7 @@ impl Ui<'_> {
                 Field::Add => "Connect code or address",
                 Field::Relay => "Relay URL",
                 Field::Accent => "Accent · #RRGGBB",
+                Field::LogSearch => "Search the log",
             };
             let command = *kind == Field::Command;
             let lead = if command {
@@ -448,6 +449,31 @@ impl Ui<'_> {
             self.s.on_key(
                 Key::Enter,
                 self.ids.bind(Action::Edit(Field::Command, String::new())),
+            );
+        } else if app.arranging && matches!(app.page, Page::Connect | Page::Device) {
+            // Outside the scroll view: Done and Reset stay in reach from the last card too.
+            let bar = body.band(body.h - 64., 64.);
+            body.h -= 64.;
+            self.s.quad(bar, 0., p.card);
+            self.s.quad(bar.band(0., 1.), 0., p.line);
+            let inner = bar.inset(inset.max(12.), 10.);
+            self.label(
+                inner.at(0., 0., (inner.w - 196.).max(0.), inner.h),
+                "Hold and drag to reorder",
+                14.,
+                p.muted,
+            );
+            self.button(
+                inner.at(inner.w - 190., 0., 88., inner.h),
+                "Reset",
+                Action::ResetLayout.confirm("Put every card back where it was?"),
+                false,
+            );
+            self.button(
+                inner.at(inner.w - 96., 0., 96., inner.h),
+                "Done",
+                Action::DoneArranging,
+                true,
             );
         }
         if app.page == Page::Console && body.w >= 480. {

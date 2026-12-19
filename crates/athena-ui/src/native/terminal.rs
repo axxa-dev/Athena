@@ -55,8 +55,10 @@ impl Ui<'_> {
         });
     }
     pub fn console_header(&mut self) {
-        let Some(desk) = &self.app.desk else { return };
-        let logcat = desk.logcat();
+        if self.app.desk.is_none() {
+            return;
+        }
+        let log = self.app.console_log;
         let r = self.row(42.);
         let wide = r.w >= 300.;
         if wide {
@@ -68,16 +70,17 @@ impl Ui<'_> {
                 "Console",
             );
         }
-        let width = if wide { (r.w - 112.).min(224.) } else { r.w };
-        let [log, copy, clear] = r.at(r.w - width, 0., width, 44.).columns(2.);
-        self.button(log, "Logcat", Action::Logcat(!logcat), logcat);
+        let width = if wide { (r.w - 112.).min(336.) } else { r.w };
+        let [events, phone, copy, clear] = r.at(r.w - width, 0., width, 44.).columns(2.);
+        self.button(events, "Events", Action::ConsoleLog(false), !log);
+        self.button(phone, "Phone log", Action::ConsoleLog(true), log);
         self.button(copy, "Copy", Action::CopyConsole, false);
-        self.button(
-            clear,
-            "Clear",
-            Action::ClearConsole.confirm("Clear the console?"),
-            false,
-        );
+        let clear_action = if log {
+            Action::ClearLog.confirm("Clear the phone's log?")
+        } else {
+            Action::ClearConsole.confirm("Clear the events?")
+        };
+        self.button(clear, "Clear", clear_action, false);
     }
     pub(super) fn target_picker(&mut self, pane: Rect, window: Rect) {
         let app = self.app;
@@ -294,23 +297,116 @@ impl Ui<'_> {
             }
         }
     }
+    fn tone_color(&self, tone: LineTone) -> u32 {
+        let p = self.p;
+        match tone {
+            LineTone::Good => p.ok,
+            LineTone::Bad => p.danger,
+            LineTone::Warn => p.gold,
+            LineTone::Log => p.muted,
+            LineTone::Info => p.ink,
+        }
+    }
     pub fn console(&mut self) {
         let Some(desk) = &self.app.desk else { return };
+        if self.app.console_log {
+            self.phone_log();
+            return;
+        }
         let lines = desk.console();
-        let p = self.p;
         if lines.is_empty() {
             self.text("No events yet.");
             return;
         }
         for line in lines.iter().take(300).rev() {
-            let c = match line.tone {
-                LineTone::Good => p.ok,
-                LineTone::Bad => p.danger,
-                LineTone::Warn => p.gold,
-                LineTone::Log => p.muted,
-                LineTone::Info => p.ink,
-            };
+            let c = self.tone_color(line.tone);
             self.code(&format!("{}  {}", line.when, line.text), c);
+        }
+    }
+    /// One phone's log, apart from Athena's events: which phone, how much matters, what to look for, and a pause.
+    fn phone_log(&mut self) {
+        let app = self.app;
+        let Some(desk) = &app.desk else { return };
+        let followed = desk.logcat();
+        let open: Vec<_> = desk
+            .phones()
+            .into_iter()
+            .filter(|phone| matches!(phone.link, PhoneLink::Open { .. }))
+            .collect();
+        if open.is_empty() && followed.is_none() {
+            self.text("Connect a phone to follow its log.");
+            return;
+        }
+        for pair in open.chunks(2) {
+            let r = self.row(48.).inset(0., 4.);
+            for (cell, phone) in r.columns::<2>(6.).into_iter().zip(pair) {
+                let on = followed.as_deref() == Some(phone.key.as_str());
+                let action = if on {
+                    Action::FollowLog(None)
+                } else {
+                    Action::FollowLog(Some(phone.key.clone()))
+                };
+                self.button(cell, &phone.name, action, on);
+            }
+        }
+        if followed.is_none() {
+            self.text("Choose a phone to follow its log.");
+            return;
+        }
+        let level = app.log_level;
+        self.group([
+            ("All", Action::LogLevel(0), level == 0),
+            ("Info", Action::LogLevel(1), level == 1),
+            ("Warn", Action::LogLevel(2), level == 2),
+            ("Error", Action::LogLevel(3), level == 3),
+        ]);
+        let r = self.row(48.).inset(0., 4.);
+        let pause_w = 104.;
+        let search = r.at(0., 0., r.w - pause_w - 6., r.h);
+        let pause = r.at(r.w - pause_w, 0., pause_w, r.h);
+        if let Some((Field::LogSearch, editor)) = self.inline.as_deref_mut() {
+            self.s.quad(search, 10., self.p.gold);
+            self.s.quad(search.inset(1., 1.), 9., self.p.card);
+            editor.paint(
+                self.s,
+                search.inset(12., 2.),
+                16.,
+                self.p.ink,
+                self.p.card,
+                self.p.selected,
+            );
+        } else {
+            let label = if app.log_query.is_empty() {
+                "Search the log…"
+            } else {
+                app.log_query.as_str()
+            };
+            self.button(
+                search,
+                label,
+                Action::Edit(Field::LogSearch, app.log_query.clone()),
+                !app.log_query.is_empty(),
+            );
+        }
+        let paused = app.log_paused.is_some();
+        self.button(
+            pause,
+            if paused { "Resume" } else { "Pause" },
+            Action::PauseLog(!paused),
+            paused,
+        );
+        let lines = app.shown_log();
+        if lines.is_empty() {
+            self.text(if paused {
+                "Nothing matches in the paused log."
+            } else {
+                "No lines yet."
+            });
+            return;
+        }
+        for line in lines.iter().take(500).rev() {
+            let c = self.tone_color(line.tone);
+            self.code(&line.text, c);
         }
     }
 }

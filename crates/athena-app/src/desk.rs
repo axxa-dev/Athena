@@ -33,6 +33,8 @@ use tokio::{
 
 /// Lines the console keeps.
 pub const CONSOLE_LINES: usize = 2000;
+/// Lines of a phone's log kept apart from the console, so a busy log never pushes Athena's own events out.
+pub const LOG_LINES: usize = 5000;
 /// Commands the terminal keeps for each device.
 pub const RUNS: usize = 60;
 /// What one command may print before the rest is let go.
@@ -183,6 +185,8 @@ struct State {
     links: HashMap<String, Link>,
     pairings: HashMap<String, Pairing>,
     console: VecDeque<ConsoleLine>,
+    /// The followed phone's log, oldest first; its tone is the line's priority (see [`log_tone`]).
+    log: VecDeque<ConsoleLine>,
     runs: VecDeque<Run>,
     next_run: u64,
     target: Option<String>,
@@ -405,6 +409,16 @@ impl Desk {
 
     pub fn clear_console(&self) {
         self.state().console.clear();
+        self.bump();
+    }
+
+    /// The followed phone's log, newest first.
+    pub fn log(&self) -> Vec<ConsoleLine> {
+        self.state().log.iter().rev().cloned().collect()
+    }
+
+    pub fn clear_log(&self) {
+        self.state().log.clear();
         self.bump();
     }
 
@@ -1280,16 +1294,24 @@ impl Desk {
         self.state().logcat.as_ref().map(|l| l.key.clone())
     }
 
-    /// Follow the target phone's log in the console, or stop following it.
-    pub fn set_logcat(&self, on: bool) -> Result<(), String> {
-        if let Some(logcat) = self.state().logcat.take() {
-            logcat.task.abort();
-        }
-        if !on {
+    /// Follow the log of the phone `key` (any open phone, not only the terminal's target), or stop following (`None`). A
+    /// different phone starts a fresh log: the lines of two phones are never mixed.
+    pub fn set_logcat(&self, key: Option<String>) -> Result<(), String> {
+        let before = {
+            let mut state = self.state();
+            let before = state.logcat.take();
+            if let Some(logcat) = &before {
+                logcat.task.abort();
+            }
+            before.map(|logcat| logcat.key)
+        };
+        let Some(key) = key else {
             self.bump();
             return Ok(());
+        };
+        if before.as_ref() != Some(&key) {
+            self.state().log.clear();
         }
-        let key = self.target().ok_or("connect a phone first")?;
         if self.is_computer(&key) {
             return Err(format!(
                 "{} is a computer: it has no phone log",
@@ -1314,8 +1336,9 @@ impl Desk {
             #[cfg(not(feature = "desktop"))]
             None => return Err(not_open()),
         };
+        let name = self.name_of(&key);
         self.state().logcat = Some(Logcat { key, task });
-        self.say(Tone::Info, "Following the phone's log".to_owned());
+        self.say(Tone::Info, format!("Following the log of {name}"));
         Ok(())
     }
 }
@@ -1437,7 +1460,7 @@ async fn follow_direct(desk: &Desk, direct: &Direct) {
         while let Some(end) = partial.iter().position(|b| *b == b'\n') {
             let line: Vec<u8> = partial.drain(..=end).collect();
             let text = String::from_utf8_lossy(&line).trim_end().to_owned();
-            push_line(&mut state, Tone::Log, text);
+            push_log(&mut state, text);
         }
         drop(state);
         if told.elapsed() >= Duration::from_millis(150) {
@@ -1487,7 +1510,7 @@ async fn follow_adb(desk: &Desk, serial: &str) {
         tokio::select! {
             line = lines.next_line() => match line {
                 Ok(Some(line)) => {
-                    push_line(&mut desk.state(), Tone::Log, line);
+                    push_log(&mut desk.state(), line);
                     fresh = true;
                 }
                 _ => break,
@@ -1505,6 +1528,33 @@ fn push_line(state: &mut State, tone: Tone, text: String) {
     });
     while state.console.len() > CONSOLE_LINES {
         state.console.pop_front();
+    }
+}
+
+fn push_log(state: &mut State, text: String) {
+    state.log.push_back(ConsoleLine {
+        at: now(),
+        tone: log_tone(&text),
+        text,
+    });
+    while state.log.len() > LOG_LINES {
+        state.log.pop_front();
+    }
+}
+
+/// The tone of a `logcat -v time` line (`MM-DD HH:MM:SS.mmm P/Tag(pid): message`) by its priority letter: errors and
+/// fatals are bad, warnings warn, information informs, and debug and verbose lines are plain log.
+pub fn log_tone(line: &str) -> Tone {
+    let priority = line
+        .split_whitespace()
+        .nth(2)
+        .and_then(|word| word.split('/').next())
+        .unwrap_or_default();
+    match priority {
+        "E" | "F" | "A" => Tone::Bad,
+        "W" => Tone::Warn,
+        "I" => Tone::Info,
+        _ => Tone::Log,
     }
 }
 
@@ -1646,6 +1696,34 @@ mod tests {
             "{}@10.0.0.2:4000",
             athena_net::peer_key(athena_net::SecretKey::generate().public())
         )
+    }
+
+    #[test]
+    fn a_log_line_reads_by_its_priority_and_never_evicts_events() {
+        use super::{CONSOLE_LINES, State, Tone, log_tone, push_line, push_log};
+        assert_eq!(
+            log_tone("12-19 19:10:52.880 E/adbd    ( 2560): gone"),
+            Tone::Bad
+        );
+        assert_eq!(
+            log_tone("12-19 19:10:52.880 F/libc(  12): abort"),
+            Tone::Bad
+        );
+        assert_eq!(
+            log_tone("12-19 19:10:52.880 W/Settings( 99): slow"),
+            Tone::Warn
+        );
+        assert_eq!(log_tone("12-19 19:10:52.880 I/athena( 1): up"), Tone::Info);
+        assert_eq!(log_tone("12-19 19:10:52.880 D/Gralloc4( 5): x"), Tone::Log);
+        assert_eq!(log_tone("--------- beginning of main"), Tone::Log);
+        let mut state = State::default();
+        push_line(&mut state, Tone::Good, "Connected".to_owned());
+        for n in 0..CONSOLE_LINES * 2 {
+            push_log(&mut state, format!("12-19 19:10:52.880 I/t( 1): {n}"));
+        }
+        assert_eq!(state.console.len(), 1);
+        assert_eq!(state.console[0].text, "Connected");
+        assert_eq!(state.log.back().unwrap().tone, Tone::Info);
     }
 
     #[test]

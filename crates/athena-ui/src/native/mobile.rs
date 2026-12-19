@@ -66,81 +66,35 @@ impl Ui<'_> {
             self.heading("T H I S   P H O N E", "Device");
         }
         let arranging = self.app.arranging;
-        if arranging {
-            self.text("Hold a card and drag it to move it.");
-            self.group([
-                ("Done", Action::DoneArranging, true),
-                (
-                    "Restore layout",
-                    Action::ResetLayout.confirm("Restore all card positions and visibility?"),
-                    false,
-                ),
-            ]);
-        }
+        let lifted = self.app.lifted;
+        // The lifted card keeps its slot (its height from the last frame) and is drawn last, over the others, where the
+        // finger has carried it.
+        let last: std::collections::HashMap<CardId, f32> = self
+            .app
+            .card_spans
+            .borrow()
+            .iter()
+            .map(|(card, top, bottom)| (*card, bottom - top))
+            .collect();
         let mut spans = Vec::new();
+        let mut carried = None;
         for &card in cards {
             if layout.is_hidden(card) {
                 continue;
             }
             let top = self.y;
-            if arranging {
-                self.group([
-                    (area.other().name(), Action::Arrange(card, 2), false),
-                    ("Hide", Action::Arrange(card, 0), false),
-                ]);
-            }
-            match card {
-                CardId::Service => self.service(),
-                CardId::Host => self.host(),
-                CardId::Phones => {
-                    if self.app.desk.is_some() {
-                        if !phones.is_empty() || guests.is_empty() {
-                            self.phones(&phones);
-                        }
-                        self.nearby();
-                        if !main {
-                            self.group([(
-                                "+   Add device",
-                                Action::Edit(Field::Add, String::new()),
-                                false,
-                            )]);
-                        }
-                    }
-                    if !guests.is_empty() {
-                        self.section(if phones.is_empty() {
-                            "Paired devices"
-                        } else {
-                            "Computers"
-                        });
-                        self.guests(&guests);
-                    }
-                }
-                CardId::Identity => self.identity(),
-                CardId::Appearance => self.appearance(),
-                CardId::Motion => self.motion(),
-                CardId::Background => self.background(),
-                CardId::Network => self.network(),
-                CardId::About => self.about_summary(),
-                CardId::Risks => self.risks(),
-                CardId::Credits => self.credits(),
-                CardId::Notices => self.licences(),
+            if lifted == Some(card)
+                && let Some(height) = last.get(&card)
+            {
+                self.y += height;
+                carried = Some((card, top));
+            } else {
+                self.arrangeable(card, area, main, &phones, &guests);
             }
             let span = self.area.band(top, self.y - top);
-            if self.s.visible(span).h > 0. {
+            if lifted.is_none() && self.s.visible(span).h > 0. {
                 let id = self.ids.bind(Action::Lift(card));
                 self.s.on_hold(span, id);
-            }
-            if self.app.lifted == Some(card) {
-                let edge = span.inset(-6., -4.);
-                let gold = self.p.gold;
-                for line in [
-                    edge.band(0., 2.),
-                    edge.band(edge.h - 2., 2.),
-                    edge.at(0., 0., 2., edge.h),
-                    edge.at(edge.w - 2., 0., 2., edge.h),
-                ] {
-                    self.s.quad(line, 0., gold);
-                }
             }
             spans.push((card, top, self.y));
         }
@@ -154,10 +108,109 @@ impl Ui<'_> {
             if !hidden.is_empty() {
                 self.section("Hidden");
                 for card in hidden {
-                    self.paragraph(card.name(), self.p.ink);
-                    self.group([("Show", Action::Arrange(card, 0), false)]);
+                    let r = self.row(48.).inset(0., 4.);
+                    self.label(r.at(0., 0., r.w - 110., r.h), card.name(), 15., self.p.ink);
+                    self.button(
+                        r.at(r.w - 100., 0., 100., r.h),
+                        "Show",
+                        Action::Arrange(card, 0),
+                        false,
+                    );
                 }
             }
+        }
+        if let Some((card, slot)) = carried {
+            let end = self.y;
+            let (origin, now) = self.app.drag_y;
+            self.y = slot + (now - origin);
+            let height = last.get(&card).copied().unwrap_or_default();
+            let lift = self.area.band(self.y, height).inset(-8., -6.);
+            self.s.quad(lift.inset(-6., -6.), 20., self.p.line);
+            self.s.quad(lift, 14., self.p.raised);
+            let start = self.y;
+            self.arrangeable(card, area, main, &phones, &guests);
+            // Its height as drawn now (its bar appears with arranging): the next frame's slot and lift fit it.
+            let drawn = self.y - start;
+            if let Some(span) = self
+                .app
+                .card_spans
+                .borrow_mut()
+                .iter_mut()
+                .find(|span| span.0 == card)
+            {
+                span.2 = span.1 + drawn;
+            }
+            self.y = end;
+        }
+    }
+    /// One card as the page shows it; while arranging, a bar above it says which card it is and moves or hides it.
+    fn arrangeable(
+        &mut self,
+        card: CardId,
+        area: Area,
+        main: bool,
+        phones: &[crate::desktop::PhoneItem],
+        guests: &[DeviceRow],
+    ) {
+        if self.app.arranging {
+            let r = self.row(44.).inset(0., 3.);
+            self.label(r.at(0., 0., 22., r.h), "⠿", 18., self.p.muted);
+            let pill = 96.;
+            self.label(
+                r.at(26., 0., (r.w - 26. - pill * 2. - 12.).max(0.), r.h),
+                card.name(),
+                14.,
+                self.p.ink,
+            );
+            let other = format!("To {}", area.other().name());
+            self.button(
+                r.at(r.w - pill * 2. - 6., 0., pill, r.h),
+                &other,
+                Action::Arrange(card, 2),
+                false,
+            );
+            self.button(
+                r.at(r.w - pill, 0., pill, r.h),
+                "Hide",
+                Action::Arrange(card, 0),
+                false,
+            );
+        }
+        match card {
+            CardId::Service => self.service(),
+            CardId::Host => self.host(),
+            CardId::Phones => {
+                if self.app.desk.is_some() {
+                    if !phones.is_empty() || guests.is_empty() {
+                        self.phones(phones);
+                    }
+                    self.nearby();
+                    if !main {
+                        self.group([(
+                            "+   Add device",
+                            Action::Edit(Field::Add, String::new()),
+                            false,
+                        )]);
+                    }
+                }
+                if !guests.is_empty() {
+                    self.section(if phones.is_empty() {
+                        "Paired devices"
+                    } else {
+                        "Computers"
+                    });
+                    self.guests(guests);
+                }
+            }
+            CardId::Identity => self.identity(),
+            CardId::Appearance => self.appearance(),
+            CardId::Motion => self.motion(),
+            CardId::Background => self.background(),
+            CardId::Network => self.network(),
+            CardId::About => self.about_summary(),
+            CardId::Risks => self.risks(),
+            CardId::Credits => self.credits(),
+            CardId::Notices => self.licences(),
         }
     }
     fn service(&mut self) {
