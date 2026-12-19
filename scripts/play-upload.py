@@ -15,7 +15,9 @@ import urllib.request
 OAUTH = 'https://oauth2.googleapis.com/token'
 API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/ro.athena/edits'
 UPLOAD = 'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/ro.athena/edits'
-MODES = {'draft-internal': (('internal',), 'draft'), 'internal-alpha': (('internal', 'alpha'), 'completed')}
+# A track's status per mode. An app Google Play has not yet published (a draft app) takes only draft releases outside
+# internal testing; its alpha release is sent for review from the Play Console.
+MODES = {'draft-internal': {'internal': 'draft'}, 'internal-alpha': {'internal': 'completed', 'alpha': 'draft'}}
 
 
 def encoded(data):
@@ -60,7 +62,7 @@ def publisher(token):
 
 
 def release(call, bundle, code, name, mode):
-    tracks, status = MODES[mode]
+    tracks = MODES[mode]
     with open(bundle, 'rb') as file:
         digest = hashlib.file_digest(file, 'sha256').hexdigest()
         file.seek(0)
@@ -70,7 +72,7 @@ def release(call, bundle, code, name, mode):
             uploaded = call('POST', f'{UPLOAD}/{edit}/bundles?uploadType=media', file)
             if str(uploaded['versionCode']) != code or uploaded['sha256'].lower() != digest:
                 raise ValueError('Uploaded bundle differs from the signed build')
-            for track in tracks:
+            for track, status in tracks.items():
                 body = {'track': track, 'releases': [{'name': name, 'versionCodes': [code], 'status': status}]}
                 call('PUT', f'{API}/{edit}/tracks/{track}', body)
             call('POST', f'{API}/{edit}:validate')
@@ -82,7 +84,7 @@ def release(call, bundle, code, name, mode):
                 call('DELETE', f'{API}/{edit}')
     check = call('POST', API, {})['id']
     try:
-        for track in tracks:
+        for track, status in tracks.items():
             state = call('GET', f'{API}/{check}/tracks/{track}')
             if state.get('track') != track or not any(
                 r.get('status') == status and code in r.get('versionCodes', []) for r in state.get('releases', [])
@@ -99,6 +101,11 @@ if __name__ == '__main__':
     try:
         release(publisher(authenticate()), *sys.argv[1:])
     except urllib.error.HTTPError as error:
-        sys.exit(f'Google Play HTTP {error.code}. Check the Play Console before retrying.')
+        # Google's own explanation: no credential or token is in it.
+        try:
+            reason = json.loads(error.read()).get('error', {}).get('message', '')
+        except (OSError, ValueError, AttributeError):
+            reason = ''
+        sys.exit(f'Google Play HTTP {error.code}: {reason[:300]} Check the Play Console before retrying.')
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         sys.exit(f'Play upload or verification failed ({type(error).__name__}). Check Play Console before retrying.')
