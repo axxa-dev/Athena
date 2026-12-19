@@ -22,7 +22,8 @@ impl Ui<'_> {
         let b = &self.app.backend;
         let main = self.app.page == Page::Connect;
         let layout = &self.app.layout;
-        let cards = layout.cards(if main { Area::Connect } else { Area::Device });
+        let area = if main { Area::Connect } else { Area::Device };
+        let cards = layout.cards(area);
         let show_devices =
             main || (cards.contains(&CardId::Phones) && !layout.is_hidden(CardId::Phones));
         let (phones, guests) = if show_devices {
@@ -63,11 +64,30 @@ impl Ui<'_> {
             }
         } else {
             self.heading("T H I S   P H O N E", "Device");
-            self.group([("Arrange cards", Action::Nav(Page::Layout), false)]);
         }
+        let arranging = self.app.arranging;
+        if arranging {
+            self.text("Hold a card and drag it to move it.");
+            self.group([
+                ("Done", Action::DoneArranging, true),
+                (
+                    "Restore layout",
+                    Action::ResetLayout.confirm("Restore all card positions and visibility?"),
+                    false,
+                ),
+            ]);
+        }
+        let mut spans = Vec::new();
         for &card in cards {
             if layout.is_hidden(card) {
                 continue;
+            }
+            let top = self.y;
+            if arranging {
+                self.group([
+                    (area.other().name(), Action::Arrange(card, 2), false),
+                    ("Hide", Action::Arrange(card, 0), false),
+                ]);
             }
             match card {
                 CardId::Service => self.service(),
@@ -104,6 +124,39 @@ impl Ui<'_> {
                 CardId::Risks => self.risks(),
                 CardId::Credits => self.credits(),
                 CardId::Notices => self.licences(),
+            }
+            let span = self.area.band(top, self.y - top);
+            if self.s.visible(span).h > 0. {
+                let id = self.ids.bind(Action::Lift(card));
+                self.s.on_hold(span, id);
+            }
+            if self.app.lifted == Some(card) {
+                let edge = span.inset(-6., -4.);
+                let gold = self.p.gold;
+                for line in [
+                    edge.band(0., 2.),
+                    edge.band(edge.h - 2., 2.),
+                    edge.at(0., 0., 2., edge.h),
+                    edge.at(edge.w - 2., 0., 2., edge.h),
+                ] {
+                    self.s.quad(line, 0., gold);
+                }
+            }
+            spans.push((card, top, self.y));
+        }
+        *self.app.card_spans.borrow_mut() = spans;
+        if arranging {
+            let hidden: Vec<CardId> = cards
+                .iter()
+                .copied()
+                .filter(|card| layout.is_hidden(*card))
+                .collect();
+            if !hidden.is_empty() {
+                self.section("Hidden");
+                for card in hidden {
+                    self.paragraph(card.name(), self.p.ink);
+                    self.group([("Show", Action::Arrange(card, 0), false)]);
+                }
             }
         }
     }
@@ -457,34 +510,6 @@ impl Ui<'_> {
             self.y += 8.;
             let line = self.row(1.);
             self.s.quad(line, 0., self.p.line);
-        }
-    }
-    pub fn arrange(&mut self) {
-        let l = &self.app.layout;
-        self.heading("L A Y O U T", "Arrange");
-        self.group([
-            ("Done", Action::Back, true),
-            (
-                "Restore defaults",
-                Action::ResetLayout.confirm("Restore all card positions and visibility?"),
-                false,
-            ),
-        ]);
-        for page in Area::ALL {
-            self.section(page.name());
-            for &card in l.cards(page) {
-                self.paragraph(card.name(), self.p.ink);
-                self.group([
-                    ("↑", Action::Arrange(card, -1), false),
-                    ("↓", Action::Arrange(card, 1), false),
-                    (page.other().name(), Action::Arrange(card, 2), false),
-                    (
-                        if l.is_hidden(card) { "Show" } else { "Hide" },
-                        Action::Arrange(card, 0),
-                        false,
-                    ),
-                ]);
-            }
         }
     }
 }

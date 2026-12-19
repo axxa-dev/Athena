@@ -24,7 +24,7 @@ use controls::{Assets, Ui};
 use std::{sync::Arc, time::Duration};
 use xen::{
     DragPhase, Editor, Element, Event as UiEvent, Input, InputKind, Key, Rect, Redraw, Render,
-    Scene, Scroll,
+    Scene, Scroll, Touch, TouchPhase,
 };
 use xen_terminal::Key as TermKey;
 
@@ -64,7 +64,6 @@ enum Page {
     Access,
     Activity,
     Device,
-    Layout,
     About,
     Licences,
     Diagnostics,
@@ -80,7 +79,6 @@ impl Page {
             Self::Access => "Access",
             Self::Activity => "Activity",
             Self::Device => "Device",
-            Self::Layout => "Arrange",
             Self::About => "About",
             Self::Licences => "Licences",
             Self::Diagnostics => "Diagnostics",
@@ -132,7 +130,11 @@ enum Action {
     RefreshDiagnostics,
     CopyDiagnostics,
     Scale(scale::Track),
-    Scrollbar { top: i32, height: i32, thumb: i32 },
+    Scrollbar {
+        top: i32,
+        height: i32,
+        thumb: i32,
+    },
     ResetSize(scale::Axis),
     Separate(bool),
     Reconnect,
@@ -197,8 +199,12 @@ enum Action {
     OpenManager(String),
     StopRivals,
     Flag(Flag, bool),
+    /// Held: the card lifts and follows the finger; the cards stay in arranging until Done.
+    Lift(CardId),
+    /// While arranging: 2 sends the card to the other page, 0 hides or shows it.
     Arrange(CardId, i8),
     ResetLayout,
+    DoneArranging,
 }
 impl Action {
     fn confirm(self, prompt: impl Into<String>) -> Self {
@@ -362,6 +368,12 @@ struct App {
     sort: AccessSort,
     query: String,
     layout: Layout,
+    /// Cards show where they can go (other page, hide) and hidden cards wait at the page's foot, entered by holding a card.
+    arranging: bool,
+    /// The card following the finger.
+    lifted: Option<CardId>,
+    /// Each drawn card's top and bottom in the last frame, in scene pixels, for the lifted card to pass its neighbours.
+    card_spans: std::cell::RefCell<Vec<(CardId, f32, f32)>>,
     motion: Motion,
     view: mobile::ViewData,
     left: bool,
@@ -467,6 +479,9 @@ impl App {
             sort: AccessSort::Newest,
             query: String::new(),
             layout,
+            arranging: false,
+            lifted: None,
+            card_spans: Default::default(),
             motion,
             view: Default::default(),
             left,
@@ -547,6 +562,11 @@ impl App {
         self.follow = matches!(page, Page::Terminal | Page::Console);
     }
     fn back(&mut self) {
+        if self.arranging {
+            self.arranging = false;
+            self.lifted = None;
+            return;
+        }
         if self.overlay {
             self.overlay = false;
             return;
@@ -580,7 +600,7 @@ impl App {
         if self.backend.is_computer() {
             self.go(match self.page {
                 Page::Licences => Page::About,
-                Page::Layout | Page::Diagnostics => Page::Computer,
+                Page::Diagnostics => Page::Computer,
                 _ => Page::Devices,
             });
         } else if let Some(page) = self.navigation.last().copied() {
@@ -700,6 +720,23 @@ impl Render for App {
     fn frame_started(&mut self) {
         self.frame_start = Some(std::time::Instant::now());
     }
+    /// A lifted card follows the finger; letting go keeps where it landed.
+    fn touch(&mut self, touch: &Touch) -> bool {
+        let Some(card) = self.lifted else {
+            return false;
+        };
+        match touch.phase {
+            TouchPhase::Move => self.carry(card, touch.point.1),
+            TouchPhase::End | TouchPhase::Cancel => {
+                self.lifted = None;
+                if let Err(error) = self.keep_layout(self.layout.clone()) {
+                    self.notices.post(error, Kind::Error);
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
     fn frame_finished(&mut self) {
         let Some(start) = self.frame_start.take() else {
             return;
@@ -784,6 +821,18 @@ impl Render for App {
             }
             UiEvent::Scroll(by) => return self.scroll(id, by),
             UiEvent::Swipe { dx } => return self.swipe(id, dx),
+            UiEvent::Hold { .. } => {
+                let Some((_, Action::Lift(card))) = self
+                    .actions
+                    .current
+                    .iter()
+                    .find(|(target, _)| *target == id)
+                else {
+                    return false;
+                };
+                self.lifted = Some(*card);
+                self.arranging = true;
+            }
             UiEvent::Drag(drag) => match drag.phase {
                 DragPhase::Start => return self.begin_drag(id, drag.point),
                 DragPhase::Move | DragPhase::End => {

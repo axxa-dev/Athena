@@ -322,30 +322,49 @@ impl App {
                 self.notices.post(format!("Stopped {count}"), Kind::Success);
             }
             Action::Flag(flag, on) => b.set_flag(flag, on)?,
+            Action::Lift(_) => {}
             Action::Arrange(card, dir) => {
                 let mut layout = self.layout.clone();
-                let page = layout.page_of(card);
-                let i = layout
-                    .cards(page)
-                    .iter()
-                    .position(|c| *c == card)
-                    .unwrap_or(0);
                 match dir {
-                    -1 => layout.place(card, i.saturating_sub(1)),
-                    1 => layout.place(card, i + 1),
                     0 => layout.set_hidden(card, !layout.is_hidden(card)),
-                    _ => layout.move_to(card, page.other()),
+                    _ => layout.move_to(card, layout.page_of(card).other()),
                 }
-                b.set_preference(Layout::PREFERENCE, &layout.to_line())?;
-                self.layout = layout;
+                self.keep_layout(layout)?;
             }
-            Action::ResetLayout => {
-                let layout = initial_layout();
-                b.set_preference(Layout::PREFERENCE, &layout.to_line())?;
-                self.layout = layout;
+            Action::ResetLayout => self.keep_layout(initial_layout())?,
+            Action::DoneArranging => {
+                self.arranging = false;
+                self.lifted = None;
             }
         }
         Ok(())
+    }
+    /// Show `layout` and keep it in the preferences.
+    pub(super) fn keep_layout(&mut self, layout: Layout) -> Result<(), String> {
+        self.backend
+            .set_preference(Layout::PREFERENCE, &layout.to_line())?;
+        self.layout = layout;
+        Ok(())
+    }
+    /// The lifted `card` passes a neighbour once the finger at `y` is past that neighbour's middle, as drawn last frame: a
+    /// tall and a short card swapped this way do not swap back under a resting finger.
+    pub(super) fn carry(&mut self, card: CardId, y: f32) {
+        let spans = self.card_spans.borrow().clone();
+        let Some(at) = spans.iter().position(|(c, ..)| *c == card) else {
+            return;
+        };
+        let middle = |(_, top, bottom): (CardId, f32, f32)| (top + bottom) * 0.5;
+        let past = if at + 1 < spans.len() && y > middle(spans[at + 1]) {
+            spans[at + 1].0
+        } else if at > 0 && y < middle(spans[at - 1]) {
+            spans[at - 1].0
+        } else {
+            return;
+        };
+        let page = self.layout.page_of(card);
+        if let Some(index) = self.layout.cards(page).iter().position(|c| *c == past) {
+            self.layout.place(card, index);
+        }
     }
     fn submit(&mut self) -> Result<(), String> {
         let Some((field, editor)) = &mut self.field else {

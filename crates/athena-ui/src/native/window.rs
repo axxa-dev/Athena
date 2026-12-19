@@ -239,7 +239,7 @@ impl Ui<'_> {
         }
         let active = match app.page {
             Page::About | Page::Licences if desktop => Page::About,
-            Page::About | Page::Layout | Page::Licences => pages[3],
+            Page::About | Page::Licences => pages[3],
             Page::Terminal if !desktop => Page::Activity,
             Page::Diagnostics if desktop => Page::Computer,
             Page::Diagnostics => Page::Activity,
@@ -538,7 +538,6 @@ impl Ui<'_> {
                 Page::Access => u.access(),
                 Page::Diagnostics if desktop => u.diagnostics(),
                 Page::Activity | Page::Diagnostics => u.activity(),
-                Page::Layout => u.arrange(),
                 Page::About | Page::Licences => u.about(),
             }
             // Cancel subpixel accumulation from layout starting at -offset. A stationary
