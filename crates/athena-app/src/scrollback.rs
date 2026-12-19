@@ -214,9 +214,9 @@ impl History {
         let screen = self.parser.screen();
         if !screen.alternate_screen()
             || screen.mouse_protocol_mode() == vt100::MouseProtocolMode::None
-            || !self
+            || self
                 .resized
-                .is_some_and(|at| at.elapsed() < std::time::Duration::from_millis(120))
+                .is_none_or(|at| at.elapsed() >= std::time::Duration::from_millis(120))
         {
             return bytes;
         }
