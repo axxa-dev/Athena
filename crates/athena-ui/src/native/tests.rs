@@ -981,3 +981,50 @@ fn store_screenshots() {
         png.write_header().unwrap().write_image_data(&rgb).unwrap();
     }
 }
+
+#[test]
+fn holding_a_card_lifts_it_and_dragging_reorders_the_page_live() {
+    use xen::{Headless, TouchPhase};
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Device);
+    let mut window = Headless::new(app, 390, 4000);
+    window.frame();
+    let spans = window.app().card_spans.borrow().clone();
+    assert!(spans.len() >= 2);
+    let (first, top, bottom) = spans[0];
+    let (second, _, below) = spans[1];
+    let middle = (top + bottom) / 2.;
+    // A press that travels is a scroll, not a hold: nothing lifts.
+    window.touch(1, TouchPhase::Start, 195., middle);
+    window.touch(1, TouchPhase::Move, 195., middle + 40.);
+    window.advance(Duration::from_secs(1));
+    window.frame();
+    window.touch(1, TouchPhase::End, 195., middle + 40.);
+    assert_eq!(window.app().lifted, None);
+    assert!(!window.app().arranging);
+    window.app_mut().offset = 0.;
+    window.frame();
+    // A press that rests lifts the card, and it passes its neighbour once past that one's middle.
+    window.touch(2, TouchPhase::Start, 195., middle);
+    window.advance(Duration::from_secs(1));
+    window.frame();
+    assert_eq!(window.app().lifted, Some(first));
+    assert!(window.app().arranging);
+    window.touch(2, TouchPhase::Move, 195., below - 2.);
+    window.frame();
+    let page = window.app().layout.page_of(first);
+    let order: Vec<CardId> = window
+        .app()
+        .layout
+        .cards(page)
+        .iter()
+        .copied()
+        .filter(|card| [first, second].contains(card))
+        .collect();
+    assert_eq!(order, [second, first]);
+    window.touch(2, TouchPhase::End, 195., below - 2.);
+    assert_eq!(window.app().lifted, None);
+    assert!(window.app().arranging);
+    press(window.app_mut(), Action::DoneArranging);
+    assert!(!window.app().arranging);
+}
