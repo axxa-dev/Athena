@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -73,6 +74,12 @@ def build(targets, version_code=0):
         apk_info(APK)
 
 
+def cargo_target():
+    meta = subprocess.run(['cargo', 'metadata', '--format-version', '1', '--no-deps'], cwd=ROOT,
+                          capture_output=True, text=True, check=True)
+    return Path(json.loads(meta.stdout)['target_directory'])
+
+
 def desktop_payload():
     svg = (ROOT / 'site/assets/favicon.svg').read_bytes()
     desktop = (b'[Desktop Entry]\nType=Application\nName=Athena\nExec=athena-desktop\nIcon=ro.athena.Desktop\n'
@@ -81,7 +88,8 @@ def desktop_payload():
     hashes = []
     with tarfile.open(fileobj=buf, mode='w') as archive:
         for name in ('athena', 'athena-daemon', 'athena-desktop'):
-            path = ROOT / 'target/release' / name
+            # Where cargo built, not a fixed `target/`: CARGO_TARGET_DIR moves it, and a stale old binary would be shipped.
+            path = cargo_target() / 'release' / name
             hashes.append(digest(path))
             archive.add(path, arcname=name, recursive=False)
         for name, body in [('ro.athena.Desktop.desktop', desktop), ('ro.athena.Desktop.svg', svg)]:
