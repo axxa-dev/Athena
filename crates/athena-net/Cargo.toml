@@ -14,9 +14,9 @@ athena-core.workspace = true
 iroh.workspace = true
 # Waiting on a connection's paths (endpoint.rs), the stream helpers iroh itself uses.
 n0-future = "0.3.2"
-mdns-sd = "0.22"
+mdns-sd = "0.23"
 # The addresses this device has, for its person to choose where it listens (endpoint.rs); what mdns-sd itself reads them with.
-if-addrs = "0.15"
+if-addrs = "0.16"
 tokio.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
