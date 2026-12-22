@@ -64,6 +64,37 @@ async fn next(heard: &mut mpsc::UnboundedReceiver<bool>) -> Option<bool> {
         .flatten()
 }
 
+/// A host stopped as it is greeted, and there again a moment later, as when it is updated.
+#[tokio::test]
+async fn a_greeting_cut_short_by_a_restart_is_said_again() {
+    let host = bind(SecretKey::generate(), Reach::Lan).await.unwrap();
+    let caller = bind(SecretKey::generate(), Reach::Lan).await.unwrap();
+    let permissions = Permissions::in_memory();
+    permissions
+        .pair(Principal::peer(peer_key(caller.id())), Capability::Shell)
+        .unwrap();
+    let cut = |endpoint: athena_net::Endpoint| async move {
+        let connection = endpoint.accept().await.unwrap().await.unwrap();
+        connection.close(0u32.into(), b"");
+        endpoint
+    };
+    let address = host.addr();
+    let starting = tokio::spawn(async move {
+        let host = cut(host).await;
+        Host::start(host, permissions, None)
+    });
+    let welcome = control::hello(&caller, address, None).await.unwrap();
+    assert_eq!(welcome.known(), [Capability::Shell]);
+    drop(starting.await.unwrap());
+    // Cut both times, it is said to be lost: not that this version does not understand it.
+    let host = bind(SecretKey::generate(), Reach::Lan).await.unwrap();
+    let address = host.addr();
+    let gone = tokio::spawn(async move { cut(cut(host).await).await });
+    let error = control::hello(&caller, address, None).await.unwrap_err();
+    assert!(matches!(error, control::ControlError::Lost), "{error}");
+    gone.await.unwrap();
+}
+
 #[tokio::test]
 async fn a_paired_device_hears_awake_then_asleep_and_leaves_the_sleeper_alone() {
     let rig = rig(true).await;

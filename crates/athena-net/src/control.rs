@@ -19,6 +19,8 @@ use std::time::Duration;
 
 pub(crate) const STEP: Duration = Duration::from_secs(10);
 pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(25);
+/// Before a greeting cut short is said again.
+const AGAIN: Duration = Duration::from_secs(1);
 
 #[derive(Debug, thiserror::Error)]
 pub enum ControlError {
@@ -27,6 +29,9 @@ pub enum ControlError {
     Refused,
     #[error("the device could not be reached: {0}")]
     Unreachable(String),
+    /// The connection ended before the answer: the host was stopped, or is starting again.
+    #[error("the connection to the device was lost before it answered: it may be starting again")]
+    Lost,
     #[error("the device sent something this version does not understand")]
     Protocol,
 }
@@ -97,6 +102,22 @@ pub async fn hello(
     peer: impl Into<EndpointAddr>,
     card: Option<Card>,
 ) -> Result<Welcome, ControlError> {
+    let peer = peer.into();
+    match hello_once(endpoint, peer.clone(), card.clone()).await {
+        // A host that is starting again is there a moment later. Nothing but the greeting was sent, so nothing is done twice.
+        Err(ControlError::Lost) => {
+            tokio::time::sleep(AGAIN).await;
+            hello_once(endpoint, peer, card).await
+        }
+        answered => answered,
+    }
+}
+
+async fn hello_once(
+    endpoint: &Endpoint,
+    peer: EndpointAddr,
+    card: Option<Card>,
+) -> Result<Welcome, ControlError> {
     let connection =
         match tokio::time::timeout(CONNECT_TIMEOUT, endpoint.connect(peer, ALPN_CONTROL)).await {
             Ok(Ok(connection)) => connection,
@@ -110,6 +131,7 @@ pub async fn hello(
         read_frame::<Welcome>(&mut rx).await.map_err(|_| ())
     })
     .await;
+    let silent = result.is_err();
     let outcome = match result {
         Ok(Ok(welcome)) => Ok(Welcome {
             card: welcome.card.and_then(Card::checked),
@@ -129,7 +151,16 @@ pub async fn hello(
                     "it serves as many devices as it allows at once; try again".into(),
                 )
             }
-            _ => ControlError::Protocol,
+            Some(ConnectionError::ApplicationClosed(closed))
+                if u64::from(closed.error_code) == u64::from(close::PROTOCOL) =>
+            {
+                ControlError::Protocol
+            }
+            Some(_) => ControlError::Lost,
+            None if silent => {
+                ControlError::Unreachable("it was reached, but gave no answer in time".into())
+            }
+            None => ControlError::Protocol,
         }),
     };
     connection.close(0u32.into(), b"done");
