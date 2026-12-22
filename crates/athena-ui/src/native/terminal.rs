@@ -210,7 +210,7 @@ impl Ui<'_> {
         }
         let ids = &mut *self.ids;
         let p = self.p;
-        app.target_list
+        app.menu_list
             .borrow_mut()
             .paint(self.s, rows, choices.len(), 46., 2, |s, index, row| {
                 let ph = choices[index];
@@ -223,6 +223,7 @@ impl Ui<'_> {
                     y: 0.,
                     inline: None,
                     font_anchor: None,
+                    menu: None,
                 };
                 u.surface(
                     row.inset(0., 1.),

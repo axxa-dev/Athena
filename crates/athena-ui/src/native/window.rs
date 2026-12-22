@@ -528,6 +528,7 @@ impl Ui<'_> {
             .inset(inset, 0.)
             .at(0., slide, body.w - 2. * inset, body.h);
         let mut height = 0.;
+        let mut menu = None;
         self.s.clip(body, |s| {
             let mut u = Ui {
                 s,
@@ -537,6 +538,7 @@ impl Ui<'_> {
                 area,
                 inline: field.as_mut(),
                 font_anchor: None,
+                menu: None,
                 y: match app.page {
                     Page::Computer | Page::About => 0.,
                     Page::Console | Page::Terminal => 6.,
@@ -574,6 +576,7 @@ impl Ui<'_> {
             if let Some(anchor) = u.font_anchor {
                 u.font_popup(anchor, body);
             }
+            menu = u.menu.take();
         });
         if height > body.h && body.h > 24. {
             let h = (body.h * body.h / height).max(22.);
@@ -613,6 +616,9 @@ impl Ui<'_> {
         }
         if matches!(app.page, Page::Terminal | Page::Console) {
             self.target_picker(pane, r);
+        }
+        if let Some(menu) = menu {
+            self.menu_over(&menu, body, r);
         }
         (height, body.h)
     }

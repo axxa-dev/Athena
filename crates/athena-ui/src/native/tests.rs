@@ -267,6 +267,37 @@ fn listen_options_are_collapsed_until_requested_and_never_duplicated() {
     app.event(scene.key_target(Key::Back).unwrap(), UiEvent::Press);
     assert!(!frame(&mut app, 6000.).text.contains("fixture-local"));
 }
+#[test]
+fn a_menu_covers_the_page_without_moving_it_and_closes_on_a_choice_outside_or_back() {
+    let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
+    app.go(Page::Device);
+    let motion = || Action::Expand("motion".into());
+    let id = |app: &App, action: &Action| {
+        let found = app.actions.current.iter().find(|(_, a)| a == action);
+        found.map(|(id, _)| *id)
+    };
+    frame(&mut app, 6000.);
+    let limit = app.limit;
+    let other = Motion::ALL.into_iter().find(|m| *m != app.motion).unwrap();
+    for close in ["choice", "outside", "back"] {
+        let opener = id(&app, &motion()).unwrap();
+        app.event(opener, UiEvent::Press);
+        let scene = frame(&mut app, 6000.);
+        assert_eq!(app.limit, limit, "the page keeps its height");
+        assert_eq!(scene.scroll_target(20., 20.), None, "and its place");
+        let target = match close {
+            "choice" => id(&app, &Action::Motion(other)).unwrap(),
+            "outside" => scene.target(5., 5.).unwrap(),
+            _ => scene.key_target(Key::Back).unwrap(),
+        };
+        assert!(app.event(target, UiEvent::Press));
+        assert!(app.expanded.is_none(), "{close}");
+        frame(&mut app, 6000.);
+        assert!(id(&app, &Action::Motion(other)).is_none());
+        assert_eq!(app.page, Page::Device);
+    }
+    assert_eq!(app.motion, other);
+}
 fn frame(app: &mut App, h: f32) -> Scene<u64> {
     let mut scene = Scene::default();
     let bounds = Rect::new(0., 0., 390., h);

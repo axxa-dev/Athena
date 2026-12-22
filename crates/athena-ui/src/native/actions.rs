@@ -111,14 +111,13 @@ impl App {
             Action::Expand(key) => {
                 self.expanded = (self.expanded.as_ref() != Some(&key)).then_some(key);
                 self.expanded_at = Some(std::time::Instant::now());
-                if self.targets_open() {
-                    if !self.backend.is_computer()
-                        && let Some(live) = &mut self.live
-                    {
-                        live.hide_keyboard();
-                    }
-                    self.target_list.get_mut().scroll(Scroll::Home);
+                if self.targets_open()
+                    && !self.backend.is_computer()
+                    && let Some(live) = &mut self.live
+                {
+                    live.hide_keyboard();
                 }
+                self.menu_list.get_mut().scroll(Scroll::Home);
             }
             Action::Phone(key, op) => {
                 let d = desk()?;

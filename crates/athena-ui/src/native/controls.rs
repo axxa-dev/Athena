@@ -259,6 +259,7 @@ pub(super) struct Ui<'a> {
     pub area: Rect,
     pub y: f32,
     pub font_anchor: Option<Rect>,
+    pub menu: Option<menu::Menu>,
     pub inline: Option<&'a mut (Field, Editor)>,
 }
 impl<'a> Ui<'a> {
@@ -271,6 +272,7 @@ impl<'a> Ui<'a> {
             area: Rect::default(),
             y: 0.,
             font_anchor: None,
+            menu: None,
             inline: None,
         }
     }

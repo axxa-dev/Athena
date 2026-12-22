@@ -185,12 +185,37 @@ impl Ui<'_> {
             );
         }
         self.button(r.at(r.w - w - 52., 18., w, 44.), title, action, false);
-        self.button(
-            r.at(r.w - 46., 18., 39., 44.),
-            "•••",
-            Action::Expand(k.clone()),
-            false,
-        );
+        let more = r.at(r.w - 46., 18., 39., 44.);
+        let expanded = self.app.expanded.as_ref() == Some(k);
+        self.button(more, "•••", Action::Expand(k.clone()), expanded);
+        if expanded {
+            self.open_menu(more, 288.);
+            // The key whole, on two lines.
+            let (start, end) = k.split_at(k.len() / 2);
+            self.menu_note(start);
+            self.menu_note(end);
+            match &ph.link {
+                PhoneLink::Open { serial } => {
+                    if !serial.is_empty() {
+                        self.menu_note(serial);
+                        self.option("Copy serial", Action::Copy(serial.clone()), false);
+                    }
+                    if ph.paired {
+                        self.option("Set as target", op(Phone::Target), ph.target);
+                    }
+                    self.option("Disconnect", op(Phone::Disconnect), false);
+                }
+                PhoneLink::Opening(detail) => self.menu_note(detail),
+                _ => {}
+            }
+            self.danger(
+                "Forget device",
+                op(Phone::Forget).confirm(format!(
+                    "Forget {} and remove the saved connection?",
+                    ph.name
+                )),
+            );
+        }
         if let PhoneLink::Failed(reason) = &ph.link {
             self.paragraph(reason, p.danger);
         }
@@ -200,30 +225,6 @@ impl Ui<'_> {
                 PhonePairing::Asking => self.text("Waiting for the other device…"),
                 PhonePairing::Answered => self.text("Tap the same sequence on the other device."),
             }
-        }
-        if self.app.expanded.as_ref() == Some(k) {
-            self.text(k);
-            if let PhoneLink::Open { serial } = &ph.link {
-                self.text(serial);
-                self.group([
-                    ("Copy serial", Action::Copy(serial.clone()), false),
-                    ("Disconnect", op(Phone::Disconnect), false),
-                ]);
-                if ph.paired {
-                    self.group([("Set as target", op(Phone::Target), ph.target)]);
-                }
-            }
-            if let PhoneLink::Opening(detail) = &ph.link {
-                self.text(detail);
-            }
-            self.group([(
-                "Forget device",
-                op(Phone::Forget).confirm(format!(
-                    "Forget {} and remove the saved connection?",
-                    ph.name
-                )),
-                false,
-            )]);
         }
     }
     pub fn requests(&mut self) {

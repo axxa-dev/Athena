@@ -5,6 +5,7 @@ mod controls;
 mod devices;
 mod diagnostics;
 mod live;
+mod menu;
 mod mobile;
 mod notices;
 mod scale;
@@ -47,12 +48,28 @@ pub fn desktop(backend: Arc<dyn DesktopBackend>) -> Result<(), String> {
         app,
     )
 }
-/// The desktop window's console, drawn once without a screen: what a test of a backend looks at.
+/// What [`preview`] draws.
 #[doc(hidden)]
 #[cfg(not(target_os = "android"))]
-pub fn preview_console(
+pub enum Preview {
+    Console {
+        log: bool,
+    },
+    /// The list of devices, with the menu of the one with this key open.
+    Devices {
+        menu: String,
+    },
+    /// This computer's page, with this dropdown open.
+    Computer {
+        menu: String,
+    },
+}
+/// One page of the desktop window, drawn once without a screen: what a test of a backend looks at.
+#[doc(hidden)]
+#[cfg(not(target_os = "android"))]
+pub fn preview(
     backend: Arc<dyn DesktopBackend>,
-    log: bool,
+    what: Preview,
     width: u32,
     height: u32,
 ) -> Result<Vec<u32>, String> {
@@ -60,8 +77,20 @@ pub fn preview_console(
         Arc::new(crate::desktop::Bridge(backend.clone())),
         Some(backend),
     )?;
-    app.go(Page::Console);
-    app.console_log = log;
+    match what {
+        Preview::Console { log } => {
+            app.go(Page::Console);
+            app.console_log = log;
+        }
+        Preview::Devices { menu } => {
+            app.go(Page::Devices);
+            app.apply(Action::Expand(menu));
+        }
+        Preview::Computer { menu } => {
+            app.go(Page::Computer);
+            app.apply(Action::Expand(menu));
+        }
+    }
     let mut window = xen::Headless::new(app, width, height);
     window.frame();
     window.advance(Duration::from_secs(2));
@@ -372,7 +401,7 @@ struct App {
     limit: f32,
     viewport: f32,
     font_list: std::cell::RefCell<xen::ListState>,
-    target_list: std::cell::RefCell<xen::ListState>,
+    menu_list: std::cell::RefCell<xen::ListState>,
     terminal_devices: Vec<crate::desktop::PhoneItem>,
     marker: xen_kit::motion::Marker,
     switches: std::cell::RefCell<std::collections::HashMap<&'static str, xen::Transition>>,
@@ -495,7 +524,7 @@ impl App {
             limit: 0.,
             viewport: 0.,
             font_list: Default::default(),
-            target_list: Default::default(),
+            menu_list: Default::default(),
             terminal_devices: Vec::new(),
             marker: Default::default(),
             switches: Default::default(),
@@ -734,8 +763,8 @@ impl App {
     }
     fn scroll(&mut self, target: u64, by: Scroll) -> bool {
         let dismissed = self.exit_until.take().is_some();
-        if self.targets_open() {
-            return target == 2 && self.target_list.get_mut().scroll(by);
+        if self.targets_open() || self.menu_open() {
+            return target == 2 && self.menu_list.get_mut().scroll(by);
         }
         if self.page == Page::Terminal
             && !self.commands
@@ -864,7 +893,14 @@ impl Render for App {
                 else {
                     return false;
                 };
-                self.apply(action.clone());
+                let action = action.clone();
+                // A choice made in a menu closes it.
+                let chosen = self.menu_open() && !matches!(action, Action::Expand(_));
+                let menu = self.expanded.clone();
+                self.apply(action);
+                if chosen && self.expanded == menu {
+                    self.expanded = None;
+                }
             }
             UiEvent::Scroll(by) => return self.scroll(id, by),
             UiEvent::Swipe { dx } => return self.swipe(id, dx),

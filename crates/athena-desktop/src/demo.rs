@@ -421,17 +421,30 @@ mod tests {
         assert_eq!(demo.appearance(), Appearance::Nord);
     }
 
-    /// Draw the console (events and the phone log) to `XEN_TEST_FRAMES` as PPM, to look at; nothing is asserted on pixels.
+    /// Draw pages to `XEN_TEST_FRAMES` as PPM, to look at; nothing is asserted on pixels.
     #[test]
-    fn console_preview() {
+    fn page_previews() {
+        use athena_ui::native::{Preview, preview};
         let Some(dir) = std::env::var_os("XEN_TEST_FRAMES") else {
             return;
         };
-        for (log, name) in [(false, "console-events"), (true, "console-log")] {
-            let (w, h) = (1000u32, 640u32);
-            let px =
-                athena_ui::native::preview_console(std::sync::Arc::new(Demo::new()), log, w, h)
-                    .unwrap();
+        let demo = std::sync::Arc::new(Demo::new());
+        let phones = demo.phones();
+        let menu = |n: usize| Preview::Devices {
+            menu: phones[n].key.clone(),
+        };
+        let motion = Preview::Computer {
+            menu: "motion".to_owned(),
+        };
+        for (what, name, h) in [
+            (Preview::Console { log: false }, "console-events", 640u32),
+            (Preview::Console { log: true }, "console-log", 640),
+            (menu(0), "menu-first", 760),
+            (menu(2), "menu-last", 640),
+            (motion, "menu-motion", 1500),
+        ] {
+            let w = 1000u32;
+            let px = preview(demo.clone(), what, w, h).unwrap();
             let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
             for p in px {
                 ppm.extend([(p >> 16) as u8, (p >> 8) as u8, p as u8]);

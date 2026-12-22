@@ -162,7 +162,7 @@ impl Ui<'_> {
                 }
             }
         };
-        if self.selector("renderer", "Renderer", &current) {
+        if self.dropdown("renderer", "Renderer", &current) {
             for &choice in RENDERERS {
                 self.option(
                     renderer_label(choice),
@@ -442,28 +442,18 @@ impl Ui<'_> {
         );
         open
     }
-    fn option(&mut self, title: &str, action: Action, selected: bool) {
-        let r = self.row(40.);
-        let id = self.ids.bind(action);
-        self.s.control(r, id);
-        let hot = self.s.feedback.focused == Some(id) || self.s.feedback.hovered == Some(id);
-        if selected {
-            self.icon(r.at(0., 0., 26., 40.), "", self.p.gold);
+    /// A [`selector`](Self::selector) whose choices open as a menu over the page: whether to say them now.
+    fn dropdown(&mut self, key: &str, title: &str, current: &str) -> bool {
+        let top = self.y;
+        let open = self.selector(key, title, current);
+        if open {
+            let anchor = self.area.band(top, self.y - top);
+            self.open_menu(anchor, 288.);
         }
-        xen::Label::new(
-            title,
-            14.,
-            if hot || selected {
-                self.p.gold
-            } else {
-                self.p.ink
-            },
-        )
-        .shrink_to_fit(10.)
-        .paint(self.s, r.at(32., 0., r.w - 36., 40.));
+        open
     }
     pub fn motion(&mut self) {
-        if self.selector("motion", "Motion", self.app.motion.name()) {
+        if self.dropdown("motion", "Motion", self.app.motion.name()) {
             for v in Motion::ALL {
                 self.option(v.name(), Action::Motion(v), v == self.app.motion);
             }
@@ -530,7 +520,7 @@ impl Ui<'_> {
             .clone()
             .find(|(key, _)| *key == n.reach)
             .map_or(n.reach.as_str(), |(_, label)| label);
-        if self.selector("reach", "Reach", current) {
+        if self.dropdown("reach", "Reach", current) {
             for (reach, t) in choices {
                 let a = if reach == NetworkChoices::RELAY && n.relay.is_empty() {
                     Action::Edit(Field::Relay, n.relay.clone())
@@ -559,7 +549,7 @@ impl Ui<'_> {
                 ..n.clone()
             }),
         );
-        if self.selector(
+        if self.dropdown(
             "listen",
             "Listen on",
             if n.listen.is_empty() {
