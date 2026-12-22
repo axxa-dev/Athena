@@ -1,4 +1,4 @@
-use super::*;
+use super::{devices::device_icon, *};
 use crate::desktop::LineTone;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
@@ -114,8 +114,20 @@ impl Ui<'_> {
         if console && slot.is_none() {
             return;
         }
-        let target = devices.iter().find(|ph| ph.target);
-        let name = target.map_or("Choose device", |ph| ph.name.as_str());
+        // This device has a terminal of its own, and no log to follow here.
+        let has_own = !console && app.desk.as_ref().is_some_and(|d| d.has_own_terminal());
+        let own = has_own && app.terminal_choice == Some(TerminalChoice::Own);
+        let own_name = self.own_name();
+        let own_face = has_own.then(|| app.backend.profile_face()).flatten();
+        let target = devices.iter().find(|ph| match &app.terminal_choice {
+            Some(TerminalChoice::Device(key)) if !console => ph.key == *key,
+            _ => ph.target && !own,
+        });
+        let name = if own {
+            own_name
+        } else {
+            target.map_or("Choose device", |ph| ph.name.as_str())
+        };
         let right = pane.w - 130.;
         let width = match slot {
             Some(slot) => slot.w,
@@ -147,16 +159,20 @@ impl Ui<'_> {
         }
         self.avatar(
             anchor.at(6., 6., 30., 30.),
-            target.and_then(|ph| ph.face.as_ref()),
-            "",
+            if own {
+                own_face.as_ref()
+            } else {
+                target.and_then(|ph| ph.face.as_ref())
+            },
+            target.map_or("", device_icon),
         );
-        let connected = target.is_some_and(|ph| matches!(ph.link, PhoneLink::Open { .. }));
+        let ink = match target {
+            _ if own => self.p.ok,
+            Some(ph) => self.state_of(ph).1,
+            None => self.p.muted,
+        };
         self.s.quad(anchor.at(28., 28., 10., 10.), 5., self.p.bg);
-        self.s.quad(
-            anchor.at(30., 30., 6., 6.),
-            3.,
-            if connected { self.p.ok } else { self.p.muted },
-        );
+        self.s.quad(anchor.at(30., 30., 6., 6.), 3., ink);
         xen::Label::new(
             name,
             14.,
@@ -172,19 +188,32 @@ impl Ui<'_> {
         if !open {
             return;
         }
-        let choices = devices
+        // Every other one that can be chosen: the one shown on the button needs no row. The nearest to use come first.
+        let shown = target.map(|ph| ph.key.as_str());
+        let mut choices = devices
             .iter()
-            .filter(|ph| {
-                ph.paired && matches!(ph.link, PhoneLink::Open { .. }) && !(console && ph.computer)
-            })
+            .filter(|ph| ph.paired && !(console && ph.computer) && Some(ph.key.as_str()) != shown)
+            .filter(|ph| !console || matches!(ph.link, PhoneLink::Open { .. }))
             .collect::<Vec<_>>();
-        let footer = if !console && (app.live.is_some() || !app.backend.is_computer()) {
+        choices.sort_by_key(|ph| match (&ph.link, &ph.presence) {
+            (PhoneLink::Open { .. }, _) => 0,
+            (PhoneLink::Opening(_), _) => 1,
+            (_, Some(crate::desktop::DevicePresence::Online)) => 2,
+            (_, Some(crate::desktop::DevicePresence::Sleeping)) => 3,
+            _ => 4,
+        });
+        let own_row = has_own && !own;
+        let count = choices.len() + usize::from(own_row);
+        let footer = if !console
+            && !(own && app.backend.is_computer())
+            && (app.live.is_some() || !app.backend.is_computer())
+        {
             40.
         } else {
             0.
         };
         let width = (pane.w - 16.).min(288.);
-        let height = (choices.len().clamp(1, 5) as f32 * 46. + footer + 12.).min(pane.h - 62.);
+        let height = (count.clamp(1, 7) as f32 * 46. + footer + 12.).min(pane.h - 62.);
         let x = (right - width).max(8.);
         let progress = app
             .expanded_at
@@ -200,20 +229,27 @@ impl Ui<'_> {
         };
         self.panel(popup);
         let rows = popup.at(6., 6., width - 12., height - footer - 12.);
-        if choices.is_empty() {
-            self.label(
-                rows.inset(8., 0.),
-                "No connected devices",
-                13.,
-                self.p.muted,
-            );
+        if count == 0 {
+            self.label(rows.inset(8., 0.), "No other device", 13., self.p.muted);
         }
         let ids = &mut *self.ids;
         let p = self.p;
         app.menu_list
             .borrow_mut()
-            .paint(self.s, rows, choices.len(), 46., 2, |s, index, row| {
-                let ph = choices[index];
+            .paint(self.s, rows, count, 46., 2, |s, index, row| {
+                let ph = if own_row {
+                    index.checked_sub(1).map(|index| choices[index])
+                } else {
+                    Some(choices[index])
+                };
+                let (name, face, action) = match ph {
+                    Some(ph) => (
+                        ph.name.as_str(),
+                        ph.face.as_ref(),
+                        Action::Phone(ph.key.clone(), Phone::Target),
+                    ),
+                    None => (own_name, own_face.as_ref(), Action::OwnTerminal),
+                };
                 let mut u = Ui {
                     s,
                     ids,
@@ -225,18 +261,20 @@ impl Ui<'_> {
                     font_anchor: None,
                     menu: None,
                 };
-                u.surface(
-                    row.inset(0., 1.),
-                    Action::Phone(ph.key.clone(), Phone::Target),
-                    if ph.target { p.selected } else { p.card },
+                u.surface(row.inset(0., 1.), action, p.card);
+                let (state, ink) = ph.map_or(("", p.ok), |ph| u.state_of(ph));
+                u.s.quad(row.at(8., 19., 8., 8.), 4., ink);
+                u.avatar(
+                    row.at(24., 8., 30., 30.),
+                    face,
+                    ph.map_or("", |ph| device_icon(ph)),
                 );
-                u.avatar(row.at(7., 7., 32., 32.), ph.face.as_ref(), "");
-                xen::Label::new(&ph.name, 14., if ph.target { p.gold } else { p.ink })
+                let label = xen::Label::new(state, 12., ink);
+                let said = label.measure_in(u.s).width.min(row.w * 0.4);
+                label.paint(u.s, row.at(row.w - said - 10., 0., said, row.h));
+                xen::Label::new(name, 14., p.ink)
                     .shrink_to_fit(10.)
-                    .paint(u.s, row.at(49., 0., row.w - 86., row.h));
-                if ph.target {
-                    u.icon(row.at(row.w - 33., 3., 28., 40.), "", p.gold);
-                }
+                    .paint(u.s, row.at(62., 0., row.w - 62. - said - 20., row.h));
             });
         if footer > 0. && !app.backend.is_computer() {
             let (label, value) = if app.default_shell {
@@ -269,19 +307,48 @@ impl Ui<'_> {
             );
         }
     }
+    fn own_name(&self) -> &'static str {
+        if self.app.backend.is_computer() {
+            "This computer"
+        } else {
+            "This phone"
+        }
+    }
+    /// Why the chosen device has no terminal yet.
+    fn chosen_state(&mut self) {
+        let app = self.app;
+        if let Some(TerminalChoice::Device(key)) = &app.terminal_choice
+            && let Some(ph) = app.terminal_devices.iter().find(|ph| ph.key == *key)
+            && !matches!(ph.link, PhoneLink::Open { .. })
+        {
+            let (state, ink) = self.state_of(ph);
+            self.paragraph(&format!("{}: {state}", ph.name), ink);
+        }
+    }
+    fn open_own_terminal(&mut self) {
+        let desk = self.app.desk.as_ref();
+        if desk.is_some_and(|desk| desk.has_own_terminal()) {
+            let title = format!("Open a terminal on {}", self.own_name().to_lowercase());
+            self.group([(title.as_str(), Action::OwnTerminal, false)]);
+        }
+    }
     pub fn terminal(&mut self) {
         let Some(desk) = &self.app.desk else { return };
         if !self.app.backend.is_computer() {
-            self.text("Choose a connected device to open a terminal.");
+            self.chosen_state();
+            self.open_own_terminal();
+            self.text("Or choose a connected device above.");
             return;
         }
         let p = self.p;
         if let Some(note) = desk.note() {
             self.text(note);
         }
+        self.chosen_state();
         let runs = desk.runs();
         if runs.is_empty() {
             self.y += 12.;
+            self.open_own_terminal();
             self.text("Commands and their output will appear here.");
             return;
         }

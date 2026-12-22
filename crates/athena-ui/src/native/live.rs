@@ -572,6 +572,52 @@ impl Live {
         Ok(true)
     }
 }
+/// What the terminal of `choice` is opened with: the device's key and serial while it is open, nothing for this one's own.
+fn terminal_link(
+    choice: &TerminalChoice,
+    devices: &[crate::desktop::PhoneItem],
+) -> Option<(String, String)> {
+    let TerminalChoice::Device(key) = choice else {
+        return Some(Default::default());
+    };
+    let chosen = devices.iter().find(|ph| ph.key == *key)?;
+    match &chosen.link {
+        PhoneLink::Open { serial } => Some((key.clone(), serial.clone())),
+        _ => None,
+    }
+}
+#[test]
+fn a_terminal_never_moves_to_another_device_by_itself() {
+    let device = |key: &str, link, target| crate::desktop::PhoneItem {
+        key: key.to_owned(),
+        name: key.to_owned(),
+        face: None,
+        link,
+        seen: String::new(),
+        target,
+        paired: true,
+        presence: None,
+        pairing: None,
+        here: false,
+        computer: true,
+    };
+    let open = || PhoneLink::Open {
+        serial: String::new(),
+    };
+    let chosen = TerminalChoice::Device("server".to_owned());
+    // The chosen one is gone, and the service speaks of another as its target now.
+    let gone = [
+        device("server", PhoneLink::Off, false),
+        device("other", open(), true),
+    ];
+    assert_eq!(terminal_link(&chosen, &gone), None);
+    let back = [
+        device("server", open(), false),
+        device("other", open(), true),
+    ];
+    assert_eq!(terminal_link(&chosen, &back).unwrap().0, "server");
+    assert!(terminal_link(&TerminalChoice::Own, &gone).is_some());
+}
 impl App {
     pub fn sync_terminal(&mut self, area: Rect, zoom: f32) {
         if self.page != Page::Terminal {
@@ -582,14 +628,16 @@ impl App {
         }
         let Some(desk) = &self.desk else { return };
         self.terminal_devices = desk.phones();
-        let target = self
-            .terminal_devices
-            .iter()
-            .find(|p| p.target && matches!(p.link, PhoneLink::Open { .. }));
-        let key = target.and_then(|p| match &p.link {
-            PhoneLink::Open { serial } => Some((p.key.clone(), serial.clone())),
-            _ => None,
-        });
+        if self.terminal_choice.is_none() {
+            self.terminal_choice = if desk.has_own_terminal() {
+                Some(TerminalChoice::Own)
+            } else {
+                let target = self.terminal_devices.iter().find(|ph| ph.target);
+                target.map(|ph| TerminalChoice::Device(ph.key.clone()))
+            };
+        }
+        let key = (self.terminal_choice.as_ref())
+            .and_then(|choice| terminal_link(choice, &self.terminal_devices));
         if self.terminal_target == key {
             return;
         }
@@ -598,16 +646,19 @@ impl App {
         self.live = None;
         self.history = None;
         self.draft.clear();
-        if let Some(phone) = target
-            && let PhoneLink::Open { serial } = &phone.link
-        {
+        if let Some((key, serial)) = &self.terminal_target {
             let size = Grid::new(self, zoom).size(area);
             let (live, io) = if self.backend.is_computer() || self.default_shell {
                 Live::new(self.redraw.clone(), size)
             } else {
                 Live::mobile(self.redraw.clone(), size)
             };
-            if desk.terminal(&phone.key, serial, io) {
+            let opened = if self.terminal_choice == Some(TerminalChoice::Own) {
+                desk.own_terminal(io)
+            } else {
+                desk.terminal(key, serial, io)
+            };
+            if opened {
                 self.live = Some(live);
             }
         }

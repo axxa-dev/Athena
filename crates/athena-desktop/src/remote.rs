@@ -303,13 +303,31 @@ impl DesktopBackend for Remote {
         self.send(Call::SetTarget(key.to_owned()));
     }
     #[cfg(unix)]
+    fn has_own_terminal(&self) -> bool {
+        true
+    }
+    /// The person's own shell, as when they sign in: a process of the window, as any terminal's is.
+    #[cfg(unix)]
+    fn own_terminal(&self, io: athena_ui::desktop::TerminalIo) -> bool {
+        self.runtime.spawn(async move {
+            let shell = athena_net::shell::terminal_command("", "xterm-256color");
+            let result = on_terminal(shell, io.size, io.keys, io.output).await;
+            (io.finish)(result.map_err(|e| e.to_string()));
+        });
+        true
+    }
+    #[cfg(unix)]
     fn terminal(&self, key: &str, serial: &str, io: athena_ui::desktop::TerminalIo) -> bool {
         // Desktop ADB links always have a forwarded serial. An open computer
         // instead has an authenticated shell stream owned by the daemon.
         if !serial.is_empty() {
             let serial = serial.to_owned();
             self.runtime.spawn(async move {
-                let result = adb_terminal(&serial, io.size, io.keys, io.output).await;
+                let adb = pty_process::Command::new(athena_app::adb::program())
+                    .args(["-s", &serial, "shell", "-tt"])
+                    .env("TERM", "xterm-256color")
+                    .kill_on_drop(true);
+                let result = on_terminal(adb, io.size, io.keys, io.output).await;
                 (io.finish)(result.map_err(|e| e.to_string()));
             });
             return true;
@@ -409,9 +427,10 @@ impl DesktopBackend for Remote {
     }
 }
 
+/// `command` on a pseudo-terminal here, until it ends or the window lets go of it, which hangs it up.
 #[cfg(unix)]
-async fn adb_terminal(
-    serial: &str,
+async fn on_terminal(
+    command: pty_process::Command,
     size: (u16, u16),
     mut keys: tokio::sync::mpsc::Receiver<athena_api::shell::Keys>,
     output: athena_ui::desktop::TerminalOutput,
@@ -420,14 +439,7 @@ async fn adb_terminal(
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     let (pty, slave) = pty_process::open()?;
     pty.resize(pty_process::Size::new(size.0, size.1))?;
-    let mut child = pty_process::Command::new(athena_app::adb::program())
-        .arg("-s")
-        .arg(serial)
-        .arg("shell")
-        .arg("-tt")
-        .env("TERM", "xterm-256color")
-        .kill_on_drop(true)
-        .spawn(slave)?;
+    let mut child = command.spawn(slave)?;
     let (mut screen, mut keyboard) = pty.into_split();
     let read = async {
         let mut buf = [0; 8192];
@@ -455,6 +467,38 @@ async fn adb_terminal(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A real shell on a real pseudo-terminal: it runs what is typed, has the size asked for, and its exit code is told.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn this_computers_own_terminal_runs_what_is_typed() {
+        use athena_api::shell::Keys;
+        let (typed, keys) = tokio::sync::mpsc::channel(4);
+        let shown = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let screen = shown.clone();
+        let shell = pty_process::Command::new("/bin/sh").env("TERM", "xterm-256color");
+        for line in ["stty size; echo $((6*7))-$TERM\n", "exit 3\n"] {
+            typed.send(Keys::Typed(line.into())).await.unwrap();
+        }
+        let output = Box::new(move |bytes: &[u8]| screen.lock().unwrap().extend_from_slice(bytes));
+        let ended = on_terminal(shell, (33, 77), keys, output).await.unwrap();
+        assert_eq!(ended, Some(3));
+        let shown = String::from_utf8(shown.lock().unwrap().clone()).unwrap();
+        assert!(
+            shown.contains("33 77") && shown.contains("42-xterm-256color"),
+            "{shown}"
+        );
+        // The window lets go of it: the shell ends with it.
+        let (typed, keys) = tokio::sync::mpsc::channel(4);
+        drop(typed);
+        let shell = pty_process::Command::new("/bin/sh").kill_on_drop(true);
+        assert_eq!(
+            on_terminal(shell, (24, 80), keys, Box::new(|_| {}))
+                .await
+                .unwrap(),
+            None
+        );
+    }
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
     #[derive(Default)]
     struct Service {

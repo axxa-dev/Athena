@@ -59,6 +59,10 @@ pub enum Preview {
     Devices {
         menu: String,
     },
+    /// The terminal, with the choice of device open or not.
+    Terminal {
+        menu: bool,
+    },
     /// This computer's page, with this dropdown open.
     Computer {
         menu: String,
@@ -86,6 +90,12 @@ pub fn preview(
             app.go(Page::Devices);
             app.apply(Action::Expand(menu));
         }
+        Preview::Terminal { menu } => {
+            app.go(Page::Terminal);
+            if menu {
+                app.apply(Action::Expand("targets".to_owned()));
+            }
+        }
         Preview::Computer { menu } => {
             app.go(Page::Computer);
             app.apply(Action::Expand(menu));
@@ -102,6 +112,14 @@ pub fn android(backend: Arc<dyn Backend>, android: xen::AndroidApp) -> Result<()
     let desk = backend.desk();
     let app = App::new(backend, desk)?;
     xen::run_with_renderer("Athena", app.renderer, app, android)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum TerminalChoice {
+    /// The device Athena runs on.
+    Own,
+    /// A paired one, by its key.
+    Device(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -210,6 +228,8 @@ enum Action {
     Submit,
     CloseField,
     Expand(String),
+    /// The terminal of the device Athena runs on.
+    OwnTerminal,
     Phone(String, Phone),
     Tap(Peer, Vec<u8>, u8),
     Answer(Peer, Option<Vec<u8>>),
@@ -413,6 +433,9 @@ struct App {
     expanded_at: Option<std::time::Instant>,
     live: Option<live::Live>,
     terminal_target: Option<(String, String)>,
+    /// Whose terminal it is: settled when the terminal is first shown, and then only by choice. When that device goes away the
+    /// terminal must not become another one's under the hands of whoever types.
+    terminal_choice: Option<TerminalChoice>,
     redraw: Option<Redraw>,
     confirm: Option<(String, Action)>,
     expanded: Option<String>,
@@ -535,6 +558,7 @@ impl App {
             expanded_at: None,
             live: None,
             terminal_target: None,
+            terminal_choice: None,
             redraw: None,
             confirm: None,
             expanded: None,

@@ -50,7 +50,7 @@ The desktop shell draws one title bar. Drag empty space to move the window, doub
 
 Use the device's **•••** menu for connection, name, picture and pairing actions. Changes to a profile live under **Identity**. Enter submits a field and Escape cancels. Keyboard navigation uses Tab, Shift+Tab, Enter and Space.
 
-Terminal and Console follow the last line until you scroll up. Scroll to the end to resume. Choose the active device at the top of Terminal. Use Up and Down for history, Tab for a completion, or select a suggested command. A suggestion never submits a command.
+Terminal and Console follow the last line until you scroll up. Scroll to the end to resume. Choose the active device at the top of Terminal. **This computer** (on a phone, **This phone**) opens a shell here, and is what Terminal starts with. The list shows the other paired devices and what each is now; one that is not open is opened when you choose it. The terminal stays with the device you chose: when it goes away, nothing you type goes to another. Use Up and Down for history, Tab for a completion, or select a suggested command. A suggestion never submits a command.
 
 Under **Appearance → Terminal font**, choose JetBrains Mono Nerd Font (the default), Fira Code Nerd Font, or the
 system monospace font. **Add font…** opens the system picker on desktop and Android. A valid TTF or OTF file

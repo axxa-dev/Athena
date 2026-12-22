@@ -444,7 +444,7 @@ async fn serve_terminal(mut tx: SendStream, _rx: RecvStream, _line: &str, _termi
 /// The person's shell on a terminal of the kind `term`: `line` run by it, or, with none, the shell itself as when they
 /// sign in (it reads their profile), in their home folder.
 #[cfg(all(feature = "shell", unix))]
-fn terminal_command(line: &str, term: &str) -> pty_process::Command {
+pub fn terminal_command(line: &str, term: &str) -> pty_process::Command {
     let shell = std::env::var_os("SHELL")
         .filter(|shell| std::path::Path::new(shell).is_absolute())
         .unwrap_or_else(|| "/bin/sh".into());

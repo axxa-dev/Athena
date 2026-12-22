@@ -13,6 +13,10 @@ This is the initial source preview. No stable release or compatibility guarantee
 - Relays are reached through the proxy of `HTTPS_PROXY` or `HTTP_PROXY` where one is set, as in a cloud container.
 - A server that already granted this device attaches from the window by its connect code, with no numbers to tap.
 - `athena grant` and `athena revoke` take effect while the desktop service or a host runs, without starting it again.
+- A terminal on the device Athena runs on, beside those of the paired ones: on a phone with the rights of `adb shell`.
+- A device that is starting again as it is reached is asked once more, and a lost connection is called that.
+- Terminal starts on the device Athena runs on; its list shows the other paired devices and what each is now, and it never
+  moves to another device by itself.
 - Menus open over the page instead of pushing it down.
 - Shared shell streams between the CLI and an open desktop connection, without changing the window's target.
 

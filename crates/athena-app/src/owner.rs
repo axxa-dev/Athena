@@ -294,6 +294,11 @@ impl Owner {
         self.adb.set_key(key);
     }
 
+    /// Where this device's own `adbd` listens and the key it trusts, when this app has paired with it.
+    pub fn own_adb(&self) -> Option<(std::net::SocketAddr, Arc<athena_adb::AdbKey>)> {
+        Some((self.adb.address()?, self.adb.key()?))
+    }
+
     pub fn adb_port(&self) -> Option<u16> {
         self.adb.address().map(|a| a.port())
     }

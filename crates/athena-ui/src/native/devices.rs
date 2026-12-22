@@ -1,5 +1,9 @@
 use super::*;
 use crate::desktop::{DevicePresence, PhoneItem};
+/// The icon of a device with no picture of its own.
+pub fn device_icon(ph: &PhoneItem) -> &'static str {
+    if ph.computer { "" } else { "" }
+}
 impl Ui<'_> {
     pub fn hero(&mut self, phone: bool, connected: usize, paired: usize) {
         let small = self.area.w < 480.;
@@ -108,34 +112,34 @@ impl Ui<'_> {
             );
         }
     }
+    /// What a device is now, in a word, and its colour.
+    pub fn state_of(&self, ph: &PhoneItem) -> (&'static str, u32) {
+        let p = self.p;
+        match (&ph.pairing, &ph.link, &ph.presence) {
+            (Some(_), ..) => ("Pairing", p.gold),
+            (_, PhoneLink::Open { .. }, _) if ph.paired => ("Connected", p.ok),
+            (_, PhoneLink::Open { .. }, _) => ("Unpaired", p.muted),
+            (_, PhoneLink::Opening(_), _) => ("Connecting…", p.gold),
+            (_, PhoneLink::Failed(_), _) => ("Failed", p.danger),
+            (.., Some(DevicePresence::Sleeping)) => ("Sleeping", p.gold),
+            (.., Some(DevicePresence::Online)) => ("Online", p.ok),
+            _ => ("Offline", p.muted),
+        }
+    }
     fn phone_row(&mut self, ph: &PhoneItem) {
         let p = self.p;
         let compact = self.area.w < 530.;
         let k = &ph.key;
         let op = |op| Action::Phone(k.clone(), op);
         let r = self.row(84.).inset(0., 2.);
-        let open = matches!(ph.link, PhoneLink::Open { .. });
-        let (state, title, action) = match (&ph.pairing, &ph.link) {
-            (Some(_), _) => (
-                "Pairing",
-                "Cancel",
-                Action::Answer(Peer::Out(k.clone()), None),
-            ),
-            (_, PhoneLink::Open { .. }) if ph.paired => {
-                ("Connected", "Terminal", op(Phone::Terminal))
-            }
-            (_, PhoneLink::Open { .. }) => ("Unpaired", "Pair", op(Phone::Pair)),
-            (_, PhoneLink::Opening(_)) => ("Connecting…", "Cancel", op(Phone::Disconnect)),
-            (_, PhoneLink::Failed(_)) => ("Failed", "Retry", op(Phone::Connect)),
-            _ => (
-                match ph.presence {
-                    Some(DevicePresence::Sleeping) => "Sleeping",
-                    Some(DevicePresence::Online) => "Online",
-                    _ => "Offline",
-                },
-                "Connect",
-                op(Phone::Connect),
-            ),
+        let (state, ink) = self.state_of(ph);
+        let (title, action) = match (&ph.pairing, &ph.link) {
+            (Some(_), _) => ("Cancel", Action::Answer(Peer::Out(k.clone()), None)),
+            (_, PhoneLink::Open { .. }) if ph.paired => ("Terminal", op(Phone::Terminal)),
+            (_, PhoneLink::Open { .. }) => ("Pair", op(Phone::Pair)),
+            (_, PhoneLink::Opening(_)) => ("Cancel", op(Phone::Disconnect)),
+            (_, PhoneLink::Failed(_)) => ("Retry", op(Phone::Connect)),
+            _ => ("Connect", op(Phone::Connect)),
         };
         self.panel(r);
         let picture = r.at(11., 19., 42., 42.);
@@ -143,24 +147,19 @@ impl Ui<'_> {
             self.editable_picture(
                 picture,
                 ph.face.as_ref(),
-                "",
+                device_icon(ph),
                 op(Phone::Picture),
                 op(Phone::ClearPicture),
             );
         } else {
-            self.avatar(picture, ph.face.as_ref(), "");
+            self.avatar(picture, ph.face.as_ref(), device_icon(ph));
         }
         let w = if compact { 78. } else { 112. };
         let text_w = r.w - w - 121.;
         let title_r = r.at(64., 11., if compact { text_w } else { text_w - 112. }, 30.);
         self.editable_name(title_r, &ph.name, Field::Rename(k.clone()), 15.);
         if compact {
-            self.label(
-                r.at(64., 41., text_w, 23.),
-                state,
-                12.,
-                if open { p.ok } else { p.muted },
-            );
+            self.label(r.at(64., 41., text_w, 23.), state, 12., ink);
         } else {
             self.label(
                 r.at(64., 41., text_w - 112., 23.),
@@ -172,17 +171,8 @@ impl Ui<'_> {
                 12.,
                 p.muted,
             );
-            self.s.quad(
-                r.at(r.w - w - 174., 37., 6., 6.),
-                3.,
-                if open { p.ok } else { p.muted },
-            );
-            self.label(
-                r.at(r.w - w - 161., 18., 105., 44.),
-                state,
-                13.,
-                if open { p.ok } else { p.muted },
-            );
+            self.s.quad(r.at(r.w - w - 174., 37., 6., 6.), 3., ink);
+            self.label(r.at(r.w - w - 161., 18., 105., 44.), state, 13., ink);
         }
         self.button(r.at(r.w - w - 52., 18., w, 44.), title, action, false);
         let more = r.at(r.w - 46., 18., 39., 44.);

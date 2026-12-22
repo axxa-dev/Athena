@@ -311,6 +311,9 @@ impl DesktopBackend for Demo {
     fn clear_phone_picture(&self, _key: &str) -> Result<(), String> {
         Err(REFUSED.to_owned())
     }
+    fn has_own_terminal(&self) -> bool {
+        true
+    }
     fn set_target(&self, _key: &str) {
         self.refuse();
     }
@@ -442,6 +445,8 @@ mod tests {
             (menu(0), "menu-first", 760),
             (menu(2), "menu-last", 640),
             (motion, "menu-motion", 1500),
+            (Preview::Terminal { menu: true }, "terminal-menu", 640),
+            (Preview::Terminal { menu: false }, "terminal", 640),
         ] {
             let w = 1000u32;
             let px = preview(demo.clone(), what, w, h).unwrap();

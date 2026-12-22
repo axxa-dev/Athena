@@ -213,6 +213,14 @@ pub trait DesktopBackend: Send + Sync + 'static {
     fn terminal(&self, _key: &str, _serial: &str, _io: TerminalIo) -> bool {
         false
     }
+    /// Whether [`Self::own_terminal`] can be asked for here.
+    fn has_own_terminal(&self) -> bool {
+        false
+    }
+    /// Opens a live shell on the device this runs on.
+    fn own_terminal(&self, _io: TerminalIo) -> bool {
+        false
+    }
     /// Run a line on the target phone: a shell command, or `adb …` for it.
     fn run(&self, line: &str) -> Result<(), String>;
     fn stop_run(&self, id: u64);

@@ -85,6 +85,9 @@ impl App {
                 }
             }
             Action::Reconnect => {
+                if let Some(TerminalChoice::Device(key)) = &self.terminal_choice {
+                    desk()?.connect(key);
+                }
                 self.live = None;
                 self.terminal_target = None;
             }
@@ -119,6 +122,13 @@ impl App {
                 }
                 self.menu_list.get_mut().scroll(Scroll::Home);
             }
+            Action::OwnTerminal => {
+                self.terminal_choice = Some(TerminalChoice::Own);
+                self.expanded = None;
+                if self.page != Page::Terminal {
+                    self.go(Page::Terminal);
+                }
+            }
             Action::Phone(key, op) => {
                 let d = desk()?;
                 match op {
@@ -132,6 +142,13 @@ impl App {
                     Phone::Target => {
                         d.set_target(&key);
                         self.expanded = None;
+                        if self.page == Page::Terminal {
+                            // One that is not open is opened: `connect` leaves an open one alone.
+                            d.connect(&key);
+                        }
+                        if self.page != Page::Console {
+                            self.terminal_choice = Some(TerminalChoice::Device(key.clone()));
+                        }
                         self.follow = self.page == Page::Terminal;
                         // The console's device is the terminal's: choosing it there shows its log.
                         if self.page == Page::Console
@@ -144,6 +161,7 @@ impl App {
                     }
                     Phone::Terminal => {
                         d.set_target(&key);
+                        self.terminal_choice = Some(TerminalChoice::Device(key));
                         self.go(Page::Terminal);
                     }
                     Phone::Picture => d.choose_phone_picture(&key),
@@ -446,6 +464,13 @@ impl App {
                 if value.is_empty() {
                     return Ok(());
                 }
+                // The service runs a line on the first open device when the chosen one is not: never on another by surprise.
+                if let Some(TerminalChoice::Device(key)) = &self.terminal_choice
+                    && let Some(chosen) = self.terminal_devices.iter().find(|ph| ph.key == *key)
+                    && !matches!(chosen.link, PhoneLink::Open { .. })
+                {
+                    return Err(format!("{} is not connected", chosen.name));
+                }
                 self.desk
                     .as_ref()
                     .ok_or("No terminal")?
@@ -465,8 +490,7 @@ impl App {
                     .ok_or("No device backend")?
                     .add_phone(value)?;
                 self.offset = 0.;
-                self.notices
-                    .post("Tap the same sequence on both devices", Kind::Success);
+                self.notices.post("Device added", Kind::Success);
             }
             Field::Rename(key) => self
                 .desk
