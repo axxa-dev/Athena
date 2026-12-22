@@ -5617,9 +5617,9 @@ checksum = "083a6e8d274c0502e7dc9b37f9bc26fdaf666efc9002c38815ea50d19a179aac"
 
 [[package]]
 name = "xen-android-ime"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63fb91690b0e36786c10ca01fec8d83d3ba7dbf75d08e3849b8f3f9eea7f7002"
+checksum = "f50eb85320d9bebdb6f2a0ae6c7884c1c51283be1dded8bd303070a8f6bd62de"
 dependencies = [
  "android-activity",
  "jni 0.22.5",
@@ -5627,9 +5627,9 @@ dependencies = [
 
 [[package]]
 name = "xen-appkit"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "14d8aeeea9072427d47c307eca8226d6e46a85f8466dd5ce459e2e6936a3252b"
+checksum = "c8cd6167b06ef3f8635e2d8c18c22e247605d488a7fdc2d5e650b89b37521b72"
 dependencies = [
  "objc2",
  "objc2-app-kit",
@@ -5640,9 +5640,9 @@ dependencies = [
 
 [[package]]
 name = "xen-draw"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ecee781a56559f42d8e4aaa982a853121d59c5d845ffbf4013621fc54fd9cb5a"
+checksum = "f0107b23854ddc68fd8821dc189a10cc0aeddce0593824d3a252158702f2e4db"
 dependencies = [
  "ab_glyph_rasterizer",
  "harfrust",
@@ -5655,24 +5655,24 @@ dependencies = [
 
 [[package]]
 name = "xen-kit"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dee321608b8b0187e50ef6cf2218916d3bf64bae1bd1bf801071a2dec7db656f"
+checksum = "ae18b9dcba0c48930d941f63a9db493fe93c59ff1c8e5bc637884833f35d08fe"
 dependencies = [
  "xen-ui",
 ]
 
 [[package]]
 name = "xen-scene"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dff0735a00e36e68a92b3c10264247c1dedfc49a1d4d409a489712f94ebe3f20"
+checksum = "8a853200285ac5ae6f61f6448f1ba299d09018f2ba82f7fe0e55bc701a0d7f7a"
 
 [[package]]
 name = "xen-terminal"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f57848610ad900c39bccd54b32362ed067ee0622aefc38eac4e6dd648c4d4e6"
+checksum = "0131040a41aaf8cfd4029aa3bcf16f7564c9c8f6c0e8a13c634d06caa58d3783"
 dependencies = [
  "unicode-segmentation",
  "unicode-width",
@@ -5681,9 +5681,9 @@ dependencies = [
 
 [[package]]
 name = "xen-ui"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd0fadc5bf1cc17e19f8fca4b7bc1e73a9d6908513e30decbd0bac47d2a26c43"
+checksum = "94045c2f7694db000b3fc108c87dc7ae7bbcfaa23ba81a3b4360a753f305fc28"
 dependencies = [
  "ab_glyph_rasterizer",
  "android-activity",
@@ -5713,9 +5713,9 @@ dependencies = [
 
 [[package]]
 name = "xen-wayland-handle"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30b2598fb60a92cc9cab1a4b82c69e920c916f43eb5ff1f55d48efa9f9c9b229"
+checksum = "b333a7b533ca8a71c62798eaf64ac0df3b32931691972be14fd02998e6402e80"
 dependencies = [
  "raw-window-handle",
  "wayland-backend",
@@ -5724,9 +5724,9 @@ dependencies = [
 
 [[package]]
 name = "xen-win32"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84067f2ad54d2aa534865c36e945b9e247ae083a7e0605bcd8da06f7b3f70497"
+checksum = "e1b421f159beee1ef72c3248880643d1fdf7699a55ecd125d49eb1d38c4f874c"
 dependencies = [
  "raw-window-handle",
  "windows-sys 0.101.0",
@@ -5734,9 +5734,9 @@ dependencies = [
 
 [[package]]
 name = "xen-x11-handle"
-version = "0.1.0-dev.4"
+version = "0.1.0-dev.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "601c617b6f0b7a95612b253927d99d5a4ca1eb97618c305e649909ce87f67f6c"
+checksum = "2320bbd220e378740c11b3b8b734d09918f45241a8a927b29551585bccd88c7a"
 dependencies = [
  "raw-window-handle",
  "x11rb 0.14.0",

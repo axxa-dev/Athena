@@ -29,9 +29,9 @@ publish = false
 # The Xen engine (https://github.com/axxa-dev/Xen), from crates.io. Its development pre-releases may change the API
 # between any two of them, so every Xen crate names the same one exactly; moving to another is a deliberate change.
 # Without the engine's Wayland title bar: the application paints its own frame on every platform.
-xen = { package = "xen-ui", version = "=0.1.0-dev.4", default-features = false, features = ["bundled-font"] }
-xen-kit = { version = "=0.1.0-dev.4", default-features = false, features = ["bundled-font"] }
-xen-terminal = "=0.1.0-dev.4"
+xen = { package = "xen-ui", version = "=0.1.0-dev.5", default-features = false, features = ["bundled-font"] }
+xen-kit = { version = "=0.1.0-dev.5", default-features = false, features = ["bundled-font"] }
+xen-terminal = "=0.1.0-dev.5"
 athena-api = { path = "crates/athena-api" }
 athena-core = { path = "crates/athena-core" }
 athena-net = { path = "crates/athena-net" }
