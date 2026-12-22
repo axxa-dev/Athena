@@ -85,9 +85,6 @@ const FOLLOW_FIRST: Duration = Duration::from_secs(3);
 /// most of half a minute, through a relay when there is one: every minute, it was most of what an idle device heard.
 const FOLLOW_LAST: Duration = Duration::from_secs(300);
 
-/// How long this device sleeps before it closes the devices it has open and nothing uses: long enough that a glance away
-/// from the screen closes nothing.
-const IDLE_ASLEEP: Duration = Duration::from_secs(60);
 /// How long a phone that sleeps is kept open here with nothing carried to it. An open connection wakes both ends every few
 /// seconds only to say that it is there.
 const PHONE_UNUSED: Duration = Duration::from_secs(300);
@@ -591,7 +588,7 @@ impl Desk {
 
     /// Follow the paired devices only while this device is awake: `sleeping` says `true` while it sleeps. A connection
     /// kept to each of them from a phone in a pocket shows nothing to anyone and keeps both ends busy. Nor does it then
-    /// listen for the devices on its network, or keep open the ones nothing uses: they open again when it wakes. Said before the first device is followed.
+    /// listen for the devices on its network. Said before the first device is followed.
     pub fn follow_while_awake(&self, sleeping: watch::Receiver<bool>) {
         let inner = Arc::downgrade(&self.inner);
         let mut told = sleeping.clone();
@@ -607,17 +604,6 @@ impl Desk {
                     continue;
                 }
                 desk.looking().take();
-                drop(desk);
-                // Awake again before that: nothing is closed.
-                let woke = tokio::time::timeout(IDLE_ASLEEP, told.wait_for(|asleep| !asleep));
-                if woke.await.is_ok() {
-                    told.mark_changed();
-                    continue;
-                }
-                let Some(desk) = inner.upgrade().map(|inner| Desk { inner }) else {
-                    return;
-                };
-                desk.close_unused(|_| true).await;
             }
         });
         *self
@@ -1873,7 +1859,7 @@ fn to_connect(
 
 #[cfg(test)]
 mod tests {
-    use super::{Desk, IDLE_ASLEEP, Link, Presence, Run, RunView, watch};
+    use super::{Desk, Link, Presence, Run, RunView, watch};
     use super::{
         Duration, FOLLOW_FIRST, FOLLOW_LAST, HashMap, HashSet, LinkState, PresenceError,
         RETRY_FIRST, RETRY_LAST, follow_wait, retry_wait, shell_command, to_connect,
@@ -2055,9 +2041,9 @@ mod tests {
         assert_eq!(desk.target(), Some(second));
     }
 
-    /// Asleep, a device closes what nothing uses, keeps the one that runs a command, and opens or looks for nothing.
+    /// Asleep, a device looks for nothing on its network, and what it has open stays open for when it wakes.
     #[test]
-    fn a_sleeping_device_keeps_open_only_what_is_used() {
+    fn a_sleeping_device_looks_for_nothing_and_closes_nothing() {
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_time()
             .start_paused(true)
@@ -2065,47 +2051,26 @@ mod tests {
             .unwrap();
         let home = tempfile::tempdir().unwrap();
         let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
-        let idle = desk.inner.phones.add(&a_code()).unwrap();
-        let busy = desk.inner.phones.add(&a_code()).unwrap();
-        for key in [&idle, &busy] {
-            desk.set_link(
-                key,
-                LinkState::Open {
-                    serial: String::new(),
-                    since: 0,
-                },
-            );
-        }
-        desk.state().runs.push_back(Run {
-            view: RunView {
-                id: 1,
-                phone: String::new(),
-                line: "top".to_owned(),
-                output: String::new(),
-                running: true,
-                code: None,
-                cut: false,
-                at: 0,
+        let key = desk.inner.phones.add(&a_code()).unwrap();
+        desk.set_link(
+            &key,
+            LinkState::Open {
+                serial: String::new(),
+                since: 0,
             },
-            key: busy.clone(),
-            stop: None,
-        });
+        );
         let (sleep, sleeping) = watch::channel(false);
         desk.follow_while_awake(sleeping);
-        let open = |key: &str| matches!(desk.state().links[key].state, LinkState::Open { .. });
         runtime.block_on(async {
             sleep.send_replace(true);
-            tokio::time::sleep(IDLE_ASLEEP / 2).await;
-            assert!(open(&idle), "a short sleep closes nothing");
-            tokio::time::sleep(IDLE_ASLEEP).await;
+            tokio::time::sleep(Duration::from_secs(3600)).await;
         });
-        assert!(!open(&idle));
-        assert!(open(&busy));
         assert!(desk.found_here().is_empty());
-        assert!(
-            desk.looking().is_none(),
-            "nothing listens on the network asleep"
-        );
+        assert!(desk.looking().is_none());
+        assert!(matches!(
+            desk.state().links[&key].state,
+            LinkState::Open { .. }
+        ));
     }
 
     /// A device that sleeps is left for minutes, one that went away is asked at once, and one that does not answer is

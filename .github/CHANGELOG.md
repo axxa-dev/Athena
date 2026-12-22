@@ -9,8 +9,7 @@ This is the initial source preview. No stable release or compatibility guarantee
 - A desktop window, Unix background service and CLI for phones and computers.
 - Interactive Unix terminals and single commands on a computer, including time-limited grants for headless hosts.
 - Device-owned profiles, separate command histories and output anchored above the command line.
-- A phone whose screen is off rests: no local discovery, no periodic search for its public address, no unused open
-  connections. It is still reached through its relay, and comes back by itself when it wakes.
+- A phone whose screen is off rests: no local discovery and no periodic search for its public address. It is still reached through its relay, and comes back by itself when it wakes.
 - Shared shell streams between the CLI and an open desktop connection, without changing the window's target.
 
 For an older host that accepts commands but cannot allocate a terminal, update the host executable and restart its
