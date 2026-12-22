@@ -293,9 +293,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
                 .map_err(|e| e.to_string())?;
             println!("{count} grant(s) revoked for {principal}");
             if count > 0 {
-                println!(
-                    "a running `athena serve` applies this when it gets SIGHUP (kill -HUP <pid>)"
-                );
+                println!("a running host ends its sessions in a few seconds");
             }
         }
         Command::List => {
@@ -977,11 +975,11 @@ async fn main() -> ExitCode {
     }
 }
 
-/// Wait for Ctrl-C. On Unix a hang-up reloads the grants from disk first, so a `grant` or `revoke`
-/// made by another run of this program reaches a host that is already serving, and cuts the
-/// sessions that lost theirs.
+/// Wait for Ctrl-C. Meanwhile a `grant` or `revoke` made by another run of this program reaches the host that is serving,
+/// and cuts the sessions that lost theirs: within a few seconds, or at once on a hang-up (Unix).
 #[cfg(unix)]
 async fn wait_for_stop(permissions: &Permissions) {
+    tokio::spawn(permissions.clone().follow_stored());
     use tokio::signal::unix::{SignalKind, signal};
     let Ok(mut hangup) = signal(SignalKind::hangup()) else {
         let _ = tokio::signal::ctrl_c().await;
@@ -999,7 +997,8 @@ async fn wait_for_stop(permissions: &Permissions) {
 }
 
 #[cfg(not(unix))]
-async fn wait_for_stop(_permissions: &Permissions) {
+async fn wait_for_stop(permissions: &Permissions) {
+    tokio::spawn(permissions.clone().follow_stored());
     let _ = tokio::signal::ctrl_c().await;
 }
 

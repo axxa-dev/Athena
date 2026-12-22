@@ -142,6 +142,8 @@ mod service {
         {
             eprintln!("athena-daemon: the host could not start: {error}");
         }
+        // What `athena grant` and `athena revoke` change while this runs counts here too.
+        runtime.spawn(owner.permissions().clone().follow_stored());
         // The paired devices that follow this computer are told when it suspends or its lid is closed.
         #[cfg(target_os = "linux")]
         runtime.spawn(athena_desktop::sleep::follow(Arc::downgrade(&owner)));

@@ -124,6 +124,9 @@ pub enum OwnChange {
     Picture(Option<Vec<u8>>),
 }
 
+/// How often [`Permissions::follow_stored`] looks at the file.
+const FOLLOW_STORED: std::time::Duration = std::time::Duration::from_secs(2);
+
 /// Keeps an [`OwnChange`] where this device keeps who it is, and says it from then on ([`Permissions::set_own_card`]).
 type Keeper = Arc<dyn Fn(&Permissions, &Principal, OwnChange) -> Result<(), String> + Send + Sync>;
 
@@ -206,6 +209,18 @@ impl Permissions {
         Ok(())
     }
 
+    /// The table as it is stored now; `None` when nothing is, or nothing is to be.
+    fn stored(&self) -> Result<Option<GrantTable>, PermissionError> {
+        let Some(path) = &self.inner.path else {
+            return Ok(None);
+        };
+        match std::fs::read(path) {
+            Ok(bytes) => Ok(Some(GrantTable::from_json(&bytes)?)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(e.into()),
+        }
+    }
+
     /// Apply `change` to a copy, save the copy, then make it the table and tell every watcher.
     fn change<T>(
         &self,
@@ -219,6 +234,14 @@ impl Permissions {
         state: &mut State,
         change: impl FnOnce(&mut GrantTable) -> Result<T, TableError>,
     ) -> Result<T, PermissionError> {
+        // From what is stored, not from what this process last read: `athena grant` or `athena revoke` may have run since,
+        // and saving over it would bring back what was taken away.
+        if let Some(stored) = self.stored()?
+            && stored != state.table
+        {
+            state.table = stored;
+            self.bump(state);
+        }
         let mut next = state.table.clone();
         let result = change(&mut next)?;
         if next != state.table {
@@ -483,21 +506,43 @@ impl Permissions {
     /// the file. A stored table that is not valid changes nothing and is reported. Sessions that
     /// lose their grant by this are cut like by any other change.
     pub fn reload(&self) -> Result<(), PermissionError> {
-        let Some(path) = &self.inner.path else {
+        if self.inner.path.is_none() {
             return Ok(());
-        };
-        let loaded = match std::fs::read(path) {
-            Ok(bytes) => GrantTable::from_json(&bytes)?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => GrantTable::new(),
-            Err(e) => return Err(e.into()),
-        };
+        }
         let mut state = self.state();
+        let loaded = self.stored()?.unwrap_or_default();
         if loaded != state.table {
             state.table = loaded;
             state.generation += 1;
             self.inner.changed.send_replace(state.generation);
         }
         Ok(())
+    }
+
+    /// Apply what another process stores, such as `athena grant` and `athena revoke`, soon after it does: for a service that
+    /// goes on running. A stored table that is not valid changes nothing until it is mended.
+    pub async fn follow_stored(self) {
+        let Some(path) = self.inner.path.clone() else {
+            return;
+        };
+        let stamp = || {
+            let file = std::fs::metadata(&path).ok()?;
+            Some((file.modified().ok()?, file.len()))
+        };
+        // Read once at the start as well: it may have changed since it was opened.
+        let mut seen = None;
+        loop {
+            let now = stamp();
+            if now != seen {
+                seen = now;
+                if let Err(error) = self.reload() {
+                    tracing::warn!(
+                        "the permissions were not read again, the old ones stay: {error}"
+                    );
+                }
+            }
+            tokio::time::sleep(FOLLOW_STORED).await;
+        }
     }
 
     /// Tell every watcher that something they show changed outside the table (the host was switched on or off), so that an
@@ -650,6 +695,36 @@ mod tests {
         let second = Permissions::open(dir.path()).unwrap();
         assert!(second.check(&peer(1), Capability::AdbTunnel).is_allowed());
         assert!(!second.check(&peer(2), Capability::AdbTunnel).is_allowed());
+    }
+
+    /// A service keeps running while `athena grant` and `athena revoke` run beside it.
+    #[tokio::test]
+    async fn a_running_service_takes_what_another_process_grants_and_revokes() {
+        let home = tempfile::tempdir().unwrap();
+        let service = Permissions::open(home.path()).unwrap();
+        let allowed = |n| service.check(&peer(n), Capability::Shell).is_allowed();
+        let command = || Permissions::open(home.path()).unwrap();
+        let following = tokio::spawn(service.clone().follow_stored());
+        let settle = || tokio::time::sleep(FOLLOW_STORED + std::time::Duration::from_millis(500));
+        command()
+            .grant(peer(1), Capability::Shell, Lifetime::Always)
+            .unwrap();
+        settle().await;
+        assert!(allowed(1));
+        command().revoke_principal(&peer(1)).unwrap();
+        settle().await;
+        assert!(!allowed(1));
+        following.abort();
+        // Not told yet, a change made here must not bring back what was revoked there.
+        service
+            .grant(peer(2), Capability::Shell, Lifetime::Always)
+            .unwrap();
+        command().revoke_principal(&peer(2)).unwrap();
+        service
+            .grant(peer(3), Capability::Shell, Lifetime::Always)
+            .unwrap();
+        assert!(!allowed(2) && allowed(3));
+        assert!(!command().check(&peer(2), Capability::Shell).is_allowed());
     }
 
     #[test]

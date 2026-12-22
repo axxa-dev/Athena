@@ -174,7 +174,7 @@ computer's own ADB offered to them (which is how the tunnel is tested without a 
 | `service install --shell [--internet]` (or `--adb ADDR`) | Write a service of yours for that `serve` and start it: the system starts it with the computer and brings it back when it fails. Again, to change what it offers. Linux with systemd; it says so when the system will stop it at sign-out. |
 | `service status` / `service remove` | Whether it runs; stop it and take it away (the key and the grants stay). |
 | `grant KEY --always --allow shell` | Allow a device this computer's commands: what a line of `authorized_keys` gives. `--allow adb_tunnel` (the default) allows the ADB instead; `--for 2h` in place of `--always` (`90s`, `15m`, `2h`, `7d`). |
-| `revoke KEY` | Take it back; its open sessions end at once (a running `serve` applies it on `SIGHUP`, a service on `systemctl --user reload athena`). |
+| `revoke KEY` | Take it back; its open sessions end within a few seconds, in a running `serve`, service or window alike (at once on `SIGHUP`, or `systemctl --user reload athena` for a service). |
 | `list` | Who is let in here, what each may do and for how long: `peer:KEY  WHAT  until revoked  NAME`. Not the devices this computer reaches: that is `devices`. |
 
 Where the only way out is an HTTP proxy, `serve --internet` reaches the relays through it when `HTTP_PROXY` or
