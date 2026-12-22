@@ -221,8 +221,8 @@ pub trait DesktopBackend: Send + Sync + 'static {
     fn own_terminal(&self, _io: TerminalIo) -> bool {
         false
     }
-    /// Run a line on the target phone: a shell command, or `adb …` for it.
-    fn run(&self, line: &str) -> Result<(), String>;
+    /// Run a line on the device `key`, or refuse when it is not open: a shell command, or `adb …` for a phone.
+    fn run(&self, key: &str, line: &str) -> Result<(), String>;
     fn stop_run(&self, id: u64);
     /// Newest first.
     fn runs(&self) -> Vec<RunItem>;

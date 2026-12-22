@@ -464,17 +464,10 @@ impl App {
                 if value.is_empty() {
                     return Ok(());
                 }
-                // The service runs a line on the first open device when the chosen one is not: never on another by surprise.
-                if let Some(TerminalChoice::Device(key)) = &self.terminal_choice
-                    && let Some(chosen) = self.terminal_devices.iter().find(|ph| ph.key == *key)
-                    && !matches!(chosen.link, PhoneLink::Open { .. })
-                {
-                    return Err(format!("{} is not connected", chosen.name));
-                }
-                self.desk
-                    .as_ref()
-                    .ok_or("No terminal")?
-                    .run(editor.text())?;
+                let Some(TerminalChoice::Device(key)) = &self.terminal_choice else {
+                    return Err("Choose the device to run it on".into());
+                };
+                (self.desk.as_ref().ok_or("No terminal")?).run(key, editor.text())?;
                 editor.set("");
                 self.history = None;
                 self.draft.clear();

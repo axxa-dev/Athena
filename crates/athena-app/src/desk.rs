@@ -1318,14 +1318,14 @@ impl Desk {
     }
 
     /// Run `line` on the target phone: a shell command, or an `adb …` command for it (a phone runs `adb shell …` only).
-    pub fn run(&self, line: &str) -> Result<(), String> {
+    ///
+    /// On `key` and no other: whoever typed the line meant that device, and it may have gone away since.
+    pub fn run(&self, key: &str, line: &str) -> Result<(), String> {
         let line = line.trim();
         if line.is_empty() {
             return Ok(());
         }
-        let key = self
-            .target()
-            .ok_or("connect a device first: the terminal runs on an open device")?;
+        let key = key.to_owned();
         let not_open = || format!("{} is not open: connect it first", self.name_of(&key));
         let work = match self.open_direct(&key) {
             // A computer runs the line as it is, with its own shell.
@@ -2186,6 +2186,35 @@ mod tests {
                 assert_eq!(now, (true, false));
             }
         }
+    }
+
+    /// The chosen device went away between the last look at the list and the press of Enter: the line runs nowhere, also
+    /// with another device open and taken as the target.
+    #[test]
+    fn a_line_never_runs_on_another_device_than_the_one_it_was_typed_for() {
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let home = tempfile::tempdir().unwrap();
+        let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
+        let chosen = desk.inner.phones.add(&a_code()).unwrap();
+        let other = desk.inner.phones.add(&a_code()).unwrap();
+        for key in [&chosen, &other] {
+            desk.set_link(
+                key,
+                LinkState::Open {
+                    serial: "127.0.0.1:1".to_owned(),
+                    since: 0,
+                },
+            );
+        }
+        desk.set_target(&chosen);
+        desk.set_link(&chosen, LinkState::Off);
+        assert_eq!(desk.target(), Some(other.clone()));
+        let refused = desk.run(&chosen, "rm -r something").unwrap_err();
+        assert!(refused.contains("is not open"), "{refused}");
+        assert!(desk.state().runs.is_empty());
+        // The other one takes what is typed for it.
+        desk.run(&other, "true").unwrap();
+        assert_eq!(desk.state().runs[0].key, other);
     }
 
     /// A device that sleeps is left for minutes, one that went away is asked at once, and one that does not answer is

@@ -272,8 +272,8 @@ impl DesktopBackend for PhoneDesk {
         true
     }
 
-    fn run(&self, line: &str) -> Result<(), String> {
-        self.desk.run(line)
+    fn run(&self, key: &str, line: &str) -> Result<(), String> {
+        self.desk.run(key, line)
     }
 
     fn stop_run(&self, id: u64) {

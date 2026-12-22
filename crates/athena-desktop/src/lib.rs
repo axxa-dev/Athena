@@ -252,8 +252,8 @@ impl DesktopBackend for Window {
         self.desk.set_target(key);
     }
 
-    fn run(&self, line: &str) -> Result<(), String> {
-        self.desk.run(line)
+    fn run(&self, key: &str, line: &str) -> Result<(), String> {
+        self.desk.run(key, line)
     }
 
     fn stop_run(&self, id: u64) {

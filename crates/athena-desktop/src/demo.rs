@@ -318,7 +318,7 @@ impl DesktopBackend for Demo {
         self.refuse();
     }
 
-    fn run(&self, _line: &str) -> Result<(), String> {
+    fn run(&self, _key: &str, _line: &str) -> Result<(), String> {
         Err(REFUSED.to_owned())
     }
     fn stop_run(&self, _id: u64) {
@@ -415,7 +415,7 @@ mod tests {
     fn every_change_is_refused_and_only_the_looks_change() {
         let demo = Demo::new();
         assert_eq!(demo.add_phone("x").unwrap_err(), REFUSED);
-        assert_eq!(demo.run("ls").unwrap_err(), REFUSED);
+        assert_eq!(demo.run("a", "ls").unwrap_err(), REFUSED);
         assert_eq!(demo.reset_identity().unwrap_err(), REFUSED);
         let before = demo.console().len();
         demo.connect("a");

@@ -361,8 +361,8 @@ impl DesktopBackend for Remote {
         });
         true
     }
-    fn run(&self, line: &str) -> Result<(), String> {
-        self.act(Call::Run(line.to_owned()))
+    fn run(&self, key: &str, line: &str) -> Result<(), String> {
+        self.act(Call::Run(key.to_owned(), line.to_owned()))
     }
     fn stop_run(&self, id: u64) {
         self.send(Call::StopRun(id));

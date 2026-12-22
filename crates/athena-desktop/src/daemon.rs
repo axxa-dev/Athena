@@ -261,7 +261,7 @@ mod service {
                 Call::SetHost(true) => Some(Event::HostStarted),
                 Call::SetHost(false) => Some(Event::HostStopped),
                 Call::Connect(_) => Some(Event::ConnectionRequested),
-                Call::Run(_) => Some(Event::CommandStarted),
+                Call::Run(..) => Some(Event::CommandStarted),
                 _ => None,
             };
             let answer: Answer = match call {
