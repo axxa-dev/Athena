@@ -114,7 +114,10 @@ fn builder(network: &Network) -> Result<Builder, NetworkError> {
     let builder = match network.reach {
         Reach::Lan => Builder::new(presets::Minimal),
         Reach::Internet => {
-            let builder = Builder::new(presets::N0).hooks(DirectFirst);
+            // Where the way out is an HTTP proxy (a cloud agent's container), relays are reached only through it.
+            let builder = Builder::new(presets::N0)
+                .hooks(DirectFirst)
+                .proxy_from_env();
             match network.relay_mode()? {
                 Some(mode) => builder.relay_mode(mode),
                 None => builder,

@@ -177,6 +177,9 @@ computer's own ADB offered to them (which is how the tunnel is tested without a 
 | `revoke KEY` | Take it back; its open sessions end at once (a running `serve` applies it on `SIGHUP`, a service on `systemctl --user reload athena`). |
 | `list` | Who is let in here, what each may do and for how long: `peer:KEY  WHAT  until revoked  NAME`. Not the devices this computer reaches: that is `devices`. |
 
+Where the only way out is an HTTP proxy, `serve --internet` reaches the relays through it when `HTTP_PROXY` or
+`HTTPS_PROXY` is set in its environment (a systemd service does not have the variables of your shell).
+
 A server has no screen to tap five numbers on. It is trusted as `ssh` is: on the server, over the access its person
 already has, `athena grant KEY --always --allow shell` with the key `athena id` prints on the computer that will use
 it; on that computer, `athena add KEY` with the server's own key, then `athena connect NAME` for a terminal or

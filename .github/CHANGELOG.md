@@ -10,6 +10,7 @@ This is the initial source preview. No stable release or compatibility guarantee
 - Interactive Unix terminals and single commands on a computer, including time-limited grants for headless hosts.
 - Device-owned profiles, separate command histories and output anchored above the command line.
 - A phone whose screen is off rests: no local discovery and no periodic search for its public address. It is still reached through its relay, and comes back by itself when it wakes.
+- Relays are reached through the proxy of `HTTPS_PROXY` or `HTTP_PROXY` where one is set, as in a cloud container.
 - Shared shell streams between the CLI and an open desktop connection, without changing the window's target.
 
 For an older host that accepts commands but cannot allocate a terminal, update the host executable and restart its
