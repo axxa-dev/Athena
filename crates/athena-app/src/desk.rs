@@ -1115,6 +1115,10 @@ impl Desk {
                             link.task = None;
                             link.forget_failures();
                         }
+                        // It lets this device in: numbers still shown for it wait for nobody.
+                        if let Some(pairing) = state.pairings.remove(&key) {
+                            pairing.task.abort();
+                        }
                         let target_open = state
                             .target
                             .as_ref()
@@ -2158,6 +2162,19 @@ mod tests {
                 now = settled();
             }
             assert_eq!(now, (given, !given));
+            if !given {
+                // Let in after all (a command of `athena` said so): it opens, and the numbers go.
+                desk.inner.phones.set_paired(&key, true).unwrap();
+                desk.connect(&key);
+                for _ in 0..200 {
+                    now = settled();
+                    if now.0 {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(50));
+                }
+                assert_eq!(now, (true, false));
+            }
         }
     }
 

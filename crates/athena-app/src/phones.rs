@@ -107,6 +107,9 @@ impl Phones {
                 }
                 // A device that has not answered was once kept as "Device 0123".
                 for phone in &mut phones {
+                    // Kept before it was noted who gave its key: an announcement always comes with an address, so a key
+                    // alone was typed.
+                    phone.given |= !phone.code.contains('@');
                     if let Some(start) = phone.name.strip_prefix("Device ")
                         && start.len() == 4
                         && phone.key.starts_with(start)
@@ -336,11 +339,14 @@ mod tests {
         let key = athena_net::peer_key(secret.public()).to_string();
         phones.add(&key).unwrap();
         assert_eq!(phones.list()[0].name, key[..4]);
+        assert!(phones.list()[0].given);
         // As it was kept before.
         let mut kept = phones.list();
         kept[0].name = format!("Device {}", &key[..4]);
+        kept[0].given = false;
         phones.save(&kept).unwrap();
         assert_eq!(phones.list()[0].name, key[..4]);
+        assert!(phones.list()[0].given, "a key alone was typed");
         // A name it gave itself is its own, whatever it is.
         kept[0].name = "Device room".to_owned();
         phones.save(&kept).unwrap();
