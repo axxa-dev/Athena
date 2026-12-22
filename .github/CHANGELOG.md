@@ -17,6 +17,8 @@ This is the initial source preview. No stable release or compatibility guarantee
 - A device that is starting again as it is reached is asked once more, and a lost connection is called that.
 - Terminal starts on the device Athena runs on; its list shows the other paired devices and what each is now, and it never
   moves to another device by itself.
+- `athena shell` and `athena connect` to a computer go out from the host or the desktop service while one runs. They took
+  the relay from it: the device could not be reached from elsewhere, and its open sessions were cut, until they ended.
 - Menus open over the page instead of pushing it down.
 - Shared shell streams between the CLI and an open desktop connection, without changing the window's target.
 

@@ -1293,6 +1293,16 @@ impl Desk {
             .flatten()
     }
 
+    /// The commands of the computer `key` from this desk's endpoint, open here or not: for what runs beside the service.
+    #[cfg(all(feature = "desktop", unix))]
+    pub async fn lend_shell(&self, key: &str) -> Result<Option<Direct>, String> {
+        if let Some(open) = self.open_shell(key) {
+            return Ok(Some(open));
+        }
+        let endpoint = self.endpoint().await?;
+        crate::shell_link::reach(&self.inner.home, &endpoint, key).await
+    }
+
     /// Whether the device `key` is a computer that is open: the terminal runs its commands, and it has no phone log.
     pub fn is_computer(&self, key: &str) -> bool {
         self.open_shell(key).is_some()

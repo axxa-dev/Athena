@@ -273,17 +273,20 @@ mod service {
                 }
                 #[cfg(unix)]
                 Call::Shell(request) => {
-                    let shell = window.desk().open_shell(&request.shell_stream);
-                    diagnostics::record(if shell.is_some() {
-                        Event::ShellOpened
-                    } else {
-                        Event::ShellUnavailable
-                    });
+                    let desk = window.desk().clone();
                     let _inside = handle.enter();
                     if stream.set_nonblocking(true).is_ok()
                         && let Ok(stream) = tokio::net::UnixStream::from_std(stream)
                     {
-                        handle.spawn(athena_app::shell_link::serve(stream, shell));
+                        handle.spawn(async move {
+                            let shell = desk.lend_shell(&request.shell_stream).await;
+                            diagnostics::record(if matches!(shell, Ok(Some(_))) {
+                                Event::ShellOpened
+                            } else {
+                                Event::ShellUnavailable
+                            });
+                            athena_app::shell_link::serve(stream, shell).await;
+                        });
                     }
                     return;
                 }

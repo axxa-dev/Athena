@@ -383,7 +383,24 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
                 }
             };
             host.pair_from_anywhere(anywhere);
+            // The commands run beside this host go out from it: two endpoints with one key take the relay from each other.
+            #[cfg(unix)]
+            let lending = tokio::spawn({
+                let (home, endpoint) = (home.clone(), host.endpoint().clone());
+                async move {
+                    if let Err(error) = athena_app::shell_link::lend(home, endpoint).await {
+                        eprintln!(
+                            "athena: commands run here cannot use this host's connection: {error}"
+                        );
+                    }
+                }
+            });
             wait_for_stop(&permissions).await;
+            #[cfg(unix)]
+            {
+                lending.abort();
+                let _ = std::fs::remove_file(athena_app::shell_link::serve_socket(&home));
+            }
             host.close().await;
         }
         Command::Connect {

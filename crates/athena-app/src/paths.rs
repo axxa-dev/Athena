@@ -20,3 +20,8 @@ pub fn state_dir(explicit: Option<PathBuf>) -> PathBuf {
 pub fn socket(home: &Path) -> PathBuf {
     home.join("daemon.sock")
 }
+
+/// The socket of a host with no window (`athena serve`): it only lends its connections, and answers nothing a window asks.
+pub fn serve_socket(home: &Path) -> PathBuf {
+    home.join("serve.sock")
+}

@@ -1,6 +1,9 @@
 //! One local socket for one command or terminal. The daemon owns the connection, not the
 //! command: the caller speaks the same shell protocol as it would on a direct QUIC stream.
-pub use crate::paths::socket;
+//!
+//! Whatever runs on this device goes out from the host's endpoint while there is one. A relay knows one connection for one
+//! key: a second endpoint of the same device takes the relay from the first, and the host is not reached until it ends.
+pub use crate::paths::{serve_socket, socket};
 #[cfg(unix)]
 use std::path::Path;
 
@@ -12,24 +15,36 @@ pub struct Request {
 }
 
 #[cfg(unix)]
-pub use unix::{attach, serve};
+pub use unix::{attach, lend, reach, serve};
 
 #[cfg(unix)]
 mod unix {
-    use super::{Path, Request, socket};
+    use super::{Path, Request, serve_socket, socket};
+    use crate::{phones::Phones, profile::Profile};
     use athena_api::frame;
     use athena_net::tunnel::Direct;
+    use athena_net::{Endpoint, control, permissions::now};
     use std::{io::ErrorKind, time::Duration};
     use tokio::{
         io::{AsyncReadExt, AsyncWriteExt},
         net::UnixStream,
     };
 
-    /// None means no service, a pre-stream service, or this device isn't open in it. Never
+    /// None means no service, a pre-stream service, or one that cannot give this device's shell. Never
     /// replay an operation: only a key is exchanged before the handoff is acknowledged.
     pub async fn attach(home: &Path, key: &str) -> Result<Option<UnixStream>, String> {
-        tokio::time::timeout(Duration::from_secs(30), async {
-            let mut socket = match UnixStream::connect(socket(home)).await {
+        for path in [socket(home), serve_socket(home)] {
+            if let Some(stream) = attach_at(&path, key).await? {
+                return Ok(Some(stream));
+            }
+        }
+        Ok(None)
+    }
+
+    async fn attach_at(path: &Path, key: &str) -> Result<Option<UnixStream>, String> {
+        // As long as the service may take to greet a device and then connect to its shell.
+        tokio::time::timeout(Duration::from_secs(70), async {
+            let mut socket = match UnixStream::connect(path).await {
                 Ok(socket) => socket,
                 Err(e)
                     if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::ConnectionRefused) =>
@@ -75,11 +90,68 @@ mod unix {
         .map_err(|_| "the local service did not answer in time".to_owned())?
     }
 
+    /// The shell of the kept device `key` from `endpoint`; `None` when it has none to give (a phone).
+    pub async fn reach(
+        home: &Path,
+        endpoint: &Endpoint,
+        key: &str,
+    ) -> Result<Option<Direct>, String> {
+        let phones = Phones::new(home);
+        let phone = phones.find(key)?;
+        let (_, address) = crate::parse_connect_code(&phone.code)?;
+        if !phone.is_computer() {
+            // Not asked yet, or a phone when it last was.
+            let welcome = control::hello(endpoint, address.clone(), Profile::load(home).card())
+                .await
+                .map_err(|e| e.to_string())?;
+            phones.answered(&phone.key, welcome.card.as_ref(), now())?;
+            phones.offered(&phone.key, &welcome.offered)?;
+            if !phones.find(&phone.key)?.is_computer() {
+                return Ok(None);
+            }
+        }
+        Ok(Some(Direct::shell(endpoint.clone(), address)))
+    }
+
+    /// Lend `endpoint`, a host's with no window, to the commands this person runs beside it, until dropped.
+    pub async fn lend(home: std::path::PathBuf, endpoint: Endpoint) -> std::io::Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        let path = serve_socket(&home);
+        if UnixStream::connect(&path).await.is_ok() {
+            return Ok(());
+        }
+        let _ = std::fs::remove_file(&path);
+        let listener = tokio::net::UnixListener::bind(&path)?;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
+        let mine = rustix::process::geteuid().as_raw();
+        loop {
+            let (mut socket, _) = listener.accept().await?;
+            if !socket.peer_cred().is_ok_and(|peer| peer.uid() == mine) {
+                continue;
+            }
+            let (home, endpoint) = (home.clone(), endpoint.clone());
+            tokio::spawn(async move {
+                let asked = tokio::time::timeout(Duration::from_secs(5), async {
+                    let mut head = [0; 4];
+                    socket.read_exact(&mut head).await.ok()?;
+                    let mut body = vec![0; frame::body_len(head).ok()?];
+                    socket.read_exact(&mut body).await.ok()?;
+                    frame::decode::<Request>(&body).ok()
+                });
+                if let Ok(Some(request)) = asked.await {
+                    let shell = reach(&home, &endpoint, &request.shell_stream).await;
+                    serve(socket, shell).await;
+                }
+            });
+        }
+    }
+
     /// Called only after the daemon has checked the local caller's credentials.
-    pub async fn serve(mut socket: UnixStream, shell: Option<Direct>) {
+    pub async fn serve(mut socket: UnixStream, shell: Result<Option<Direct>, String>) {
         let streams = match shell {
-            Some(shell) => shell.open_bi().await.map(Some),
-            None => Ok(None),
+            Ok(Some(shell)) => shell.open_bi().await.map(Some),
+            Ok(None) => Ok(None),
+            Err(words) => Err(words),
         };
         let reply = streams.as_ref().map(Option::is_some);
         let Ok(bytes) = frame::encode(&reply) else {
@@ -101,6 +173,48 @@ mod tests {
     use athena_net::{Host, Permissions, Reach, SecretKey, bind, peer_key, shell, tunnel::Direct};
     use std::time::Duration;
     use tokio::{io::AsyncReadExt, net::UnixListener};
+
+    /// `athena serve` lends its own endpoint: the device asked sees the host's key and one endpoint, also when it was never
+    /// asked before. What the device says is said here too.
+    #[tokio::test]
+    async fn a_host_without_a_window_lends_its_endpoint() {
+        let home = tempfile::tempdir().unwrap();
+        let mine = bind(SecretKey::generate(), Reach::Lan).await.unwrap();
+        let there = bind(SecretKey::generate(), Reach::Lan).await.unwrap();
+        let permissions = Permissions::in_memory();
+        let me = Principal::peer(peer_key(mine.id()));
+        permissions.pair(me.clone(), Capability::Shell).unwrap();
+        let addrs: Vec<_> = there.addr().ip_addrs().copied().collect();
+        let code = crate::connect_code(&peer_key(there.id()), &addrs);
+        let phones = crate::phones::Phones::new(home.path());
+        let key = phones.add(&code).unwrap();
+        let _host = Host::start_shell(there, permissions.clone());
+        let lending = tokio::spawn(lend(home.path().to_owned(), mine));
+        while !serve_socket(home.path()).exists() {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        for _ in 0..2 {
+            let socket = attach(home.path(), &key).await.unwrap().unwrap();
+            let (read, write) = tokio::io::split(socket);
+            let mut shown = Vec::new();
+            let output = |b: &[u8]| shown.extend_from_slice(b);
+            let ended = shell::run(write, read, "printf lent", output, std::future::pending());
+            assert_eq!(ended.await.unwrap(), Some(0));
+            assert_eq!(shown, b"lent");
+        }
+        assert!(phones.find(&key).unwrap().paired);
+        permissions.revoke_principal(&me).unwrap();
+        // Refused as it is reached or as it is asked to run: never run.
+        if let Ok(socket) = attach(home.path(), &key).await {
+            let (read, write) = tokio::io::split(socket.unwrap());
+            let mut shown = Vec::new();
+            let output = |b: &[u8]| shown.extend_from_slice(b);
+            let ended = shell::run(write, read, "printf no", output, std::future::pending());
+            assert_ne!(ended.await, Ok(Some(0)));
+            assert!(shown.is_empty());
+        }
+        lending.abort();
+    }
 
     #[tokio::test]
     async fn one_cli_stream_leaves_other_commands_on_the_shared_connection_alive() {
@@ -129,7 +243,11 @@ mod tests {
                         let mut body = vec![0; athena_api::frame::body_len(head).unwrap()];
                         socket.read_exact(&mut body).await.unwrap();
                         let req: Request = athena_api::frame::decode(&body).unwrap();
-                        serve(socket, (req.shell_stream == key).then(|| shared.clone())).await;
+                        serve(
+                            socket,
+                            Ok((req.shell_stream == key).then(|| shared.clone())),
+                        )
+                        .await;
                     }
                 }
             });
