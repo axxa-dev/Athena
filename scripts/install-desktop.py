@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import socket
 import stat
 import struct
@@ -71,6 +72,19 @@ def start():
     raise SystemExit('Desktop or daemon failed readiness check')
 
 
+def stop(active):
+    """Stop the unit, and a window or service of the same program that the person started outside it, from the app menu."""
+    if active:
+        run('systemctl', '--user', 'stop', UNIT)
+    for program in reversed(FILES[1:3]):
+        for process in running(program):
+            os.kill(int(process.parent.name), signal.SIGTERM)
+        deadline = time.monotonic() + 10
+        while running(program):
+            require(time.monotonic() < deadline, 'The running desktop did not stop')
+            time.sleep(0.2)
+
+
 def stage(folder, expected):
     staged = []
     with tarfile.open(fileobj=sys.stdin.buffer, mode='r|') as archive:
@@ -104,15 +118,13 @@ def install(expected):
                                                        '--value').stdout.strip() == 'yes'), 'Unmanaged unit')
         for binary in FILES[1:3]:
             processes = running(binary)
-            require(not processes or (active and len(processes) == 1 and processes[0].samefile(binary)
-                    and UNIT in (processes[0].parent / 'cgroup').read_text()), 'Unmanaged desktop process')
+            require(all(process.samefile(binary) for process in processes), 'Another desktop process is running')
         changed = [i for i, path in enumerate(FILES) if not path.exists() or digest(path) != expected[i]]
         backup = Path(tempfile.mkdtemp(dir=LOCAL, prefix='.athena-previous-')) if any(FILES[i].exists() for i in changed) else None
         for i in changed:
             if FILES[i].exists():
                 os.link(FILES[i], backup / FILES[i].name)
-        if active:
-            run('systemctl', '--user', 'stop', UNIT)
+        stop(active)
         installed = []
         try:
             for i in changed:

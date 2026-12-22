@@ -39,7 +39,8 @@ def capture(*args, timeout=120, data=None):
     result = subprocess.run(args, cwd=ROOT, input=data, capture_output=True, timeout=timeout)
     if result.returncode:
         category = re.search(rb'INSTALL_FAILED_[A-Z_]+', result.stdout + result.stderr)
-        raise Failure(category.group().decode() if category else f'{Path(args[0]).name} failed ({result.returncode})')
+        why = result.stderr.decode(errors='replace').strip().rpartition('\n')[2]
+        raise Failure(category.group().decode() if category else f'{Path(args[0]).name} failed ({result.returncode}): {why}')
     return result.stdout.decode().strip()
 
 
