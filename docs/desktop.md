@@ -78,7 +78,7 @@ device closed until you choose **Connect** again, even if its network changes.
 
 | State | Meaning |
 | --- | --- |
-| Not paired | Found on this network, or added by its code. **Pair** starts the pairing; **Forget** drops one added by its code. |
+| Not paired | Found on this network, or added by its code. **Pair** starts the pairing, or attaches at once to a server added by its code that already granted this computer; **Forget** drops one added by its code. |
 | Pairing | Reaching the device, or the five numbers to tap. |
 | Off | Not connected. **Connect** opens it. |
 | Connecting | Asking the device; for a phone, opening the port and connecting adb. |

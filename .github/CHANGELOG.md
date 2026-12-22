@@ -11,6 +11,7 @@ This is the initial source preview. No stable release or compatibility guarantee
 - Device-owned profiles, separate command histories and output anchored above the command line.
 - A phone whose screen is off rests: no local discovery and no periodic search for its public address. It is still reached through its relay, and comes back by itself when it wakes.
 - Relays are reached through the proxy of `HTTPS_PROXY` or `HTTP_PROXY` where one is set, as in a cloud container.
+- A server that already granted this device attaches from the window by its connect code, with no numbers to tap.
 - Menus open over the page instead of pushing it down.
 - Shared shell streams between the CLI and an open desktop connection, without changing the window's target.
 

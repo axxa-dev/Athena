@@ -41,6 +41,10 @@ pub struct Phone {
     /// unpairs. A phone only added (by its connect code, or found on the network) is not paired yet.
     #[serde(default)]
     pub paired: bool,
+    /// Its person gave its key here, in a connect code, and it was not only heard announcing itself: whoever answers as
+    /// that key is the device they meant.
+    #[serde(default)]
+    pub given: bool,
 }
 
 fn yes() -> bool {
@@ -141,11 +145,18 @@ impl Phones {
 
     /// Remember the phone a connect code names, or update the code of one already known. Its key.
     pub fn add(&self, code: &str) -> Result<String, String> {
+        self.keep(code, true)
+    }
+
+    fn keep(&self, code: &str, given: bool) -> Result<String, String> {
         let (key, _) = parse_connect_code(code)?;
         let key = key.to_string();
         let (_lock, mut phones) = self.for_update()?;
         match phones.iter_mut().find(|phone| phone.key == key) {
-            Some(phone) => phone.code = code.trim().to_owned(),
+            Some(phone) => {
+                phone.code = code.trim().to_owned();
+                phone.given |= given;
+            }
             None => phones.push(Phone {
                 // Until it says its own: the start of its key, which is also what a command takes.
                 name: key[..4].to_owned(),
@@ -158,6 +169,7 @@ impl Phones {
                 seen: 0,
                 auto: true,
                 paired: false,
+                given,
             }),
         }
         self.save(&phones)?;
@@ -181,7 +193,7 @@ impl Phones {
     /// Remember a phone found on this network, by the code made from its announcement, shown by the name it announced until
     /// it answers. Its key.
     pub fn add_found(&self, code: &str, name: &str) -> Result<String, String> {
-        let key = self.add(code)?;
+        let key = self.keep(code, false)?;
         let name = name.trim();
         if !name.is_empty() {
             self.change(&key, |phone| {

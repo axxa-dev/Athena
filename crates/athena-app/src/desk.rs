@@ -13,6 +13,7 @@ use crate::{
 use athena_core::PeerKey;
 use athena_net::{
     Endpoint, SecretKey, bind, card_change,
+    control::{self, ControlError},
     discovery::{Found, Looking},
     identity, pair, peer_key,
     permissions::{OwnChange, now},
@@ -824,6 +825,25 @@ impl Desk {
         Ok(())
     }
 
+    /// Whether the device `key` at `address` lets this one in already, and keeps what it said when it does.
+    async fn let_in(
+        &self,
+        endpoint: &Endpoint,
+        key: &str,
+        address: athena_net::EndpointAddr,
+    ) -> Result<bool, String> {
+        match control::hello(endpoint, address, self.profile().card()).await {
+            Ok(welcome) if !welcome.offered.is_empty() => {
+                let phones = &self.inner.phones;
+                phones.answered(key, welcome.card.as_ref(), now())?;
+                phones.offered(key, &welcome.offered)?;
+                Ok(true)
+            }
+            Ok(_) | Err(ControlError::Refused | ControlError::Protocol) => Ok(false),
+            Err(error) => Err(error.to_string()),
+        }
+    }
+
     /// Pair with the phone `key`, which must be near (on this network): both screens show the same five numbers, and the person
     /// taps them in one order here ([`Desk::answer_pairing`]) and in the same order on the phone. Once paired it is connected,
     /// and from then on by itself.
@@ -841,13 +861,6 @@ impl Desk {
                 return;
             }
         };
-        self.say(
-            Tone::Info,
-            format!(
-                "Pairing with {}: tap the same sequence on both screens",
-                phone.name
-            ),
-        );
         let desk = self.clone();
         let key_owned = key.to_owned();
         // Held until the task is in the table, so that a code shown at once finds its place.
@@ -871,8 +884,20 @@ impl Desk {
             };
             let outcome = async {
                 let endpoint = desk.endpoint().await?;
+                // A server has no screen to tap numbers on: its person let this device in there (`athena grant`).
+                if phone.given && desk.let_in(&endpoint, &key, address.clone()).await? {
+                    return Ok(None);
+                }
+                desk.say(
+                    Tone::Info,
+                    format!(
+                        "Pairing with {}: tap the same sequence on both screens",
+                        phone.name
+                    ),
+                );
                 pair::pair(&endpoint, address, desk.profile().card(), shown)
                     .await
+                    .map(Some)
                     .map_err(|error| error.to_string())
             }
             .await;
@@ -880,11 +905,13 @@ impl Desk {
             let name = desk.name_of(&key);
             match outcome {
                 Ok(paired) => {
-                    let _ = desk
-                        .inner
-                        .phones
-                        .answered(&key, paired.card.as_ref(), now());
-                    let _ = desk.inner.phones.set_paired(&key, true);
+                    if let Some(paired) = paired {
+                        let _ = desk
+                            .inner
+                            .phones
+                            .answered(&key, paired.card.as_ref(), now());
+                        let _ = desk.inner.phones.set_paired(&key, true);
+                    }
                     let _ = desk.inner.phones.set_auto(&key, true);
                     desk.say(Tone::Good, format!("Paired with {}", desk.name_of(&key)));
                     desk.connect(&key);
@@ -1859,7 +1886,7 @@ fn to_connect(
 
 #[cfg(test)]
 mod tests {
-    use super::{Desk, Link, Presence, Run, RunView, watch};
+    use super::{Arc, Desk, Link, Presence, Run, RunView, watch};
     use super::{
         Duration, FOLLOW_FIRST, FOLLOW_LAST, HashMap, HashSet, LinkState, PresenceError,
         RETRY_FIRST, RETRY_LAST, follow_wait, retry_wait, shell_command, to_connect,
@@ -2071,6 +2098,67 @@ mod tests {
             desk.state().links[&key].state,
             LinkState::Open { .. }
         ));
+    }
+
+    /// A server let this device in with `athena grant`: added by its code it is attached, with no numbers to tap. The same
+    /// server only heard on the network is not taken at its word.
+    #[cfg(feature = "desktop")]
+    #[test]
+    fn a_server_that_lets_this_device_in_needs_no_numbers_when_its_key_was_given() {
+        use athena_api::Capability;
+        use athena_core::Principal;
+        use athena_net::{Host, Network, Permissions, Reach, SecretKey, bind, listening_port};
+        let runtime = Arc::new(tokio::runtime::Runtime::new().unwrap());
+        let loopback = Network {
+            listen: Some("127.0.0.1".parse().unwrap()),
+            ..Network::from(Reach::Lan)
+        };
+        let permissions = Permissions::in_memory();
+        let (key, code, _host) = runtime.block_on(async {
+            let server = bind(SecretKey::generate(), loopback).await.unwrap();
+            let port = listening_port(&server).unwrap();
+            let key = athena_net::peer_key(server.id()).to_string();
+            let code = format!("{key}@127.0.0.1:{port}");
+            (key, code, Host::start_shell(server, permissions.clone()))
+        });
+        for given in [true, false] {
+            let home = tempfile::tempdir().unwrap();
+            let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
+            desk.settings().set("reach", "lan").unwrap();
+            permissions
+                .pair(
+                    Principal::peer(desk.identity().parse().unwrap()),
+                    Capability::Shell,
+                )
+                .unwrap();
+            if given {
+                desk.add_phone(&code).unwrap();
+            } else {
+                desk.inner.phones.add_found(&code, "lab").unwrap();
+                desk.connect(&key);
+            }
+            let settled = || {
+                let phone = desk.inner.phones.find(&key).unwrap();
+                let state = desk.state();
+                let open = |link: &Link| matches!(link.state, LinkState::Open { .. });
+                let asked = state.pairings.get(&key).is_some_and(|pairing| {
+                    matches!(pairing.state, super::PairingState::Choose { .. })
+                });
+                (
+                    phone.paired && state.links.get(&key).is_some_and(open),
+                    asked,
+                )
+            };
+            let mut now = settled();
+            for _ in 0..200 {
+                if now.0 || now.1 {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+                now = settled();
+            }
+            assert_eq!(now, (given, !given));
+        }
     }
 
     /// A device that sleeps is left for minutes, one that went away is asked at once, and one that does not answer is
