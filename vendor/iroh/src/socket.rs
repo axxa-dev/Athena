@@ -354,6 +354,8 @@ pub(crate) struct Socket {
     direct_addrs: DiscoveredDirectAddrs,
     /// Our latest net-report
     net_report: Watchable<(Option<Report>, UpdateReason)>,
+    /// Athena: no periodic report while set (see `Endpoint::rest`).
+    pub(crate) resting: AtomicBool,
     /// If the last net_report report, reports IPv6 to be available.
     ipv6_reported: Arc<AtomicBool>,
     /// Maps for resolving mapped addrs to/from IP and relay addresses.
@@ -1000,6 +1002,7 @@ impl EndpointInner {
             configured_addrs: RwLock::new(configured_addrs),
             direct_addrs,
             net_report: Watchable::new((None, UpdateReason::None)),
+            resting: AtomicBool::new(false),
             #[cfg(not(wasm_browser))]
             dns_resolver: dns_resolver.clone(),
             metrics: metrics.clone(),
@@ -1537,7 +1540,7 @@ impl Actor {
                     self.sock.metrics.socket.actor_tick_msg.inc();
                     self.handle_actor_message(msg).await;
                 }
-                tick = self.periodic_re_stun_timer.tick() => {
+                tick = self.periodic_re_stun_timer.tick(), if !self.sock.resting.load(Ordering::Relaxed) => {
                     trace!("tick: re_stun {:?}", tick);
                     self.sock.metrics.socket.actor_tick_re_stun.inc();
                     self.re_stun(UpdateReason::Periodic);

@@ -1739,6 +1739,16 @@ impl Endpoint {
         self.inner.network_change().await;
     }
 
+    /// Athena: while `resting`, the report on the network made every 20 to 26 seconds is not made. A change of the network
+    /// still makes one, and so does the end of the rest. Other endpoints reach this one through its relay meanwhile.
+    pub async fn rest(&self, resting: bool) {
+        self.inner
+            .resting
+            .store(resting, std::sync::atomic::Ordering::Relaxed);
+        // The actor looks at it again on its next message.
+        self.network_change().await;
+    }
+
     // # Methods to update internal state.
 
     /// Sets the initial user-defined data to be published in Address Lookups for this endpoint.

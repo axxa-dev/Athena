@@ -270,6 +270,15 @@ async fn pipe(
     }
 }
 
+/// How many pieces of what a stream carries went over `connection`, both ways. It stays the same while nothing uses it: what
+/// only keeps the connection alive is not counted.
+fn carried(connection: Option<&Connection>) -> u64 {
+    connection.map_or(0, |connection| {
+        let stats = connection.stats();
+        stats.frame_tx.stream + stats.frame_rx.stream
+    })
+}
+
 /// A local port that forwards to a remote device. Stopping it, or dropping it, frees the port and
 /// closes the connection; sessions in flight end with it.
 pub struct Forward {
@@ -282,6 +291,16 @@ impl Forward {
     /// The loopback address `adb connect` should be given.
     pub fn local(&self) -> SocketAddr {
         self.local
+    }
+
+    /// See [`carried`].
+    pub fn carried(&self) -> u64 {
+        carried(
+            self.connection
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .as_ref(),
+        )
     }
 
     /// Stop listening and close the connection. When this returns the port is free.
@@ -457,6 +476,13 @@ impl Direct {
             .open_bi()
             .await
             .map_err(|error| format!("the device closed the connection: {error}"))
+    }
+
+    /// See [`carried`]. Zero while the connection is being made.
+    pub fn carried(&self) -> u64 {
+        self.connection
+            .try_lock()
+            .map_or(0, |connection| carried(connection.as_ref()))
     }
 
     /// End the connection, and every stream on it.

@@ -1,0 +1,18 @@
+[package]
+name = "athena-view"
+description = "What the desk, the permissions and the network choices look like on screen, the same on a computer and a phone."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+athena-api.workspace = true
+athena-app = { workspace = true, features = ["desk"] }
+athena-core.workspace = true
+athena-net.workspace = true
+athena-ui.workspace = true
+
+[lints]
+workspace = true

@@ -7,6 +7,7 @@ members = [
     "crates/athena-adb",
     "crates/athena-app",
     "crates/athena-ui",
+    "crates/athena-view",
     "crates/athena-android",
     "crates/athena-desktop",
     "xtask",
@@ -28,9 +29,9 @@ publish = false
 # The Xen engine (https://github.com/axxa-dev/Xen), from crates.io. Its development pre-releases may change the API
 # between any two of them, so every Xen crate names the same one exactly; moving to another is a deliberate change.
 # Without the engine's Wayland title bar: the application paints its own frame on every platform.
-xen = { package = "xen-ui", version = "=0.1.0-dev.3", default-features = false, features = ["bundled-font"] }
-xen-kit = { version = "=0.1.0-dev.3", default-features = false, features = ["bundled-font"] }
-xen-terminal = "=0.1.0-dev.3"
+xen = { package = "xen-ui", version = "=0.1.0-dev.4", default-features = false, features = ["bundled-font"] }
+xen-kit = { version = "=0.1.0-dev.4", default-features = false, features = ["bundled-font"] }
+xen-terminal = "=0.1.0-dev.4"
 athena-api = { path = "crates/athena-api" }
 athena-core = { path = "crates/athena-core" }
 athena-net = { path = "crates/athena-net" }
@@ -38,6 +39,7 @@ athena-adb = { path = "crates/athena-adb" }
 jni = "0.22.4"
 athena-app = { path = "crates/athena-app", default-features = false }
 athena-ui = { path = "crates/athena-ui" }
+athena-view = { path = "crates/athena-view" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 bytes = "1"

@@ -20,6 +20,16 @@ const NAME: &str = "n";
 const VERSION: &str = "v";
 /// The longest name announced, in bytes: a TXT entry is at most 255 bytes, key and `=` included.
 const LONGEST_NAME: usize = 200;
+/// How often a daemon reads this device's addresses again, in seconds. Its own default of 5 wakes a phone all day for a
+/// change that comes a few times in it.
+const ADDRESSES_AGAIN: u32 = 30;
+
+/// A multicast DNS daemon, a thread of its own until it is shut down.
+fn daemon() -> Result<ServiceDaemon, mdns_sd::Error> {
+    let daemon = ServiceDaemon::new()?;
+    daemon.set_ip_check_interval(ADDRESSES_AGAIN)?;
+    Ok(daemon)
+}
 
 /// A device found on this network.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -97,7 +107,7 @@ impl Announcement {
         listen: Option<IpAddr>,
     ) -> Result<Announcement, String> {
         let failed = |e: mdns_sd::Error| format!("could not announce on the network: {e}");
-        let daemon = ServiceDaemon::new().map_err(failed)?;
+        let daemon = daemon().map_err(failed)?;
         let instance = instance(key);
         let host = format!("{instance}.local.");
         let key_text = key.to_string();
@@ -162,8 +172,7 @@ pub struct Looking {
 impl Looking {
     /// Listen, calling `changed` whenever what is found changes (from a thread of its own).
     pub fn start(changed: impl Fn() + Send + 'static) -> Result<Looking, String> {
-        let daemon =
-            ServiceDaemon::new().map_err(|e| format!("could not look on the network: {e}"))?;
+        let daemon = daemon().map_err(|e| format!("could not look on the network: {e}"))?;
         let events = daemon
             .browse(SERVICE)
             .map_err(|e| format!("could not look on the network: {e}"))?;

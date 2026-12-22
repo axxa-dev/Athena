@@ -85,6 +85,13 @@ const FOLLOW_FIRST: Duration = Duration::from_secs(3);
 /// most of half a minute, through a relay when there is one: every minute, it was most of what an idle device heard.
 const FOLLOW_LAST: Duration = Duration::from_secs(300);
 
+/// How long this device sleeps before it closes the devices it has open and nothing uses: long enough that a glance away
+/// from the screen closes nothing.
+const IDLE_ASLEEP: Duration = Duration::from_secs(60);
+/// How long a phone that sleeps is kept open here with nothing carried to it. An open connection wakes both ends every few
+/// seconds only to say that it is there.
+const PHONE_UNUSED: Duration = Duration::from_secs(300);
+
 /// The first wait before a phone that could not be opened is tried again by itself, and the longest.
 const RETRY_FIRST: Duration = Duration::from_secs(5);
 const RETRY_LAST: Duration = Duration::from_secs(300);
@@ -194,6 +201,8 @@ struct State {
     /// The paired devices followed, each by a task that keeps a connection to it (see [`Desk::follow_paired`]).
     followers: HashMap<String, JoinHandle<()>>,
     presence: HashMap<String, Presence>,
+    /// The phones that slept when last heard, each watched by one [`let_sleep`].
+    asleep: HashSet<String>,
 }
 
 struct Inner {
@@ -212,6 +221,8 @@ struct Inner {
     changed: watch::Sender<u64>,
     /// Discovery and pairing changes only, not UI refreshes or terminal output.
     reconnect: watch::Sender<()>,
+    /// The devices announced on this network changed.
+    announced: watch::Sender<()>,
     /// The name this device is shown by until its person names it, when it is not this computer's own (a phone's model).
     default_name: Option<String>,
     /// Listening on the network for devices that announce themselves, from the first time the list is asked for; the
@@ -258,6 +269,7 @@ impl Desk {
                 state: Mutex::new(State::default()),
                 changed,
                 reconnect: watch::channel(()).0,
+                announced: watch::channel(()).0,
                 default_name,
                 looking: Mutex::new(None),
                 sleeping: Mutex::new(None),
@@ -487,15 +499,33 @@ impl Desk {
         new
     }
 
+    fn looking(&self) -> MutexGuard<'_, Option<Result<Looking, String>>> {
+        self.inner.looking.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Whether this device sleeps now, as far as anything tells.
+    fn sleeps(&self) -> bool {
+        let sleeping = self
+            .inner
+            .sleeping
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        sleeping.as_ref().is_some_and(|asleep| *asleep.borrow())
+    }
+
     /// Every device announced on this network now, kept here or not. Listening starts the first time this is asked.
     fn found_here(&self) -> Vec<Found> {
-        let mut looking = self.inner.looking.lock().unwrap_or_else(|e| e.into_inner());
+        let mut looking = self.looking();
+        if self.sleeps() {
+            return Vec::new();
+        }
         let looking = looking.get_or_insert_with(|| {
             let inner = Arc::downgrade(&self.inner);
             Looking::start(move || {
                 if let Some(inner) = inner.upgrade() {
                     inner.changed.send_modify(|n| *n = n.wrapping_add(1));
                     inner.reconnect.send_replace(());
+                    inner.announced.send_replace(());
                 }
             })
         });
@@ -508,13 +538,22 @@ impl Desk {
     /// Discovery only sees the local network. A paired device can also prove it is reachable
     /// through its authenticated presence stream, including when it is on another network.
     pub fn connect_present(&self) {
+        if self.sleeps() {
+            return;
+        }
         let found = self.found_here();
         let phones = self.inner.phones.list();
         let mut present: Vec<String> = found.iter().map(|f| f.key.to_string()).collect();
         // A restarted phone may have a new address. connect and follow read its updated code when dialing.
         self.update_addresses(found, &phones);
-        let (links, waiting) = {
+        let (links, waiting, asleep) = {
             let state = self.state();
+            let asleep: HashSet<String> = state
+                .presence
+                .iter()
+                .filter(|(_, presence)| **presence == Presence::Sleeping)
+                .map(|(key, _)| key.clone())
+                .collect();
             present.extend(
                 state
                     .presence
@@ -536,18 +575,51 @@ impl Desk {
                 .filter(|(_, link)| link.retry_at.is_some_and(|at| at > now))
                 .map(|(key, _)| key.clone())
                 .collect();
-            (links, waiting)
+            (links, waiting, asleep)
         };
-        for key in to_connect(&phones, &present, &links, &waiting) {
+        // A phone that sleeps is opened by a press, or when it wakes (see [`let_sleep`]).
+        let awake: Vec<Phone> = phones
+            .iter()
+            .filter(|phone| phone.is_computer() || !asleep.contains(&phone.key))
+            .cloned()
+            .collect();
+        for key in to_connect(&awake, &present, &links, &waiting) {
             self.connect(&key);
         }
         self.follow_paired(phones);
     }
 
     /// Follow the paired devices only while this device is awake: `sleeping` says `true` while it sleeps. A connection
-    /// kept to each of them from a phone in a pocket shows nothing to anyone and keeps both ends busy. Said before the
-    /// first device is followed.
+    /// kept to each of them from a phone in a pocket shows nothing to anyone and keeps both ends busy. Nor does it then
+    /// listen for the devices on its network, or keep open the ones nothing uses: they open again when it wakes. Said before the first device is followed.
     pub fn follow_while_awake(&self, sleeping: watch::Receiver<bool>) {
+        let inner = Arc::downgrade(&self.inner);
+        let mut told = sleeping.clone();
+        self.inner.runtime.spawn(async move {
+            while told.changed().await.is_ok() {
+                let asleep = *told.borrow_and_update();
+                let Some(desk) = inner.upgrade().map(|inner| Desk { inner }) else {
+                    return;
+                };
+                if !asleep {
+                    desk.connect_present();
+                    desk.bump();
+                    continue;
+                }
+                desk.looking().take();
+                drop(desk);
+                // Awake again before that: nothing is closed.
+                let woke = tokio::time::timeout(IDLE_ASLEEP, told.wait_for(|asleep| !asleep));
+                if woke.await.is_ok() {
+                    told.mark_changed();
+                    continue;
+                }
+                let Some(desk) = inner.upgrade().map(|inner| Desk { inner }) else {
+                    return;
+                };
+                desk.close_unused(|_| true).await;
+            }
+        });
         *self
             .inner
             .sleeping
@@ -589,11 +661,27 @@ impl Desk {
         }
     }
 
+    /// Whether the kept device `key` said it is a computer, open or not.
+    fn computer(&self, key: &str) -> bool {
+        self.inner
+            .phones
+            .find(key)
+            .is_ok_and(|phone| phone.is_computer())
+    }
+
     /// What a followed device is now. When it comes or goes, the moment is kept as when it was last reached.
     fn set_presence(&self, key: &str, presence: Presence) {
         let before = self.state().presence.insert(key.to_owned(), presence);
         if before == Some(presence) {
             return;
+        }
+        if presence == Presence::Sleeping
+            && !self.computer(key)
+            && self.state().asleep.insert(key.to_owned())
+        {
+            self.inner
+                .runtime
+                .spawn(let_sleep(Arc::downgrade(&self.inner), key.to_owned()));
         }
         let there = |p: Option<Presence>| matches!(p, Some(Presence::Online | Presence::Sleeping));
         if there(before) != there(Some(presence)) {
@@ -1102,6 +1190,37 @@ impl Desk {
         }
     }
 
+    /// Close the open devices that `which` picks, run no command and whose log nobody follows. They stay wanted: unlike
+    /// after [`Desk::disconnect`], they are opened again by themselves.
+    async fn close_unused(&self, which: impl Fn(&str) -> bool) {
+        let closing: Vec<Opened> = {
+            let mut state = self.state();
+            let State {
+                links,
+                runs,
+                logcat,
+                ..
+            } = &mut *state;
+            links
+                .iter_mut()
+                .filter(|(key, link)| {
+                    which(key)
+                        && matches!(link.state, LinkState::Open { .. })
+                        && !runs.iter().any(|run| run.view.running && run.key == **key)
+                        && logcat.as_ref().is_none_or(|log| log.key != **key)
+                })
+                .filter_map(|(_, link)| {
+                    link.state = LinkState::Off;
+                    link.opened.take()
+                })
+                .collect()
+        };
+        for opened in closing {
+            opened.close().await;
+        }
+        self.bump();
+    }
+
     /// Close every phone and wait until each is closed: for the end of the program.
     pub fn shutdown(&self) {
         let opened = self.close_all();
@@ -1568,16 +1687,47 @@ pub fn log_tone(line: &str) -> Tone {
     }
 }
 
+/// The phone `key` fell asleep: once it has slept [`PHONE_UNUSED`] with nothing carried to it, it is closed here, and
+/// opened again when it wakes.
+async fn let_sleep(inner: std::sync::Weak<Inner>, key: String) {
+    let mut before = None;
+    loop {
+        {
+            let Some(desk) = inner.upgrade().map(|inner| Desk { inner }) else {
+                return;
+            };
+            let carried = {
+                let mut state = desk.state();
+                if state.presence.get(&key) != Some(&Presence::Sleeping) {
+                    state.asleep.remove(&key);
+                    return;
+                }
+                let opened = state.links.get(&key).and_then(|link| link.opened.as_ref());
+                opened.map(Opened::carried)
+            };
+            if carried.is_some() && carried == before {
+                desk.close_unused(|other| other == key).await;
+            }
+            before = carried;
+        }
+        tokio::time::sleep(PHONE_UNUSED).await;
+    }
+}
+
 /// Follow the paired device `key` for as long as the desk lives: a connection to it says whether it is there and awake, and
 /// when that ends it is looked for again, soon after it was there and more slowly the longer it is away.
 async fn follow(inner: std::sync::Weak<Inner>, key: String) {
-    let Some((mut sleeping, mut again)) = inner.upgrade().map(|inner| {
+    let Some((mut sleeping, mut again, announced)) = inner.upgrade().map(|inner| {
         let sleeping = inner
             .sleeping
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .clone();
-        (sleeping, inner.reconnect.subscribe())
+        (
+            sleeping,
+            inner.reconnect.subscribe(),
+            inner.announced.subscribe(),
+        )
     }) else {
         return;
     };
@@ -1627,12 +1777,20 @@ async fn follow(inner: std::sync::Weak<Inner>, key: String) {
             () = falls_asleep(sleeping.clone()) => continue,
         };
         wait = follow_wait(&ended, reached, wait);
-        if ended != PresenceError::Asleep {
-            let Some(desk) = inner.upgrade().map(|inner| Desk { inner }) else {
-                return;
-            };
-            desk.set_presence(&key, Presence::Offline);
+        if ended == PresenceError::Asleep {
+            // Each asking wakes it: sooner only when it announces itself again, which a phone does as it wakes, and not for
+            // what other devices do.
+            tokio::select! {
+                () = tokio::time::sleep(wait) => {}
+                () = appears(&inner, &key, announced.clone()) => {}
+            }
+            continue;
         }
+        let Some(desk) = inner.upgrade().map(|inner| Desk { inner }) else {
+            return;
+        };
+        desk.set_presence(&key, Presence::Offline);
+        drop(desk);
         // Sooner when something changed on this network: the device may have announced itself again.
         again.mark_unchanged();
         tokio::select! {
@@ -1645,6 +1803,27 @@ async fn follow(inner: std::sync::Weak<Inner>, key: String) {
             }
         }
     }
+}
+
+/// Ends when the device `key`, not announced on this network before, is; never, when nothing listens there any more.
+async fn appears(inner: &std::sync::Weak<Inner>, key: &str, mut announced: watch::Receiver<()>) {
+    let here = || {
+        let desk = inner.upgrade().map(|inner| Desk { inner });
+        desk.is_some_and(|desk| match &*desk.looking() {
+            Some(Ok(looking)) => looking.found().iter().any(|f| f.key.to_string() == key),
+            _ => false,
+        })
+    };
+    announced.mark_unchanged();
+    let mut before = here();
+    while announced.changed().await.is_ok() {
+        let now = here();
+        if now && !before {
+            return;
+        }
+        before = now;
+    }
+    std::future::pending().await
 }
 
 /// How long a followed device is left before it is asked again, after following it `ended`: at once when it was there
@@ -1694,7 +1873,7 @@ fn to_connect(
 
 #[cfg(test)]
 mod tests {
-    use super::{Desk, Link, Presence, Run, RunView};
+    use super::{Desk, IDLE_ASLEEP, Link, Presence, Run, RunView, watch};
     use super::{
         Duration, FOLLOW_FIRST, FOLLOW_LAST, HashMap, HashSet, LinkState, PresenceError,
         RETRY_FIRST, RETRY_LAST, follow_wait, retry_wait, shell_command, to_connect,
@@ -1874,6 +2053,59 @@ mod tests {
         // The chosen one closed: the terminal speaks to the one that is open.
         desk.state().links.remove(&first);
         assert_eq!(desk.target(), Some(second));
+    }
+
+    /// Asleep, a device closes what nothing uses, keeps the one that runs a command, and opens or looks for nothing.
+    #[test]
+    fn a_sleeping_device_keeps_open_only_what_is_used() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .start_paused(true)
+            .build()
+            .unwrap();
+        let home = tempfile::tempdir().unwrap();
+        let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
+        let idle = desk.inner.phones.add(&a_code()).unwrap();
+        let busy = desk.inner.phones.add(&a_code()).unwrap();
+        for key in [&idle, &busy] {
+            desk.set_link(
+                key,
+                LinkState::Open {
+                    serial: String::new(),
+                    since: 0,
+                },
+            );
+        }
+        desk.state().runs.push_back(Run {
+            view: RunView {
+                id: 1,
+                phone: String::new(),
+                line: "top".to_owned(),
+                output: String::new(),
+                running: true,
+                code: None,
+                cut: false,
+                at: 0,
+            },
+            key: busy.clone(),
+            stop: None,
+        });
+        let (sleep, sleeping) = watch::channel(false);
+        desk.follow_while_awake(sleeping);
+        let open = |key: &str| matches!(desk.state().links[key].state, LinkState::Open { .. });
+        runtime.block_on(async {
+            sleep.send_replace(true);
+            tokio::time::sleep(IDLE_ASLEEP / 2).await;
+            assert!(open(&idle), "a short sleep closes nothing");
+            tokio::time::sleep(IDLE_ASLEEP).await;
+        });
+        assert!(!open(&idle));
+        assert!(open(&busy));
+        assert!(desk.found_here().is_empty());
+        assert!(
+            desk.looking().is_none(),
+            "nothing listens on the network asleep"
+        );
     }
 
     /// A device that sleeps is left for minutes, one that went away is asked at once, and one that does not answer is

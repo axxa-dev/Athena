@@ -234,6 +234,11 @@ its network). An open connection is not free for a phone that sleeps: the path u
 seconds. Whatever is asked of a sleeping device (its ADB, a command) is asked at once, by connecting: it does not wait
 for the device to say it is awake. A caller that stays is not sent away and is told when the device wakes.
 
+A phone that sleeps and is reached from anywhere also stops announcing itself, and announces itself again as it wakes:
+that is what a caller on its network takes as the reason to ask again at once. An ADB connection to a phone that sleeps
+is closed by the desktop after 5 minutes with nothing carried on it, and opened again when the phone is awake; one in use
+stays.
+
 A byte this version does not know is passed over. Only a caller the device has granted something to is answered;
 another is closed with `REFUSED`, and one whose last grant ends while it listens with `REVOKED`.
 

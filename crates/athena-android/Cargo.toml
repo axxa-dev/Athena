@@ -22,6 +22,7 @@ athena-adb.workspace = true
 athena-core.workspace = true
 athena-net.workspace = true
 athena-ui.workspace = true
+athena-view.workspace = true
 tokio.workspace = true
 bytes.workspace = true
 jni.workspace = true

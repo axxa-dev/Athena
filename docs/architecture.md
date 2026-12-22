@@ -26,6 +26,7 @@ what is a decision, and what is not built or not verified. How to use it: [the c
 | `athena-net` | Identity key file (and its reset), iroh endpoint, persisted `Permissions` with the cards devices sent, `Host` accept loop, ADB tunnel, control protocol. | all |
 | `athena-app` | The `Owner`, settings and profile the Android app also uses; with the `desktop` feature (on by default, off for Android) the `athena` command line, the phones a computer knows, picture reading, driving the computer's `adb`, and the `Desk` the window drives. | desktop, Android |
 | `athena-ui` | XEN scenes over Backend (phone) and DesktopBackend (computer), shared preferences and view models. XEN is the only renderer. | desktop, Android |
+| `athena-view` | What the desk, the permissions and the network choices look like on screen: the rows of `athena-ui` made from them, for the computer's service and the phone alike. | desktop, Android |
 | `athena-desktop` | Two programs. `athena-daemon`, the background service: this computer's host and the `athena_app::desk`, kept after the window closes. `athena-desktop`, the window: `athena_ui::desktop` over a `Remote` that asks the service on its socket (`ipc.rs`) and starts it when needed; `--demo` with the `demo` feature. | desktop |
 | `athena-android` | The Android entry, JNI, the adapter from the interface to the owner. | Android |
 | `android/` | Java activity, broker, privileged process, the native `:api` library, Shizuku/Stellar adapters, Brevent command activity and development clients. | Android |

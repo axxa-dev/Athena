@@ -28,6 +28,9 @@ public class BootReceiver extends BroadcastReceiver {
 
     static void serviceReady() { retry.cancel(); }
 
+    /** Whether a start of the privileged service with the phone still waits for the local listener. */
+    static boolean waiting() { return retry.pending(); }
+
     static void listenerReady(Context context) {
         if (!retry.pending() || Starter.starting()) return;
         String files = context.getFilesDir().getAbsolutePath();

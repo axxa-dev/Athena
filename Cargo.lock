@@ -270,6 +270,7 @@ dependencies = [
  "athena-core",
  "athena-net",
  "athena-ui",
+ "athena-view",
  "backtrace",
  "bytes",
  "jni 0.22.5",
@@ -331,6 +332,7 @@ dependencies = [
  "athena-core",
  "athena-net",
  "athena-ui",
+ "athena-view",
  "futures-lite",
  "pty-process",
  "rfd",
@@ -385,6 +387,17 @@ dependencies = [
  "xen-kit",
  "xen-terminal",
  "xen-ui",
+]
+
+[[package]]
+name = "athena-view"
+version = "0.1.0"
+dependencies = [
+ "athena-api",
+ "athena-app",
+ "athena-core",
+ "athena-net",
+ "athena-ui",
 ]
 
 [[package]]
@@ -2228,9 +2241,9 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "libc"
-version = "0.2.191"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libloading"
@@ -4016,9 +4029,9 @@ dependencies = [
 
 [[package]]
 name = "smallvec"
-version = "1.16.6"
+version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
 name = "socket-pktinfo"
@@ -5604,9 +5617,9 @@ checksum = "083a6e8d274c0502e7dc9b37f9bc26fdaf666efc9002c38815ea50d19a179aac"
 
 [[package]]
 name = "xen-android-ime"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c677fd68b042ffb75e6538ce42a2f32cc3ad9f85d3de3c098ea7268f4d760a6"
+checksum = "63fb91690b0e36786c10ca01fec8d83d3ba7dbf75d08e3849b8f3f9eea7f7002"
 dependencies = [
  "android-activity",
  "jni 0.22.5",
@@ -5614,9 +5627,9 @@ dependencies = [
 
 [[package]]
 name = "xen-appkit"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8766f6f4cd776bc07334bdd81a05e02629f15c5e34d301fae03b783a0f0ca808"
+checksum = "14d8aeeea9072427d47c307eca8226d6e46a85f8466dd5ce459e2e6936a3252b"
 dependencies = [
  "objc2",
  "objc2-app-kit",
@@ -5627,10 +5640,11 @@ dependencies = [
 
 [[package]]
 name = "xen-draw"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0758d09a6657ad7a73ec52041cd2886ed127d8b637138afbe8bb8c7bebf15ca"
+checksum = "ecee781a56559f42d8e4aaa982a853121d59c5d845ffbf4013621fc54fd9cb5a"
 dependencies = [
+ "ab_glyph_rasterizer",
  "harfrust",
  "log",
  "read-fonts",
@@ -5641,24 +5655,24 @@ dependencies = [
 
 [[package]]
 name = "xen-kit"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "79f0de2832e6e3c4ac1ea68ce3a18c1c4711ac2436ea4e5d6d7dba0ac46b20df"
+checksum = "dee321608b8b0187e50ef6cf2218916d3bf64bae1bd1bf801071a2dec7db656f"
 dependencies = [
  "xen-ui",
 ]
 
 [[package]]
 name = "xen-scene"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68798d0c2b666214c70a8115c2da12ea04a42d4f2a89e8c05dab35113d027cc8"
+checksum = "dff0735a00e36e68a92b3c10264247c1dedfc49a1d4d409a489712f94ebe3f20"
 
 [[package]]
 name = "xen-terminal"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c9bc2a1d3b6ce841c794a5b1f6810756c08df3ded2b4a1f21a64b7603459c47"
+checksum = "9f57848610ad900c39bccd54b32362ed067ee0622aefc38eac4e6dd648c4d4e6"
 dependencies = [
  "unicode-segmentation",
  "unicode-width",
@@ -5667,9 +5681,9 @@ dependencies = [
 
 [[package]]
 name = "xen-ui"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e47d7419ebbf19f489bb970aad703f5b46913683b5a5baf3d1481b3030b33a23"
+checksum = "fd0fadc5bf1cc17e19f8fca4b7bc1e73a9d6908513e30decbd0bac47d2a26c43"
 dependencies = [
  "ab_glyph_rasterizer",
  "android-activity",
@@ -5699,9 +5713,9 @@ dependencies = [
 
 [[package]]
 name = "xen-wayland-handle"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43892b2f7142ec236c5139ff96e30e8c725cae0f9eba2efa7374d5e0d4897d2b"
+checksum = "30b2598fb60a92cc9cab1a4b82c69e920c916f43eb5ff1f55d48efa9f9c9b229"
 dependencies = [
  "raw-window-handle",
  "wayland-backend",
@@ -5710,9 +5724,9 @@ dependencies = [
 
 [[package]]
 name = "xen-win32"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e3b847cffd13e1a44ab4484e03f7d417d000c7484f9a8293f7536c69319fc5e"
+checksum = "84067f2ad54d2aa534865c36e945b9e247ae083a7e0605bcd8da06f7b3f70497"
 dependencies = [
  "raw-window-handle",
  "windows-sys 0.101.0",
@@ -5720,9 +5734,9 @@ dependencies = [
 
 [[package]]
 name = "xen-x11-handle"
-version = "0.1.0-dev.3"
+version = "0.1.0-dev.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f27f9c232298989c73bc0fc8d7f950cee14116a728cb3fa77e67586df2ed5242"
+checksum = "601c617b6f0b7a95612b253927d99d5a4ca1eb97618c305e649909ce87f67f6c"
 dependencies = [
  "raw-window-handle",
  "x11rb 0.14.0",
@@ -5775,9 +5789,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "6.7.0"
+version = "6.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a8c461d636f331358562cc0c05910b6d63ab7303b60924a0700519c8897b12e"
+checksum = "9aefdaeb64fd23280fd64bb0a13426ee68489806517c05b2702156b0c7199882"
 dependencies = [
  "async-trait",
  "bitflags",
@@ -5791,7 +5805,7 @@ dependencies = [
  "tokio",
  "uds_windows",
  "uuid",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
  "winnow",
  "zbus_macros",
  "zbus_utils",
@@ -5802,9 +5816,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "6.7.0"
+version = "6.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6bc57be3bd8340a795ebb65f39c3ba2af7d154fdebb1956b3f45df9343f1810"
+checksum = "1dfa059ddc1df07102fa4990cce0fa04b784ed11da0633e4ef77b0fdf088b9e8"
 dependencies = [
  "proc-macro2",
  "quote",

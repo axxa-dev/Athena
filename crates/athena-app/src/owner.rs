@@ -22,7 +22,10 @@ use athena_net::{
 use std::{
     net::IpAddr,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, MutexGuard},
+    sync::{
+        Arc, Mutex, MutexGuard,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 /// Where the port the host listened on is kept between starts.
@@ -46,6 +49,15 @@ struct Running {
     announcement: Option<Announcement>,
 }
 
+impl Running {
+    /// See [`Owner::rest`].
+    fn rest(&self, resting: bool) {
+        let endpoint = self.host.endpoint().clone();
+        self.runtime
+            .spawn(async move { endpoint.rest(resting).await });
+    }
+}
+
 pub struct Owner {
     home: PathBuf,
     /// Replaced only by [`Owner::reset_identity`], while the host is off.
@@ -61,6 +73,8 @@ pub struct Owner {
     running: Mutex<Option<Running>>,
     /// This device sleeps, as the system last said: told to the paired devices while the host runs.
     asleep: tokio::sync::watch::Sender<bool>,
+    /// Not announced for now, whatever its person chose (see [`Owner::rest`]).
+    resting: AtomicBool,
     /// What the system did to this process behind its back while the host ran; see [`crate::still`].
     still: Arc<Still>,
 }
@@ -83,6 +97,7 @@ impl Owner {
             computer: false,
             running: Mutex::new(None),
             asleep: tokio::sync::watch::channel(false).0,
+            resting: AtomicBool::new(false),
             still: Arc::default(),
         })
     }
@@ -235,6 +250,19 @@ impl Owner {
         }
     }
 
+    /// Do on the network only what being reached needs while `resting`: this device is not announced there, and its public
+    /// address is not looked for every half minute. For a phone that sleeps, which hears no multicast and is reached through
+    /// its relay: either of them only wakes it.
+    pub fn rest(&self, resting: bool) {
+        if self.resting.swap(resting, Ordering::Relaxed) == resting {
+            return;
+        }
+        if let Some(running) = self.running().as_ref() {
+            running.rest(resting);
+        }
+        self.announce_again();
+    }
+
     /// The times the system held this process still while the host ran, since this process started, when it did: the
     /// host was not reachable then, whatever it showed.
     pub fn held_still(&self) -> Option<Held> {
@@ -338,7 +366,7 @@ impl Owner {
         host.set_asleep(*self.asleep.borrow());
         // Paired from where it is reached: anywhere, or on its own network only.
         host.pair_from_anywhere(anywhere);
-        *running = Some(Running {
+        let running = running.insert(Running {
             runtime,
             host,
             addrs,
@@ -346,6 +374,9 @@ impl Owner {
             listen,
             announcement: port.and_then(|port| self.announce(port, listen)),
         });
+        if self.resting.load(Ordering::Relaxed) {
+            running.rest(true);
+        }
         Ok(())
     }
 
@@ -419,7 +450,9 @@ impl Owner {
     /// Announce this device on its network, unless its person chose not to be found there.
     fn announce(&self, port: u16, listen: Option<IpAddr>) -> Option<Announcement> {
         // A choice that cannot be read is not announced: the person may have said no.
-        if !Choices::read(&self.settings).is_ok_and(|choices| choices.discoverable) {
+        if self.resting.load(Ordering::Relaxed)
+            || !Choices::read(&self.settings).is_ok_and(|choices| choices.discoverable)
+        {
             return None;
         }
         match Announcement::start(&self.identity(), &self.shown_name(), port, listen) {

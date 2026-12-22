@@ -42,6 +42,8 @@ public class HostService extends Service {
     private boolean addressLocal;
     private boolean lookingLocally;
     private android.database.ContentObserver adbSwitch;
+    /** The host is up and its address is wanted; `discovery` is held only while the phone is awake (see restDiscovery). */
+    private boolean ready;
 
     static AdbDiscovery.Found currentAddress() {
         return address;
@@ -180,11 +182,15 @@ public class HostService extends Service {
         if (power != null) {
             // Asleep and reached beyond this network: multicast is let go, so that the network's chatter does not wake the
             // phone. Awake, or found by nothing but this network: held.
-            if (asleepChanged(getFilesDir().getAbsolutePath(), !power.isInteractive())) {
+            boolean awake = power.isInteractive();
+            if (asleepChanged(getFilesDir().getAbsolutePath(), !awake)) {
                 Multicast.rest();
             } else {
                 Multicast.hold(this);
             }
+            if (!ready) return;
+            if (awake) watchListener();
+            else restDiscovery();
         }
     }
 
@@ -284,33 +290,51 @@ public class HostService extends Service {
     private void hostReady() {
         noteHeld(this, true);
         if (getApplication() instanceof WirelessPolicy policy) policy.hostActive(true);
-        if (discovery == null) {
-            discovery = AdbDiscovery.watch(this, found -> getMainExecutor().execute(() -> {
-                if (discovery == null || discovery.found.get() != found) return;
-                address = found;
-                addressLocal = false;
-                if (found != null) BootReceiver.listenerReady(this);
-                else lookLocally(0, 2);
-                getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
-            }));
-            adbSwitch = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
-                @Override public void onChange(boolean selfChange) {
-                    if (discovery == null) return;
-                    if (addressLocal) {
-                        address = null;
-                        addressLocal = false;
-                        getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
-                    }
-                    lookLocally(2_000, 2);
-                }
-            };
-            try {
-                getContentResolver().registerContentObserver(Settings.Global.getUriFor("adb_wifi_enabled"), false, adbSwitch);
-            } catch (RuntimeException unavailable) {
-                adbSwitch = null;
+        if (ready) return;
+        ready = true;
+        adbSwitch = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+            @Override public void onChange(boolean selfChange) {
+                // An announced listener that goes is told by the search itself, while there is one.
+                if (addressLocal || discovery == null) show(null, false);
+                lookLocally(2_000, 2);
             }
-            lookLocally(3_000, 2);
+        };
+        try {
+            getContentResolver().registerContentObserver(Settings.Global.getUriFor("adb_wifi_enabled"), false, adbSwitch);
+        } catch (RuntimeException unavailable) {
+            adbSwitch = null;
         }
+        PowerManager power = getSystemService(PowerManager.class);
+        if (power == null || power.isInteractive() || BootReceiver.waiting()) watchListener();
+    }
+
+    private void watchListener() {
+        if (discovery != null) return;
+        discovery = AdbDiscovery.watch(this, found -> getMainExecutor().execute(() -> {
+            if (discovery == null || discovery.found.get() != found) return;
+            show(found, false);
+            if (found != null) BootReceiver.listenerReady(this);
+            else lookLocally(0, 2);
+        }));
+        lookLocally(3_000, 2);
+    }
+
+    /**
+     * Nobody reads the address while the screen is off, and the system's search for it goes on waking the phone: it is let go,
+     * and the last address kept, until the screen comes on. Not while the start with the phone still waits for the listener.
+     */
+    private void restDiscovery() {
+        if (discovery == null || BootReceiver.waiting()) return;
+        discovery.close();
+        discovery = null;
+    }
+
+    /** Takes `found` as the address. The notification is posted only when it reads otherwise: each post wakes the phone. */
+    private void show(AdbDiscovery.Found found, boolean local) {
+        boolean same = found == null ? address == null : address != null && found.endpoint().equals(address.endpoint());
+        address = found;
+        addressLocal = local;
+        if (!same) getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
     }
 
     /** After `delayMs`, ask the phone itself for its listener unless one is known; adbd may need a moment after the switch. */
@@ -328,10 +352,8 @@ public class HostService extends Service {
                         if (retries > 0) lookLocally(3_000, retries - 1);
                         return;
                     }
-                    address = found;
-                    addressLocal = true;
+                    show(found, true);
                     BootReceiver.listenerReady(this);
-                    getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());
                 });
             }, "athena-adb-local").start();
         }, delayMs);
@@ -339,6 +361,7 @@ public class HostService extends Service {
 
     private void stopDiscovery() {
         BootReceiver.serviceReady();
+        ready = false;
         if (discovery != null) discovery.close();
         discovery = null;
         address = null;

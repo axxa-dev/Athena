@@ -10,16 +10,16 @@ mod start;
 
 use athena_api::Capability;
 use athena_app::{
-    network::Choices,
     owner::{Owner, app_standing},
     profile::{self, Profile},
 };
-use athena_core::{Lifetime, Outcome, PeerKey, Principal};
+use athena_core::{Lifetime, Outcome, Principal};
 use athena_net::permissions::{Standing, now};
 use athena_ui::{
     Accent, ActivityRow, Allow, AppId, AppRequest, AppRow, Appearance, Backend, DeviceId,
     DeviceRequest, DeviceRow, Face, Flag, NetworkChoices, ServiceInfo, StartMethod, Tone,
 };
+use athena_view as view;
 use std::{
     path::Path,
     process::Command,
@@ -332,20 +332,6 @@ fn phone_name() -> String {
         .clone()
 }
 
-/// What a computer is called on this phone: the name it gave when it knocked, else one made from its key.
-fn name_of(permissions: &athena_net::Permissions, principal: &Principal) -> String {
-    permissions
-        .card(principal)
-        .map(|card| card.name)
-        .unwrap_or_else(|| who(principal))
-}
-
-/// The picture a computer sent when it knocked.
-fn face_of(permissions: &athena_net::Permissions, principal: &Principal) -> Option<Face> {
-    let pixels = permissions.card(principal)?.pixels()?;
-    Face::new(athena_api::card::PICTURE_SIDE, pixels)
-}
-
 /// The person pressed Turn off in the notification: the host stops and stays off until turned on again (the emergency
 /// switch), and an open window is told.
 pub(crate) fn stop_host(directory: &Path) {
@@ -400,9 +386,11 @@ pub(crate) fn asleep_changed(directory: &Path, asleep: bool) -> bool {
         return false;
     };
     owner.set_asleep(asleep);
-    asleep
+    let rests = asleep
         && athena_app::network::Choices::read(owner.settings())
-            .is_ok_and(|choices| choices.mode != athena_app::network::Mode::Lan)
+            .is_ok_and(|choices| choices.mode != athena_app::network::Mode::Lan);
+    owner.rest(rests);
+    rests
 }
 
 /// Whether the person chose to have the privileged service started again when the phone has started.
@@ -410,26 +398,6 @@ pub(crate) fn service_on_boot(directory: &Path) -> bool {
     shared_owner(directory)
         .map(|owner| flag_value(&owner, Flag::ServiceOnBoot))
         .unwrap_or(false)
-}
-
-fn left(seconds: Option<u64>) -> String {
-    match seconds {
-        None => "Until revoked".to_owned(),
-        Some(s) if s >= 3600 => format!("{} h left", s / 3600),
-        Some(s) if s >= 60 => format!("{} min left", s / 60),
-        Some(s) => format!("{s} s left"),
-    }
-}
-
-fn ago(at: u64) -> String {
-    let seconds = now().saturating_sub(at);
-    match seconds {
-        0..=4 => "just now".to_owned(),
-        5..=59 => format!("{seconds} s ago"),
-        60..=3599 => format!("{} min ago", seconds / 60),
-        3600..=86_399 => format!("{} h ago", seconds / 3600),
-        _ => format!("{} d ago", seconds / 86_400),
-    }
 }
 
 fn lifetime(how: Allow) -> Lifetime {
@@ -554,7 +522,7 @@ impl Bridge {
             what,
             who,
             detail,
-            when: ago(event.at),
+            when: view::ago(event.at),
             count: event.count,
         }
     }
@@ -637,30 +605,11 @@ impl Backend for Bridge {
     }
 
     fn network(&self) -> Option<NetworkChoices> {
-        // Choices that cannot be read are shown as none made; turning the host on says what is wrong with them.
-        let choices = Choices::read(self.owner.settings()).unwrap_or_default();
-        Some(NetworkChoices {
-            reach: choices.mode.id().to_owned(),
-            relay: choices.relay.unwrap_or_default(),
-            listen: choices
-                .listen
-                .map(|address| address.to_string())
-                .unwrap_or_default(),
-            discoverable: choices.discoverable,
-            addresses: athena_net::local_addresses()
-                .iter()
-                .map(ToString::to_string)
-                .collect(),
-        })
+        Some(view::network_choices(self.owner.settings()))
     }
 
     fn set_network(&self, choices: &NetworkChoices) -> Result<bool, String> {
-        let choices = Choices::parse(
-            &choices.reach,
-            &choices.relay,
-            &choices.listen,
-            choices.discoverable,
-        )?;
+        let choices = view::chosen_network(choices)?;
         // The other phones are reached from the host's endpoint: they let go of the old one, and take the new one.
         self.owner.set_network(&choices, || {
             if let Some(desk) = &self.desk {
@@ -670,73 +619,21 @@ impl Backend for Bridge {
     }
 
     fn devices(&self) -> Vec<DeviceRow> {
-        let permissions = self.owner.permissions();
-        let now = now();
-        permissions
-            .list()
-            .into_iter()
-            // A grant whose time is over allows nothing: it is not listed as if it did. The computer asks again.
-            .filter(|grant| grant.lifetime.holds_at(now))
-            .filter_map(|grant| {
-                let Principal::Peer { key } = &grant.principal else {
-                    return None;
-                };
-                let seconds = permissions.seconds_left(&grant.principal, grant.capability);
-                Some(DeviceRow {
-                    id: DeviceId(key.to_string()),
-                    who: name_of(permissions, &grant.principal),
-                    face: face_of(permissions, &grant.principal),
-                    left: left(seconds),
-                    always: seconds.is_none(),
-                    seconds_left: seconds,
-                    since: grant.granted_at,
-                })
-            })
-            .collect()
+        view::device_rows(self.owner.permissions(), "Until revoked", |key| {
+            who(&Principal::peer(*key))
+        })
     }
 
     fn revoke_device(&self, device: &DeviceId) -> Result<(), String> {
-        let key: PeerKey = device.0.parse()?;
-        self.owner
-            .permissions()
-            .revoke_principal(&Principal::peer(key))
-            .map(|_| ())
-            .map_err(|e| e.to_string())
+        view::revoke_device(self.owner.permissions(), device)
     }
 
     fn device_requests(&self) -> Vec<DeviceRequest> {
-        let permissions = self.owner.permissions();
-        permissions
-            .pairings()
-            .into_iter()
-            .filter_map(|pairing| match &pairing.principal {
-                Principal::Peer { key } => {
-                    let text = key.to_string();
-                    let card = permissions.card(&pairing.principal);
-                    Some(DeviceRequest {
-                        key: text.clone(),
-                        id: DeviceId(text),
-                        numbers: pairing.numbers.clone(),
-                        name: card.as_ref().map(|card| card.name.clone()),
-                        face: face_of(permissions, &pairing.principal),
-                    })
-                }
-                Principal::App { .. } => None,
-            })
-            .collect()
+        view::device_requests(self.owner.permissions())
     }
 
     fn answer_pairing(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), String> {
-        let key: PeerKey = device.0.parse()?;
-        if self
-            .owner
-            .permissions()
-            .answer_pairing(&Principal::peer(key), sequence)
-        {
-            Ok(())
-        } else {
-            Err("That pairing has ended: pair again from the other device.".into())
-        }
+        view::answer_pairing(self.owner.permissions(), device, sequence)
     }
 
     fn apps(&self) -> Vec<AppRow> {
@@ -765,7 +662,7 @@ impl Backend for Bridge {
                     label: self.app_label(*user, package),
                     package: package.clone(),
                     place: place(*user),
-                    left: left(seconds),
+                    left: view::left(seconds, "Until revoked"),
                     always: seconds.is_none(),
                     seconds_left: seconds,
                     since: grant.granted_at,
@@ -852,9 +749,10 @@ impl Backend for Bridge {
             let row = ActivityRow {
                 tone,
                 what: what.to_owned(),
-                who: name_of(permissions, &entry.principal),
+                who: view::card_name(permissions, &entry.principal)
+                    .unwrap_or_else(|| who(&entry.principal)),
                 detail: String::new(),
-                when: ago(entry.at),
+                when: view::ago(entry.at),
                 count: 1,
             };
             let identity = (entry.principal, entry.capability, entry.outcome);

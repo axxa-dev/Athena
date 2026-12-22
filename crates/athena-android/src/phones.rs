@@ -2,20 +2,17 @@
 //! speaks ADB itself (a phone has no `adb` program, and leaves no port open that another app could use). The Connect page's
 //! Other devices card and the Activity page's Terminal tab speak to it through [`DesktopBackend`]; what only a computer's own
 //! pages ask (its profile, its look) is answered from the owner, as the phone's own pages answer it.
-use crate::{ago, java, own_profile, phone_name, refresh_card};
-use athena_api::card::PICTURE_SIDE;
+use crate::{java, own_profile, phone_name, refresh_card};
 use athena_app::{
-    desk::{Desk, LinkState, PairingState, Presence, Tone},
+    desk::Desk,
     owner::Owner,
     profile::{self, Profile},
 };
 use athena_ui::{
     Accent, Appearance, Face,
-    desktop::{
-        ConsoleItem, DesktopBackend, DevicePresence, LineTone, NearbyItem, PhoneItem, PhoneLink,
-        PhonePairing, RunItem,
-    },
+    desktop::{ConsoleItem, DesktopBackend, NearbyItem, PhoneItem, RunItem},
 };
+use athena_view as view;
 use std::sync::{Arc, OnceLock};
 
 /// The runtime the desk's work runs on: connecting, the commands, the log. Made once, for the life of the process.
@@ -155,44 +152,7 @@ impl DesktopBackend for PhoneDesk {
     }
 
     fn phones(&self) -> Vec<PhoneItem> {
-        let target = self.desk.target();
-        self.desk
-            .phones()
-            .into_iter()
-            .map(|view| PhoneItem {
-                face: view
-                    .phone
-                    .pixels()
-                    .and_then(|pixels| Face::new(PICTURE_SIDE, pixels)),
-                target: target.as_deref() == Some(view.phone.key.as_str()),
-                seen: if view.phone.seen == 0 {
-                    "never reached".to_owned()
-                } else {
-                    format!("reached {}", ago(view.phone.seen))
-                },
-                link: match view.state {
-                    LinkState::Off => PhoneLink::Off,
-                    LinkState::Opening(words) => PhoneLink::Opening(words),
-                    LinkState::Open { serial, .. } => PhoneLink::Open { serial },
-                    LinkState::Failed(words) => PhoneLink::Failed(words),
-                },
-                paired: view.phone.paired,
-                presence: view.presence.map(|presence| match presence {
-                    Presence::Online => DevicePresence::Online,
-                    Presence::Sleeping => DevicePresence::Sleeping,
-                    Presence::Offline => DevicePresence::Offline,
-                }),
-                pairing: view.pairing.map(|pairing| match pairing {
-                    PairingState::Asking => PhonePairing::Asking,
-                    PairingState::Choose { numbers } => PhonePairing::Choose(numbers),
-                    PairingState::Answered => PhonePairing::Answered,
-                }),
-                here: view.here,
-                computer: self.desk.is_computer(&view.phone.key),
-                key: view.phone.key,
-                name: view.phone.name,
-            })
-            .collect()
+        view::phone_items(&self.desk)
     }
 
     fn add_phone(&self, code: &str) -> Result<(), String> {
@@ -289,19 +249,7 @@ impl DesktopBackend for PhoneDesk {
     }
 
     fn runs(&self) -> Vec<RunItem> {
-        self.desk
-            .runs()
-            .into_iter()
-            .map(|run| RunItem {
-                id: run.id,
-                phone: run.phone,
-                line: run.line,
-                output: run.output,
-                running: run.running,
-                code: run.code,
-                cut: run.cut,
-            })
-            .collect()
+        view::run_items(self.desk.runs())
     }
 
     fn clear_runs(&self) {
@@ -309,7 +257,7 @@ impl DesktopBackend for PhoneDesk {
     }
 
     fn console(&self) -> Vec<ConsoleItem> {
-        console_items(self.desk.console())
+        view::console_items(self.desk.console())
     }
 
     fn clear_console(&self) {
@@ -325,7 +273,7 @@ impl DesktopBackend for PhoneDesk {
     }
 
     fn log(&self) -> Vec<ConsoleItem> {
-        console_items(self.desk.log())
+        view::console_items(self.desk.log())
     }
 
     fn clear_log(&self) {
@@ -333,39 +281,10 @@ impl DesktopBackend for PhoneDesk {
     }
 
     fn nearby(&self) -> Vec<NearbyItem> {
-        self.desk
-            .nearby()
-            .into_iter()
-            .map(|device| NearbyItem {
-                key: device.key.to_string(),
-                name: device.name,
-                address: match device.addrs.as_slice() {
-                    [] => String::new(),
-                    [one] => one.to_string(),
-                    [first, rest @ ..] => format!("{first} +{}", rest.len()),
-                },
-            })
-            .collect()
+        view::nearby_items(self.desk.nearby())
     }
 
     fn add_nearby(&self, key: &str) -> Result<(), String> {
         self.desk.add_found(key).map(|_| ())
     }
-}
-
-fn console_items(lines: Vec<athena_app::desk::ConsoleLine>) -> Vec<ConsoleItem> {
-    lines
-        .into_iter()
-        .map(|line| ConsoleItem {
-            when: ago(line.at),
-            tone: match line.tone {
-                Tone::Info => LineTone::Info,
-                Tone::Good => LineTone::Good,
-                Tone::Warn => LineTone::Warn,
-                Tone::Bad => LineTone::Bad,
-                Tone::Log => LineTone::Log,
-            },
-            text: line.text,
-        })
-        .collect()
 }

@@ -27,6 +27,7 @@ demo = []
 [dependencies]
 athena-app = { workspace = true, features = ["desktop"] }
 athena-ui.workspace = true
+athena-view.workspace = true
 athena-api.workspace = true
 athena-core.workspace = true
 athena-net.workspace = true

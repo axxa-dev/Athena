@@ -451,6 +451,13 @@ mod tests {
         let port = listening_port(&host).unwrap();
         host.close().await;
         drop(host);
+        // A closed endpoint lets go of its sockets a moment later.
+        for _ in 0..100 {
+            if std::net::UdpSocket::bind((home.listen.unwrap(), port)).is_ok() {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
         let again = bind_on(SecretKey::generate(), home.clone(), port)
             .await
             .unwrap();

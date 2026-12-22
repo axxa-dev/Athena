@@ -2,7 +2,7 @@
 
 Baseline: iroh 1.7.0, upstream `https://github.com/n0-computer/iroh`, the revision in `.cargo_vcs_info.json`. Copied
 from the published crates.io source on 2026-12-13, without its `Cargo.lock`. The licence files the crate ships are
-retained. Three changes, all in `src/net_report.rs`.
+retained. Three changes in `src/net_report.rs`, and one in `src/socket.rs` and `src/endpoint.rs`.
 
 # A kept address-discovery connection answers the next report
 
@@ -53,6 +53,20 @@ day of roughly 40.
 What it costs: a preferred relay that became slow or went away is chosen again within the hour instead of within five
 minutes, unless the network changes, which makes a full report at once, as does a report that found no UDP behind a
 captive portal. The measurements after it are in `docs/engineering-log.md`, E-011.
+
+# No periodic report while the device rests
+
+`Endpoint::rest(true)` stops the report made every 20 to 26 seconds; `rest(false)` makes one at once and goes on. Athena
+rests the endpoint of a phone whose screen is off (`athena_app::owner::Owner::rest`).
+
+The first change above does not help a phone that suspends: the kept address-discovery connection lives by a keep-alive
+every 25 s and dies after 35 s, and a suspended phone sends none, so nearly every report found it dead and shook hands
+with every relay again. Seen on 2026-12-22 on a phone (arm64, Android 16) with its screen off, reading the network
+thread's CPU time each second for five minutes: about 200 ms of work every 29 s, which is nearly all of the 24 minutes of
+CPU the process had used in 51 hours.
+
+What it costs: a public address that changes while the phone rests, with no change the phone itself can see, is known
+when it wakes. Until then it is reached through the relay, whose connection stays.
 
 Upstream knows: n0-computer/iroh issues 4715 (open, the first change proposed, with measurements), 4589 (open: pause
 the periodic report while nothing is connected), 4752 (closed: both changes described) and 4523 (closed); pull request

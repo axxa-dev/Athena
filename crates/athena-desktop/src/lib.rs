@@ -2,7 +2,6 @@
 //! phones it reaches: [`Window`] answers the interface (`athena_ui::desktop`) there, from a [`Desk`] (`athena_app::desk`),
 //! the same library the `athena` command line uses. The window (`athena-desktop`) only shows it: a [`remote::Remote`]
 //! asks the service over its socket ([`ipc`]), so that closing the window leaves the host running.
-use athena_api::card::PICTURE_SIDE;
 pub mod demo;
 pub mod diagnostics;
 pub mod ipc;
@@ -13,63 +12,18 @@ mod startup;
 pub mod system_theme;
 
 use athena_app::{
-    desk::{Desk, LinkState, PairingState, Presence, Tone},
-    network::Choices,
+    desk::{Desk, Tone},
     owner::Owner,
     picture,
 };
-use athena_core::{PeerKey, Principal};
-use athena_net::{Permissions, permissions::now};
+use athena_net::Permissions;
 use athena_ui::{
     Accent, Appearance, DeviceId, DeviceRequest, DeviceRow, Face, NetworkChoices,
-    desktop::{
-        ConsoleItem, DesktopBackend, DevicePresence, LineTone, NearbyItem, PhoneItem, PhoneLink,
-        PhonePairing, RunItem,
-    },
+    desktop::{ConsoleItem, DesktopBackend, NearbyItem, PhoneItem, RunItem},
 };
+use athena_view as view;
 use std::{path::Path, sync::Arc};
 use tokio::runtime::Runtime;
-
-/// A moment, in seconds since the epoch, as "2 min ago".
-fn ago(at: u64) -> String {
-    if at == 0 {
-        return "never".to_owned();
-    }
-    let seconds = now().saturating_sub(at);
-    match seconds {
-        0..=4 => "just now".to_owned(),
-        5..=59 => format!("{seconds} s ago"),
-        60..=3599 => format!("{} min ago", seconds / 60),
-        3600..=86_399 => format!("{} h ago", seconds / 3600),
-        _ => format!("{} d ago", seconds / 86_400),
-    }
-}
-
-fn console_items(lines: Vec<athena_app::desk::ConsoleLine>) -> Vec<ConsoleItem> {
-    lines
-        .into_iter()
-        .map(|line| ConsoleItem {
-            when: ago(line.at),
-            tone: match line.tone {
-                Tone::Info => LineTone::Info,
-                Tone::Good => LineTone::Good,
-                Tone::Warn => LineTone::Warn,
-                Tone::Bad => LineTone::Bad,
-                Tone::Log => LineTone::Log,
-            },
-            text: line.text,
-        })
-        .collect()
-}
-
-/// How a paired device's presence reads in the window.
-pub fn presence_item(presence: Presence) -> DevicePresence {
-    match presence {
-        Presence::Online => DevicePresence::Online,
-        Presence::Sleeping => DevicePresence::Sleeping,
-        Presence::Offline => DevicePresence::Offline,
-    }
-}
 
 /// Everything the window shows, answered in the background service.
 pub struct Window {
@@ -134,19 +88,7 @@ impl Window {
     }
 
     pub(crate) fn runs_for(&self, target: Option<&str>) -> Vec<RunItem> {
-        self.desk
-            .runs_for(target)
-            .into_iter()
-            .map(|run| RunItem {
-                id: run.id,
-                phone: run.phone,
-                line: run.line,
-                output: run.output,
-                running: run.running,
-                code: run.code,
-                cut: run.cut,
-            })
-            .collect()
+        view::run_items(self.desk.runs_for(target))
     }
 
     fn permissions(&self) -> Result<&Permissions, String> {
@@ -162,32 +104,6 @@ impl Window {
             owner.permissions().set_own_card(self.desk.profile().card());
             owner.announce_again();
         }
-    }
-}
-
-/// What a device is called here: the name it gave, else the start of its key.
-fn name_of(permissions: &Permissions, principal: &Principal) -> String {
-    permissions.card(principal).map_or_else(
-        || match principal {
-            Principal::Peer { key } => format!("Device {}", &key.to_string()[..8]),
-            other => other.to_string(),
-        },
-        |card| card.name,
-    )
-}
-
-/// The picture a device sent about itself.
-fn face_of(permissions: &Permissions, principal: &Principal) -> Option<Face> {
-    let pixels = permissions.card(principal)?.pixels()?;
-    Face::new(PICTURE_SIDE, pixels)
-}
-
-fn left(seconds: Option<u64>) -> String {
-    match seconds {
-        None => "Until unpaired".to_owned(),
-        Some(s) if s >= 3600 => format!("{} h left", s / 3600),
-        Some(s) if s >= 60 => format!("{} min left", s / 60),
-        Some(s) => format!("{s} s left"),
     }
 }
 
@@ -294,40 +210,7 @@ impl DesktopBackend for Window {
     }
 
     fn phones(&self) -> Vec<PhoneItem> {
-        let target = self.desk.target();
-        self.desk
-            .phones()
-            .into_iter()
-            .map(|view| PhoneItem {
-                face: view
-                    .phone
-                    .pixels()
-                    .and_then(|pixels| Face::new(PICTURE_SIDE, pixels)),
-                target: target.as_deref() == Some(view.phone.key.as_str()),
-                seen: if view.phone.seen == 0 {
-                    "never reached".to_owned()
-                } else {
-                    format!("reached {}", ago(view.phone.seen))
-                },
-                link: match view.state {
-                    LinkState::Off => PhoneLink::Off,
-                    LinkState::Opening(words) => PhoneLink::Opening(words),
-                    LinkState::Open { serial, .. } => PhoneLink::Open { serial },
-                    LinkState::Failed(words) => PhoneLink::Failed(words),
-                },
-                paired: view.phone.paired,
-                presence: view.presence.map(presence_item),
-                pairing: view.pairing.map(|pairing| match pairing {
-                    PairingState::Asking => PhonePairing::Asking,
-                    PairingState::Choose { numbers } => PhonePairing::Choose(numbers),
-                    PairingState::Answered => PhonePairing::Answered,
-                }),
-                here: view.here,
-                computer: self.desk.is_computer(&view.phone.key),
-                key: view.phone.key,
-                name: view.phone.name,
-            })
-            .collect()
+        view::phone_items(&self.desk)
     }
 
     fn add_phone(&self, code: &str) -> Result<(), String> {
@@ -386,7 +269,7 @@ impl DesktopBackend for Window {
     }
 
     fn console(&self) -> Vec<ConsoleItem> {
-        console_items(self.desk.console())
+        view::console_items(self.desk.console())
     }
 
     fn clear_console(&self) {
@@ -402,7 +285,7 @@ impl DesktopBackend for Window {
     }
 
     fn log(&self) -> Vec<ConsoleItem> {
-        console_items(self.desk.log())
+        view::console_items(self.desk.log())
     }
 
     fn clear_log(&self) {
@@ -410,7 +293,7 @@ impl DesktopBackend for Window {
     }
 
     fn nearby(&self) -> Vec<NearbyItem> {
-        nearby_items(self.desk.nearby())
+        view::nearby_items(self.desk.nearby())
     }
 
     fn add_nearby(&self, key: &str) -> Result<(), String> {
@@ -450,30 +333,11 @@ impl DesktopBackend for Window {
     }
 
     fn network(&self) -> Option<NetworkChoices> {
-        // Choices that cannot be read are shown as none made; switching the host on says what is wrong with them.
-        let choices = Choices::read(self.desk.settings()).unwrap_or_default();
-        Some(NetworkChoices {
-            reach: choices.mode.id().to_owned(),
-            relay: choices.relay.unwrap_or_default(),
-            listen: choices
-                .listen
-                .map(|address| address.to_string())
-                .unwrap_or_default(),
-            discoverable: choices.discoverable,
-            addresses: athena_net::local_addresses()
-                .iter()
-                .map(ToString::to_string)
-                .collect(),
-        })
+        Some(view::network_choices(self.desk.settings()))
     }
 
     fn set_network(&self, choices: &NetworkChoices) -> Result<bool, String> {
-        let choices = Choices::parse(
-            &choices.reach,
-            &choices.relay,
-            &choices.listen,
-            choices.discoverable,
-        )?;
+        let choices = view::chosen_network(choices)?;
         let Some(owner) = &self.owner else {
             // Nothing hosts here: the choice is kept for what goes out to the phones.
             choices.save(self.desk.settings())?;
@@ -492,85 +356,27 @@ impl DesktopBackend for Window {
     }
 
     fn guests(&self) -> Vec<DeviceRow> {
-        let Ok(permissions) = self.permissions() else {
-            return Vec::new();
-        };
-        let now = now();
-        permissions
-            .list()
-            .into_iter()
-            .filter(|grant| grant.lifetime.holds_at(now))
-            .filter_map(|grant| {
-                let Principal::Peer { key } = &grant.principal else {
-                    return None;
-                };
-                let seconds = permissions.seconds_left(&grant.principal, grant.capability);
-                Some(DeviceRow {
-                    id: DeviceId(key.to_string()),
-                    who: name_of(permissions, &grant.principal),
-                    face: face_of(permissions, &grant.principal),
-                    left: left(seconds),
-                    always: seconds.is_none(),
-                    seconds_left: seconds,
-                    since: grant.granted_at,
+        self.permissions().map_or_else(
+            |_| Vec::new(),
+            |permissions| {
+                view::device_rows(permissions, "Until unpaired", |key| {
+                    format!("Device {}", &key.to_string()[..8])
                 })
-            })
-            .collect()
+            },
+        )
     }
 
     fn unpair_guest(&self, device: &DeviceId) -> Result<(), String> {
-        let key: PeerKey = device.0.parse()?;
-        self.permissions()?
-            .revoke_principal(&Principal::peer(key))
-            .map(|_| ())
-            .map_err(|e| e.to_string())
+        view::revoke_device(self.permissions()?, device)
     }
 
     fn guest_requests(&self) -> Vec<DeviceRequest> {
-        let Ok(permissions) = self.permissions() else {
-            return Vec::new();
-        };
-        permissions
-            .pairings()
-            .into_iter()
-            .filter_map(|pairing| match &pairing.principal {
-                Principal::Peer { key } => Some(DeviceRequest {
-                    key: key.to_string(),
-                    id: DeviceId(key.to_string()),
-                    numbers: pairing.numbers.clone(),
-                    name: permissions.card(&pairing.principal).map(|card| card.name),
-                    face: face_of(permissions, &pairing.principal),
-                }),
-                _ => None,
-            })
-            .collect()
+        self.permissions()
+            .map(view::device_requests)
+            .unwrap_or_default()
     }
 
     fn answer_guest(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), String> {
-        let key: PeerKey = device.0.parse()?;
-        if self
-            .permissions()?
-            .answer_pairing(&Principal::peer(key), sequence)
-        {
-            Ok(())
-        } else {
-            Err("That pairing has ended: pair again from the other device.".into())
-        }
+        view::answer_pairing(self.permissions()?, device, sequence)
     }
-}
-
-/// The devices found on the network as the window lists them: the first address a person reads, the rest counted.
-pub fn nearby_items(found: Vec<athena_net::discovery::Found>) -> Vec<NearbyItem> {
-    found
-        .into_iter()
-        .map(|device| NearbyItem {
-            key: device.key.to_string(),
-            name: device.name,
-            address: match device.addrs.as_slice() {
-                [] => String::new(),
-                [one] => one.to_string(),
-                [first, rest @ ..] => format!("{first} +{}", rest.len()),
-            },
-        })
-        .collect()
 }

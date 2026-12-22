@@ -60,6 +60,15 @@ impl Opened {
         }
     }
 
+    /// How much was carried so far: the same number again means nothing used it in between.
+    pub fn carried(&self) -> u64 {
+        match &self.way {
+            #[cfg(feature = "desktop")]
+            Way::Forward(forward) => forward.carried(),
+            Way::Direct(direct) | Way::Shell(direct) => direct.carried(),
+        }
+    }
+
     /// The computer's commands, when the device opened is a computer.
     pub fn shell(&self) -> Option<&Direct> {
         match &self.way {
