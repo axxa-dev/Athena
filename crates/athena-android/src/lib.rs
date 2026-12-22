@@ -417,10 +417,7 @@ fn place(user: u32) -> String {
 
 fn who(principal: &Principal) -> String {
     match principal {
-        Principal::Peer { key } => {
-            let text = key.to_string();
-            format!("Computer {} {}", &text[..4], &text[4..8])
-        }
+        Principal::Peer { key } => key.to_string()[..8].to_owned(),
         Principal::App { user, package, .. } => {
             if *user == 0 {
                 format!("App {package}")

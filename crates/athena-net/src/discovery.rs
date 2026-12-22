@@ -202,7 +202,7 @@ impl Looking {
                                 .get_property_val_str(NAME)
                                 .map(str::to_owned)
                                 .filter(|name| !name.trim().is_empty())
-                                .unwrap_or_else(|| format!("Device {}", &key.to_string()[..4]));
+                                .unwrap_or_else(|| key.to_string()[..4].to_owned());
                             let id = service.get_fullname();
                             let next = Found { key, name, addrs };
                             if next.addrs.is_empty() || kept.get(id) == Some(&next) {

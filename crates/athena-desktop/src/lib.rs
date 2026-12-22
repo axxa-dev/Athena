@@ -360,7 +360,7 @@ impl DesktopBackend for Window {
             |_| Vec::new(),
             |permissions| {
                 view::device_rows(permissions, "Until unpaired", |key| {
-                    format!("Device {}", &key.to_string()[..8])
+                    key.to_string()[..8].to_owned()
                 })
             },
         )

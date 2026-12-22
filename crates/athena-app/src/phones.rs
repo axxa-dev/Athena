@@ -101,6 +101,15 @@ impl Phones {
                     phone.picture = phone.remote_picture.take();
                     phone.pictured_here = false;
                 }
+                // A device that has not answered was once kept as "Device 0123".
+                for phone in &mut phones {
+                    if let Some(start) = phone.name.strip_prefix("Device ")
+                        && start.len() == 4
+                        && phone.key.starts_with(start)
+                    {
+                        phone.name = start.to_owned();
+                    }
+                }
                 Ok(phones)
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
@@ -138,7 +147,8 @@ impl Phones {
         match phones.iter_mut().find(|phone| phone.key == key) {
             Some(phone) => phone.code = code.trim().to_owned(),
             None => phones.push(Phone {
-                name: format!("Device {}", &key[..4]),
+                // Until it says its own: the start of its key, which is also what a command takes.
+                name: key[..4].to_owned(),
                 key: key.clone(),
                 code: code.trim().to_owned(),
                 picture: None,
@@ -304,6 +314,25 @@ mod tests {
         assert_eq!(phones.list().len(), 2);
         phones.forget(&found.key).unwrap();
         assert!(phones.find("nothing").is_err());
+    }
+
+    #[test]
+    fn a_device_that_has_not_answered_is_called_the_start_of_its_key() {
+        let home = tempfile::tempdir().unwrap();
+        let phones = Phones::new(home.path());
+        let secret = athena_net::SecretKey::generate();
+        let key = athena_net::peer_key(secret.public()).to_string();
+        phones.add(&key).unwrap();
+        assert_eq!(phones.list()[0].name, key[..4]);
+        // As it was kept before.
+        let mut kept = phones.list();
+        kept[0].name = format!("Device {}", &key[..4]);
+        phones.save(&kept).unwrap();
+        assert_eq!(phones.list()[0].name, key[..4]);
+        // A name it gave itself is its own, whatever it is.
+        kept[0].name = "Device room".to_owned();
+        phones.save(&kept).unwrap();
+        assert_eq!(phones.list()[0].name, "Device room");
     }
 
     #[test]
