@@ -209,14 +209,33 @@ impl Permissions {
         Ok(())
     }
 
-    /// The table as it is stored now; `None` when nothing is, or nothing is to be.
+    /// Held from reading the stored table until it is saved, by one process at a time: of two changes made at once neither is
+    /// lost. A file beside it, as the table itself is replaced by each save.
+    fn lock_stored(&self) -> std::io::Result<Option<std::fs::File>> {
+        let Some(path) = &self.inner.path else {
+            return Ok(None);
+        };
+        if let Some(directory) = path.parent() {
+            std::fs::create_dir_all(directory)?;
+        }
+        let lock = std::fs::File::options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path.with_extension("lock"))?;
+        lock.lock()?;
+        Ok(Some(lock))
+    }
+
+    /// The table as it is stored now, empty when no file is; `None` when it lives in memory only.
     fn stored(&self) -> Result<Option<GrantTable>, PermissionError> {
         let Some(path) = &self.inner.path else {
             return Ok(None);
         };
         match std::fs::read(path) {
             Ok(bytes) => Ok(Some(GrantTable::from_json(&bytes)?)),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Some(GrantTable::new())),
             Err(e) => Err(e.into()),
         }
     }
@@ -236,6 +255,7 @@ impl Permissions {
     ) -> Result<T, PermissionError> {
         // From what is stored, not from what this process last read: `athena grant` or `athena revoke` may have run since,
         // and saving over it would bring back what was taken away.
+        let _lock = self.lock_stored()?;
         if let Some(stored) = self.stored()?
             && stored != state.table
         {
@@ -725,6 +745,38 @@ mod tests {
             .unwrap();
         assert!(!allowed(2) && allowed(3));
         assert!(!command().check(&peer(2), Capability::Shell).is_allowed());
+    }
+
+    #[test]
+    fn changes_made_at_once_by_two_processes_are_all_kept() {
+        let home = tempfile::tempdir().unwrap();
+        let open = || Permissions::open(home.path()).unwrap();
+        let first = open();
+        for n in 0..20 {
+            first
+                .grant(peer(n), Capability::Shell, Lifetime::Always)
+                .unwrap();
+        }
+        // Each has its own table and mutex, as two processes do; both read all twenty.
+        let second = open();
+        std::thread::scope(|both| {
+            both.spawn(|| {
+                for n in 0..20 {
+                    first.revoke_principal(&peer(n)).unwrap();
+                }
+            });
+            both.spawn(|| {
+                for n in 100..120 {
+                    second
+                        .grant(peer(n), Capability::Shell, Lifetime::Always)
+                        .unwrap();
+                }
+            });
+        });
+        let kept = open();
+        let allowed = |n| kept.check(&peer(n), Capability::Shell).is_allowed();
+        assert!((0..20).all(|n| !allowed(n)), "a revocation was lost");
+        assert!((100..120).all(allowed), "a grant was lost");
     }
 
     #[test]
