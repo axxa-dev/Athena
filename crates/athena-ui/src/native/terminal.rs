@@ -204,13 +204,10 @@ impl Ui<'_> {
         });
         let own_row = has_own && !own;
         let count = choices.len() + usize::from(own_row);
-        let footer = if !console
-            && !(own && app.backend.is_computer())
-            && (app.live.is_some() || !app.backend.is_computer())
-        {
-            40.
-        } else {
+        let footer = if console || app.backend.is_computer() && (own || app.live.is_none()) {
             0.
+        } else {
+            40.
         };
         let width = (pane.w - 16.).min(288.);
         let height = (count.clamp(1, 7) as f32 * 46. + footer + 12.).min(pane.h - 62.);

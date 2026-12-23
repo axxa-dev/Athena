@@ -87,6 +87,7 @@ enum Command {
     /// that forwards to its ADB, with this computer's `adb` connected to it, until Ctrl-C.
     Connect {
         /// A name, key prefix or connect code (KEY@ip:port or KEY@dns:port). A code is remembered.
+        #[arg(value_name = "DEVICE")]
         phone: String,
         /// For a phone: the local port. A free one by default.
         #[arg(long, default_value_t = 0)]
@@ -102,6 +103,7 @@ enum Command {
     /// phone's ADB).
     Caps {
         /// The device: its name here, the start of its key, or its connect code.
+        #[arg(value_name = "DEVICE")]
         phone: String,
         /// Reach the device beyond this network even when Network says this network only.
         #[arg(long)]
@@ -111,6 +113,7 @@ enum Command {
     #[command(trailing_var_arg = true)]
     Adb {
         /// The device: its name here, the start of its key, or its connect code.
+        #[arg(value_name = "DEVICE")]
         phone: String,
         /// What follows `adb -s <phone>`.
         #[arg(required = true, allow_hyphen_values = true)]
@@ -124,10 +127,14 @@ enum Command {
     #[command(trailing_var_arg = true)]
     Shell {
         /// The device: its name here, the start of its key, or its connect code.
+        #[arg(value_name = "DEVICE")]
         phone: String,
         /// The command; none opens an interactive shell.
         #[arg(allow_hyphen_values = true)]
         command: Vec<String>,
+        /// Give the command nothing on its input, as `ssh -n`. Without it a pipe, file or socket here is passed on.
+        #[arg(short = 'n', long)]
+        no_input: bool,
         /// Reach the device beyond this network even when Network says this network only.
         #[arg(long)]
         internet: bool,
@@ -136,6 +143,7 @@ enum Command {
     #[command(trailing_var_arg = true)]
     Logcat {
         /// The device: its name here, the start of its key, or its connect code.
+        #[arg(value_name = "DEVICE")]
         phone: String,
         /// What follows `adb logcat`.
         #[arg(allow_hyphen_values = true)]
@@ -169,6 +177,7 @@ enum Command {
     /// reachable now; nothing is kept here to be sent later.
     Rename {
         /// The device: its name here, or the start of its key.
+        #[arg(value_name = "DEVICE")]
         phone: String,
         /// The new name.
         name: String,
@@ -179,12 +188,14 @@ enum Command {
     /// Forget a device.
     Forget {
         /// The device: its name here, or the start of its key.
+        #[arg(value_name = "DEVICE")]
         phone: String,
     },
     /// Pair with a device: both screens show five numbers, and a person at each taps them in the same order. Only a
     /// paired device lets this computer in. A device that is reached on its own network only pairs there only.
     Pair {
         /// A name, key prefix or connect code (KEY@ip:port or KEY@dns:port).
+        #[arg(value_name = "DEVICE")]
         phone: String,
         /// Reach the device beyond this network even when Network says this network only.
         #[arg(long)]
@@ -193,6 +204,7 @@ enum Command {
     /// Unpair a device: it is told to forget this computer, and is forgotten here.
     Unpair {
         /// The device: its name here, or the start of its key.
+        #[arg(value_name = "DEVICE")]
         phone: String,
     },
     /// Keep this computer a host: a service of yours that the system starts with the computer and brings back when it
@@ -439,8 +451,9 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
         Command::Shell {
             phone,
             command,
+            no_input,
             internet,
-        } => return operate(&home, &phone, internet, Action::Shell(command)).await,
+        } => return operate(&home, &phone, internet, Action::Shell(command, no_input)).await,
         Command::Logcat {
             phone,
             args,
@@ -646,7 +659,7 @@ async fn endpoint(home: &std::path::Path, internet: bool) -> Result<athena_net::
 
 enum Action {
     Connect { port: u16, no_adb: bool },
-    Shell(Vec<String>),
+    Shell(Vec<String>, bool),
     Adb(Vec<String>),
 }
 
@@ -706,6 +719,47 @@ async fn operate(
     result
 }
 
+/// Whether this program's input is something to pass on: a pipe, a file or a socket. A terminal or `/dev/null` is not,
+/// so a command typed by hand, or run by a timer, asks nothing more of the other computer.
+fn has_input() -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::FileTypeExt;
+        std::fs::metadata("/dev/stdin").is_ok_and(|input| {
+            let kind = input.file_type();
+            input.is_file() || kind.is_fifo() || kind.is_socket()
+        })
+    }
+    #[cfg(not(unix))]
+    {
+        use std::io::IsTerminal;
+        !std::io::stdin().is_terminal()
+    }
+}
+
+/// Read this program's input on a thread of its own: a read that never returns does not hold the program once the
+/// command has ended.
+fn read_input() -> athena_net::shell::Input {
+    use std::io::Read;
+    let (pieces, input) = tokio::sync::mpsc::channel(4);
+    std::thread::spawn(move || {
+        let mut stdin = std::io::stdin().lock();
+        let mut buffer = vec![0; 64 * 1024];
+        loop {
+            let piece = match stdin.read(&mut buffer) {
+                Ok(count) => Ok(buffer[..count].to_vec()),
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(error) => Err(error),
+            };
+            let last = !matches!(&piece, Ok(bytes) if !bytes.is_empty());
+            if pieces.blocking_send(piece).is_err() || last {
+                return;
+            }
+        }
+    });
+    input
+}
+
 async fn on_computer(
     tx: impl tokio::io::AsyncWrite + Unpin,
     rx: impl tokio::io::AsyncRead + Unpin,
@@ -713,16 +767,18 @@ async fn on_computer(
     action: Action,
 ) -> Result<ExitCode, String> {
     use std::io::Write;
-    let command = match action {
-        Action::Shell(args) if !args.is_empty() => args.join(" "),
-        Action::Connect { .. } | Action::Shell(_) => return terminal_on(tx, rx, device).await,
+    let (command, no_input) = match action {
+        Action::Shell(args, no_input) if !args.is_empty() => (args.join(" "), no_input),
+        Action::Connect { .. } | Action::Shell(..) => return terminal_on(tx, rx, device).await,
         Action::Adb(_) => return Err("a computer does not offer ADB".into()),
     };
     let mut out = std::io::stdout();
-    let code = athena_net::shell::run(
+    let input = (!no_input && has_input()).then(read_input);
+    let code = athena_net::shell::run_with_input(
         tx,
         rx,
         &command,
+        input,
         |bytes| {
             let _ = out.write_all(bytes);
             let _ = out.flush();
@@ -947,8 +1003,11 @@ async fn on_phone(serial: &str, action: Action) -> Result<ExitCode, String> {
             return Ok(ExitCode::SUCCESS);
         }
         Action::Adb(args) => args,
-        Action::Shell(command) => {
+        Action::Shell(command, no_input) => {
             let mut args = vec!["shell".to_owned()];
+            if no_input {
+                args.push("-n".to_owned());
+            }
             if !command.is_empty() {
                 args.push(command.join(" "));
             }

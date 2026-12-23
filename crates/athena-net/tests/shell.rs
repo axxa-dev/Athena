@@ -55,6 +55,70 @@ async fn run(rig: &Rig, command: &str) -> Result<(String, Option<i32>), String> 
     Ok((String::from_utf8_lossy(&printed).into_owned(), code))
 }
 
+/// Run `command` with `pieces` on its input; `whole` says whether the end of it is told or the sender just stops.
+async fn feed(
+    rig: &Rig,
+    command: &str,
+    pieces: Vec<Vec<u8>>,
+    whole: bool,
+) -> Result<(Vec<u8>, Option<i32>), String> {
+    let (tx, rx) = rig.caller.open_bi().await?;
+    let (sender, input) = tokio::sync::mpsc::channel(pieces.len() + 1);
+    for piece in pieces {
+        sender.try_send(Ok(piece)).unwrap();
+    }
+    if whole {
+        sender.try_send(Ok(Vec::new())).unwrap();
+    }
+    drop(sender);
+    let mut printed = Vec::new();
+    let code = tokio::time::timeout(
+        Duration::from_secs(20),
+        shell::run_with_input(
+            tx,
+            rx,
+            command,
+            Some(input),
+            |bytes| printed.extend_from_slice(bytes),
+            std::future::pending(),
+        ),
+    )
+    .await
+    .map_err(|_| "no answer in time".to_owned())??;
+    Ok((printed, code))
+}
+
+#[tokio::test]
+async fn input_reaches_the_command_whole_and_then_ends() {
+    let rig = rig(true).await;
+    // Binary, and several records' worth.
+    let sent: Vec<u8> = (0..300_000u32).map(|i| (i % 251) as u8).collect();
+    let (printed, code) = feed(&rig, "cat", vec![sent.clone()], true).await.unwrap();
+    assert_eq!(code, Some(0));
+    assert_eq!(printed, sent);
+    // A command that stops reading early still ends as it says.
+    let (printed, code) = feed(&rig, "head -c 3", vec![sent], true).await.unwrap();
+    assert_eq!((printed.len(), code), (3, Some(0)));
+    // With no input asked, the command reads nothing, as before.
+    assert_eq!(
+        run(&rig, "wc -c").await.unwrap().0.trim(),
+        "0",
+        "input appeared from nowhere"
+    );
+}
+
+#[tokio::test]
+async fn input_that_is_cut_off_ends_the_command_instead_of_passing_for_all_of_it() {
+    let rig = rig(true).await;
+    let folder = tempfile::tempdir().unwrap();
+    let marker = folder.path().join("finished");
+    let command = format!("cat > /dev/null; touch '{}'", marker.display());
+    let result = feed(&rig, &command, vec![b"half".to_vec()], false).await;
+    assert!(result.is_err(), "{result:?}");
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    assert!(!marker.exists(), "the command took a part for the whole");
+}
+
 #[tokio::test]
 async fn a_paired_device_runs_a_command_and_learns_how_it_ended() {
     let rig = rig(true).await;

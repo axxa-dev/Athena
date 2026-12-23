@@ -27,29 +27,88 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 /// Run `command` on the computer at the other end of `tx`/`rx`, giving what it prints to `output` as it comes. Its exit code
 /// when it ended by itself; `None` when `stop` was ready first (the computer then ends it) or the computer did not say.
 pub async fn run(
+    tx: impl AsyncWrite + Unpin,
+    rx: impl AsyncRead + Unpin,
+    command: &str,
+    output: impl FnMut(&[u8]),
+    stop: impl Future<Output = ()>,
+) -> Result<Option<i32>, String> {
+    run_with_input(tx, rx, command, None, output, stop).await
+}
+
+/// What a command reads, piece by piece: an empty piece is the end of it. An error, or the channel closing before the
+/// end, ends the command instead, so that it never takes part of its input for all of it.
+pub type Input = tokio::sync::mpsc::Receiver<std::io::Result<Vec<u8>>>;
+
+/// [`run`], with `input` on the command's input, as `ssh host command` passes its own.
+pub async fn run_with_input(
     mut tx: impl AsyncWrite + Unpin,
     mut rx: impl AsyncRead + Unpin,
     command: &str,
+    input: Option<Input>,
     mut output: impl FnMut(&[u8]),
     stop: impl Future<Output = ()>,
 ) -> Result<Option<i32>, String> {
-    let request = Run::command(command)
-        .checked()
-        .ok_or("that command cannot be sent: it is empty, too long, or holds a NUL")?;
+    let request = Run {
+        input: input.is_some(),
+        ..Run::command(command)
+    }
+    .checked()
+    .ok_or("that command cannot be sent: it is empty, too long, or holds a NUL")?;
     let frame = frame::encode(&request).map_err(|e| e.to_string())?;
     tx.write_all(&frame)
         .await
         .map_err(|error| format!("the computer closed the connection: {error}"))?;
-    // Dropping a QUIC sender finishes its stream. A split local socket stays open until the
-    // reader drops too, so the daemon can distinguish a running command from a cancelled one.
-    drop(tx);
+    let Some(input) = input else {
+        // Dropping a QUIC sender finishes its stream. A split local socket stays open until the
+        // reader drops too, so the daemon can distinguish a running command from a cancelled one.
+        drop(tx);
+        return tokio::select! {
+            ended = records(&mut rx, &mut output, None) => ended,
+            () = stop => Ok(None),
+        };
+    };
+    let sent = async {
+        send_input(&mut tx, input).await?;
+        // What the command still prints is read to its end.
+        std::future::pending::<Result<(), String>>().await
+    };
     tokio::select! {
-        ended = records(&mut rx, &mut output, false) => ended,
+        ended = records(&mut rx, &mut output, Some(OLD_INPUT)) => ended,
+        Err(error) = sent => Err(error),
         () = stop => Ok(None),
     }
 }
 
+/// INPUT records for each piece, and the empty one that says the input is whole. A computer that stops reading (its
+/// command ended) is not an error: how the command ended is what counts.
+async fn send_input(tx: &mut (impl AsyncWrite + Unpin), mut input: Input) -> Result<(), String> {
+    loop {
+        let bytes = match input.recv().await {
+            Some(Ok(bytes)) => bytes,
+            Some(Err(error)) => return Err(format!("the input could not be read: {error}")),
+            None => return Err("the input ended before it was whole".into()),
+        };
+        if bytes.is_empty() {
+            if tx.write_all(&header(INPUT, 0)).await.is_ok() {
+                let _ = tx.shutdown().await;
+            }
+            return Ok(());
+        }
+        for piece in bytes.chunks(MAX_RECORD) {
+            let written = async {
+                tx.write_all(&header(INPUT, piece.len())).await?;
+                tx.write_all(piece).await
+            };
+            if written.await.is_err() {
+                return Ok(());
+            }
+        }
+    }
+}
+
 const OLD_TERMINAL: &str = "its Athena is older than this one and has no terminal: update it there, or give a command to run";
+const OLD_INPUT: &str = "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none";
 
 fn protocol_reset(error: &std::io::Error) -> bool {
     matches!(error.get_ref().and_then(|e| e.downcast_ref::<iroh::endpoint::ReadError>()),
@@ -114,7 +173,7 @@ pub async fn relay(mut local: tokio::net::UnixStream, mut tx: SendStream, mut rx
 async fn records(
     rx: &mut (impl AsyncRead + Unpin),
     output: &mut impl FnMut(&[u8]),
-    terminal: bool,
+    older: Option<&str>,
 ) -> Result<Option<i32>, String> {
     let mut code = None;
     loop {
@@ -125,7 +184,9 @@ async fn records(
                 return Err("the computer ended the command midway".into());
             }
             Err(_) if code.is_some() => return Ok(code),
-            Err(error) if terminal && protocol_reset(&error) => return Err(OLD_TERMINAL.into()),
+            Err(error) if older.is_some() && protocol_reset(&error) => {
+                return Err(older.unwrap_or_default().into());
+            }
             Err(error) => return Err(format!("the command was cut off: {error}")),
         };
         match kind {
@@ -166,6 +227,7 @@ pub async fn terminal(
 ) -> Result<Option<i32>, String> {
     let request = Run {
         command: command.to_owned(),
+        input: false,
         terminal: Some(Terminal {
             term: term.to_owned(),
             rows: size_now.0,
@@ -214,7 +276,7 @@ pub async fn terminal(
         std::future::pending::<()>().await
     };
     tokio::select! {
-        ended = records(&mut rx, &mut output, true) => ended,
+        ended = records(&mut rx, &mut output, Some(OLD_TERMINAL)) => ended,
         () = typed => unreachable!("it never ends"),
     }
 }
@@ -271,11 +333,12 @@ async fn serve_stream(
         return serve_terminal(tx, rx, &request.command, terminal).await;
     }
     tracing::info!(caller = %principal, "running a command for a paired device");
-    let mut child = match command(&request.command).spawn() {
+    let mut child = match command(&request.command, request.input).spawn() {
         Ok(child) => child,
         Err(error) => return fail(&mut tx, &error.to_string()).await,
     };
     let group = child.id();
+    let stdin = child.stdin.take();
     let (Some(stdout), Some(stderr)) = (child.stdout.take(), child.stderr.take()) else {
         end_group(group);
         return;
@@ -294,6 +357,14 @@ async fn serve_stream(
     let stopped = async {
         let _ = stopped.await;
     };
+    let cut_off = async {
+        if let Some(stdin) = stdin
+            && !feed(&mut rx, stdin).await
+        {
+            return;
+        }
+        std::future::pending::<()>().await
+    };
     tokio::select! {
         result = ran => {
             if result.is_err() {
@@ -301,6 +372,40 @@ async fn serve_stream(
             }
         }
         () = stopped => end_group(group),
+        () = cut_off => end_group(group),
+    }
+}
+
+/// Give the command what the caller sends as its input, until the empty record that ends it: then its input closes.
+/// `false` when the caller's side ended without that record, and so what arrived is not all there was.
+#[cfg(feature = "shell")]
+async fn feed(rx: &mut RecvStream, stdin: tokio::process::ChildStdin) -> bool {
+    use tokio::io::AsyncWriteExt;
+    // A command that reads no more (`head -c1`) keeps running; the rest is read and let go.
+    let mut stdin = Some(stdin);
+    loop {
+        let mut head = [0u8; 5];
+        if rx.read_exact(&mut head).await.is_err() {
+            return false;
+        }
+        let Some((kind, length)) = parse_header(head) else {
+            return false;
+        };
+        let mut body = vec![0u8; length];
+        if rx.read_exact(&mut body).await.is_err() {
+            return false;
+        }
+        if kind != INPUT {
+            continue;
+        }
+        if body.is_empty() {
+            return true;
+        }
+        if let Some(open) = &mut stdin
+            && open.write_all(&body).await.is_err()
+        {
+            stdin = None;
+        }
     }
 }
 
@@ -494,10 +599,11 @@ async fn relay_output(
     Ok(())
 }
 
-/// The command as the person signed in here would run it: their shell, in their home folder, with nothing on its input, in a
+/// The command as the person signed in here would run it: their shell, in their home folder, with the caller's input or
+/// nothing on its own, in a
 /// process group of its own so that ending it ends what it started.
 #[cfg(feature = "shell")]
-fn command(line: &str) -> tokio::process::Command {
+fn command(line: &str, input: bool) -> tokio::process::Command {
     use std::process::Stdio;
     #[cfg(unix)]
     let mut command = {
@@ -518,7 +624,7 @@ fn command(line: &str) -> tokio::process::Command {
         command.current_dir(home);
     }
     command
-        .stdin(Stdio::null())
+        .stdin(if input { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);

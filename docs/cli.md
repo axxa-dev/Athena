@@ -183,8 +183,10 @@ Where the only way out is an HTTP proxy, `serve --internet` reaches the relays t
 A server has no screen to tap five numbers on. It is trusted as `ssh` is: on the server, over the access its person
 already has, `athena grant KEY --always --allow shell` with the key `athena id` prints on the computer that will use
 it; on that computer, `athena add KEY` with the server's own key, then `athena connect NAME` for a terminal or
-`athena shell NAME uname -a` for one command. A command's output is its own and its exit code is `athena`'s; a
-command has nothing on its input (a terminal has).
+`athena shell NAME uname -a` for one command. A command's output is its own and its exit code is `athena`'s. A pipe,
+file or socket on `athena`'s input is passed to the command, as `ssh` does (`athena shell NAME 'cat > notes' < notes`);
+`-n` passes nothing, for a script that reads that input itself. A terminal or `/dev/null` is never passed on. Input cut
+off before its end stops the command. A computer whose Athena is older refuses a command with input; update it there.
 
 ## Files
 

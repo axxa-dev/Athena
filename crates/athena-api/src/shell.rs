@@ -23,6 +23,10 @@
 //! ```
 //!
 //! The caller ends its side to hang up; the computer hangs the terminal up then, as it does when the caller goes away.
+//!
+//! With [`Run::input`] the caller's input is carried to the command, as `ssh` carries it: INPUT records, then one empty
+//! INPUT record for its end. A stream that ends without it was cut off, and the computer ends the command rather than
+//! let it take part of the input for all of it. A computer whose Athena is from before refuses the frame.
 use serde::{Deserialize, Serialize};
 pub mod managed;
 
@@ -39,6 +43,7 @@ pub const EXIT: u8 = 3;
 pub const FAILED: u8 = 4;
 
 /// From the caller, on a terminal: what the person typed.
+/// From the caller: what the person typed on a terminal, or bytes for a command's input (empty: its input ended).
 pub const INPUT: u8 = 1;
 /// From the caller, on a terminal: its size now, as two big-endian `u16`, rows then columns.
 pub const RESIZE: u8 = 2;
@@ -61,6 +66,9 @@ pub struct Run {
     /// computer whose Athena is from before terminals refuses the frame.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub terminal: Option<Terminal>,
+    /// The command reads what the caller sends; otherwise it has nothing on its input.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub input: bool,
 }
 
 /// The caller's terminal: what kind it is (`TERM`) and how large.
@@ -78,6 +86,7 @@ impl Run {
         Run {
             command: command.to_owned(),
             terminal: None,
+            input: false,
         }
     }
 
@@ -163,6 +172,7 @@ mod tests {
                     rows,
                     columns,
                 }),
+                input: false,
             }
             .checked()
         };

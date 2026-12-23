@@ -21,6 +21,8 @@ This is the initial source preview. No stable release or compatibility guarantee
   the relay from it: the device could not be reached from elsewhere, and its open sessions were cut, until they ended.
 - Menus open over the page instead of pushing it down.
 - Shared shell streams between the CLI and an open desktop connection, without changing the window's target.
+- `athena shell NAME COMMAND` passes a piped or redirected input to the command, as `ssh` does; `-n` turns it off. It
+  used to drop it without a word. The computer's host needs this version too.
 
 For an older host that accepts commands but cannot allocate a terminal, update the host executable and restart its
 service. No new pairing is necessary. See [the release process](../docs/release.md) for the draft workflow and signing.
