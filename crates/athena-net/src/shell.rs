@@ -80,8 +80,9 @@ pub async fn run_with_input(
     }
 }
 
-/// INPUT records for each piece, and the empty one that says the input is whole. A computer that stops reading (its
-/// command ended) is not an error: how the command ended is what counts.
+/// INPUT records for each piece, and the empty one that says the input is whole. The stream is left open after it: a
+/// local service relaying it takes its end for the caller leaving. A computer that stops reading (its command ended)
+/// is not an error: how the command ended is what counts.
 async fn send_input(tx: &mut (impl AsyncWrite + Unpin), mut input: Input) -> Result<(), String> {
     loop {
         let bytes = match input.recv().await {
@@ -90,9 +91,7 @@ async fn send_input(tx: &mut (impl AsyncWrite + Unpin), mut input: Input) -> Res
             None => return Err("the input ended before it was whole".into()),
         };
         if bytes.is_empty() {
-            if tx.write_all(&header(INPUT, 0)).await.is_ok() {
-                let _ = tx.shutdown().await;
-            }
+            let _ = tx.write_all(&header(INPUT, 0)).await;
             return Ok(());
         }
         for piece in bytes.chunks(MAX_RECORD) {

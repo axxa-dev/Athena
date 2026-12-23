@@ -202,6 +202,21 @@ mod tests {
             assert_eq!(ended.await.unwrap(), Some(0));
             assert_eq!(shown, b"lent");
         }
+        // Input goes through the lent socket too, and its end is not read as the caller leaving.
+        {
+            let socket = attach(home.path(), &key).await.unwrap().unwrap();
+            let (read, write) = tokio::io::split(socket);
+            let (pieces, input) = tokio::sync::mpsc::channel(2);
+            pieces.try_send(Ok(b"relayed".to_vec())).unwrap();
+            pieces.try_send(Ok(Vec::new())).unwrap();
+            let mut shown = Vec::new();
+            let output = |b: &[u8]| shown.extend_from_slice(b);
+            let command = "sleep 1; cat";
+            let stop = std::future::pending();
+            let ended = shell::run_with_input(write, read, command, Some(input), output, stop);
+            assert_eq!(ended.await.unwrap(), Some(0));
+            assert_eq!(shown, b"relayed");
+        }
         assert!(phones.find(&key).unwrap().paired);
         permissions.revoke_principal(&me).unwrap();
         // Refused as it is reached or as it is asked to run: never run.
