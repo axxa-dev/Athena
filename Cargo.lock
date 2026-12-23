@@ -4354,6 +4354,7 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "log",
+ "png",
  "tiny-skia-path",
 ]
 
@@ -5617,9 +5618,9 @@ checksum = "083a6e8d274c0502e7dc9b37f9bc26fdaf666efc9002c38815ea50d19a179aac"
 
 [[package]]
 name = "xen-android-ime"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f50eb85320d9bebdb6f2a0ae6c7884c1c51283be1dded8bd303070a8f6bd62de"
+checksum = "baf44a5aaa361d0bc4b9b5db66a1ff67593f61ad624a12bceb8a265203ee36fc"
 dependencies = [
  "android-activity",
  "jni 0.22.5",
@@ -5627,9 +5628,9 @@ dependencies = [
 
 [[package]]
 name = "xen-appkit"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8cd6167b06ef3f8635e2d8c18c22e247605d488a7fdc2d5e650b89b37521b72"
+checksum = "840b6b8771197a6fc514249b0c81203c80b3968b153545224d1b41edb27cd5a5"
 dependencies = [
  "objc2",
  "objc2-app-kit",
@@ -5640,9 +5641,9 @@ dependencies = [
 
 [[package]]
 name = "xen-draw"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0107b23854ddc68fd8821dc189a10cc0aeddce0593824d3a252158702f2e4db"
+checksum = "a5cbe6f74734759cf346da50b1dad1424127ccbb5aa78fb0168c465c6fd97b47"
 dependencies = [
  "ab_glyph_rasterizer",
  "harfrust",
@@ -5650,29 +5651,30 @@ dependencies = [
  "read-fonts",
  "tiny-skia",
  "ttf-noto-sans",
+ "unicode-segmentation",
  "xen-scene",
 ]
 
 [[package]]
 name = "xen-kit"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae18b9dcba0c48930d941f63a9db493fe93c59ff1c8e5bc637884833f35d08fe"
+checksum = "e3bc2c5ba6223c76f6a5a471186bc4090d5ecf84dc5b340c7e0239919640a12c"
 dependencies = [
  "xen-ui",
 ]
 
 [[package]]
 name = "xen-scene"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a853200285ac5ae6f61f6448f1ba299d09018f2ba82f7fe0e55bc701a0d7f7a"
+checksum = "f6b29fe7a328bd36d9e17a6b16d22ba21c74f9051104fb29d4a2c76877d57c2b"
 
 [[package]]
 name = "xen-terminal"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0131040a41aaf8cfd4029aa3bcf16f7564c9c8f6c0e8a13c634d06caa58d3783"
+checksum = "411237b3192a4ad3dab0e4aba44dc1859a7e519918b1ee0f422d481f71e05026"
 dependencies = [
  "unicode-segmentation",
  "unicode-width",
@@ -5681,9 +5683,9 @@ dependencies = [
 
 [[package]]
 name = "xen-ui"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94045c2f7694db000b3fc108c87dc7ae7bbcfaa23ba81a3b4360a753f305fc28"
+checksum = "9dd653f54c0d6937ff2bd29752da408a89199169478ce0b29e744c1dca5545ac"
 dependencies = [
  "ab_glyph_rasterizer",
  "android-activity",
@@ -5713,9 +5715,9 @@ dependencies = [
 
 [[package]]
 name = "xen-wayland-handle"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b333a7b533ca8a71c62798eaf64ac0df3b32931691972be14fd02998e6402e80"
+checksum = "af49564208fbbe7379bf4bba7f76cef181bba692e001c068d956a78ff81dad50"
 dependencies = [
  "raw-window-handle",
  "wayland-backend",
@@ -5724,9 +5726,9 @@ dependencies = [
 
 [[package]]
 name = "xen-win32"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e1b421f159beee1ef72c3248880643d1fdf7699a55ecd125d49eb1d38c4f874c"
+checksum = "aaef7e4a8e114f98223bc7b4b7abaa831bb58d6d46d2460ccce21ad9d09078e6"
 dependencies = [
  "raw-window-handle",
  "windows-sys 0.101.0",
@@ -5734,9 +5736,9 @@ dependencies = [
 
 [[package]]
 name = "xen-x11-handle"
-version = "0.1.0-dev.5"
+version = "0.1.0-dev.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2320bbd220e378740c11b3b8b734d09918f45241a8a927b29551585bccd88c7a"
+checksum = "9eaafdb7ac23a60298d02bb4bd194e2f2be54c60af8cf763ab38ace98ec6a794"
 dependencies = [
  "raw-window-handle",
  "x11rb 0.14.0",
