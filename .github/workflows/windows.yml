@@ -1,5 +1,5 @@
 name: Windows programs
-# The computer's programs for Windows, optimized, as the one archive a release carries. Called by the release workflow;
+# The computer's programs for Windows, optimized, as the one archive a release carries. Called by the release build;
 # dispatched alone it builds the same archive as an artifact and publishes nothing, to check the Windows build without a
 # release.
 on:
@@ -35,4 +35,5 @@ jobs:
           name: windows-programs
           path: target/distribution/windows-x86_64/*.tar.gz
           if-no-files-found: error
-          retention-days: 3
+          overwrite: true
+          retention-days: 14

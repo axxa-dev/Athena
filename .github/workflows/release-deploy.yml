@@ -1,0 +1,179 @@
+name: Release deployment
+# Explicit request only (Actions, Run workflow), from main. Sends one release build (release.yml) where it is asked to go,
+# and builds nothing. Each destination is its own job: one that fails leaves the other alone, "Re-run failed jobs" repeats
+# only that one, and every one may be repeated without publishing twice. With nothing chosen it only says what the build
+# holds. A GitHub release is left as a draft: a person reads it and publishes it.
+run-name: Release deployment ${{ inputs.channel }}.${{ inputs.build }}
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel of the release build
+        type: choice
+        options: [dev, pre, stable]
+        default: dev
+      build:
+        description: Build number of the release build
+        type: string
+        required: true
+      github:
+        description: GitHub draft release (needs Linux, Android and Windows in the build)
+        type: boolean
+        default: false
+      google_play:
+        description: Google Play testing (draft-internal for an unpublished app; never production)
+        type: choice
+        options: ['off', draft-internal, internal-alpha]
+        default: 'off'
+permissions:
+  contents: read
+concurrency:
+  group: release-deployment
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'axxa-dev/Athena'
+    name: Find the build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+      sha: ${{ steps.find.outputs.sha }}
+      version: ${{ steps.find.outputs.version }}
+      tag: ${{ steps.find.outputs.tag }}
+      files: ${{ steps.find.outputs.files }}
+      play: ${{ steps.find.outputs.play }}
+    steps:
+      - name: The newest run of this build number, and what it holds
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          BUILD: ${{ inputs.build }}
+          TO_GITHUB: ${{ inputs.github }}
+          PLAY_MODE: ${{ inputs.google_play }}
+        run: |
+          set -euo pipefail
+          case "$BUILD" in ''|*[!0-9]*|0*) echo "::error::build must be a whole number of at least 1"; exit 1 ;; esac
+          # Only runs of the release build itself, dispatched on main: a pull request can make neither.
+          found=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
+            --jq '.workflow_runs[] | select(.display_title == "Release build " + env.CHANNEL + "." + env.BUILD)
+                  | [.id, .head_sha, .status] | join(" ")' | sed -n 1p)
+          [ -n "$found" ] || { echo "::error::no release build $CHANNEL.$BUILD was found; run \"Release build\" first"; exit 1; }
+          read -r run sha status <<< "$found"
+          version=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/Cargo.toml?ref=$sha" \
+            | python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["workspace"]["package"]["version"])')
+          # Exact artifacts, not names: a build repeated while this runs cannot change what is sent.
+          artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not) | {name, id}] | group_by(.name) | map(max_by(.id)) | tojson')
+          held() { jq -r --arg name "$1" '[.[] | select(.name == $name) | .id | tostring] | join("")' <<< "$artifacts"; }
+          files=$(held release-files)
+          play=$(held play-bundle)
+          printf '%s\n' "run=$run" "sha=$sha" "version=$version" "tag=v$version-$CHANNEL.$BUILD" \
+            "files=$files" "play=$play" >> "$GITHUB_OUTPUT"
+          row() { echo "| $1 | $([ -n "$2" ] && echo yes || echo no) |"; }
+          {
+            echo "### v$version-$CHANNEL.$BUILD"
+            echo "[Build run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run) of \`${sha:0:7}\`$([ "$status" = completed ] || echo ', still running')"
+            echo
+            echo "| Held by the build | |"
+            echo "|---|---|"
+            row "Linux, Android and Windows files (GitHub release)" "$files"
+            row "Google Play bundle" "$play"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # This job then fails, a destination that has its files still goes, and "Re-run failed jobs" looks again.
+          refused=0
+          refuse() { echo "::error::$1"; refused=1; }
+          if [ "$TO_GITHUB" = true ] && [ -z "$files" ]; then
+            refuse "GitHub release: the build holds no release files; Linux, Android and Windows must all be built (files are kept 14 days)"
+          fi
+          if [ "$PLAY_MODE" != off ] && [ -z "$play" ]; then refuse "Google Play: the build holds no bundle for it"; fi
+          exit "$refused"
+
+  github:
+    if: ${{ !cancelled() && inputs.github && needs.build.outputs.files != '' }}
+    name: GitHub draft release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.files }}
+          merge-multiple: true
+          path: files
+          run-id: ${{ needs.build.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Make or complete the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.build.outputs.sha }}
+          TAG: ${{ needs.build.outputs.tag }}
+          CHANNEL: ${{ inputs.channel }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          set -euo pipefail
+          (cd files && sha256sum --check --quiet SHA256SUMS)
+          releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == env.TAG) | "\(.draft) \(.target_commitish)"')
+          if grep -q '^false ' <<< "$releases"; then
+            [[ $(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha) == "$SHA" ]] || { echo "$TAG is published from another commit"; exit 1; }
+            echo "$TAG was already published: nothing changed" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The updater and Android only move forward, so a release older than a published one would reach nobody.
+          newest=$(gh api "repos/$GH_REPO/tags" --paginate --jq '.[].name' \
+            | sed -n 's/^v.*[-.]\([0-9][0-9]*\)$/\1/p' | sort -n | tail -n 1)
+          [[ -z $newest || $BUILD -gt $newest ]] || { echo "build $BUILD is not newer than the published build $newest"; exit 1; }
+          if [[ -n $releases ]]; then
+            # A draft an earlier attempt left: its notes are kept, its files replaced.
+            [[ $releases == "true $SHA" ]] || { echo "a draft $TAG exists from another commit, or twice: delete it first"; exit 1; }
+            gh release upload "$TAG" files/* --clobber
+          else
+            kind=--prerelease
+            if [[ $CHANNEL == stable ]]; then kind=; fi
+            # A draft: the tag is made, and the release shown, only when a person publishes it.
+            gh release create "$TAG" files/* --target "$SHA" --draft $kind --title "Athena ${TAG#v}" --generate-notes
+          fi
+          echo "Draft $TAG is ready: read it and publish it at $GITHUB_SERVER_URL/$GH_REPO/releases" >> "$GITHUB_STEP_SUMMARY"
+
+  # Google Play testing tracks only, never production: that stays a manual promotion by the owner.
+  google_play:
+    if: ${{ !cancelled() && inputs.google_play != 'off' && needs.build.outputs.play != '' }}
+    name: Google Play testing
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/play-upload.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.play }}
+          merge-multiple: true
+          path: play
+          run-id: ${{ needs.build.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Upload the signed bundle, commit one edit and read back each test track
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_MODE: ${{ inputs.google_play }}
+          BUILD: ${{ inputs.build }}
+          VERSION: ${{ needs.build.outputs.version }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 scripts/play-upload.py "play/athena-$VERSION-$BUILD.aab" "$BUILD" "${TAG#v}" "$PLAY_MODE" | tee -a "$GITHUB_STEP_SUMMARY"

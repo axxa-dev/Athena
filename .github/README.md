@@ -95,7 +95,7 @@ cargo xtask gate                                  # format, clippy, tests and Ru
 ```
 
 For Android, set `ANDROID_HOME` and install the SDK, NDK, Rust Android target and cargo-ndk as described in the
-[build workflow](workflows/release.yml). See [Contributing](CONTRIBUTING.md) for gate tools and [Releasing](../docs/release.md)
+[Android build tools](actions/android-tools/action.yml). See [Contributing](CONTRIBUTING.md) for gate tools and [Releasing](../docs/release.md)
 for packaging, Windows build status and signing requirements. A successful build alone does not establish runtime support.
 
 [Documentation](../docs/README.md) · [Architecture](../docs/architecture.md) · [Roadmap](../docs/roadmap.md)

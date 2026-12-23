@@ -23,18 +23,24 @@ one.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | Push to `main`, pull requests to `main` or `dev`, manual | `cargo xtask gate`: formatting, Clippy, tests and RustSec. Fork revisions need a maintainer's `run:ci` label. Only main saves the cache. |
+| `ci.yml` | Push to `main`, pull requests to `main` or `dev`, manual | `cargo xtask gate` and `android-check`, on three machines at once: formatting, Clippy and RustSec; tests; the Android check. Fork revisions need a maintainer's `run:ci` label. Only main saves the cache. |
 | `security.yml` | Push to `main`, dependency pull requests, daily and manual | RustSec, licences and sources against the lockfile. Daily and manual runs also check a disposable dependency update. |
-| `windows.yml` | On request, or called by a release | The Windows archive, as an artifact of the run. Publishes nothing. |
-| `release.yml` | On request only, from `main` | Linux archive, Android package (signed, checked), Windows archive, `SHA256SUMS`, and a **draft** release `v<version>-<channel>.<build>`. A person reads the draft and publishes it. |
+| `windows.yml` | On request, or called by a release build | The Windows archive, as an artifact of the run. Publishes nothing. |
+| `release.yml` (Release build) | On request only, from `main` | The chosen programs of one build number: Linux archive, Android package (signed, checked), Windows archive, the Play bundle, and `SHA256SUMS` once all three platforms are built. Publishes nothing; files are kept 14 days. |
+| `release-deploy.yml` (Release deployment) | On request only, from `main` | Sends a release build where it is asked: a GitHub **draft** release `v<version>-<channel>.<build>`, Google Play testing, or both. With nothing chosen it only lists what the build holds. A person reads the draft and publishes it. |
 
-`release.yml` takes a channel (`dev`, `pre`, `stable`; only `stable` is a normal release, the others are marked
-pre-release) and the build number, which it refuses when it is not greater than the highest released one.
+A release is made in two steps: run **Release build** with a channel (`dev`, `pre`, `stable`; only `stable` is a normal
+release, the others are marked pre-release) and a build number, which must be greater than the highest released one;
+then **Release deployment** with the same two. The platforms build at once, and "Re-run failed jobs" repeats only what
+failed. A deployment may be repeated: a published release is left as it is, a draft of the same commit gets its files
+again and keeps its notes, and Google Play is left alone where it already holds the build.
 
 The Linux and Android steps use the local commands below. Run `windows.yml` separately before preparing a first
 release. An artifact from CI is not evidence that the program has been exercised on Windows.
 
-Every action is pinned by commit, as in Peersus. The compiler is the one `Cargo.toml` declares (`rust-version`).
+Every action is pinned by commit, and the CI's Cargo tools are unpacked from their projects' archives after their
+digests match (`scripts/install-ci-tools.sh`), as in Peersus. The compiler is the one `Cargo.toml` declares
+(`rust-version`).
 
 ### What the repository needs
 
@@ -107,17 +113,18 @@ Read from Peersus's `release.yml` and `xtask` on 2026-12-13; nothing of it is co
 
 ## Google Play
 
-The manual Release workflow defaults to `play: off`. With an upload keystore configured it still signs and verifies
-the bundle and keeps it as a private build artifact. Choosing a Play mode requires the signing secrets and certificate
-pin. Only after the GitHub draft succeeds does a separate job send that exact signed bundle to Android Publisher:
+Release build compiles and signs the bundle (unless `google_play` is unticked) and keeps it as a private build artifact.
+Release deployment sends that exact signed bundle to Android Publisher when a mode is chosen:
 
 * `draft-internal`: save a draft on the internal track, without distributing it to testers. Use this for an unpublished app.
 * `internal-alpha`: release to internal and closed alpha testers together, as in Peersus. Only choose this when the
   app is eligible for completed test releases. Neither mode publishes to production.
 
 The job compares Google's upload SHA-256 and version code with the artifact and build, validates the edit before
-committing it, and checks both version and status in a new edit. If the commit or read-back fails, inspect Play Console
-before retrying: a failed response does not imply the commit failed. There is no automatic retry or promotion.
+committing it, and checks both version and status in a new edit. It may be run again: a track that already holds the
+build is left alone, a bundle Play already has is not uploaded twice, and a newer build on a track, or another bundle of
+the same number, refuses the whole upload. If the commit or read-back fails, inspect Play Console before retrying: a
+failed response does not imply the commit failed. There is no automatic retry or promotion to production.
 
 Before a first submission, verify the signing certificate in Play Console and complete the following steps.
 

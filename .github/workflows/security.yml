@@ -8,6 +8,7 @@ on:
       - Cargo.lock
       - deny.toml
       - '.github/workflows/security.yml'
+      - scripts/install-ci-tools.sh
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
@@ -30,8 +31,7 @@ jobs:
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
           rustup toolchain install "$version" --profile minimal
           rustup default "$version"
-          cargo install cargo-audit --version 0.22.2 --locked
-          cargo install cargo-deny --version 0.20.2 --locked
+          sh scripts/install-ci-tools.sh cargo-audit cargo-deny
       - run: cargo audit --deny warnings
       - run: cargo deny --locked check
       - name: Preview the next dependency resolution in this disposable checkout

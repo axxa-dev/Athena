@@ -1,12 +1,14 @@
-name: Release
-# Explicit request only (Actions, Run workflow), from main. Builds the computer's programs for Linux and Windows and the
-# Android package, signs the package with the application's own key, and leaves a DRAFT release v<version>-<channel>.<build>
-# with its checksums: a person reads it and publishes it. Nothing runs on push, tag or schedule.
+name: Release build
+# Explicit request only (Actions, Run workflow), from main. Builds the chosen programs of one build number and signs the
+# Android package and the Google Play bundle. It publishes nothing: release-deploy.yml sends a finished build to a GitHub
+# draft release or to Google Play testing. The jobs do not wait for each other; "Re-run failed jobs" repeats only what
+# failed. The files are kept 14 days. Nothing runs on push, tag or schedule.
+run-name: Release build ${{ inputs.channel }}.${{ inputs.build }}
 on:
   workflow_dispatch:
     inputs:
       channel:
-        description: Channel of the release (only stable is a normal, latest release)
+        description: Channel of the build (only stable is a normal, latest release)
         type: choice
         options: [dev, pre, stable]
         default: dev
@@ -14,29 +16,39 @@ on:
         description: Build number, greater than every released build (it is the Android version code)
         type: string
         required: true
-      play:
-        description: Google Play testing only (draft for an unpublished app)
-        type: choice
-        options: ['off', draft-internal, internal-alpha]
-        default: 'off'
+      linux:
+        description: Linux programs (a GitHub release needs Linux, Android and Windows)
+        type: boolean
+        default: true
+      android:
+        description: Android package (APK)
+        type: boolean
+        default: true
+      windows:
+        description: Windows programs
+        type: boolean
+        default: true
+      google_play:
+        description: Google Play bundle (built only, not uploaded)
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
-  group: release
+  group: release-build
   cancel-in-progress: false
 jobs:
+  # Every other job needs this one, so its condition holds for all of them.
   identity:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.repository == 'axxa-dev/Athena'
     name: Release identity
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
       version: ${{ steps.identity.outputs.version }}
-      tag: ${{ steps.identity.outputs.tag }}
     env:
       ATHENA_BUILD_NUMBER: ${{ inputs.build }}
       CHANNEL: ${{ inputs.channel }}
-      PLAY_MODE: ${{ inputs.play }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,7 +60,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          case "$PLAY_MODE" in off|draft-internal|internal-alpha) ;; *) exit 1 ;; esac
           case "$ATHENA_BUILD_NUMBER" in ''|*[!0-9]*|0*) echo "build must be a whole number of at least 1"; exit 1 ;; esac
           case "$CHANNEL" in dev|pre|stable) ;; *) echo "unknown channel $CHANNEL"; exit 1 ;; esac
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
@@ -58,13 +69,43 @@ jobs:
             echo "build $ATHENA_BUILD_NUMBER is not greater than the released build $highest"; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version-$CHANNEL.$ATHENA_BUILD_NUMBER" >> "$GITHUB_OUTPUT"
 
   linux:
-    name: Linux programs and Android package
+    if: inputs.linux
+    name: Linux programs
     needs: identity
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 90
+    env:
+      CARGO_INCREMENTAL: '0'
+      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The compiler Cargo.toml declares
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
+          rustup toolchain install "$version" --profile minimal
+          rustup default "$version"
+      - name: Programs, optimized, as one archive
+        run: |
+          cargo xtask dist
+          ls -l target/distribution/linux-x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-programs
+          path: target/distribution/linux-x86_64/*.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  android:
+    if: inputs.android
+    name: Android package
+    needs: identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     env:
       CARGO_INCREMENTAL: '0'
       ATHENA_BUILD_NUMBER: ${{ inputs.build }}
@@ -75,20 +116,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The compiler Cargo.toml declares
-        run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
-          rustup toolchain install "$version" --profile minimal --component rustfmt --component clippy
-          rustup default "$version"
-      - name: Programs, optimized, as one archive
-        run: |
-          cargo xtask dist
-          ls -l target/distribution/linux-x86_64
-      - name: Android prerequisites
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' > /dev/null
-          rustup target add aarch64-linux-android
-          cargo install cargo-ndk --version 4.1.2 --locked
+      - uses: ./.github/actions/android-tools
       - name: The application's signing key
         env:
           ANDROID_APP_SIGNING_KEYSTORE: ${{ secrets.ANDROID_APP_SIGNING_KEYSTORE }}
@@ -104,111 +132,90 @@ jobs:
       - name: Forget the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/app-signing.p12"
-      # Keep the bundle out of the public GitHub release. An explicitly requested upload must never silently skip signing.
-      - name: Google Play bundle
-        id: bundle
-        env:
-          PLAY_UPLOAD_KEYSTORE: ${{ secrets.PLAY_UPLOAD_KEYSTORE }}
-          ATHENA_PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
-          PLAY_MODE: ${{ inputs.play }}
-          ATHENA_PLAY_UPLOAD_SHA256: ${{ vars.PLAY_UPLOAD_SHA256 || vars.ANDROID_SIGNER_SHA256 }}
-        run: |
-          set -euo pipefail
-          if [ -z "$PLAY_UPLOAD_KEYSTORE" ] && [ "$PLAY_MODE" = off ]; then exit 0; fi
-          test -n "$PLAY_UPLOAD_KEYSTORE" && test -n "$ATHENA_PLAY_UPLOAD_KEYSTORE_PASSWORD" || {
-            echo 'Both Play signing secrets are required'; exit 1;
-          }
-          test -n "$ATHENA_PLAY_UPLOAD_SHA256"
-          umask 077
-          printf '%s' "$PLAY_UPLOAD_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.p12"
-          ATHENA_PLAY_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.p12" cargo xtask android-play
-          echo 'built=true' >> "$GITHUB_OUTPUT"
-      - name: Forget the Play upload key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/upload.p12"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: linux-programs
-          path: target/distribution/linux-x86_64/*.tar.gz
-          if-no-files-found: error
-          retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-package
           path: target/distribution/android/release/*.apk
           if-no-files-found: error
-          retention-days: 3
+          overwrite: true
+          retention-days: 14
+
+  # Kept out of the GitHub release; release-deploy.yml sends this exact bundle to Google Play.
+  google_play:
+    if: inputs.google_play
+    name: Google Play bundle
+    needs: identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_INCREMENTAL: '0'
+      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/android-tools
+      - name: Google Play bundle, signed with the upload key
+        env:
+          PLAY_UPLOAD_KEYSTORE: ${{ secrets.PLAY_UPLOAD_KEYSTORE }}
+          ATHENA_PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          ATHENA_PLAY_UPLOAD_SHA256: ${{ vars.PLAY_UPLOAD_SHA256 || vars.ANDROID_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          test -n "$PLAY_UPLOAD_KEYSTORE" && test -n "$ATHENA_PLAY_UPLOAD_KEYSTORE_PASSWORD" || {
+            echo 'Both Play signing secrets are required (or leave google_play unticked)'; exit 1;
+          }
+          test -n "$ATHENA_PLAY_UPLOAD_SHA256"
+          umask 077
+          printf '%s' "$PLAY_UPLOAD_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          ATHENA_PLAY_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.p12" cargo xtask android-play
+      - name: Forget the Play upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.bundle.outputs.built == 'true'
         with:
           name: play-bundle
           path: target/distribution/android/play/*.aab
           if-no-files-found: error
-          retention-days: 3
+          overwrite: true
+          retention-days: 14
 
   windows:
+    if: inputs.windows
     name: Windows programs
     needs: identity
     uses: ./.github/workflows/windows.yml
 
-  draft:
-    name: Draft release
-    needs: [identity, linux, windows]
+  # The files a GitHub release carries, with their checksums: only when all three platforms were built.
+  files:
+    if: ${{ !cancelled() && needs.linux.result == 'success' && needs.android.result == 'success' && needs.windows.result == 'success' }}
+    name: Release files and checksums
+    needs: [linux, android, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    permissions:
-      contents: write
-    env:
-      TAG: ${{ needs.identity.outputs.tag }}
-      CHANNEL: ${{ inputs.channel }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: linux-programs
-          path: stage
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: windows-programs
-          path: stage
+          path: files
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: android-package
-          path: stage
-      - name: Checksums and the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
+          path: files
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-programs
+          path: files
+      - run: |
           set -euo pipefail
-          cd stage
+          cd files
           ls -l
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
-          if [ "$CHANNEL" = stable ]; then kind=; else kind=--prerelease; fi
-          # A draft: the tag is made, and the release shown, only when a person publishes it.
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft $kind \
-            --title "Athena ${TAG#v}" --generate-notes -- *
-
-  play:
-    name: Google Play testing
-    if: inputs.play != 'off' && github.ref == 'refs/heads/main'
-    needs: [identity, draft]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          sparse-checkout: scripts/play-upload.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: play-bundle
-          path: play
-      - name: Upload the signed artifact, commit one edit and read back each test track
-        env:
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          PLAY_MODE: ${{ inputs.play }}
-          BUILD: ${{ inputs.build }}
-          VERSION: ${{ needs.identity.outputs.version }}
-          TAG: ${{ needs.identity.outputs.tag }}
-        run: python3 scripts/play-upload.py "play/athena-$VERSION-$BUILD.aab" "$BUILD" "${TAG#v}" "$PLAY_MODE"
+          name: release-files
+          path: files/*
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14

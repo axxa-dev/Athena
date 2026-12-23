@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Send the signed CI artifact to Google Play testing. Never publish to production."""
+"""Send the signed CI artifact to Google Play testing. Never publish to production.
+
+It may be repeated: a track that already holds the build is left as it is, this very bundle is not sent again when Google
+Play already has it, and a track that holds a newer build, or another bundle of the same version code, refuses the whole
+upload.
+"""
 
 import base64
 import hashlib
@@ -61,7 +66,22 @@ def publisher(token):
     return request
 
 
-def release(call, bundle, code, name, mode):
+def held(call, edit, track):
+    """The version codes on a track, each with the statuses of the releases that carry it."""
+    codes = {}
+    for release_ in call('GET', f'{API}/{edit}/tracks/{track}').get('releases', []):
+        for code in release_.get('versionCodes', []):
+            codes.setdefault(int(code), set()).add(release_.get('status'))
+    return codes
+
+
+def has(codes, code, status):
+    """Whether a track already holds what is asked: any release of the build is at least a draft of it."""
+    return code in codes and (status == 'draft' or status in codes[code])
+
+
+def release(call, bundle, build, name, mode):
+    code = int(build)
     tracks = MODES[mode]
     with open(bundle, 'rb') as file:
         digest = hashlib.file_digest(file, 'sha256').hexdigest()
@@ -69,11 +89,28 @@ def release(call, bundle, code, name, mode):
         edit = call('POST', API, {})['id']
         commit_started = False
         try:
-            uploaded = call('POST', f'{UPLOAD}/{edit}/bundles?uploadType=media', file)
-            if str(uploaded['versionCode']) != code or uploaded['sha256'].lower() != digest:
-                raise ValueError('Uploaded bundle differs from the signed build')
-            for track, status in tracks.items():
-                body = {'track': track, 'releases': [{'name': name, 'versionCodes': [code], 'status': status}]}
+            on_track = {track: held(call, edit, track) for track in tracks}
+            newer = {track: max(codes) for track, codes in on_track.items() if codes and max(codes) > code}
+            if newer:
+                sys.exit(f'Google Play already holds a newer build than {code}: {newer}')
+            missing = {track: status for track, status in tracks.items() if not has(on_track[track], code, status)}
+            if not missing:
+                print(f'Google Play already holds build {code} on {", ".join(tracks)}: nothing uploaded or changed')
+                return
+            same = [item.get('sha256', '').lower()
+                    for item in call('GET', f'{API}/{edit}/bundles').get('bundles', [])
+                    if int(item['versionCode']) == code]
+            if same:
+                if digest not in same:
+                    sys.exit(f'Google Play has another bundle of version code {code}: nothing changed. Release that one '
+                             'in Play Console, or build a new number.')
+                print(f'Google Play already has the bundle of build {code}: not uploaded again')
+            else:
+                uploaded = call('POST', f'{UPLOAD}/{edit}/bundles?uploadType=media', file)
+                if int(uploaded['versionCode']) != code or uploaded['sha256'].lower() != digest:
+                    raise ValueError('Uploaded bundle differs from the signed build')
+            for track, status in missing.items():
+                body = {'track': track, 'releases': [{'name': name, 'versionCodes': [build], 'status': status}]}
                 call('PUT', f'{API}/{edit}/tracks/{track}', body)
             call('POST', f'{API}/{edit}:validate')
             # Never repeat a commit after an ambiguous response.
@@ -85,10 +122,7 @@ def release(call, bundle, code, name, mode):
     check = call('POST', API, {})['id']
     try:
         for track, status in tracks.items():
-            state = call('GET', f'{API}/{check}/tracks/{track}')
-            if state.get('track') != track or not any(
-                r.get('status') == status and code in r.get('versionCodes', []) for r in state.get('releases', [])
-            ):
+            if not has(held(call, check, track), code, status):
                 raise ValueError(f'{track} does not contain the expected release after commit')
             print(f'Verified Google Play: {track}, build {code}, {status}')
     finally:

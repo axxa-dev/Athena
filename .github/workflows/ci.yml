@@ -13,11 +13,29 @@ concurrency:
   group: gate-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'run:ci' && github.event.label.name || 'checks' }}
   cancel-in-progress: true
 jobs:
+  # The tasks of `cargo xtask gate`, and `android-check`, on three machines at once. A task added to the gate is added to
+  # a lane here.
   linux:
     if: github.event_name != 'pull_request' || github.event.label.name == 'run:ci' || (github.event.action != 'labeled' && github.event.pull_request.head.repo.full_name == github.repository)
-    name: Linux gate
+    name: Linux gate (${{ matrix.lane }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lane: style, lints, advisories
+            key: lints
+            tasks: fmt clippy audit
+            tools: cargo-audit
+          - lane: tests
+            key: tests
+            tasks: test
+            tools: cargo-nextest
+          - lane: android
+            key: android
+            tasks: android-check
+            tools: ''
     env:
       # Keeps the test artifacts within the runner's disk. Debug assertions and overflow checks
       # stay on.
@@ -29,24 +47,32 @@ jobs:
         with:
           persist-credentials: false
       - name: The compiler Cargo.toml declares
+        if: matrix.key != 'android'
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
           rustup toolchain install "$version" --profile minimal --component rustfmt --component clippy
           rustup default "$version"
+      - if: matrix.key == 'android'
+        uses: ./.github/actions/android-tools
+        with:
+          components: clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          key: ${{ matrix.key }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Gate tools
+        if: matrix.tools != ''
+        env:
+          TOOLS: ${{ matrix.tools }}
+        run: sh scripts/install-ci-tools.sh $TOOLS
+      - name: Release scripts
+        if: matrix.key == 'lints'
+        run: python3 scripts/test-play-upload.py
+      - name: Run the lane
+        env:
+          TASKS: ${{ matrix.tasks }}
         run: |
-          cargo install cargo-audit --version 0.22.2 --locked
-          cargo install cargo-nextest --version 0.9.140 --locked
-      - run: cargo xtask gate
-      - name: Android prerequisites
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' > /dev/null
-          rustup target add aarch64-linux-android
-          cargo install cargo-ndk --version 4.1.2 --locked
-      - run: cargo xtask android-check
+          for task in $TASKS; do cargo xtask "$task"; done
   macos:
     if: github.event_name != 'pull_request' || github.event.label.name == 'run:ci' || (github.event.action != 'labeled' && github.event.pull_request.head.repo.full_name == github.repository)
     # Metal is offered only on macOS: its settings choice and diagnostics compile and are tested only here. No window is

@@ -9,9 +9,7 @@ Use the Rust version declared in [Cargo.toml](../Cargo.toml) with rustfmt and cl
 compiler and `pkg-config`; the Android check also needs the SDK, NDK and cargo-ndk the [quality gate](workflows/ci.yml) installs.
 
 ```sh
-cargo install cargo-nextest --version 0.9.140 --locked
-cargo install cargo-audit --version 0.22.2 --locked
-cargo install cargo-deny --version 0.20.2 --locked
+sh scripts/install-ci-tools.sh cargo-nextest cargo-audit cargo-deny   # x86_64 Linux; elsewhere: cargo install --locked
 cargo xtask gate
 cargo xtask android-check
 cargo deny --locked check
