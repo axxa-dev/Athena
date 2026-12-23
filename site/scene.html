@@ -1,0 +1,34 @@
+<!-- All planes share the original artboard of 1672 by 941. The foreground contains no baked-in sky. -->
+<div class="painting">
+  <div class="weather"><div class="far"></div><div class="clouds"></div></div>
+  <!-- solar-aureole -->
+  <div class="valkyrie">
+    <picture>
+      <source media="(max-width: 720px)" srcset="/assets/hero-portrait.webp">
+      <img src="/assets/hero.webp" width="1672" height="941" alt="" fetchpriority="high">
+    </picture>
+    <canvas width="752" height="600"></canvas>
+  </div>
+  <svg class="sky" viewBox="0 0 1672 941" fill="none" focusable="false">
+    <defs>
+      <radialGradient id="halo">
+        <stop stop-color="#fff5be"/><stop offset=".18" stop-color="#ffcd62" stop-opacity=".65"/>
+        <stop offset=".55" stop-color="#ffa539" stop-opacity=".22"/><stop offset="1" stop-color="#ff8027" stop-opacity="0"/>
+      </radialGradient>
+      <path id="thread" pathLength="100" d="M821 848 C792 783 773 724 796 670 C825 603 941 555 926 482"/>
+    </defs>
+    <image href="/assets/guiding-star.webp" x="724" y="390" width="250" height="520"/>
+    <use href="#thread" class="trail" stroke="#ffb34e" stroke-width="6"/>
+    <use href="#thread" class="spark" stroke="#fffada" stroke-width="2.5"/>
+    <g class="crest-light">
+      <g class="insignia" transform="rotate(-36 1295 337)">
+        <ellipse cx="1295" cy="337" rx="99" ry="34" fill="url(#halo)"/>
+        <ellipse cx="1260" cy="345" rx="40" ry="14" fill="url(#halo)"/>
+      </g>
+    </g>
+    <g class="beacon">
+      <circle cx="926" cy="482" r="78" fill="url(#halo)"/>
+      <path fill="#fff7de" d="M926 424 928 480 986 482 928 484 926 540 924 484 866 482 924 480Z"/>
+    </g>
+  </svg>
+</div>

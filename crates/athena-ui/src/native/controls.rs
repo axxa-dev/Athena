@@ -142,8 +142,8 @@ impl Assets {
             caption: scrim(0, 51),
             target_dark: scrim(36, 204),
             target_light: scrim(232, 204),
-            mark: picture(include_bytes!("../../../../assets/auric-mark.png"))?,
-            hero: picture(include_bytes!("../../../../assets/auric-header.webp"))?,
+            mark: picture(include_bytes!("../../../../assets/app/mark.png"))?,
+            hero: picture(include_bytes!("../../../../assets/app/header.webp"))?,
             serif: Typeface::new(
                 include_bytes!("../../../../assets/fonts/Newsreader.ttf").as_slice(),
             )?,

@@ -107,7 +107,7 @@ impl Backend for PhoneFixture {
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         // A fictional app has no icon of its own: the store pictures must not show Athena's mark as another's.
         (!self.store)
-            .then(|| bytes::Bytes::from_static(include_bytes!("../../../../assets/auric-mark.png")))
+            .then(|| bytes::Bytes::from_static(include_bytes!("../../../../assets/app/mark.png")))
     }
     fn allow_app(&self, _: &AppId, _: Allow) -> Result<(), String> {
         panic!("unexpected grant")

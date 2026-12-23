@@ -1,51 +1,8 @@
-// The sky is behind the transparent portrait. Each moving viewport crops one of six
-// painted silhouettes from the same texture. Only the invisible seam changes the crop.
-const clouds = document.querySelector('#clouds');
-if (clouds) {
-  const svg = name => document.createElementNS('http://www.w3.org/2000/svg', name);
-  const between = (low, high) => low + Math.random() * (high - low);
-  const choices = [0, 1, 2, 3, 4, 5];
-  const active = new Set();
-  for (const [lane, altitude] of [180, 400, 625].entries()) {
-    const cloud = svg('svg');
-    const texture = svg('image');
-    texture.setAttribute('href', '/assets/cloud.webp');
-    texture.setAttribute('width', '1620');
-    texture.setAttribute('height', '912');
-    cloud.append(texture);
-    cloud.classList.add('cloud');
-    cloud.setAttribute('preserveAspectRatio', 'none');
-    const period = between(39, 49) - lane * 8;
-    cloud.style.setProperty('--period', period + 's');
-    cloud.style.setProperty('--phase', -(0.2 + lane * 0.26) * period + 's');
-    let previous;
-    function vary() {
-      const available = choices.filter(i => !active.has(i));
-      const next = available[Math.floor(Math.random() * available.length)];
-      active.delete(previous);
-      active.add(next);
-      previous = next;
-      const width = between(470, 690) + lane * 82;
-      const height = width * between(0.52, 0.84);
-      cloud.setAttribute('viewBox', [next % 3 * 540, Math.floor(next / 3) * 456, 540, 456].join(' '));
-      cloud.setAttribute('width', width);
-      cloud.setAttribute('height', height);
-      cloud.setAttribute('x', 890 - width / 2 + between(-48, 48));
-      cloud.setAttribute('y', altitude - height / 2 + between(-64, 64));
-      cloud.style.setProperty('--density', between(0.24, 0.45));
-    }
-    vary();
-    cloud.addEventListener('animationiteration', vary);
-    clouds.append(cloud);
-  }
-}
-
 // A closed set of examples. No shell, network, storage or HTML interpretation.
 const log = document.querySelector('#output');
-if (log) {
 const prompt = document.querySelector('#prompt');
 const input = document.querySelector('#input');
-const devices = log.lastElementChild.innerText;
+const devices = log.lastElementChild.textContent;
 let remote = false;
 function print(text, prefix) {
   const line = document.createElement('div');
@@ -95,9 +52,9 @@ for (const choice of document.querySelectorAll('[data-command]')) {
   });
 }
 document.querySelector('#clear').addEventListener('click', () => run('clear'));
-}
+
 const copy = document.querySelector('#copy');
-copy?.addEventListener('click', async () => {
+copy.addEventListener('click', async () => {
   const code = copy.previousElementSibling;
   try {
     await navigator.clipboard.writeText(code.textContent);

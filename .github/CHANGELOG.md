@@ -12,6 +12,7 @@ This is the initial source preview. No stable release or compatibility guarantee
 - A phone whose screen is off rests: no local discovery and no periodic search for its public address. It is still reached through its relay, and comes back by itself when it wakes.
 - Relays are reached through the proxy of `HTTPS_PROXY` or `HTTP_PROXY` where one is set, as in a cloud container.
 - A server that already granted this device attaches from the window by its connect code, with no numbers to tap.
+- The website is described in `site/site.js` and made by a kit it shares with other sites. Its first picture appears whole, and a second visit asks for almost nothing. `./dev.sh deploy site` publishes it.
 - `athena grant` and `athena revoke` take effect while the desktop service or a host runs, without starting it again.
 - A terminal on the device Athena runs on, beside those of the paired ones: on a phone with the rights of `adb shell`.
 - A device that is starting again as it is reached is asked once more, and a lost connection is called that.

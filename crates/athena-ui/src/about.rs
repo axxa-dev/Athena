@@ -183,7 +183,7 @@ pub const LICENCES: &[(&str, &str)] = &[
     ),
     (
         "Newsreader · OFL",
-        include_str!("../../../site/assets/OFL.txt"),
+        include_str!("../../../assets/site/display-OFL.txt"),
     ),
 ];
 
