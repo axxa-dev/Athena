@@ -181,7 +181,12 @@ lab = "lab-computer"
 testphone = "TestModel"
 ```
 
-Only `deploy` installs anything. Select each target explicitly, for example `./dev.sh deploy local`.
+Only `deploy` installs anything. Select each target explicitly, for example `./dev.sh deploy local`. With `--dry-run` it
+builds, looks at the targets and changes nothing on them. `dev.toml` says what is built and where it goes; `scripts/dev.py` is
+the same in several projects, and what only Athena needs is in `scripts/dev-ready.py` and `scripts/dev-phone.py`.
+
+The website is published by itself: `./dev.sh deploy site` builds it, sends it to Cloudflare with wrangler and checks that
+its address shows that build. `./dev.sh build site` only writes it to `target/site`. What it says is in `site/site.js`.
 
 ## Locally, without publishing
 

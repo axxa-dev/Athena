@@ -1,29 +1,25 @@
-"""Build once per platform, then deploy only the explicitly selected targets."""
+"""Build a project once, then put it on the chosen computers and phones, or its website on Cloudflare.
+
+The same file in every project: dev.toml says what the project is, and targets.toml where things go. Change it in site-kit and
+run `bun kit.js update`. Over SSH this file sends itself, so a computer needs only Python 3.11 and systemd.
+"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
-import io
+import importlib.util
 import json
 import os
 from pathlib import Path
 import re
 import shlex
+import shutil
+import signal
 import subprocess
 import sys
 import tarfile
 import tempfile
 import time
 import tomllib
-
-ROOT = Path(__file__).resolve().parents[1]
-# Deployment destinations belong to the developer, not to the public source tree.
-PROFILE = ROOT / 'docs/user/deploy.toml'
-CONFIG = tomllib.loads(PROFILE.read_text()) if PROFILE.exists() else {}
-DESKTOPS = CONFIG.get('desktops', {'local': ''})
-PHONES = CONFIG.get('phones', {})
-PACKAGE = 'ro.athena'
-APK = ROOT / 'target/distribution/android/debug/athena-debug.apk'
-SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=6', '-o', 'StrictHostKeyChecking=yes']
 
 
 class Failure(Exception):
@@ -35,239 +31,384 @@ def require(ok, message):
         raise Failure(message)
 
 
-def capture(*args, timeout=120, data=None):
-    result = subprocess.run(args, cwd=ROOT, input=data, capture_output=True, timeout=timeout)
-    if result.returncode:
-        category = re.search(rb'INSTALL_FAILED_[A-Z_]+', result.stdout + result.stderr)
-        why = result.stderr.decode(errors='replace').strip().rpartition('\n')[2]
-        raise Failure(category.group().decode() if category else f'{Path(args[0]).name} failed ({result.returncode}): {why}')
-    return result.stdout.decode().strip()
-
-
 def digest(path):
-    with path.open('rb') as stream:
+    with open(path, 'rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def installed_version(candidates):
-    """The version code of the application one phone holds, 0 when it cannot be read (the phone then refuses by itself)."""
-    try:
-        listed = shell(next(iter(candidates.values())), 'pm list packages --show-versioncode ' + PACKAGE)
-    except (Failure, OSError, subprocess.SubprocessError):
-        return 0
-    version = re.search(r'^package:' + re.escape(PACKAGE) + r' versionCode:(\d+)$', listed, re.MULTILINE)
-    return int(version[1]) if version else 0
+# ---------- on the computer that gets it: python3 -c <this file> --install <spec> < archive ----------
 
+class Installer:
+    """`spec`: name, unit, files [[place in ~/.local, digest, is a program]], and window, services, alone, start, ready."""
 
-def build(targets, version_code=0):
-    if set(targets).intersection(DESKTOPS):
-        subprocess.run(['cargo', 'build', '--locked', '--release', '-p', 'athena-desktop', '-p', 'athena-app', '--bins'],
-                       cwd=ROOT, check=True)
-    if set(targets).intersection(PHONES):
-        require(os.environ.get('ANDROID_HOME'), 'Set ANDROID_HOME first')
-        environment = dict(os.environ)
-        if version_code:
-            # Only what Android compares at installation: a phone refuses a package below the one it holds. It is not
-            # a build number; a release takes that from ATHENA_BUILD_NUMBER.
-            environment['ATHENA_ANDROID_VERSION_CODE'] = str(version_code)
-        subprocess.run(['cargo', 'xtask', 'android-dev'], cwd=ROOT, check=True, env=environment)
-        capture(tool('zipalign'), '-c', '-P', '16', '4', APK)
-        apk_info(APK)
+    def __init__(self, spec):
+        self.spec = spec
+        self.home = Path.home()
+        self.local = self.home / '.local'
+        self.files = [self.local / place for place, _, _ in spec['files']]
+        self.expected = [value for _, value, _ in spec['files']]
+        self.unit = spec['unit']
+        self.window = self.local / 'bin' / spec['window'] if spec['window'] else None
+        self.services = [self.local / 'bin' / name for name in spec['services']]
+        self.kept = [*self.services, *([self.window] if self.window else [])]
 
+    @staticmethod
+    def run(*args, check=True):
+        return subprocess.run([str(arg) for arg in args], capture_output=True, text=True, timeout=30, check=check)
 
-def cargo_target():
-    meta = subprocess.run(['cargo', 'metadata', '--format-version', '1', '--no-deps'], cwd=ROOT,
-                          capture_output=True, text=True, check=True)
-    return Path(json.loads(meta.stdout)['target_directory'])
-
-
-def desktop_payload():
-    svg = (ROOT / 'site/assets/favicon.svg').read_bytes()
-    desktop = (b'[Desktop Entry]\nType=Application\nName=Athena\nExec=athena-desktop\nIcon=ro.athena.Desktop\n'
-               b'Terminal=false\nCategories=Utility;\nStartupWMClass=ro.athena.Desktop\n')
-    buf = io.BytesIO()
-    hashes = []
-    with tarfile.open(fileobj=buf, mode='w') as archive:
-        for name in ('athena', 'athena-daemon', 'athena-desktop'):
-            # Where cargo built, not a fixed `target/`: CARGO_TARGET_DIR moves it, and a stale old binary would be shipped.
-            path = cargo_target() / 'release' / name
-            hashes.append(digest(path))
-            archive.add(path, arcname=name, recursive=False)
-        for name, body in [('ro.athena.Desktop.desktop', desktop), ('ro.athena.Desktop.svg', svg)]:
-            info = tarfile.TarInfo(name)
-            info.size = len(body)
-            archive.addfile(info, io.BytesIO(body))
-            hashes.append(hashlib.sha256(body).hexdigest())
-    return buf.getvalue(), hashes
-
-
-def desktop(alias, payload):
-    data, hashes = payload
-    installer = ROOT / 'scripts/install-desktop.py'
-    host = DESKTOPS[alias]
-    if not host:
-        cmd = [sys.executable, installer, *hashes]
-    else:
-        cmd = [*SSH, '--', host, shlex.join(['python3', '-c', installer.read_text(), *hashes])]
-    capture(*cmd, data=data, timeout=210)
-    return 'installed; CLI, running window, daemon and checksums verified'
-
-
-def tool(name):
-    return Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0' / name
-
-
-def apk_info(path):
-    signing = capture(tool('apksigner'), 'verify', '--print-certs', path)
-    certs = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([a-fA-F0-9]{64})', signing)
-    package = capture(tool('aapt2'), 'dump', 'badging', path)
-    version = re.search(r"package: name='ro\.athena' versionCode='(\d+)'", package)
-    require(len(certs) == 1 and version, 'Unexpected APK identity')
-    return certs[0], int(version[1])
-
-
-def shell(device, command, timeout=20):
-    return capture('adb', '-s', device, 'shell', command, timeout=timeout)
-
-
-def phones(requested):
-    found = {name: {} for name in requested}
-    for row in capture('adb', 'devices', '-l').splitlines()[1:]:
-        match = re.fullmatch(r'(.+?)\s+device\s+(.+)', row)
-        if not match:
-            continue
-        transport, details = match.groups()
-        for name in requested:
-            if not any(f.startswith('model:' + PHONES[name]) for f in details.split()):
-                continue
+    def processes(self, program):
+        """Those that run the installed file, and those that run another one of the same name."""
+        own, others = [], []
+        for pid in self.run('pgrep', '-u', os.getuid(), '-x', program.name[:15], check=False).stdout.split():
             try:
-                model, serial, abi, sdk = shell(transport, 'getprop ro.product.model; getprop ro.serialno; '
-                                               'getprop ro.product.cpu.abi; getprop ro.build.version.sdk').splitlines()
-                if model.startswith(PHONES[name]) and serial not in ('', 'unknown') and abi == 'arm64-v8a' and int(sdk) >= 30:
-                    # Prefer direct transports: replacing the application interrupts its own tunnel.
-                    if serial not in found[name] or not transport.startswith('127.'):
-                        found[name][serial] = transport
-            except (ValueError, Failure, subprocess.TimeoutExpired):
+                same = program.exists() and Path('/proc', pid, 'exe').samefile(program)
+            except OSError:
                 continue
-    return found
+            (own if same else others).append(int(pid))
+        return own, others
 
+    def running(self, program):
+        return self.processes(program)[0]
 
-def base_apk(device):
-    path = shell(device, 'pm path ' + PACKAGE)
-    require(re.fullmatch(r'package:/[^\n]+/base\.apk', path), 'Expected one installed base APK')
-    return path.removeprefix('package:')
+    def loaded(self):
+        state = self.run('systemctl', '--user', 'show', self.unit, '-p', 'LoadState', '--value').stdout.strip()
+        if state == 'not-found':
+            return False
+        kind = self.run('systemctl', '--user', 'show', self.unit, '-p', 'Transient', '--value').stdout.strip()
+        require(state == 'loaded' and kind == 'yes', 'Unmanaged unit')
+        return True
 
+    def ready(self):
+        if not all(len(self.running(program)) == 1 for program in ([*self.services, self.window] if self.spec['ready'] else [self.window])):
+            return False
+        if not self.spec['ready']:
+            return True
+        scope = {}
+        exec(self.spec['ready'], scope)  # the project's own check, from the same sender as this file
+        try:
+            return bool(scope['ready'](self.local))
+        except (OSError, ValueError, KeyError):
+            return False
 
-def server(device, path):
-    pid = shell(device, 'pidof athena_server || true')
-    if not pid:
-        return None
-    require(pid.isdecimal(), 'Ambiguous server process')
-    start = shell(device, f'test "$(stat -c %u /proc/{pid})" = 2000 && '
-                  f'grep -Fq -- {shlex.quote(path)} /proc/{pid}/maps && cut -d" " -f22 /proc/{pid}/stat')
-    require(start.isdecimal(), 'Cannot verify the running shell server')
-    return pid, start
+    def start(self):
+        self.run('systemd-run', '--user', '--quiet', '--collect', '--unit=' + self.unit, '--property=ExitType=cgroup',
+                 '--property=Type=exec', self.window)
+        if not self.spec['ready']:
+            time.sleep(2)  # a window that cannot start ends at once
+        deadline = time.monotonic() + 30
+        while not self.ready():
+            require(time.monotonic() < deadline, 'It did not become ready')
+            time.sleep(0.3)
 
-
-def restart_server(device, old, path):
-    pid, started = old
-    current = shell(device, 'pidof athena_server || true')
-    if current and current != pid:
-        require(server(device, path), 'Server changed during update')
-    else:
-        if current:
-            # Android renames the old APK before removing it. Recheck PID, birth time, UID and command.
-            shell(device, f'test "$(pidof athena_server)" = {pid} && test "$(stat -c %u /proc/{pid})" = 2000 && '
-                  f'test "$(cut -d\' \' -f22 /proc/{pid}/stat)" = {started} && '
-                  f'test "$(tr \'\\000\' \'\\n\' </proc/{pid}/cmdline | head -n1)" = athena_server && kill -TERM {pid}')
-            deadline = time.monotonic() + 5
-            while shell(device, 'pidof athena_server || true'):
-                require(time.monotonic() < deadline, 'Old server did not stop')
+    def stop(self, unit):
+        """The unit, and what the person started outside it from the menu. Never a program of the same name from elsewhere."""
+        if unit:
+            self.run('systemctl', '--user', 'stop', self.unit)
+        for program in reversed(self.kept):
+            for pid in self.running(program):
+                try:
+                    os.kill(pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            deadline = time.monotonic() + 10
+            while self.running(program):
+                require(time.monotonic() < deadline, f'{program.name} did not stop')
                 time.sleep(0.2)
-        require(base_apk(device) == path, 'Package changed during restart')
-        shell(device, f'if ! pidof athena_server >/dev/null; then CLASSPATH={shlex.quote(path)} '
-              'setsid nohup app_process /system/bin --nice-name=athena_server ro.athena.server.Server '
-              '>/dev/null 2>&1 </dev/null & fi')
 
+    def stage(self, folder):
+        staged = []
+        with tarfile.open(fileobj=sys.stdin.buffer, mode='r|') as archive:
+            for i, member in enumerate(archive):
+                require(i < len(self.files) and member.name == str(i) and member.isfile(), 'Unexpected payload')
+                path = folder / str(i) / self.files[i].name
+                path.parent.mkdir()
+                program = self.spec['files'][i][2]
+                with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o755 if program else 0o644), 'wb') as out:
+                    shutil.copyfileobj(archive.extractfile(member), out)
+                require(digest(path) == self.expected[i], 'Transfer digest mismatch')
+                if program:
+                    require('not found' not in self.run('ldd', path, check=False).stdout, f'{path.name} misses a runtime library')
+                elif path.suffix == '.desktop':
+                    self.run('desktop-file-validate', path)
+                staged.append(path)
+        require(len(staged) == len(self.files), 'Incomplete payload')
+        if self.spec['help']:
+            command = next(path for path in staged if path.name == self.spec['help'])
+            require('Usage:' in self.run(command, '--help').stdout, f'{command.name} does not start')
+        return staged
 
-def verify_server(device, path):
-    reply = shell(device, 'content call --uri content://ro.athena.api --method service')
-    require('service=' in reply and 'error=' not in reply and 'service=null' not in reply and server(device, path),
-            'New server or Binder not ready')
-
-
-def phone(candidates):
-    require(candidates, 'offline; not updated')
-    require(len(candidates) == 1, 'ambiguous model; not updated')
-    serial, device = next(iter(candidates.items()))
-    require(not device.startswith('127.'), 'connect directly over USB or Wireless debugging; not updated')
-    before = base_apk(device)
-    with tempfile.TemporaryDirectory() as folder:
-        previous = Path(folder) / 'previous.apk'
-        capture('adb', '-s', device, 'pull', before, previous)
-        signer, version = apk_info(previous)
-        new_signer, new_version = apk_info(APK)
-        require(signer == new_signer and version <= new_version, 'signer or version conflict; not updated')
-        old = server(device, before)
-        expected = digest(APK)
-        changed = digest(previous) != expected
-        require(shell(device, 'getprop ro.serialno') == serial and base_apk(device) == before, 'Target changed')
-        if changed:
+    def install(self):
+        self.run('systemctl', '--user', 'is-active', '--quiet', 'graphical-session.target')
+        for path in self.files:
+            require(not path.is_symlink() and path.resolve().is_relative_to(self.home.resolve()), 'Unsafe installation path')
+            require(not path.exists() or (path.is_file() and path.stat().st_uid == os.getuid()), 'Unexpected file owner')
+        self.local.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=self.local, prefix=f'.{self.spec["name"]}-') as folder:
+            staged = self.stage(Path(folder))
+            unit = self.loaded()
+            if self.spec['alone']:
+                require(not any(self.processes(program)[1] for program in self.kept), 'Another copy of it is running')
+            changed = [i for i, path in enumerate(self.files) if not path.exists() or digest(path) != self.expected[i]]
+            was_open = bool(self.window and self.running(self.window))
+            wanted = bool(self.window) and (self.spec['start'] == 'always' or was_open)
+            if self.spec['dry']:
+                return f'{len(changed)} of {len(self.files)} files would change; nothing was touched'
+            if not changed and (not wanted or self.ready()):
+                return 'already up to date'
+            old = [i for i in changed if self.files[i].exists()]
+            backup = Path(tempfile.mkdtemp(dir=self.local, prefix=f'.{self.spec["name"]}-previous-')) if old else None
+            for i in old:
+                os.link(self.files[i], backup / f'{i}-{self.files[i].name}')
+            self.stop(unit)
+            installed = []
             try:
-                result = capture('adb', '-s', device, 'install', '-r', APK, timeout=180)
-                require('Success' in result, 'Installer did not confirm replacement')
-            except subprocess.TimeoutExpired:
-                # Verify the actual installed bytes below; do not retry an uncertain installation.
-                pass
-        path = base_apk(device)
-        actual = Path(folder) / 'installed.apk'
-        capture('adb', '-s', device, 'pull', path, actual)
-        require(digest(actual) == expected, 'Installed APK digest mismatch')
-    launch = shell(device, 'am start -W --user 0 -n ro.athena/.MainActivity', timeout=40)
-    require('Status: ok' in launch, 'Launcher failed')
-    if old:
-        if changed:
-            restart_server(device, old, path)
-        verify_server(device, path)
-    require(shell(device, 'pidof ro.athena').isdecimal(), 'App did not stay running')
-    return 'APK and activity verified; ' + ('shell server and Binder verified' if old else 'inactive server left off')
+                for i in changed:
+                    self.files[i].parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(staged[i], self.files[i])
+                    installed.append(i)
+                require([digest(path) for path in self.files] == self.expected, 'Installed digest mismatch')
+                if wanted:
+                    self.start()
+            except BaseException:
+                self.run('systemctl', '--user', 'stop', self.unit, check=False)
+                for i in installed:
+                    if i in old:
+                        os.replace(backup / f'{i}-{self.files[i].name}', self.files[i])
+                    elif digest(self.files[i]) == self.expected[i]:
+                        self.files[i].unlink()
+                if was_open:
+                    self.start()
+                raise
+        if shutil.which('update-desktop-database'):
+            self.run('update-desktop-database', self.local / 'share/applications', check=False)
+        return f'{len(changed)} files installed and verified' + ('; running' if wanted else '; not started, as it was not open')
+
+
+# ---------- on the computer that sends it ----------
+
+class Project:
+    def __init__(self, root):
+        self.root = root
+        self.about = tomllib.loads((root / 'dev.toml').read_text())
+        self.name = self.about['name']
+        # Destinations belong to the person, not to the project: its own private list, or the one for all projects.
+        lists = [root / 'docs/user/deploy.toml', Path.home() / '.config/dev/targets.toml']
+        places = next((tomllib.loads(path.read_text()) for path in lists if path.exists()), {})
+        self.desktops = places.get('desktops', {'local': ''}) if 'desktop' in self.about else {}
+        self.phones = places.get('phones', {}) if 'phone' in self.about else {}
+        self.site = (root / 'wrangler.jsonc').exists() and (root / 'site/kit/deploy.js').exists()
+
+    def capture(self, *args, timeout=120, data=None):
+        result = subprocess.run([str(arg) for arg in args], cwd=self.root, input=data, capture_output=True, timeout=timeout)
+        if result.returncode:
+            category = re.search(rb'INSTALL_FAILED_[A-Z_]+', result.stdout + result.stderr)
+            why = result.stderr.decode(errors='replace').strip().rpartition('\n')[2]
+            raise Failure(category.group().decode() if category else f'{Path(str(args[0])).name} failed ({result.returncode}): {why}')
+        return result.stdout.decode().strip()
+
+    def build(self, targets, devices):
+        if self.desktops.keys() & targets:
+            subprocess.run(self.about['desktop']['build'], cwd=self.root, check=True)
+        if self.phones.keys() & targets:
+            Phone(self).build(devices)
+
+    # ----- computers -----
+
+    def payload(self, folder, dry):
+        about = self.about['desktop']
+        # Where cargo built, not a fixed `target/`: CARGO_TARGET_DIR moves it, and an old binary would be sent.
+        built = Path(json.loads(self.capture('cargo', 'metadata', '--format-version', '1', '--no-deps'))['target_directory']) / 'release'
+        sources = [('bin/' + name, built / name, True) for name in about['programs']]
+        for place, source in about['files'].items():
+            source = self.root / source
+            if source.is_dir():
+                sources += [(f'{place}/{file.relative_to(source)}', file, False) for file in sorted(source.rglob('*')) if file.is_file()]
+            else:
+                sources.append((place, source, False))
+        archive = folder / 'payload.tar'
+        with tarfile.open(archive, mode='w') as tar:
+            for i, (_, source, _) in enumerate(sources):
+                tar.add(source, arcname=str(i), recursive=False)
+        ready = about.get('ready')
+        spec = {'name': self.name.lower(), 'unit': about.get('unit', self.name.lower() + '-desktop.service'),
+                'files': [[place, digest(source), program] for place, source, program in sources],
+                'window': about.get('window'), 'services': about.get('services', []), 'help': about.get('help'),
+                'start': about.get('start', 'if-open'), 'alone': about.get('alone', False),
+                'ready': (self.root / ready).read_text() if ready else None, 'dry': dry}
+        return archive, json.dumps(spec)
+
+    def desktop(self, target, payload):
+        archive, spec = payload
+        host = self.desktops[target]
+        command = ['python3', '-c', Path(__file__).read_text(), '--install', spec]
+        if host:
+            command = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=6', '-o', 'StrictHostKeyChecking=yes', '--', host, shlex.join(command)]
+        else:
+            command[0] = sys.executable
+        return self.capture(*command, data=archive.read_bytes(), timeout=210)
+
+
+class Phone:
+    def __init__(self, project):
+        self.project, self.about = project, project.about['phone']
+        self.package = self.about['package']
+        self.apk = project.root / self.about['apk']
+        # What only this project does around an installation: before(phone, device, path) and after(phone, device, path, state, changed).
+        self.extra = None
+        if 'extra' in self.about:
+            found = importlib.util.spec_from_file_location('dev_extra', project.root / self.about['extra'])
+            self.extra = importlib.util.module_from_spec(found)
+            found.loader.exec_module(self.extra)
+
+    require = staticmethod(require)
+
+    def shell(self, device, command, timeout=20):
+        return self.project.capture('adb', '-s', device, 'shell', command, timeout=timeout)
+
+    def tool(self, name):
+        require(os.environ.get('ANDROID_HOME'), 'Set ANDROID_HOME first')
+        return Path(os.environ['ANDROID_HOME']) / 'build-tools' / self.about['build_tools'] / name
+
+    def build(self, devices):
+        environment = dict(os.environ)
+        # Only what Android compares at installation: a phone refuses a package below the one it holds, so this one is built
+        # at least as high as the highest one a selected phone holds. It is not a build number.
+        version = max((self.held(next(iter(found.values()))) for found in devices.values() if len(found) == 1), default=0)
+        if version and 'version_code' in self.about:
+            environment[self.about['version_code']] = str(version)
+        self.tool('zipalign')
+        subprocess.run(self.about['build'], cwd=self.project.root, check=True, env=environment)
+        self.project.capture(self.tool('zipalign'), '-c', '-P', '16', '4', self.apk)
+        self.info(self.apk)
+
+    def held(self, device):
+        """The version code of the application a phone holds, 0 when it cannot be read (the phone then refuses by itself)."""
+        try:
+            listed = self.shell(device, 'pm list packages --show-versioncode ' + self.package)
+        except (Failure, OSError, subprocess.SubprocessError):
+            return 0
+        version = re.search(r'^package:' + re.escape(self.package) + r' versionCode:(\d+)$', listed, re.MULTILINE)
+        return int(version[1]) if version else 0
+
+    def info(self, path):
+        signing = self.project.capture(self.tool('apksigner'), 'verify', '--print-certs', path)
+        certs = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([a-fA-F0-9]{64})', signing)
+        badging = self.project.capture(self.tool('aapt2'), 'dump', 'badging', path)
+        version = re.search(r"package: name='" + re.escape(self.package) + r"' versionCode='(\d+)'", badging)
+        require(len(certs) == 1 and version, 'Unexpected APK identity')
+        return certs[0], int(version[1])
+
+    def find(self, requested):
+        models, found = self.project.phones, {name: {} for name in requested}
+        for row in self.project.capture('adb', 'devices', '-l').splitlines()[1:]:
+            match = re.fullmatch(r'(.+?)\s+device\s+(.+)', row)
+            if not match:
+                continue
+            transport, details = match.groups()
+            for name in requested:
+                if not any(field.startswith('model:' + models[name]) for field in details.split()):
+                    continue
+                try:
+                    model, serial, abi, sdk = self.shell(transport, 'getprop ro.product.model; getprop ro.serialno; '
+                                                         'getprop ro.product.cpu.abi; getprop ro.build.version.sdk').splitlines()
+                    if model.startswith(models[name]) and serial not in ('', 'unknown') and abi == 'arm64-v8a' and int(sdk) >= self.about['min_sdk']:
+                        # Prefer direct transports: replacing an application can interrupt its own tunnel.
+                        if serial not in found[name] or not transport.startswith('127.'):
+                            found[name][serial] = transport
+                except (ValueError, Failure, subprocess.TimeoutExpired):
+                    continue
+        return found
+
+    def installed(self, device):
+        path = self.shell(device, 'pm path ' + self.package)
+        require(re.fullmatch(r'package:/[^\n]+/base\.apk', path), 'Expected one installed base APK')
+        return path.removeprefix('package:')
+
+    def deploy(self, candidates, dry):
+        require(candidates, 'offline; not updated')
+        require(len(candidates) == 1, 'ambiguous model; not updated')
+        serial, device = next(iter(candidates.items()))
+        require(not device.startswith('127.'), 'connect directly over USB or Wireless debugging; not updated')
+        capture = self.project.capture
+        before = self.installed(device)
+        with tempfile.TemporaryDirectory() as folder:
+            previous = Path(folder) / 'previous.apk'
+            capture('adb', '-s', device, 'pull', before, previous)
+            signer, version = self.info(previous)
+            new_signer, new_version = self.info(self.apk)
+            require(signer == new_signer and version <= new_version, 'signer or version conflict; not updated')
+            expected = digest(self.apk)
+            changed = digest(previous) != expected
+            if dry:
+                return ('it would be updated' if changed else 'already up to date') + '; nothing was touched'
+            state = self.extra.before(self, device, before) if self.extra else None
+            require(self.shell(device, 'getprop ro.serialno') == serial and self.installed(device) == before, 'Target changed')
+            if changed:
+                try:
+                    result = capture('adb', '-s', device, 'install', '-r', self.apk, timeout=180)
+                    require('Success' in result, 'Installer did not confirm replacement')
+                except subprocess.TimeoutExpired:
+                    pass  # The bytes that are installed are checked below; an uncertain installation is not repeated.
+            path = self.installed(device)
+            actual = Path(folder) / 'installed.apk'
+            capture('adb', '-s', device, 'pull', path, actual)
+            require(digest(actual) == expected, 'Installed APK digest mismatch')
+        launch = self.shell(device, f'am start -W --user 0 -n {self.package}/{self.about["activity"]}', timeout=40)
+        require('Status: ok' in launch, 'Launcher failed')
+        more = self.extra.after(self, device, path, state, changed) if self.extra else None
+        require(self.shell(device, f'pidof {self.package}').isdecimal(), 'App did not stay running')
+        return 'APK and activity verified' + (f'; {more}' if more else '')
 
 
 def main():
-    parser = argparse.ArgumentParser(prog='./dev.sh', description='Build selected targets; deploy preserves user data and never grants permissions.')
+    project = Project(Path(__file__).resolve().parents[1])
+    names = [*project.desktops, *project.phones, *(['site'] if project.site else [])]
+    parser = argparse.ArgumentParser(prog='./dev.sh', description=f'Build {project.name}, or build it and put it on the chosen targets. '
+                                     'What a person keeps there is never touched, and no permission is granted.')
     parser.add_argument('action', choices=['build', 'deploy'])
-    parser.add_argument('targets', choices=(*DESKTOPS, *PHONES), nargs='+')
+    parser.add_argument('targets', choices=names, nargs='+')
+    parser.add_argument('--dry-run', action='store_true', help='build, look at the targets and change nothing on them')
     args = parser.parse_args()
-    targets = list(dict.fromkeys(args.targets))
-    if args.action == 'build':
-        build(targets)
-        return 0
-    mobile = set(targets).intersection(PHONES)
-    try:
-        devices = phones(mobile) if mobile else {}
-    except (OSError, Failure, subprocess.SubprocessError):
-        devices = {}
-    # The package is built at least as high as the highest one a selected phone holds, so every one of them accepts it.
-    build(targets, max((installed_version(found) for found in devices.values() if len(found) == 1), default=0))
-    payload = desktop_payload() if set(targets).intersection(DESKTOPS) else None
-
-    def deploy(target):
+    targets = set(args.targets)
+    if 'site' in targets:
+        # It goes to Cloudflare, and nothing else is built for it.
+        require(targets == {'site'}, 'The site goes by itself: ./dev.sh deploy site')
+        step = ['scripts/build-site.js'] if args.action == 'build' else ['site/kit/deploy.js', *(['--dry-run'] if args.dry_run else [])]
+        return subprocess.run(['bun', *step], cwd=project.root).returncode
+    mobile, devices = project.phones.keys() & targets, {}
+    if mobile and args.action == 'deploy':
         try:
-            result = desktop(target, payload) if target in DESKTOPS else phone(devices.get(target))
-            print(f'{target.upper()}: {result}', flush=True)
-            return True
-        except (Failure, OSError, subprocess.SubprocessError) as error:
-            reason = str(error) if isinstance(error, Failure) else type(error).__name__
-            print(f'{target.upper()}: {reason}; deployment incomplete', file=sys.stderr, flush=True)
-            return False
+            devices = Phone(project).find(mobile)
+        except (OSError, Failure, subprocess.SubprocessError):
+            pass
+    project.build(targets, devices)
+    if args.action == 'build':
+        return 0
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(deploy, targets))
-    return int(not all(results))
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(max_workers=4) as pool:
+        payload = project.payload(Path(folder), args.dry_run) if project.desktops.keys() & targets else None
+
+        def deploy(target):
+            try:
+                result = project.desktop(target, payload) if target in project.desktops else Phone(project).deploy(devices.get(target), args.dry_run)
+                print(f'{target.upper()}: {result}', flush=True)
+                return True
+            except (Failure, OSError, subprocess.SubprocessError) as error:
+                reason = str(error) if isinstance(error, Failure) else type(error).__name__
+                print(f'{target.upper()}: {reason}; deployment incomplete', file=sys.stderr, flush=True)
+                return False
+
+        return int(not all(list(pool.map(deploy, dict.fromkeys(args.targets)))))
 
 
 if __name__ == '__main__':
     try:
-        sys.exit(main())
-    except (Failure, OSError, subprocess.SubprocessError) as error:
-        sys.exit(str(error) if isinstance(error, Failure) else 'Build or staging failed; no deployments started')
+        if sys.argv[1:2] == ['--install']:
+            print(Installer(json.loads(sys.argv[2])).install())
+        else:
+            sys.exit(main())
+    except Failure as error:
+        sys.exit(str(error))
+    except (OSError, subprocess.SubprocessError) as error:
+        why = f'{Path(str(error.cmd[0])).name} failed' if isinstance(error, subprocess.SubprocessError) else str(error)
+        sys.exit(why)

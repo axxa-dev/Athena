@@ -1,0 +1,26 @@
+# What ./dev.sh needs to know of this project. Where things go is private: docs/user/deploy.toml.
+name = "Athena"
+
+[desktop]
+build = ["cargo", "build", "--locked", "--release", "-p", "athena-desktop", "-p", "athena-app", "--bins"]
+programs = ["athena", "athena-daemon", "athena-desktop"]
+window = "athena-desktop"
+services = ["athena-daemon"]
+help = "athena"
+start = "always"
+alone = true
+ready = "scripts/dev-ready.py"
+
+[desktop.files]
+"share/applications/ro.athena.Desktop.desktop" = "packaging/linux/ro.athena.Desktop.desktop"
+"share/icons/hicolor/scalable/apps/ro.athena.Desktop.svg" = "assets/site/favicon.svg"
+
+[phone]
+build = ["cargo", "xtask", "android-dev"]
+apk = "target/distribution/android/debug/athena-debug.apk"
+package = "ro.athena"
+activity = ".MainActivity"
+min_sdk = 30
+build_tools = "36.0.0"
+version_code = "ATHENA_ANDROID_VERSION_CODE"
+extra = "scripts/dev-phone.py"
