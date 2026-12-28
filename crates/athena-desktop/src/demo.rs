@@ -439,15 +439,18 @@ impl DesktopBackend for Demo {
     fn announces(&self) -> bool {
         true
     }
+    #[cfg(target_os = "linux")]
     fn lending(&self) -> Option<Lending> {
         Some(Lending {
             on: true,
             failed: None,
         })
     }
+    #[cfg(target_os = "linux")]
     fn set_lending(&self, _on: bool) -> Result<(), Sentence> {
         Err(refused())
     }
+    #[cfg(target_os = "linux")]
     fn show_lending(&self) -> Result<(), Sentence> {
         Err(refused())
     }

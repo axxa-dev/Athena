@@ -415,11 +415,12 @@ impl Android {
 
 /// The main manifest with the overlay's declarations in it, the package named, `${applicationId}` filled in, and the native
 /// library read from inside the package. The overlay adds, it does not change: attributes of `<application>` it names must be
-/// absent from the main one, and what is inside or before its `<application>` goes to the same place of the main one.
+/// absent from the main one, and what is inside or before its `<application>` goes to the same place of the main one. It may
+/// have none, and declare only what stands before it.
 fn merged_manifest(main: &str, overlay: Option<&str>, package: &str) -> Result<String, String> {
     let (head, attributes, inside) = split_manifest(main)?;
     let (more_head, more_attributes, more_inside) =
-        overlay.map(split_manifest).transpose()?.unwrap_or_default();
+        overlay.map(split_overlay).transpose()?.unwrap_or_default();
     Ok(format!(
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n\
          <manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"{package}\">\
@@ -438,6 +439,18 @@ fn named_beside(manifest: &str, package: &str, id: &str, name: &str) -> String {
             "android:label=\"Athena\"",
             &format!("android:label=\"{name}\""),
         )
+}
+
+fn split_overlay(text: &str) -> Result<(&str, &str, &str), String> {
+    if text.contains("<application") {
+        return split_manifest(text);
+    }
+    let parts = || {
+        let (_, manifest) = text.split_once("<manifest")?;
+        let (head, end) = manifest.split_once('>')?.1.split_once("</manifest>")?;
+        end.trim().is_empty().then_some((head, "", ""))
+    };
+    parts().ok_or_else(|| "an overlay that is not one <manifest>".to_owned())
 }
 
 /// What a manifest has before `<application>`, that element's attributes, and what is inside it.
@@ -622,6 +635,16 @@ mod tests {
             merged.contains(r#"<application android:extractNativeLibs="false" android:label="A">"#)
         );
         assert!(merged.contains(r#"android:authorities="ro.example.p""#));
+    }
+
+    #[test]
+    fn an_overlay_may_declare_nothing_of_the_application() {
+        let overlay = "<manifest>\n<uses-permission android:name=\"two\" />\n</manifest>\n";
+        let merged = merged_manifest(MAIN, Some(overlay), "ro.example").unwrap();
+        let (head, _) = merged.split_once("<application").unwrap();
+        assert!(head.contains("\"one\"") && head.contains("\"two\""));
+        assert_eq!(merged.matches("</manifest>").count(), 1);
+        assert!(merged_manifest(overlay, None, "ro.example").is_err());
     }
 
     #[test]

@@ -1110,6 +1110,7 @@ async fn terminal_on(
 
 /// Finds `~.` typed at the start of a line, which leaves the terminal as it leaves `ssh`: the computer never sees it. `~~`
 /// there sends one `~`.
+#[cfg(any(unix, test))]
 #[derive(Debug)]
 struct Leaving {
     /// The last key ended a line, or nothing was typed yet.
@@ -1118,6 +1119,7 @@ struct Leaving {
     held: bool,
 }
 
+#[cfg(any(unix, test))]
 impl Default for Leaving {
     fn default() -> Self {
         Leaving {
@@ -1127,6 +1129,7 @@ impl Default for Leaving {
     }
 }
 
+#[cfg(any(unix, test))]
 impl Leaving {
     /// What of `typed` goes to the computer, and whether the person left.
     fn through(&mut self, typed: &[u8]) -> (Vec<u8>, bool) {

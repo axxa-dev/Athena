@@ -753,7 +753,7 @@ fn end_group(group: Option<u32>) {
     let _ = group;
 }
 
-#[cfg(all(test, feature = "shell"))]
+#[cfg(all(test, unix, feature = "shell"))]
 mod tests {
     use super::*;
 

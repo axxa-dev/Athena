@@ -83,17 +83,13 @@ pub fn load(directory: &Path) -> Result<SecretKey, IdentityError> {
     options.write(true).create_new(true);
     #[cfg(unix)]
     options.mode(0o600);
-    let written = options
-        .open(&temporary)
-        .and_then(|mut file| {
-            io::Write::write_all(&mut file, &key.to_bytes())?;
-            file.sync_all()
-        })
-        .and_then(|()| {
-            #[cfg(unix)]
-            std::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(0o600))?;
-            Ok(())
-        });
+    let written = options.open(&temporary).and_then(|mut file| {
+        io::Write::write_all(&mut file, &key.to_bytes())?;
+        file.sync_all()?;
+        #[cfg(unix)]
+        std::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(0o600))?;
+        Ok(())
+    });
     let published = written.and_then(|()| publish(&temporary, &path));
     let _ = std::fs::remove_file(&temporary);
     match published {

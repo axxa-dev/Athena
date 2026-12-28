@@ -1,7 +1,8 @@
 //! One page of an extension, in a process of its own. It hears what happened from the window, has the extension do
 //! something about it, and hands on what that says. It opens nothing, and reads nothing of what it hands on.
 mod sandbox;
-#[cfg(test)]
+// They speak over a Unix socket.
+#[cfg(all(test, unix))]
 mod tests;
 
 use athena_plugin_api::wire::{self, CALL, DONE, LOAD, Limits, Message, STOPPED, receive};

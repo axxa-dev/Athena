@@ -559,6 +559,7 @@ impl Ui<'_> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(target_os = "macos"))]
     use super::super::tests::{PhoneFixture, frame};
     use super::*;
     use xen::{KeyCode, Modifiers};
@@ -574,12 +575,14 @@ mod tests {
         Keystroke::new(KeyValue::Named(name)).modifiers(held)
     }
     /// Presses what stands somewhere on the page.
+    #[cfg(not(target_os = "macos"))]
     fn press(app: &mut App, action: Action) {
         frame(app, 4000.);
         let found = app.actions.current.iter().find(|(_, one)| *one == action);
         let id = found.expect("it stands on the page").0;
         app.event(id, UiEvent::Press);
     }
+    #[cfg(not(target_os = "macos"))]
     fn app() -> App {
         App::new(Arc::new(PhoneFixture::default()), None).unwrap()
     }
