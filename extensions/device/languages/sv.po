@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Language: sv\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Svenska\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "1,234"
+msgstr "1 234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Vem som helst får använda, ändra och dela det, till vad som helst, så länge licensen och uppgiften om vem som gjort det följer med."
+
+msgid "Battery"
+msgstr "Batteri"
+
+msgid "Charge"
+msgstr "Laddning"
+
+msgid "Charging"
+msgstr "Laddar"
+
+msgid "Chip"
+msgstr "Chipp"
+
+msgid "Copy it all"
+msgstr "Kopiera allt"
+
+msgid "Full"
+msgstr "Full"
+
+msgid "Good"
+msgstr "Bra"
+
+msgid "Health"
+msgstr "Hälsa"
+
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr "Hur en telefon eller dator mår: batteri, lagring, minne och vad den kör."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Det tillhandahålls i befintligt skick: den som gjort det ansvarar inte för något som går förlorat när det används."
+
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr "Den läser vad en enhet uppger om sig själv: tillverkare, modell och version, hur länge den har varit på samt batteri, lagring och minne. Den sparar inget av det och skickar inget någonstans."
+
+msgid "Its voltage is too high"
+msgstr "För hög spänning"
+
+msgid "Kernel"
+msgstr "Kärna"
+
+msgid "Look again"
+msgstr "Läs av igen"
+
+msgid "Memory"
+msgstr "Minne"
+
+msgid "Model"
+msgstr "Modell"
+
+msgid "Not charging"
+msgstr "Laddar inte"
+
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr "Inget, förrän du tillåter något för en enhet. Det den kör där läser bara."
+
+msgid "On for"
+msgstr "På i"
+
+msgid "Overview"
+msgstr "Översikt"
+
+msgid "Security update"
+msgstr "Säkerhetsuppdatering"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Storage"
+msgstr "Lagring"
+
+msgid "Storage and memory"
+msgstr "Lagring och minne"
+
+msgid "System"
+msgstr "System"
+
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgid "This device does not say anything of itself this way."
+msgstr "Den här enheten uppger inget om sig själv på det här sättet."
+
+msgid "This extension did not ask for the right to this."
+msgstr "Det här tillägget har inte bett om rätt till detta."
+
+msgid "This needs a newer Athena."
+msgstr "Det här kräver en nyare Athena."
+
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr "För att läsa det som visas på sidan från en dator med Linux. Detta ändrar inget."
+
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr "För att läsa det som visas på sidan från en telefon. Detta ändrar inget."
+
+msgid "Too cold"
+msgstr "För kallt"
+
+msgid "Too hot"
+msgstr "För varmt"
+
+msgid "Worn out"
+msgstr "Utslitet"
+
+msgid "You have not allowed this."
+msgstr "Du har inte tillåtit detta."
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dag"
+msgstr[1] "{count} dagar"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} timme"
+msgstr[1] "{count} timmar"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minut"
+msgstr[1] "{count} minuter"
+
+msgid "{used} of {all}"
+msgstr "{used} av {all}"
+
+msgid "{version}, API {level}"
+msgstr "{version}, API {level}"

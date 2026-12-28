@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Čeština\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "1,234"
+msgstr "1 234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "A frozen app keeps everything it has, but does not run and is not shown on the phone."
+msgstr "Zmrazené aplikaci zůstane vše, co má, ale neběží a v telefonu se nezobrazuje."
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Kdokoli ji může používat, měnit a sdílet k jakémukoli účelu, pokud u ní zůstane tato licence a údaj o autorovi."
+
+msgid "Apps"
+msgstr "Aplikace"
+
+msgid "Copy the name"
+msgstr "Kopírovat název"
+
+msgid "Delete its data"
+msgstr "Smazat data"
+
+msgid "Find an app"
+msgstr "Najít aplikaci"
+
+msgid "Frozen"
+msgstr "Zmrazeno"
+
+msgid "Installed"
+msgstr "Nainstalováno"
+
+msgid "Installed on"
+msgstr "Nainstalováno"
+
+msgid "It came with the phone, which may not work well without it."
+msgstr "Je to součást telefonu, který bez ní nemusí fungovat správně."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Poskytuje se tak, jak je: autor neodpovídá za škody vzniklé jejím používáním."
+
+msgid "It shows the apps of a phone by their names in the system, how much room each takes, and since when it is there. When you say so it stops one, freezes it, deletes its data or uninstalls it. It keeps nothing about them and sends nothing anywhere."
+msgstr "Zobrazuje aplikace v telefonu pod jejich systémovými názvy, kolik místa zabírají a odkdy tam jsou. Na tvůj pokyn aplikaci zastaví, zmrazí, smaže její data nebo ji odinstaluje. Nic si o nich neukládá a nic nikam neposílá."
+
+msgid "Largest first"
+msgstr "Od největších"
+
+msgid "Made for Android API"
+msgstr "Určeno pro Android API"
+
+msgid "Nothing, until you allow it something for a phone. What it deletes or uninstalls then is gone from that phone for good, with the accounts, settings and files the app kept."
+msgstr "Nic, dokud jí pro některý telefon něco nepovolíš. Co pak smaže nebo odinstaluje, z telefonu nenávratně zmizí, včetně účtů, nastavení a souborů, které v aplikaci byly."
+
+msgid "Part of the system"
+msgstr "Součást systému"
+
+msgid "Room it takes"
+msgstr "Zabrané místo"
+
+msgid "Stop"
+msgstr "Zastavit"
+
+msgid "The app itself"
+msgstr "Samotná aplikace"
+
+msgid "The phone did not do it, and does not say why."
+msgstr "Telefon to neprovedl a neuvádí proč."
+
+msgid "The phone says: {reason}"
+msgstr "Telefon hlásí: {reason}"
+
+msgid "This app is frozen"
+msgstr "Tato aplikace je zmrazená"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Toto rozšíření o oprávnění k této akci nepožádalo."
+
+msgid "This needs a newer Athena."
+msgstr "Vyžaduje novější verzi aplikace Athena."
+
+msgid "To delete the data of the app you chose, or to uninstall it."
+msgstr "Smazat data vybrané aplikace nebo ji odinstalovat."
+
+msgid "To show the apps of the phone, how large they are and since when they are there. This changes nothing."
+msgstr "Zobrazit aplikace v telefonu, jejich velikost a odkdy tam jsou. Nic se tím nezmění."
+
+msgid "To stop the app you chose, to freeze it, and to let it run again. It keeps everything it has."
+msgstr "Zastavit vybranou aplikaci, zmrazit ji a znovu ji povolit. Vše, co má, jí zůstane."
+
+msgid "Uninstall"
+msgstr "Odinstalovat"
+
+msgid "Updated on"
+msgstr "Aktualizováno"
+
+msgid "Version"
+msgstr "Verze"
+
+msgid "What is installed on a phone and how much room it takes. Stop, freeze or uninstall any of it."
+msgstr "Co je v telefonu nainstalované a kolik místa to zabírá. Cokoli z toho můžeš zastavit, zmrazit nebo odinstalovat."
+
+msgid "What it can fetch again"
+msgstr "Co si může stáhnout znovu"
+
+msgid "What it keeps"
+msgstr "Co si ukládá"
+
+msgid "With its data go its accounts, its settings and the files in it. Uninstalling takes them too."
+msgstr "S daty zmizí i účty, nastavení a soubory, které v aplikaci jsou. Odinstalování je smaže také."
+
+msgid "You have not allowed this."
+msgstr "Tohle nemáš povolené."
+
+msgid "frozen"
+msgstr "zmrazená"
+
+msgid "{app} can be used again."
+msgstr "Aplikaci {app} jde zase používat."
+
+msgid "{app} is as if it was just installed."
+msgstr "Aplikace {app} je jako čerstvě nainstalovaná."
+
+msgid "{app} is frozen."
+msgstr "Aplikace {app} je zmrazená."
+
+msgid "{app} is not on the phone any more."
+msgstr "Aplikace {app} už v telefonu není."
+
+msgid "{app} is stopped."
+msgstr "Aplikace {app} je zastavená."
+
+msgid "{app} is uninstalled."
+msgstr "Aplikace {app} je odinstalovaná."
+
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} aplikace"
+msgstr[1] "{count} aplikace"
+msgstr[2] "{count} aplikací"
+
+msgid "{size}, frozen"
+msgstr "{size}, zmrazená"

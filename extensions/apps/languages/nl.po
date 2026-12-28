@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Nederlands\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "A frozen app keeps everything it has, but does not run and is not shown on the phone."
+msgstr "Een bevroren app behoudt alles, maar draait niet en is niet zichtbaar op de telefoon."
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Iedereen mag het gebruiken, aanpassen en delen, waarvoor dan ook, zolang deze licentie en de naam van de maker erbij blijven."
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Copy the name"
+msgstr "Naam kopiëren"
+
+msgid "Delete its data"
+msgstr "Gegevens wissen"
+
+msgid "Find an app"
+msgstr "Zoek een app"
+
+msgid "Frozen"
+msgstr "Bevroren"
+
+msgid "Installed"
+msgstr "Geïnstalleerd"
+
+msgid "Installed on"
+msgstr "Geïnstalleerd op"
+
+msgid "It came with the phone, which may not work well without it."
+msgstr "Deze app zat al op de telefoon, die zonder de app misschien niet goed werkt."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Je krijgt het zoals het is: de maker is niet aansprakelijk voor wat je door het gebruik verliest."
+
+msgid "It shows the apps of a phone by their names in the system, how much room each takes, and since when it is there. When you say so it stops one, freezes it, deletes its data or uninstalls it. It keeps nothing about them and sends nothing anywhere."
+msgstr "Toont de apps van een telefoon met hun systeemnaam, hoeveel ruimte ze innemen en sinds wanneer ze erop staan. Als jij dat wilt, wordt een app gestopt, bevroren of verwijderd, of worden de gegevens ervan gewist. Er wordt niets over de apps bewaard en nergens iets naartoe gestuurd."
+
+msgid "Largest first"
+msgstr "Grootste eerst"
+
+msgid "Made for Android API"
+msgstr "Gemaakt voor Android API"
+
+msgid "Nothing, until you allow it something for a phone. What it deletes or uninstalls then is gone from that phone for good, with the accounts, settings and files the app kept."
+msgstr "Niets, totdat je iets toestaat voor een telefoon. Wat dan wordt gewist of verwijderd, is voorgoed van die telefoon verdwenen, samen met de accounts, instellingen en bestanden van de app."
+
+msgid "Part of the system"
+msgstr "Onderdeel van het systeem"
+
+msgid "Room it takes"
+msgstr "Ruimtegebruik"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "The app itself"
+msgstr "De app zelf"
+
+msgid "The phone did not do it, and does not say why."
+msgstr "De telefoon heeft het niet gedaan en zegt niet waarom."
+
+msgid "The phone says: {reason}"
+msgstr "De telefoon meldt: {reason}"
+
+msgid "This app is frozen"
+msgstr "Deze app is bevroren"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Deze extensie heeft hiervoor geen toestemming gevraagd."
+
+msgid "This needs a newer Athena."
+msgstr "Hiervoor is een nieuwere versie van Athena nodig."
+
+msgid "To delete the data of the app you chose, or to uninstall it."
+msgstr "Om de gegevens van de gekozen app te wissen of de app te verwijderen."
+
+msgid "To show the apps of the phone, how large they are and since when they are there. This changes nothing."
+msgstr "Om de apps op de telefoon te tonen, hoe groot ze zijn en sinds wanneer ze erop staan. Dit verandert niets."
+
+msgid "To stop the app you chose, to freeze it, and to let it run again. It keeps everything it has."
+msgstr "Om de gekozen app te stoppen, te bevriezen en weer te laten draaien. De app behoudt alles."
+
+msgid "Uninstall"
+msgstr "Verwijderen"
+
+msgid "Updated on"
+msgstr "Bijgewerkt op"
+
+msgid "Version"
+msgstr "Versie"
+
+msgid "What is installed on a phone and how much room it takes. Stop, freeze or uninstall any of it."
+msgstr "Wat er op een telefoon is geïnstalleerd en hoeveel ruimte het inneemt. Stop, bevries of verwijder wat je wilt."
+
+msgid "What it can fetch again"
+msgstr "Wat hij opnieuw kan ophalen"
+
+msgid "What it keeps"
+msgstr "Wat hij bewaart"
+
+msgid "With its data go its accounts, its settings and the files in it. Uninstalling takes them too."
+msgstr "Met de gegevens verdwijnen ook de accounts, de instellingen en de bestanden in de app. Bij verwijderen gaan die ook weg."
+
+msgid "You have not allowed this."
+msgstr "Je hebt dit niet toegestaan."
+
+msgid "frozen"
+msgstr "bevroren"
+
+msgid "{app} can be used again."
+msgstr "{app} is weer te gebruiken."
+
+msgid "{app} is as if it was just installed."
+msgstr "{app} is weer als nieuw geïnstalleerd."
+
+msgid "{app} is frozen."
+msgstr "{app} is bevroren."
+
+msgid "{app} is not on the phone any more."
+msgstr "{app} staat niet meer op de telefoon."
+
+msgid "{app} is stopped."
+msgstr "{app} is gestopt."
+
+msgid "{app} is uninstalled."
+msgstr "{app} is verwijderd."
+
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} app"
+msgstr[1] "{count} apps"
+
+msgid "{size}, frozen"
+msgstr "{size}, bevroren"

@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Language: sv\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Svenska\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "1,234"
+msgstr "1 234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Vem som helst får använda, ändra och dela det, till vad som helst, så länge licensen och uppgiften om vem som gjort det följer med."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Det tillhandahålls i befintligt skick: den som gjort det ansvarar inte för något som går förlorat när det används."
+
+msgid "It takes a picture of what is on a phone's screen at that moment, whatever it is, and shows it here. The picture is gone when you leave the page, unless you save it. It sends nothing anywhere."
+msgstr "Tar en bild av det som visas på telefonens skärm just då, vad det än är, och visar den här. Bilden försvinner när du lämnar sidan, om du inte sparar den. Inget skickas någonstans."
+
+msgid "Nothing, until you allow it something for a phone. Then it can see that phone's screen while its page is open."
+msgstr "Inget, förrän du tillåter något för en telefon. Då kan den se telefonens skärm medan telefonens sida är öppen."
+
+msgid "Save"
+msgstr "Spara"
+
+msgid "Screenshot"
+msgstr "Skärmbild"
+
+msgid "Take another"
+msgstr "Ta en till"
+
+msgid "Takes a picture of a phone's screen, to look at and to save."
+msgstr "Tar en bild av telefonens skärm, att titta på och spara."
+
+msgid "The phone says: {reason}"
+msgstr "Telefonen säger: {reason}"
+
+msgid "The phone took no picture. An app can forbid it."
+msgstr "Telefonen tog ingen bild. En app kan förbjuda det."
+
+msgid "The picture is larger than Athena carries."
+msgstr "Bilden är större än vad Athena kan överföra."
+
+msgid "The screen of the phone"
+msgstr "Telefonens skärm"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Det här tillägget har inte bett om rätt till detta."
+
+msgid "This needs a newer Athena."
+msgstr "Det här kräver en nyare Athena."
+
+msgid "To take the picture. This changes nothing on the phone."
+msgstr "För att ta bilden. Det ändrar inget på telefonen."
+
+msgid "What the phone gave is no picture: {reason}"
+msgstr "Det telefonen skickade är ingen bild: {reason}"
+
+msgid "You have not allowed this."
+msgstr "Du har inte tillåtit detta."

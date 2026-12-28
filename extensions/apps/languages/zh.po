@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Language: zh\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: 中文\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "1,234"
+msgstr "1,234"
+
+msgid "1,234,567.8"
+msgstr "1,234,567.8"
+
+msgid "A frozen app keeps everything it has, but does not run and is not shown on the phone."
+msgstr "冻结的应用会保留所有内容，但不会运行，也不会显示在手机上。"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "任何人都可以将它用于任何用途，也可以修改和分享，只要保留本许可证和作者信息。"
+
+msgid "Apps"
+msgstr "应用"
+
+msgid "Copy the name"
+msgstr "复制名称"
+
+msgid "Delete its data"
+msgstr "删除数据"
+
+msgid "Find an app"
+msgstr "查找应用"
+
+msgid "Frozen"
+msgstr "已冻结"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Installed on"
+msgstr "安装日期"
+
+msgid "It came with the phone, which may not work well without it."
+msgstr "这是手机自带的应用，没有它手机可能无法正常工作。"
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "它按原样提供：使用它造成的任何损失，作者概不负责。"
+
+msgid "It shows the apps of a phone by their names in the system, how much room each takes, and since when it is there. When you say so it stops one, freezes it, deletes its data or uninstalls it. It keeps nothing about them and sends nothing anywhere."
+msgstr "它会按系统中的名称显示手机上的应用、各自占用的空间和安装时间。它可以按你的指示停止、冻结或卸载应用，或删除应用数据。它不会保存这些应用的任何信息，也不会向任何地方发送内容。"
+
+msgid "Largest first"
+msgstr "从大到小"
+
+msgid "Made for Android API"
+msgstr "目标 Android API"
+
+msgid "Nothing, until you allow it something for a phone. What it deletes or uninstalls then is gone from that phone for good, with the accounts, settings and files the app kept."
+msgstr "在你为某部手机授予权限之前，什么都不会发生。授权后，它删除或卸载的内容会从那部手机上永久消失，包括应用保存的账号、设置和文件。"
+
+msgid "Part of the system"
+msgstr "系统应用"
+
+msgid "Room it takes"
+msgstr "占用空间"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "The app itself"
+msgstr "应用本身"
+
+msgid "The phone did not do it, and does not say why."
+msgstr "手机没有执行此操作，也没有说明原因。"
+
+msgid "The phone says: {reason}"
+msgstr "手机提示：{reason}"
+
+msgid "This app is frozen"
+msgstr "此应用已冻结"
+
+msgid "This extension did not ask for the right to this."
+msgstr "此扩展没有请求这项权限。"
+
+msgid "This needs a newer Athena."
+msgstr "需要更新版本的 Athena。"
+
+msgid "To delete the data of the app you chose, or to uninstall it."
+msgstr "删除所选应用的数据，或将其卸载。"
+
+msgid "To show the apps of the phone, how large they are and since when they are there. This changes nothing."
+msgstr "显示手机上的应用、它们的大小和安装时间。不会更改任何内容。"
+
+msgid "To stop the app you chose, to freeze it, and to let it run again. It keeps everything it has."
+msgstr "停止或冻结所选应用，以及让它恢复运行。应用会保留所有内容。"
+
+msgid "Uninstall"
+msgstr "卸载"
+
+msgid "Updated on"
+msgstr "更新于"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "What is installed on a phone and how much room it takes. Stop, freeze or uninstall any of it."
+msgstr "查看手机上装了什么、占了多少空间。可以停止、冻结或卸载其中任何一个。"
+
+msgid "What it can fetch again"
+msgstr "可重新获取的内容"
+
+msgid "What it keeps"
+msgstr "保存的内容"
+
+msgid "With its data go its accounts, its settings and the files in it. Uninstalling takes them too."
+msgstr "清除数据会一并删除其中的账号、设置和文件。卸载也会删除这些。"
+
+msgid "You have not allowed this."
+msgstr "你还没有允许此操作。"
+
+msgid "frozen"
+msgstr "已冻结"
+
+msgid "{app} can be used again."
+msgstr "{app} 可以重新使用了。"
+
+msgid "{app} is as if it was just installed."
+msgstr "{app} 已恢复到刚安装时的状态。"
+
+msgid "{app} is frozen."
+msgstr "{app} 已冻结。"
+
+msgid "{app} is not on the phone any more."
+msgstr "{app} 已不在手机上。"
+
+msgid "{app} is stopped."
+msgstr "{app} 已停止。"
+
+msgid "{app} is uninstalled."
+msgstr "{app} 已卸载。"
+
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} 个应用"
+
+msgid "{size}, frozen"
+msgstr "{size},已冻结"

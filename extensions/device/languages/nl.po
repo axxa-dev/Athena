@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Nederlands\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Iedereen mag het gebruiken, aanpassen en delen, waarvoor dan ook, zolang deze licentie en de naam van de maker erbij blijven."
+
+msgid "Battery"
+msgstr "Batterij"
+
+msgid "Charge"
+msgstr "Lading"
+
+msgid "Charging"
+msgstr "Wordt opgeladen"
+
+msgid "Chip"
+msgstr "Chip"
+
+msgid "Copy it all"
+msgstr "Alles kopiëren"
+
+msgid "Full"
+msgstr "Volledig"
+
+msgid "Good"
+msgstr "Goed"
+
+msgid "Health"
+msgstr "Conditie"
+
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr "Hoe het met een telefoon of computer gaat: batterij, opslag, geheugen en wat erop draait."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Je krijgt het zoals het is: de maker is niet aansprakelijk voor wat je door het gebruik verliest."
+
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr "Leest wat een apparaat over zichzelf vertelt: merk, model en versie, hoelang het aanstaat, en de batterij, de opslag en het geheugen. Er wordt niets bewaard en nergens iets naartoe gestuurd."
+
+msgid "Its voltage is too high"
+msgstr "De spanning is te hoog"
+
+msgid "Kernel"
+msgstr "Kernel"
+
+msgid "Look again"
+msgstr "Opnieuw kijken"
+
+msgid "Memory"
+msgstr "Geheugen"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Not charging"
+msgstr "Wordt niet opgeladen"
+
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr "Niets, tot je iets toestaat voor een apparaat. Wat daar wordt uitgevoerd, leest alleen."
+
+msgid "On for"
+msgstr "Staat aan sinds"
+
+msgid "Overview"
+msgstr "Overzicht"
+
+msgid "Security update"
+msgstr "Beveiligingsupdate"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Storage"
+msgstr "Opslag"
+
+msgid "Storage and memory"
+msgstr "Opslag en geheugen"
+
+msgid "System"
+msgstr "Systeem"
+
+msgid "Temperature"
+msgstr "Temperatuur"
+
+msgid "This device does not say anything of itself this way."
+msgstr "Dit apparaat vertelt op deze manier niets over zichzelf."
+
+msgid "This extension did not ask for the right to this."
+msgstr "Deze extensie heeft hiervoor geen toestemming gevraagd."
+
+msgid "This needs a newer Athena."
+msgstr "Hiervoor is een nieuwere versie van Athena nodig."
+
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr "Om van een computer met Linux te lezen wat op de pagina staat. Dit verandert niets."
+
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr "Om van een telefoon te lezen wat op de pagina staat. Dit verandert niets."
+
+msgid "Too cold"
+msgstr "Te koud"
+
+msgid "Too hot"
+msgstr "Te warm"
+
+msgid "Worn out"
+msgstr "Versleten"
+
+msgid "You have not allowed this."
+msgstr "Je hebt dit niet toegestaan."
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dag"
+msgstr[1] "{count} dagen"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} uur"
+msgstr[1] "{count} uur"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuut"
+msgstr[1] "{count} minuten"
+
+msgid "{used} of {all}"
+msgstr "{used} van {all}"
+
+msgid "{version}, API {level}"
+msgstr "{version}, API {level}"

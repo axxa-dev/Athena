@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Polski\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "1,234"
+msgstr "1234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "A frozen app keeps everything it has, but does not run and is not shown on the phone."
+msgstr "Zamrożona aplikacja zachowuje wszystkie dane, ale nie działa i nie widać jej na telefonie."
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Każdy może tego używać, zmieniać to i udostępniać w dowolnym celu, o ile zachowa tę licencję i informację o autorze."
+
+msgid "Apps"
+msgstr "Aplikacje"
+
+msgid "Copy the name"
+msgstr "Kopiuj nazwę"
+
+msgid "Delete its data"
+msgstr "Usuń dane"
+
+msgid "Find an app"
+msgstr "Znajdź aplikację"
+
+msgid "Frozen"
+msgstr "Zamrożona"
+
+msgid "Installed"
+msgstr "Zainstalowano"
+
+msgid "Installed on"
+msgstr "Zainstalowano"
+
+msgid "It came with the phone, which may not work well without it."
+msgstr "Ta aplikacja była fabrycznie na telefonie. Bez niej może on nie działać prawidłowo."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Udostępniane w takim stanie, w jakim jest: autor nie odpowiada za straty wynikłe z używania."
+
+msgid "It shows the apps of a phone by their names in the system, how much room each takes, and since when it is there. When you say so it stops one, freezes it, deletes its data or uninstalls it. It keeps nothing about them and sends nothing anywhere."
+msgstr "Pokazuje aplikacje na telefonie pod ich nazwami systemowymi, ile miejsca zajmuje każda z nich i od kiedy tam jest. Na Twoje polecenie zatrzymuje aplikację, zamraża ją, usuwa jej dane lub ją odinstalowuje. Nie przechowuje żadnych informacji o aplikacjach i niczego nigdzie nie wysyła."
+
+msgid "Largest first"
+msgstr "Od największych"
+
+msgid "Made for Android API"
+msgstr "Docelowe API Androida"
+
+msgid "Nothing, until you allow it something for a phone. What it deletes or uninstalls then is gone from that phone for good, with the accounts, settings and files the app kept."
+msgstr "Nic, dopóki na coś nie zezwolisz dla danego telefonu. To, co wtedy usunie lub odinstaluje, znika z tego telefonu na zawsze, razem z kontami, ustawieniami i plikami aplikacji."
+
+msgid "Part of the system"
+msgstr "Część systemu"
+
+msgid "Room it takes"
+msgstr "Zajmowane miejsce"
+
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+msgid "The app itself"
+msgstr "Sama aplikacja"
+
+msgid "The phone did not do it, and does not say why."
+msgstr "Telefon tego nie wykonał i nie podaje przyczyny."
+
+msgid "The phone says: {reason}"
+msgstr "Telefon zgłasza: {reason}"
+
+msgid "This app is frozen"
+msgstr "Ta aplikacja jest zamrożona"
+
+msgid "This extension did not ask for the right to this."
+msgstr "To rozszerzenie nie prosiło o uprawnienie do tego."
+
+msgid "This needs a newer Athena."
+msgstr "Wymaga nowszej wersji Athena."
+
+msgid "To delete the data of the app you chose, or to uninstall it."
+msgstr "Aby usunąć dane wybranej aplikacji lub ją odinstalować."
+
+msgid "To show the apps of the phone, how large they are and since when they are there. This changes nothing."
+msgstr "Aby pokazać aplikacje na telefonie, ich rozmiar i od kiedy tam są. Niczego to nie zmienia."
+
+msgid "To stop the app you chose, to freeze it, and to let it run again. It keeps everything it has."
+msgstr "Aby zatrzymać wybraną aplikację, zamrozić ją i pozwolić jej znów działać. Aplikacja zachowuje wszystkie dane."
+
+msgid "Uninstall"
+msgstr "Odinstaluj"
+
+msgid "Updated on"
+msgstr "Zaktualizowano"
+
+msgid "Version"
+msgstr "Wersja"
+
+msgid "What is installed on a phone and how much room it takes. Stop, freeze or uninstall any of it."
+msgstr "Co jest zainstalowane na telefonie i ile zajmuje miejsca. Każdą aplikację możesz zatrzymać, zamrozić lub odinstalować."
+
+msgid "What it can fetch again"
+msgstr "Co może pobrać ponownie"
+
+msgid "What it keeps"
+msgstr "Co przechowuje"
+
+msgid "With its data go its accounts, its settings and the files in it. Uninstalling takes them too."
+msgstr "Razem z danymi znikną konta, ustawienia i pliki tej aplikacji. Odinstalowanie też je usuwa."
+
+msgid "You have not allowed this."
+msgstr "Nie masz na to zgody w ustawieniach uprawnień."
+
+msgid "frozen"
+msgstr "zamrożona"
+
+msgid "{app} can be used again."
+msgstr "Znów możesz używać {app}."
+
+msgid "{app} is as if it was just installed."
+msgstr "{app} jest jak świeżo po instalacji."
+
+msgid "{app} is frozen."
+msgstr "Zamrożono: {app}."
+
+msgid "{app} is not on the phone any more."
+msgstr "{app} – tej aplikacji nie ma już na telefonie."
+
+msgid "{app} is stopped."
+msgstr "Zatrzymano: {app}."
+
+msgid "{app} is uninstalled."
+msgstr "Odinstalowano: {app}."
+
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} aplikacja"
+msgstr[1] "{count} aplikacje"
+msgstr[2] "{count} aplikacji"
+
+msgid "{size}, frozen"
+msgstr "{size}, zamrożona"

@@ -1,0 +1,142 @@
+msgid ""
+msgstr ""
+"Language: zh\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: 中文\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "1,234"
+msgstr "1,234"
+
+msgid "1,234,567.8"
+msgstr "1,234,567.8"
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "任何人都可以将它用于任何用途，也可以修改和分享，只要保留本许可证和作者信息。"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "Charge"
+msgstr "电量"
+
+msgid "Charging"
+msgstr "正在充电"
+
+msgid "Chip"
+msgstr "芯片"
+
+msgid "Copy it all"
+msgstr "全部复制"
+
+msgid "Full"
+msgstr "完整"
+
+msgid "Good"
+msgstr "良好"
+
+msgid "Health"
+msgstr "健康状况"
+
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr "查看手机或电脑的状况:电池、存储、内存,以及运行的系统。"
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "它按原样提供：使用它造成的任何损失，作者概不负责。"
+
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr "它会读取设备自身的信息:厂商、型号和版本、已开机时长、电池、存储和内存。它不会保存这些信息,也不会发送到任何地方。"
+
+msgid "Its voltage is too high"
+msgstr "电压过高"
+
+msgid "Kernel"
+msgstr "内核"
+
+msgid "Look again"
+msgstr "重新查看"
+
+msgid "Memory"
+msgstr "内存"
+
+msgid "Model"
+msgstr "型号"
+
+msgid "Not charging"
+msgstr "未在充电"
+
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr "在你为某台设备授予权限之前,什么都做不了。它在设备上运行的命令只会读取信息。"
+
+msgid "On for"
+msgstr "已开机"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "Security update"
+msgstr "安全更新"
+
+msgid "State"
+msgstr "状态"
+
+msgid "Storage"
+msgstr "存储"
+
+msgid "Storage and memory"
+msgstr "存储和内存"
+
+msgid "System"
+msgstr "系统"
+
+msgid "Temperature"
+msgstr "温度"
+
+msgid "This device does not say anything of itself this way."
+msgstr "这台设备不支持以这种方式提供自身信息。"
+
+msgid "This extension did not ask for the right to this."
+msgstr "此扩展没有请求这项权限。"
+
+msgid "This needs a newer Athena."
+msgstr "需要更新版本的 Athena。"
+
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr "用于从 Linux 电脑读取此页面上的信息。不会更改任何内容。"
+
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr "用于从手机读取此页面上的信息。不会更改任何内容。"
+
+msgid "Too cold"
+msgstr "温度过低"
+
+msgid "Too hot"
+msgstr "温度过高"
+
+msgid "Worn out"
+msgstr "已老化"
+
+msgid "You have not allowed this."
+msgstr "你还没有允许此操作。"
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} 天"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} 小时"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} 分钟"
+
+msgid "{used} of {all}"
+msgstr "已用 {used},共 {all}"
+
+msgid "{version}, API {level}"
+msgstr "{version},API {level}"

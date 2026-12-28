@@ -1,0 +1,142 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Türkçe\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Bu lisans ve yapanın adı yanında kaldığı sürece herkes onu her amaçla kullanabilir, değiştirebilir ve paylaşabilir."
+
+msgid "Battery"
+msgstr "Pil"
+
+msgid "Charge"
+msgstr "Şarj"
+
+msgid "Charging"
+msgstr "Şarj oluyor"
+
+msgid "Chip"
+msgstr "Yonga"
+
+msgid "Copy it all"
+msgstr "Tümünü kopyala"
+
+msgid "Full"
+msgstr "Tam"
+
+msgid "Good"
+msgstr "İyi"
+
+msgid "Health"
+msgstr "Sağlık"
+
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr "Bir telefonun veya bilgisayarın durumu: pil, depolama, bellek ve üzerinde çalışan sistem."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Olduğu gibi sunulur: yapan kişi, kullanımından doğan kayıplardan sorumlu değildir."
+
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr "Cihazın kendisi hakkında bildirdiklerini okur: üreticisi, modeli ve sürümü, ne kadar süredir açık olduğu, pili, depolama alanı ve belleği. Hiçbirini saklamaz, hiçbir yere bir şey göndermez."
+
+msgid "Its voltage is too high"
+msgstr "Voltajı çok yüksek"
+
+msgid "Kernel"
+msgstr "Çekirdek"
+
+msgid "Look again"
+msgstr "Yeniden bak"
+
+msgid "Memory"
+msgstr "Bellek"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Not charging"
+msgstr "Şarj olmuyor"
+
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr "Sen bir cihaz için izin verene kadar hiçbir şey. Orada çalıştırdıkları yalnızca okuma yapar."
+
+msgid "On for"
+msgstr "Açık kalma süresi"
+
+msgid "Overview"
+msgstr "Genel bakış"
+
+msgid "Security update"
+msgstr "Güvenlik güncellemesi"
+
+msgid "State"
+msgstr "Durum"
+
+msgid "Storage"
+msgstr "Depolama"
+
+msgid "Storage and memory"
+msgstr "Depolama ve bellek"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Temperature"
+msgstr "Sıcaklık"
+
+msgid "This device does not say anything of itself this way."
+msgstr "Bu cihaz bu yolla kendisi hakkında bilgi vermiyor."
+
+msgid "This extension did not ask for the right to this."
+msgstr "Bu uzantı bunun için izin istemedi."
+
+msgid "This needs a newer Athena."
+msgstr "Bunun için daha yeni bir Athena gerekiyor."
+
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr "Sayfadaki bilgileri Linux yüklü bir bilgisayardan okumak için. Hiçbir şeyi değiştirmez."
+
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr "Sayfadaki bilgileri bir telefondan okumak için. Hiçbir şeyi değiştirmez."
+
+msgid "Too cold"
+msgstr "Çok soğuk"
+
+msgid "Too hot"
+msgstr "Çok sıcak"
+
+msgid "Worn out"
+msgstr "Ömrü dolmuş"
+
+msgid "You have not allowed this."
+msgstr "Buna izin vermedin."
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} gün"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} saat"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} dakika"
+
+msgid "{used} of {all}"
+msgstr "{used} / {all}"
+
+msgid "{version}, API {level}"
+msgstr "{version}, API {level}"

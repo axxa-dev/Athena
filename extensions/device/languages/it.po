@@ -1,0 +1,145 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Italiano\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Chiunque può usarla, modificarla e condividerla, per qualsiasi scopo, purché restino con lei questa licenza e il nome di chi l'ha creata."
+
+msgid "Battery"
+msgstr "Batteria"
+
+msgid "Charge"
+msgstr "Carica"
+
+msgid "Charging"
+msgstr "In carica"
+
+msgid "Chip"
+msgstr "Chip"
+
+msgid "Copy it all"
+msgstr "Copia tutto"
+
+msgid "Full"
+msgstr "Completo"
+
+msgid "Good"
+msgstr "Buono"
+
+msgid "Health"
+msgstr "Stato di salute"
+
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr "Come sta un telefono o un computer: batteria, spazio, memoria e sistema in uso."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "È fornita così com'è: chi l'ha creata non risponde di ciò che si perde usandola."
+
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr "Legge quello che un dispositivo dice di sé: produttore, modello e versione, da quanto è acceso, batteria, spazio e memoria. Non conserva nulla e non invia nulla da nessuna parte."
+
+msgid "Its voltage is too high"
+msgstr "Tensione troppo alta"
+
+msgid "Kernel"
+msgstr "Kernel"
+
+msgid "Look again"
+msgstr "Ricontrolla"
+
+msgid "Memory"
+msgstr "Memoria"
+
+msgid "Model"
+msgstr "Modello"
+
+msgid "Not charging"
+msgstr "Non in carica"
+
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr "Niente, finché non le consenti qualcosa per un dispositivo. I comandi che esegue lì servono solo a leggere."
+
+msgid "On for"
+msgstr "Acceso da"
+
+msgid "Overview"
+msgstr "Panoramica"
+
+msgid "Security update"
+msgstr "Aggiornamento di sicurezza"
+
+msgid "State"
+msgstr "Stato"
+
+msgid "Storage"
+msgstr "Spazio"
+
+msgid "Storage and memory"
+msgstr "Spazio e memoria"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "This device does not say anything of itself this way."
+msgstr "Questo dispositivo non dice nulla di sé in questo modo."
+
+msgid "This extension did not ask for the right to this."
+msgstr "Questa estensione non ha chiesto il permesso per farlo."
+
+msgid "This needs a newer Athena."
+msgstr "Serve una versione più recente di Athena."
+
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr "Per leggere da un computer con Linux quello che c'è nella pagina. Non cambia nulla."
+
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr "Per leggere da un telefono quello che c'è nella pagina. Non cambia nulla."
+
+msgid "Too cold"
+msgstr "Troppo fredda"
+
+msgid "Too hot"
+msgstr "Troppo calda"
+
+msgid "Worn out"
+msgstr "Usurata"
+
+msgid "You have not allowed this."
+msgstr "Non lo hai consentito."
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} giorno"
+msgstr[1] "{count} giorni"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} ora"
+msgstr[1] "{count} ore"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuto"
+msgstr[1] "{count} minuti"
+
+msgid "{used} of {all}"
+msgstr "{used} di {all}"
+
+msgid "{version}, API {level}"
+msgstr "{version}, API {level}"

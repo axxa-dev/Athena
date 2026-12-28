@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Türkçe\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "A frozen app keeps everything it has, but does not run and is not shown on the phone."
+msgstr "Dondurulan uygulama her şeyini korur ama çalışmaz ve telefonda görünmez."
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Bu lisans ve yapanın adı yanında kaldığı sürece herkes onu her amaçla kullanabilir, değiştirebilir ve paylaşabilir."
+
+msgid "Apps"
+msgstr "Uygulamalar"
+
+msgid "Copy the name"
+msgstr "Adı kopyala"
+
+msgid "Delete its data"
+msgstr "Verilerini sil"
+
+msgid "Find an app"
+msgstr "Uygulama bul"
+
+msgid "Frozen"
+msgstr "Dondurulmuş"
+
+msgid "Installed"
+msgstr "Yüklü"
+
+msgid "Installed on"
+msgstr "Yüklenme tarihi"
+
+msgid "It came with the phone, which may not work well without it."
+msgstr "Telefonla birlikte geldi, telefon onsuz düzgün çalışmayabilir."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Olduğu gibi sunulur: yapan kişi, kullanımından doğan kayıplardan sorumlu değildir."
+
+msgid "It shows the apps of a phone by their names in the system, how much room each takes, and since when it is there. When you say so it stops one, freezes it, deletes its data or uninstalls it. It keeps nothing about them and sends nothing anywhere."
+msgstr "Bir telefondaki uygulamaları sistemdeki adlarıyla, her birinin ne kadar yer kapladığını ve ne zamandan beri orada olduğunu gösterir. Sen istediğinde bir uygulamayı durdurur, dondurur, verilerini siler veya kaldırır. Uygulamalar hakkında hiçbir şey saklamaz ve hiçbir yere bir şey göndermez."
+
+msgid "Largest first"
+msgstr "Önce en büyük"
+
+msgid "Made for Android API"
+msgstr "Hedef Android API"
+
+msgid "Nothing, until you allow it something for a phone. What it deletes or uninstalls then is gone from that phone for good, with the accounts, settings and files the app kept."
+msgstr "Sen bir telefon için izin verene kadar hiçbir şey. İzin verdikten sonra sildiği veya kaldırdığı şeyler, uygulamanın tuttuğu hesaplar, ayarlar ve dosyalarla birlikte o telefondan kalıcı olarak gider."
+
+msgid "Part of the system"
+msgstr "Sistemin parçası"
+
+msgid "Room it takes"
+msgstr "Kapladığı yer"
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "The app itself"
+msgstr "Uygulamanın kendisi"
+
+msgid "The phone did not do it, and does not say why."
+msgstr "Telefon bunu yapmadı ve nedenini söylemiyor."
+
+msgid "The phone says: {reason}"
+msgstr "Telefon diyor ki: {reason}"
+
+msgid "This app is frozen"
+msgstr "Bu uygulama dondurulmuş"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Bu uzantı bunun için izin istemedi."
+
+msgid "This needs a newer Athena."
+msgstr "Bunun için daha yeni bir Athena gerekiyor."
+
+msgid "To delete the data of the app you chose, or to uninstall it."
+msgstr "Seçtiğin uygulamanın verilerini silmek veya uygulamayı kaldırmak için."
+
+msgid "To show the apps of the phone, how large they are and since when they are there. This changes nothing."
+msgstr "Telefondaki uygulamaları, boyutlarını ve ne zamandan beri orada olduklarını göstermek için. Bu hiçbir şeyi değiştirmez."
+
+msgid "To stop the app you chose, to freeze it, and to let it run again. It keeps everything it has."
+msgstr "Seçtiğin uygulamayı durdurmak, dondurmak ve yeniden çalışmasına izin vermek için. Uygulama her şeyini korur."
+
+msgid "Uninstall"
+msgstr "Kaldır"
+
+msgid "Updated on"
+msgstr "Güncellenme"
+
+msgid "Version"
+msgstr "Sürüm"
+
+msgid "What is installed on a phone and how much room it takes. Stop, freeze or uninstall any of it."
+msgstr "Telefonda neler yüklü ve ne kadar yer kaplıyor. İstediğini durdur, dondur veya kaldır."
+
+msgid "What it can fetch again"
+msgstr "Yeniden indirebilecekleri"
+
+msgid "What it keeps"
+msgstr "Sakladıkları"
+
+msgid "With its data go its accounts, its settings and the files in it. Uninstalling takes them too."
+msgstr "Verileriyle birlikte hesapları, ayarları ve içindeki dosyalar da silinir. Uygulamayı kaldırmak da bunları siler."
+
+msgid "You have not allowed this."
+msgstr "Buna izin vermedin."
+
+msgid "frozen"
+msgstr "donduruldu"
+
+msgid "{app} can be used again."
+msgstr "{app} yeniden kullanılabilir."
+
+msgid "{app} is as if it was just installed."
+msgstr "{app} yeni yüklenmiş gibi oldu."
+
+msgid "{app} is frozen."
+msgstr "{app} donduruldu."
+
+msgid "{app} is not on the phone any more."
+msgstr "{app} artık telefonda değil."
+
+msgid "{app} is stopped."
+msgstr "{app} durduruldu."
+
+msgid "{app} is uninstalled."
+msgstr "{app} kaldırıldı."
+
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} uygulama"
+
+msgid "{size}, frozen"
+msgstr "{size}, donduruldu"

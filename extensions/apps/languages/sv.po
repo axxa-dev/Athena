@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Language: sv\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Svenska\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "1,234"
+msgstr "1 234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "A frozen app keeps everything it has, but does not run and is not shown on the phone."
+msgstr "En fryst app behåller allt den har, men körs inte och visas inte på telefonen."
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Vem som helst får använda, ändra och dela det, till vad som helst, så länge licensen och uppgiften om vem som gjort det följer med."
+
+msgid "Apps"
+msgstr "Appar"
+
+msgid "Copy the name"
+msgstr "Kopiera namnet"
+
+msgid "Delete its data"
+msgstr "Radera dess data"
+
+msgid "Find an app"
+msgstr "Sök efter en app"
+
+msgid "Frozen"
+msgstr "Fryst"
+
+msgid "Installed"
+msgstr "Installerat"
+
+msgid "Installed on"
+msgstr "Installerad"
+
+msgid "It came with the phone, which may not work well without it."
+msgstr "Den följde med telefonen, som kanske inte fungerar bra utan den."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Det tillhandahålls i befintligt skick: den som gjort det ansvarar inte för något som går förlorat när det används."
+
+msgid "It shows the apps of a phone by their names in the system, how much room each takes, and since when it is there. When you say so it stops one, freezes it, deletes its data or uninstalls it. It keeps nothing about them and sends nothing anywhere."
+msgstr "Det visar apparna på en telefon med deras namn i systemet, hur mycket plats var och en tar och sedan när den finns där. När du säger till stoppar det en app, fryser den, raderar dess data eller avinstallerar den. Det sparar inget om apparna och skickar inget någonstans."
+
+msgid "Largest first"
+msgstr "Störst först"
+
+msgid "Made for Android API"
+msgstr "Gjord för Android API"
+
+msgid "Nothing, until you allow it something for a phone. What it deletes or uninstalls then is gone from that phone for good, with the accounts, settings and files the app kept."
+msgstr "Inget, förrän du tillåter något för en telefon. Det som då raderas eller avinstalleras försvinner från telefonen för gott, med de konton, inställningar och filer som appen hade."
+
+msgid "Part of the system"
+msgstr "Del av systemet"
+
+msgid "Room it takes"
+msgstr "Plats den tar"
+
+msgid "Stop"
+msgstr "Stoppa"
+
+msgid "The app itself"
+msgstr "Själva appen"
+
+msgid "The phone did not do it, and does not say why."
+msgstr "Telefonen gjorde det inte och säger inte varför."
+
+msgid "The phone says: {reason}"
+msgstr "Telefonen säger: {reason}"
+
+msgid "This app is frozen"
+msgstr "Den här appen är fryst"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Det här tillägget har inte bett om rätt till detta."
+
+msgid "This needs a newer Athena."
+msgstr "Det här kräver en nyare Athena."
+
+msgid "To delete the data of the app you chose, or to uninstall it."
+msgstr "För att radera data för appen du valt, eller avinstallera den."
+
+msgid "To show the apps of the phone, how large they are and since when they are there. This changes nothing."
+msgstr "För att visa apparna på telefonen, hur stora de är och sedan när de finns där. Detta ändrar inget."
+
+msgid "To stop the app you chose, to freeze it, and to let it run again. It keeps everything it has."
+msgstr "För att stoppa appen du valt, frysa den och låta den köras igen. Den behåller allt den har."
+
+msgid "Uninstall"
+msgstr "Avinstallera"
+
+msgid "Updated on"
+msgstr "Uppdaterad"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "What is installed on a phone and how much room it takes. Stop, freeze or uninstall any of it."
+msgstr "Vad som är installerat på en telefon och hur mycket plats det tar. Stoppa, frys eller avinstallera det du vill."
+
+msgid "What it can fetch again"
+msgstr "Det den kan hämta igen"
+
+msgid "What it keeps"
+msgstr "Det den sparar"
+
+msgid "With its data go its accounts, its settings and the files in it. Uninstalling takes them too."
+msgstr "Med appens data försvinner även dess konton, inställningar och filer. De försvinner också om du avinstallerar."
+
+msgid "You have not allowed this."
+msgstr "Du har inte tillåtit detta."
+
+msgid "frozen"
+msgstr "fryst"
+
+msgid "{app} can be used again."
+msgstr "{app} kan användas igen."
+
+msgid "{app} is as if it was just installed."
+msgstr "{app} är nu som nyinstallerad."
+
+msgid "{app} is frozen."
+msgstr "{app} är fryst."
+
+msgid "{app} is not on the phone any more."
+msgstr "{app} finns inte längre på telefonen."
+
+msgid "{app} is stopped."
+msgstr "{app} är stoppad."
+
+msgid "{app} is uninstalled."
+msgstr "{app} är avinstallerad."
+
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} app"
+msgstr[1] "{count} appar"
+
+msgid "{size}, frozen"
+msgstr "{size}, fryst"

@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Language: zh\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: 中文\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "1,234"
+msgstr "1,234"
+
+msgid "1,234,567.8"
+msgstr "1,234,567.8"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "任何人都可以将它用于任何用途，也可以修改和分享，只要保留本许可证和作者信息。"
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "它按原样提供：使用它造成的任何损失，作者概不负责。"
+
+msgid "It takes a picture of what is on a phone's screen at that moment, whatever it is, and shows it here. The picture is gone when you leave the page, unless you save it. It sends nothing anywhere."
+msgstr "它会截取手机屏幕当时显示的画面,无论是什么内容,并显示在这里。离开此页面后截图就会消失,除非你保存它。它不会向任何地方发送任何内容。"
+
+msgid "Nothing, until you allow it something for a phone. Then it can see that phone's screen while its page is open."
+msgstr "在你为某部手机授予权限之前,什么都看不到。授权后,打开它的页面时就能看到那部手机的屏幕。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Screenshot"
+msgstr "截图"
+
+msgid "Take another"
+msgstr "再截一张"
+
+msgid "Takes a picture of a phone's screen, to look at and to save."
+msgstr "截取手机屏幕,供你查看和保存。"
+
+msgid "The phone says: {reason}"
+msgstr "手机提示：{reason}"
+
+msgid "The phone took no picture. An app can forbid it."
+msgstr "手机未能截图。可能是某个应用禁止截图。"
+
+msgid "The picture is larger than Athena carries."
+msgstr "截图太大,超出了 Athena 可传输的上限。"
+
+msgid "The screen of the phone"
+msgstr "手机屏幕"
+
+msgid "This extension did not ask for the right to this."
+msgstr "此扩展没有请求这项权限。"
+
+msgid "This needs a newer Athena."
+msgstr "需要更新版本的 Athena。"
+
+msgid "To take the picture. This changes nothing on the phone."
+msgstr "用于截图。不会更改手机上的任何内容。"
+
+msgid "What the phone gave is no picture: {reason}"
+msgstr "手机返回的内容不是图片:{reason}"
+
+msgid "You have not allowed this."
+msgstr "你还没有允许此操作。"

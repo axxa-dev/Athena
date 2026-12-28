@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Türkçe\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Bu lisans ve yapanın adı yanında kaldığı sürece herkes onu her amaçla kullanabilir, değiştirebilir ve paylaşabilir."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Olduğu gibi sunulur: yapan kişi, kullanımından doğan kayıplardan sorumlu değildir."
+
+msgid "It takes a picture of what is on a phone's screen at that moment, whatever it is, and shows it here. The picture is gone when you leave the page, unless you save it. It sends nothing anywhere."
+msgstr "Telefonun ekranında o anda ne varsa görüntüsünü alır ve burada gösterir. Kaydetmezsen sayfadan çıktığında görüntü silinir. Hiçbir yere bir şey göndermez."
+
+msgid "Nothing, until you allow it something for a phone. Then it can see that phone's screen while its page is open."
+msgstr "Sen bir telefon için izin verene kadar hiçbir şey. İzin verirsen, sayfası açıkken o telefonun ekranını görebilir."
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Screenshot"
+msgstr "Ekran görüntüsü"
+
+msgid "Take another"
+msgstr "Yeniden al"
+
+msgid "Takes a picture of a phone's screen, to look at and to save."
+msgstr "Bakman ve kaydetmen için telefonun ekran görüntüsünü alır."
+
+msgid "The phone says: {reason}"
+msgstr "Telefon diyor ki: {reason}"
+
+msgid "The phone took no picture. An app can forbid it."
+msgstr "Telefon ekran görüntüsü almadı. Bir uygulama bunu engelliyor olabilir."
+
+msgid "The picture is larger than Athena carries."
+msgstr "Görüntü, Athena'nın aktarabileceğinden büyük."
+
+msgid "The screen of the phone"
+msgstr "Telefonun ekranı"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Bu uzantı bunun için izin istemedi."
+
+msgid "This needs a newer Athena."
+msgstr "Bunun için daha yeni bir Athena gerekiyor."
+
+msgid "To take the picture. This changes nothing on the phone."
+msgstr "Ekran görüntüsünü almak için. Telefonda hiçbir şeyi değiştirmez."
+
+msgid "What the phone gave is no picture: {reason}"
+msgstr "Telefondan gelen veri bir görüntü değil: {reason}"
+
+msgid "You have not allowed this."
+msgstr "Buna izin vermedin."

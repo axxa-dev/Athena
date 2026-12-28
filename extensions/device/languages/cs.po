@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Čeština\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "1,234"
+msgstr "1 234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Kdokoli ji může používat, měnit a sdílet k jakémukoli účelu, pokud u ní zůstane tato licence a údaj o autorovi."
+
+msgid "Battery"
+msgstr "Baterie"
+
+msgid "Charge"
+msgstr "Nabití"
+
+msgid "Charging"
+msgstr "Nabíjí se"
+
+msgid "Chip"
+msgstr "Čip"
+
+msgid "Copy it all"
+msgstr "Kopírovat vše"
+
+msgid "Full"
+msgstr "Plný"
+
+msgid "Good"
+msgstr "Dobrý"
+
+msgid "Health"
+msgstr "Stav baterie"
+
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr "Jak je na tom telefon nebo počítač: baterie, úložiště, paměť a co na něm běží."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Poskytuje se tak, jak je: autor neodpovídá za škody vzniklé jejím používáním."
+
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr "Čte, co o sobě zařízení samo uvádí: výrobce, model a verzi, jak dlouho je zapnuté, baterii, úložiště a paměť. Nic z toho neukládá a nikam nic neposílá."
+
+msgid "Its voltage is too high"
+msgstr "Příliš vysoké napětí"
+
+msgid "Kernel"
+msgstr "Jádro"
+
+msgid "Look again"
+msgstr "Načíst znovu"
+
+msgid "Memory"
+msgstr "Paměť"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Not charging"
+msgstr "Nenabíjí se"
+
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr "Nic, dokud jí pro některé zařízení něco nepovolíš. Co tam spouští, jen čte."
+
+msgid "On for"
+msgstr "Doba zapnutí"
+
+msgid "Overview"
+msgstr "Přehled"
+
+msgid "Security update"
+msgstr "Aktualizace zabezpečení"
+
+msgid "State"
+msgstr "Stav"
+
+msgid "Storage"
+msgstr "Úložiště"
+
+msgid "Storage and memory"
+msgstr "Úložiště a paměť"
+
+msgid "System"
+msgstr "Systém"
+
+msgid "Temperature"
+msgstr "Teplota"
+
+msgid "This device does not say anything of itself this way."
+msgstr "Tohle zařízení o sobě tímto způsobem nic neprozradí."
+
+msgid "This extension did not ask for the right to this."
+msgstr "Toto rozšíření o oprávnění k této akci nepožádalo."
+
+msgid "This needs a newer Athena."
+msgstr "Vyžaduje novější verzi aplikace Athena."
+
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr "Pro načtení údajů na stránce z počítače s Linuxem. Nic se tím nezmění."
+
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr "Pro načtení údajů na stránce z telefonu. Nic se tím nezmění."
+
+msgid "Too cold"
+msgstr "Příliš studená"
+
+msgid "Too hot"
+msgstr "Příliš horká"
+
+msgid "Worn out"
+msgstr "Opotřebená"
+
+msgid "You have not allowed this."
+msgstr "Tohle nemáš povolené."
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} den"
+msgstr[1] "{count} dny"
+msgstr[2] "{count} dní"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} hodina"
+msgstr[1] "{count} hodiny"
+msgstr[2] "{count} hodin"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuta"
+msgstr[1] "{count} minuty"
+msgstr[2] "{count} minut"
+
+msgid "{used} of {all}"
+msgstr "{used} z {all}"
+
+msgid "{version}, API {level}"
+msgstr "{version}, API {level}"

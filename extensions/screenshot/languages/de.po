@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Deutsch\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Jeder darf es für alles nutzen, ändern und weitergeben, solange diese Lizenz und die Angabe, wer es gemacht hat, dabeibleiben."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "Es kommt so, wie es ist: Wer es gemacht hat, haftet nicht für Verluste durch die Nutzung."
+
+msgid "It takes a picture of what is on a phone's screen at that moment, whatever it is, and shows it here. The picture is gone when you leave the page, unless you save it. It sends nothing anywhere."
+msgstr "Nimmt ein Bild von dem auf, was gerade auf dem Bildschirm eines Handys zu sehen ist, egal was es ist, und zeigt es hier an. Das Bild ist weg, wenn du die Seite verlässt, außer du speicherst es. Es wird nichts verschickt."
+
+msgid "Nothing, until you allow it something for a phone. Then it can see that phone's screen while its page is open."
+msgstr "Nichts, bis du ihm für ein Handy etwas erlaubst. Dann kann es den Bildschirm dieses Handys sehen, solange dessen Seite geöffnet ist."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Screenshot"
+msgstr "Screenshot"
+
+msgid "Take another"
+msgstr "Neu aufnehmen"
+
+msgid "Takes a picture of a phone's screen, to look at and to save."
+msgstr "Nimmt den Bildschirm eines Handys als Bild auf, zum Ansehen und Speichern."
+
+msgid "The phone says: {reason}"
+msgstr "Das Handy meldet: {reason}"
+
+msgid "The phone took no picture. An app can forbid it."
+msgstr "Das Handy hat kein Bild aufgenommen. Eine App kann das verbieten."
+
+msgid "The picture is larger than Athena carries."
+msgstr "Das Bild ist größer, als Athena übertragen kann."
+
+msgid "The screen of the phone"
+msgstr "Der Bildschirm des Handys"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Diese Erweiterung hat das Recht dazu nicht angefragt."
+
+msgid "This needs a newer Athena."
+msgstr "Dafür ist ein neueres Athena nötig."
+
+msgid "To take the picture. This changes nothing on the phone."
+msgstr "Um das Bild aufzunehmen. Auf dem Handy ändert sich dadurch nichts."
+
+msgid "What the phone gave is no picture: {reason}"
+msgstr "Das Handy hat kein gültiges Bild geliefert: {reason}"
+
+msgid "You have not allowed this."
+msgstr "Du hast das nicht erlaubt."
