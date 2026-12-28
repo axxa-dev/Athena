@@ -4,6 +4,11 @@ name: Windows programs
 # release.
 on:
   workflow_call:
+    inputs:
+      release:
+        description: The release this is, as dev.42
+        type: string
+        required: true
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +19,8 @@ jobs:
     timeout-minutes: 180
     env:
       CARGO_INCREMENTAL: '0'
+      # Empty when it is asked for by itself: such a build is no release, and looks for none.
+      ATHENA_RELEASE: ${{ inputs.release }}
     defaults:
       run:
         shell: bash

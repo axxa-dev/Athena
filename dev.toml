@@ -2,8 +2,8 @@
 name = "Athena"
 
 [desktop]
-build = ["cargo", "build", "--locked", "--release", "-p", "athena-desktop", "-p", "athena-app", "--bins"]
-programs = ["athena", "athena-daemon", "athena-desktop"]
+build = ["cargo", "build", "--locked", "--release", "-p", "athena-desktop", "-p", "athena-app", "-p", "athena-diag", "-p", "athena-plugin-runtime", "--bins"]
+programs = ["athena", "athena-daemon", "athena-desktop", "athena-diag", "athena-wasm-host"]
 window = "athena-desktop"
 services = ["athena-daemon"]
 help = "athena"
@@ -12,8 +12,8 @@ alone = true
 ready = "scripts/dev-ready.py"
 
 [desktop.files]
-"share/applications/ro.athena.Desktop.desktop" = "packaging/linux/ro.athena.Desktop.desktop"
-"share/icons/hicolor/scalable/apps/ro.athena.Desktop.svg" = "assets/site/favicon.svg"
+"share/applications/dev.axxa.Athena.desktop" = "packaging/linux/dev.axxa.Athena.desktop"
+"share/icons/hicolor/scalable/apps/dev.axxa.Athena.svg" = "assets/site/favicon.svg"
 
 [phone]
 build = ["cargo", "xtask", "android-dev"]

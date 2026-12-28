@@ -1,8 +1,8 @@
 name: Release deployment
 # Explicit request only (Actions, Run workflow), from main. Sends one release build (release.yml) where it is asked to go,
 # and builds nothing. Each destination is its own job: one that fails leaves the other alone, "Re-run failed jobs" repeats
-# only that one, and every one may be repeated without publishing twice. With nothing chosen it only says what the build
-# holds. A GitHub release is left as a draft: a person reads it and publishes it.
+# only that one, and every one may be repeated without publishing twice. Each waits for the owner's approval (the
+# environment `application-release-publication`), so both are chosen unless asked otherwise. A GitHub release is published at once, as a pre-release unless its channel is stable.
 run-name: Release deployment ${{ inputs.channel }}.${{ inputs.build }}
 on:
   workflow_dispatch:
@@ -17,14 +17,14 @@ on:
         type: string
         required: true
       github:
-        description: GitHub draft release (needs Linux, Android and Windows in the build)
+        description: Publish the GitHub release (needs Linux, Android and Windows in the build)
         type: boolean
-        default: false
+        default: true
       google_play:
-        description: Google Play testing (draft-internal for an unpublished app; never production)
+        description: Google Play testing (internal-alpha sends to internal testers and leaves a draft on alpha; never production)
         type: choice
         options: ['off', draft-internal, internal-alpha]
-        default: 'off'
+        default: internal-alpha
 permissions:
   contents: read
 concurrency:
@@ -45,6 +45,7 @@ jobs:
       version: ${{ steps.find.outputs.version }}
       tag: ${{ steps.find.outputs.tag }}
       files: ${{ steps.find.outputs.files }}
+      github: ${{ steps.find.outputs.github }}
       play: ${{ steps.find.outputs.play }}
     steps:
       - name: The newest run of this build number, and what it holds
@@ -87,18 +88,34 @@ jobs:
           # This job then fails, a destination that has its files still goes, and "Re-run failed jobs" looks again.
           refused=0
           refuse() { echo "::error::$1"; refused=1; }
-          if [ "$TO_GITHUB" = true ] && [ -z "$files" ]; then
-            refuse "GitHub release: the build holds no release files; Linux, Android and Windows must all be built (files are kept 14 days)"
+          # What is already out needs no approval, and what can no longer go out is refused before one is asked for.
+          github=
+          if [ "$TO_GITHUB" = true ]; then
+            newest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref' \
+              | sed -n 's#^refs/tags/v[0-9.]*-[a-z0-9]*\.\([0-9]*\)$#\1#p' | sort -n | tail -n 1)
+            if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version-$CHANNEL.$BUILD" --silent 2> /dev/null; then
+              echo "The GitHub release is already published: nothing to approve." | tee -a "$GITHUB_STEP_SUMMARY"
+            elif [ -n "$newest" ] && [ "$BUILD" -le "$newest" ]; then
+              refuse "GitHub release: build $BUILD is not newer than the published build $newest"
+            elif [ -z "$files" ]; then
+              refuse "GitHub release: the build holds no release files; Linux, Android and Windows must all be built (files are kept 14 days)"
+            else
+              github=yes
+            fi
           fi
+          echo "github=$github" >> "$GITHUB_OUTPUT"
           if [ "$PLAY_MODE" != off ] && [ -z "$play" ]; then refuse "Google Play: the build holds no bundle for it"; fi
           exit "$refused"
 
   github:
-    if: ${{ !cancelled() && inputs.github && needs.build.outputs.files != '' }}
-    name: GitHub draft release
+    if: ${{ !cancelled() && needs.build.outputs.github == 'yes' }}
+    name: GitHub release
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    environment:
+      name: application-release-publication
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.build.outputs.tag }}
     permissions:
       actions: read
       contents: write
@@ -110,7 +127,7 @@ jobs:
           path: files
           run-id: ${{ needs.build.outputs.run }}
           github-token: ${{ github.token }}
-      - name: Make or complete the draft
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -120,7 +137,7 @@ jobs:
           BUILD: ${{ inputs.build }}
         run: |
           set -euo pipefail
-          (cd files && sha256sum --check --quiet SHA256SUMS)
+          (cd files && sha256sum --check --quiet --ignore-missing SHA256SUMS)
           releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
             --jq '.[] | select(.tag_name == env.TAG) | "\(.draft) \(.target_commitish)"')
           if grep -q '^false ' <<< "$releases"; then
@@ -139,10 +156,25 @@ jobs:
           else
             kind=--prerelease
             if [[ $CHANNEL == stable ]]; then kind=; fi
-            # A draft: the tag is made, and the release shown, only when a person publishes it.
+            # A draft until every file is there: nobody sees a release with half of them.
             gh release create "$TAG" files/* --target "$SHA" --draft $kind --title "Athena ${TAG#v}" --generate-notes
           fi
-          echo "Draft $TAG is ready: read it and publish it at $GITHUB_SERVER_URL/$GH_REPO/releases" >> "$GITHUB_STEP_SUMMARY"
+          gh release edit "$TAG" --draft=false
+          echo "Published: $GITHUB_SERVER_URL/$GH_REPO/releases/tag/$TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+      # A development release replaces the ones before it; `pre` and `stable` releases stay.
+      - if: inputs.channel == 'dev'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          sparse-checkout: scripts/prune-dev-releases.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Remove the older development releases
+        if: inputs.channel == 'dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: python3 source/scripts/prune-dev-releases.py "$GITHUB_REPOSITORY" "$TAG"
 
   # Google Play testing tracks only, never production: that stays a manual promotion by the owner.
   google_play:
@@ -150,6 +182,9 @@ jobs:
     name: Google Play testing
     needs: build
     runs-on: ubuntu-24.04
+    environment:
+      name: application-release-publication
+      url: https://play.google.com/console
     timeout-minutes: 45
     permissions:
       contents: read

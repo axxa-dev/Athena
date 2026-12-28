@@ -47,7 +47,7 @@ jobs:
     outputs:
       version: ${{ steps.identity.outputs.version }}
     env:
-      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+      BUILD: ${{ inputs.build }}
       CHANNEL: ${{ inputs.channel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,13 +60,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          case "$ATHENA_BUILD_NUMBER" in ''|*[!0-9]*|0*) echo "build must be a whole number of at least 1"; exit 1 ;; esac
+          case "$BUILD" in ''|*[!0-9]*|0*) echo "build must be a whole number of at least 1"; exit 1 ;; esac
           case "$CHANNEL" in dev|pre|stable) ;; *) echo "unknown channel $CHANNEL"; exit 1 ;; esac
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
           # One build sequence for every channel: Android installs a package only over a lower version code.
           highest=$(gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name' | sed -n 's/^v.*[-.]\([0-9][0-9]*\)$/\1/p' | sort -n | tail -1)
-          if [ -n "$highest" ] && [ "$ATHENA_BUILD_NUMBER" -le "$highest" ]; then
-            echo "build $ATHENA_BUILD_NUMBER is not greater than the released build $highest"; exit 1
+          if [ -n "$highest" ] && [ "$BUILD" -le "$highest" ]; then
+            echo "build $BUILD is not greater than the released build $highest"; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
@@ -78,7 +78,7 @@ jobs:
     timeout-minutes: 90
     env:
       CARGO_INCREMENTAL: '0'
-      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+      ATHENA_RELEASE: ${{ inputs.channel }}.${{ inputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,7 +108,7 @@ jobs:
     timeout-minutes: 90
     env:
       CARGO_INCREMENTAL: '0'
-      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+      ATHENA_RELEASE: ${{ inputs.channel }}.${{ inputs.build }}
       # The SHA-256 of the application's signing certificate (repository variable): a package signed by any other key is
       # refused by `cargo xtask android-release`.
       ATHENA_ANDROID_SIGNER_SHA256: ${{ vars.ANDROID_SIGNER_SHA256 }}
@@ -149,12 +149,14 @@ jobs:
     timeout-minutes: 90
     env:
       CARGO_INCREMENTAL: '0'
-      ATHENA_BUILD_NUMBER: ${{ inputs.build }}
+      ATHENA_RELEASE: ${{ inputs.channel }}.${{ inputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/android-tools
+      - name: Google's bundletool
+        run: sh scripts/install-ci-tools.sh bundletool
       - name: Google Play bundle, signed with the upload key
         env:
           PLAY_UPLOAD_KEYSTORE: ${{ secrets.PLAY_UPLOAD_KEYSTORE }}
@@ -185,33 +187,55 @@ jobs:
     name: Windows programs
     needs: identity
     uses: ./.github/workflows/windows.yml
+    with:
+      release: ${{ inputs.channel }}.${{ inputs.build }}
 
-  # The files a GitHub release carries, with their checksums: only when all three platforms were built.
+  # The files a GitHub release carries, under their names, with their signed list: only when all three platforms were built.
   files:
     if: ${{ !cancelled() && needs.linux.result == 'success' && needs.android.result == 'success' && needs.windows.result == 'success' }}
-    name: Release files and checksums
+    name: Release files, listed and signed
     needs: [linux, android, windows]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: '0'
+      ATHENA_RELEASE: ${{ inputs.channel }}.${{ inputs.build }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The compiler Cargo.toml declares
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
+          rustup toolchain install "$version" --profile minimal
+          rustup default "$version"
+      - name: The tool that lists and signs, before it is given a key
+        run: cargo build --locked -p xtask
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: linux-programs
-          path: files
+          path: built
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: android-package
-          path: files
+          path: built
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: windows-programs
-          path: files
-      - run: |
+          path: built
+      - name: Their list, signed with the key of the channel
+        env:
+          # Without it the list is not signed, and an installed Athena only says that the release is there.
+          ATHENA_UPDATE_KEY: ${{ inputs.channel == 'stable' && secrets.UPDATE_KEY_STABLE || inputs.channel == 'pre' && secrets.UPDATE_KEY_PRE || inputs.channel == 'dev' && secrets.UPDATE_KEY_DEV || '' }}
+        run: |
           set -euo pipefail
-          cd files
-          ls -l
-          sha256sum -- * > SHA256SUMS
-          cat SHA256SUMS
+          target/debug/xtask release-files files \
+            linux:x86_64:"$(echo built/athena-*-linux-x86_64.tar.gz)" \
+            android:aarch64:"$(echo built/athena-*-android-aarch64.apk)" \
+            windows:x86_64:"$(echo built/athena-*-windows-x86_64.tar.gz)"
+          ls -l files
+          cat files/SHA256SUMS
+          (cd files && sha256sum --check --ignore-missing SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-files

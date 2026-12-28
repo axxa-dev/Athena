@@ -26,7 +26,7 @@ jobs:
         include:
           - lane: style, lints, advisories
             key: lints
-            tasks: fmt clippy audit
+            tasks: fmt languages-check clippy extensions-check audit
             tools: cargo-audit
           - lane: tests
             key: tests
@@ -50,7 +50,7 @@ jobs:
         if: matrix.key != 'android'
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
-          rustup toolchain install "$version" --profile minimal --component rustfmt --component clippy
+          rustup toolchain install "$version" --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
           rustup default "$version"
       - if: matrix.key == 'android'
         uses: ./.github/actions/android-tools
@@ -67,7 +67,9 @@ jobs:
         run: sh scripts/install-ci-tools.sh $TOOLS
       - name: Release scripts
         if: matrix.key == 'lints'
-        run: python3 scripts/test-play-upload.py
+        run: |
+          python3 scripts/test-play-upload.py
+          python3 scripts/test-prune-dev-releases.py
       - name: Run the lane
         env:
           TASKS: ${{ matrix.tasks }}
