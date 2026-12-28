@@ -1,0 +1,5 @@
+axxa-diagnostics
+
+Written out of the crash capture of Peersus and Heresia, Copyright their author, Apache License 2.0:
+the helper that watches from beside, what a program asks of it and the reports from Peersus (peersus-diag,
+peersus-diagnostics); its notes and the dump of a program that hangs from Heresia (heresia-diag).

@@ -1,0 +1,36 @@
+# The same folder in every project that has it: vendor/axxa-updates. Change it in site-kit and run `bun kit.js update`.
+[package]
+name = "axxa-updates"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+description = "What a release of an application says, what proves that it is one, and how its programs take the place of those that run"
+publish = false
+
+[lib]
+name = "updates"
+
+[features]
+# Putting the programs of an archive in the folder an application runs from.
+programs = ["dep:flate2", "dep:tar"]
+# Naming, listing and signing the files of a release: for the build tooling, never for the application.
+publish = ["dep:flate2", "dep:tar"]
+
+[dependencies]
+ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
+flate2 = { version = "1", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tar = { version = "0.4", default-features = false, optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+correctness = "deny"

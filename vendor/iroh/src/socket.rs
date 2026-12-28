@@ -1091,6 +1091,7 @@ impl EndpointInner {
             sock: sock.clone(),
             remote_map,
             periodic_re_stun_timer: new_re_stun_timer(false),
+            unanswered: 0,
             network_monitor,
             local_interfaces_watcher,
             direct_addr_update_state,
@@ -1469,6 +1470,8 @@ struct Actor {
     remote_map: RemoteMap,
     /// When set, is an AfterFunc timer that will call Socket::do_periodic_stun.
     periodic_re_stun_timer: time::Interval,
+    /// Athena: how many periodic reports in a row were made while nobody outside answered.
+    unanswered: u32,
     /// An actor watching the local network interfaces.
     ///
     /// The monitored changes are emitted via [`Self::local_interfaces_watcher`].
@@ -1544,6 +1547,7 @@ impl Actor {
                     trace!("tick: re_stun {:?}", tick);
                     self.sock.metrics.socket.actor_tick_re_stun.inc();
                     self.re_stun(UpdateReason::Periodic);
+                    self.ask_less_while_unanswered();
                 }
                 new_addr = local_addrs_watcher.updated() => {
                     match new_addr {
@@ -1667,6 +1671,7 @@ impl Actor {
     /// interfaces, assigned IP addresses and routes.
     fn handle_network_change(&mut self, is_major: bool) {
         debug!(is_major, "link change detected");
+        self.unanswered = 0;
 
         if is_major {
             if let Err(err) = self.transports_network_change.rebind() {
@@ -1769,6 +1774,22 @@ impl Actor {
 
     fn handle_relay_map_change(&mut self) {
         self.re_stun(UpdateReason::RelayMapChange);
+    }
+
+    /// Athena: while no relay answers in any way, the next periodic report is made after twice as long, up to sixteen times.
+    /// A report that somebody answered, and a change of the network, begin again.
+    fn ask_less_while_unanswered(&mut self) {
+        let (report, _) = self.sock.net_report.get();
+        let answered = report.is_some_and(|report| {
+            report.udp_v4 || report.udp_v6 || report.preferred_relay.is_some()
+        });
+        if answered {
+            self.unanswered = 0;
+        } else {
+            self.unanswered = (self.unanswered + 1).min(4);
+            let wait = re_stun_period() * (1 << self.unanswered);
+            self.periodic_re_stun_timer = time::interval_at(time::Instant::now() + wait, wait);
+        }
     }
 
     fn re_stun(&mut self, why: UpdateReason) {
@@ -2032,11 +2053,14 @@ fn find_flags(state: &netmon::State, ip: IpAddr) -> Option<Ipv6AddrFlags> {
     }
 }
 
-fn new_re_stun_timer(initial_delay: bool) -> time::Interval {
+fn re_stun_period() -> Duration {
     // Pick a random duration between 20 and 26 seconds (just under 30s,
     // a common UDP NAT timeout on Linux,etc)
-    let mut rng = rand::rng();
-    let d: Duration = rng.random_range(Duration::from_secs(20)..=Duration::from_secs(26));
+    rand::rng().random_range(Duration::from_secs(20)..=Duration::from_secs(26))
+}
+
+fn new_re_stun_timer(initial_delay: bool) -> time::Interval {
+    let d = re_stun_period();
     if initial_delay {
         debug!("scheduling periodic_stun to run in {}s", d.as_secs());
         time::interval_at(time::Instant::now() + d, d)

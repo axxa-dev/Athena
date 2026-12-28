@@ -2,7 +2,7 @@
 
 Baseline: iroh 1.7.0, upstream `https://github.com/n0-computer/iroh`, the revision in `.cargo_vcs_info.json`. Copied
 from the published crates.io source on 2026-12-13, without its `Cargo.lock`. The licence files the crate ships are
-retained. Three changes in `src/net_report.rs`, and one in `src/socket.rs` and `src/endpoint.rs`.
+retained. Three changes in `src/net_report.rs`, one in `src/socket.rs` and `src/endpoint.rs`, and one in `src/socket.rs`.
 
 # A kept address-discovery connection answers the next report
 
@@ -67,6 +67,22 @@ CPU the process had used in 51 hours.
 
 What it costs: a public address that changes while the phone rests, with no change the phone itself can see, is known
 when it wakes. Until then it is reached through the relay, whose connection stays.
+
+# Fewer reports while nobody answers
+
+While no relay answers in any way, each periodic report waits twice as long as the one before, up to sixteen times 20 to
+26 seconds (`Actor::ask_less_while_unanswered` in `src/socket.rs`). A change of the network, and a report that somebody
+answered, begin again.
+
+A report that reaches nobody asks for the name of every relay again and again, over IPv4 and over IPv6. Seen on
+Linux on 2026-12-28, a desktop service in a network with a route and nobody behind it, under `strace`: 1875 questions for
+the four relays in 127 s, in bursts every 20 to 26 seconds, before the change; 1234 in 620 s with it, none of them in the
+last six minutes. What remains then is the publishing of the device's address, which waits a second
+longer after each time it fails, as upstream has it.
+
+What it costs: a computer that was started without the internet, on a network that does not change when the internet comes
+back, is reached through a relay after at most twice the time it was without. One that had a relay before is not affected:
+the relay's own connection is tried again by itself.
 
 Upstream knows: n0-computer/iroh issues 4715 (open, the first change proposed, with measurements), 4589 (open: pause
 the periodic report while nothing is connected), 4752 (closed: both changes described) and 4523 (closed); pull request

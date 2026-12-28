@@ -70,7 +70,11 @@ impl Row {
         }
     }
 
+    /// A row that keeps its length keeps its wrap too: a screen that only grew taller has the same lines.
     pub fn resize(&mut self, len: u16, cell: crate::Cell) {
+        if usize::from(len) == self.cells.len() {
+            return;
+        }
         let shrinking = usize::from(len) < self.cells.len();
         self.cells.resize(usize::from(len), cell);
         self.wrapped = false;

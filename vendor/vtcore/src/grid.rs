@@ -19,6 +19,8 @@ pub struct Grid {
     scrollback: std::collections::VecDeque<crate::row::Row>,
     scrollback_len: usize,
     scrollback_offset: usize,
+    /// Rows a full history has let go of. Counting them gives every row a number of its own, see [`Grid::top_row`].
+    forgotten: u64,
     /// Drawing rows changed since the last [`Grid::take_damage`]; see [`Damage`].
     damage: Damage,
 }
@@ -94,6 +96,7 @@ impl Grid {
             scrollback: std::collections::VecDeque::new(),
             scrollback_len,
             scrollback_offset: 0,
+            forgotten: 0,
             damage: Damage {
                 all: true,
                 words: Vec::new(),
@@ -231,6 +234,7 @@ impl Grid {
             self.scrollback.extend(self.rows.drain(..moved));
             let excess = self.scrollback.len().saturating_sub(self.scrollback_len);
             self.scrollback.drain(..excess);
+            self.forgotten += excess as u64;
             if self.scrollback_offset != 0 {
                 self.scrollback_offset =
                     (self.scrollback_offset + moved).min(self.scrollback.len());
@@ -390,6 +394,18 @@ impl Grid {
     #[must_use]
     pub fn history_len(&self) -> usize {
         self.scrollback.len()
+    }
+    /// The number of the row at the top of the view. A row keeps its number while others come below it and while the view
+    /// moves, until the width changes or the history is replaced.
+    pub fn top_row(&self) -> u64 {
+        self.forgotten + (self.scrollback.len() - self.scrollback_offset) as u64
+    }
+    /// The rows that are kept, the history first, from the one with this number on. None once that one is forgotten.
+    pub fn rows_from(&self, number: u64) -> impl Iterator<Item = &crate::row::Row> {
+        let kept = number.checked_sub(self.forgotten);
+        let first = kept.and_then(|at| usize::try_from(at).ok());
+        let rows = self.scrollback.iter().chain(&self.rows);
+        rows.skip(first.unwrap_or(usize::MAX))
     }
     #[must_use]
     pub fn history_cell(&self, row: usize, col: u16) -> Option<&crate::Cell> {
@@ -832,6 +848,7 @@ impl Grid {
                 self.scrollback.push_back(removed);
                 while self.scrollback.len() > self.scrollback_len {
                     self.scrollback.pop_front();
+                    self.forgotten += 1;
                 }
                 if self.scrollback_offset > 0 {
                     self.scrollback_offset = self.scrollback.len().min(self.scrollback_offset + 1);

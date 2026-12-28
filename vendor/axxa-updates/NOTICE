@@ -1,0 +1,4 @@
+axxa-updates
+
+Written out of the updater of Peersus, Copyright its author, Apache License 2.0: the signed list of a release
+(peersus-app, app_update), the folder of programs that is replaced (update_install) and the tool that signs (xtask).

@@ -174,44 +174,47 @@ impl Screen {
         end_row: u16,
         end_col: u16,
     ) -> String {
-        match start_row.cmp(&end_row) {
-            std::cmp::Ordering::Less => {
-                let (_, cols) = self.size();
-                let mut contents = String::new();
-                for (i, row) in self
-                    .grid()
-                    .visible_rows()
-                    .enumerate()
-                    .skip(usize::from(start_row))
-                    .take(usize::from(end_row) - usize::from(start_row) + 1)
-                {
-                    if i == usize::from(start_row) {
-                        row.write_contents(&mut contents, start_col, cols - start_col, false);
-                        if !row.wrapped() {
-                            contents.push('\n');
-                        }
-                    } else if i == usize::from(end_row) {
-                        row.write_contents(&mut contents, 0, end_col, false);
-                    } else {
-                        row.write_contents(&mut contents, 0, cols, false);
-                        if !row.wrapped() {
-                            contents.push('\n');
-                        }
-                    }
-                }
-                contents
+        let start = (self.grid().top_row() + u64::from(start_row), start_col);
+        let end = (self.grid().top_row() + u64::from(end_row), end_col);
+        self.text_between(start, end)
+    }
+
+    /// The number of the row at the top of the view. A row of the shown buffer
+    /// keeps its number while others come below it and while the view moves,
+    /// until the width changes.
+    #[must_use]
+    pub fn top_row(&self) -> u64 {
+        self.grid().top_row()
+    }
+
+    /// The same as [`Self::contents_between`], for cells whose rows are named by
+    /// their number, in view or not.
+    #[must_use]
+    pub fn text_between(&self, start: (u64, u16), end: (u64, u16)) -> String {
+        let mut contents = String::new();
+        let rows = (start.0..=end.0).zip(self.grid().rows_from(start.0));
+        for (number, row) in rows {
+            let from = if number == start.0 { start.1 } else { 0 };
+            let to = if number == end.0 { end.1 } else { row.cols() };
+            row.write_contents(&mut contents, from, to.saturating_sub(from), false);
+            if number != end.0 && !row.wrapped() {
+                contents.push('\n');
             }
-            std::cmp::Ordering::Equal => {
-                if start_col < end_col {
-                    self.rows(start_col, end_col - start_col)
-                        .nth(usize::from(start_row))
-                        .unwrap_or_default()
-                } else {
-                    String::new()
-                }
-            }
-            std::cmp::Ordering::Greater => String::new(),
         }
+        contents
+    }
+
+    /// The cell of a row with this number, in view or not.
+    #[must_use]
+    pub fn numbered_cell(&self, row: u64, col: u16) -> Option<&crate::Cell> {
+        self.grid().rows_from(row).next()?.get(col)
+    }
+
+    /// Whether the row with this number continues on the next one.
+    #[must_use]
+    pub fn numbered_wrapped(&self, row: u64) -> bool {
+        let mut rows = self.grid().rows_from(row);
+        rows.next().is_some_and(crate::row::Row::wrapped)
     }
 
     /// Return escape codes sufficient to reproduce the entire contents of the
