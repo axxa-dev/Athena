@@ -2,9 +2,9 @@ package ro.athena.server;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.Test;
+import ro.athena.check.Test;
 
-import static org.junit.Assert.*;
+import static ro.athena.check.Assert.*;
 import static ro.athena.server.WirelessSettings.Operation.*;
 
 public class WirelessSettingsTest {

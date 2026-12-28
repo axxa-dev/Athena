@@ -72,6 +72,13 @@ final class ShizukuService extends IShizukuService.Stub {
             IShizukuApplication.Stub.asInterface(application).dispatchRequestPermissionResult(requestCode, data);
         }
 
+        /** `Shizuku.checkSelfPermission` asks until it hears yes and answers that by itself from then on: being bound again is
+         *  the one thing that makes it ask again. */
+        @Override
+        public void deliverEnded(IBinder application) throws RemoteException {
+            deliverBound(application, bound(Process.myUid(), Hidden.seLinuxContext(), false));
+        }
+
         @Override
         public String name() {
             return "shizuku";

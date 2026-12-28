@@ -1,8 +1,8 @@
 package ro.athena;
 
-import org.junit.Test;
+import ro.athena.check.Test;
 
-import static org.junit.Assert.*;
+import static ro.athena.check.Assert.*;
 import static ro.athena.HostLifecycle.Action.*;
 
 public class HostLifecycleTest {

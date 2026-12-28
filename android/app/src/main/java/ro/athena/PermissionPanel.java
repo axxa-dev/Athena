@@ -328,7 +328,7 @@ final class PermissionPanel {
         titleAt.topMargin = dp(app, 14);
         card.addView(title, titleAt);
 
-        TextView ask = text(app, "wants to use the privileged service", 15, c[5], face);
+        TextView ask = text(app, Words.of(app, "wants to use the privileged service"), 15, c[5], face);
         ask.setGravity(Gravity.CENTER);
         card.addView(ask, wrap());
 
@@ -336,7 +336,7 @@ final class PermissionPanel {
         badges.setOrientation(LinearLayout.HORIZONTAL);
         badges.setGravity(Gravity.CENTER);
         for (String api : routes(packages, caller)) {
-            TextView badge = text(app, "via " + api, 13, c[6], bold);
+            TextView badge = text(app, Words.of(app, "via {api}", "api", api), 13, c[6], bold);
             badge.setPadding(dp(app, 12), dp(app, 5), dp(app, 12), dp(app, 5));
             badge.setBackground(shape((c[6] & 0x00FFFFFF) | 0x24000000, 0, dp(app, 999), 0));
             LinearLayout.LayoutParams at = wrap();
@@ -353,18 +353,20 @@ final class PermissionPanel {
         facts.setOrientation(LinearLayout.VERTICAL);
         facts.setPadding(dp(app, 14), dp(app, 12), dp(app, 14), dp(app, 12));
         facts.setBackground(shape(c[2], 0, dp(app, 16), 0));
-        facts.addView(fact(app, "Package", caller.packageName, c));
+        facts.addView(fact(app, Words.of(app, "Package"), caller.packageName, c));
         if (caller.user != 0) {
-            facts.addView(fact(app, "Installed for", "User " + caller.user, c));
+            facts.addView(fact(app, Words.of(app, "Installed for"),
+                    Words.of(app, "User {number}", "number", String.valueOf(caller.user)), c));
         }
-        facts.addView(fact(app, "Signed by", signer(caller.certificate), c));
+        facts.addView(fact(app, Words.of(app, "Signed by"), signer(caller.certificate), c));
         LinearLayout.LayoutParams factsAt = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         factsAt.topMargin = dp(app, 16);
         card.addView(facts, factsAt);
 
-        TextView warning = text(app, "Allowed, it can do what ADB can on this phone: run commands, change settings and "
-                + "the permissions of other apps.", 13, c[5], face);
+        TextView warning = text(app,
+                Words.of(app, "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."),
+                13, c[5], face);
         warning.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams warningAt = wrap();
         warningAt.topMargin = dp(app, 14);
@@ -372,9 +374,9 @@ final class PermissionPanel {
 
         LinearLayout buttons = new LinearLayout(app);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
-        TextView deny = button(app, "Deny", c[9], c[2], c[3], bold);
-        TextView hour = button(app, "1 hour", c[4], c[2], c[3], bold);
-        TextView always = button(app, "Always", c[7], c[6], 0, bold);
+        TextView deny = button(app, Words.of(app, "Deny"), c[9], c[2], c[3], bold);
+        TextView hour = button(app, Words.of(app, "One hour"), c[4], c[2], c[3], bold);
+        TextView always = button(app, Words.of(app, "Always"), c[7], c[6], 0, bold);
         // Deny at the left, the strongest answer at the right where the thumb is.
         buttons.addView(deny, new LinearLayout.LayoutParams(0, dp(app, 48), 1f));
         LinearLayout.LayoutParams hourAt = new LinearLayout.LayoutParams(0, dp(app, 48), 1f);
@@ -391,7 +393,7 @@ final class PermissionPanel {
         hour.setOnClickListener(v -> answered(app, key, HOUR));
         always.setOnClickListener(v -> answered(app, key, ALWAYS));
 
-        TextView later = text(app, "Not now: tap outside. It stays under Access.", 12, c[5], face);
+        TextView later = text(app, Words.of(app, "Not now: tap outside. It stays under Access."), 12, c[5], face);
         later.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams laterAt = wrap();
         laterAt.topMargin = dp(app, 12);
@@ -506,7 +508,7 @@ final class PermissionPanel {
 
     private static void notify(Context app, String key, Callers.Caller caller) {
         NotificationManager manager = app.getSystemService(NotificationManager.class);
-        manager.createNotificationChannel(new NotificationChannel(CHANNEL, "App requests",
+        manager.createNotificationChannel(new NotificationChannel(CHANNEL, Words.of(app, "App requests"),
                 NotificationManager.IMPORTANCE_HIGH));
         PackageManager packages = app.getPackageManager();
         CharSequence label = caller.packageName;
@@ -521,15 +523,15 @@ final class PermissionPanel {
         List<String> routes = routes(packages, caller);
         Notification notification = new Notification.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(label + " wants to use the privileged service")
-                .setContentText((routes.isEmpty() ? "" : "via " + String.join(", ", routes) + ". ")
-                        + "Let Athena draw over apps to answer in a panel.")
+                .setContentTitle(Words.of(app, "{app} wants to use the privileged service", "app", label.toString()))
+                .setContentText((routes.isEmpty() ? "" : Words.of(app, "via {api}", "api", String.join(", ", routes)) + ". ")
+                        + Words.of(app, "Let Athena draw over apps to answer in a panel."))
                 .setOnlyAlertOnce(true)
                 .setContentIntent(open)
                 .setAutoCancel(true)
-                .addAction(action(app, key, DENY, "Deny"))
-                .addAction(action(app, key, HOUR, "1 hour"))
-                .addAction(action(app, key, ALWAYS, "Always"))
+                .addAction(action(app, key, DENY, Words.of(app, "Deny")))
+                .addAction(action(app, key, HOUR, Words.of(app, "One hour")))
+                .addAction(action(app, key, ALWAYS, Words.of(app, "Always")))
                 .build();
         manager.notify(CHANNEL, key.hashCode(), notification);
     }

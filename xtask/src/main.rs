@@ -3,6 +3,12 @@
 //!
 //! No task installs a prerequisite, fixes a file, adds an audit exception, commits, publishes or
 //! deploys. A missing tool is an error that names it, never a silent skip.
+mod extensions;
+mod package;
+mod release;
+
+use languages::collect::{Found, Mark, Place};
+use package::Module;
 use std::{
     env,
     path::{Path, PathBuf},
@@ -28,8 +34,24 @@ const TASKS: &[(&str, &str)] = &[
         "dependency advisories, warnings denied, no exceptions",
     ),
     (
+        "languages",
+        "the sentences of the code gathered into languages/, and every language file and the offer brought up to date",
+    ),
+    (
+        "languages-check",
+        "whether languages/ is up to date and every translation fits its sentence (changes nothing)",
+    ),
+    (
+        "extensions",
+        "Athena's own extensions built, put together in target/extensions/, and each opened once in the sandbox",
+    ),
+    (
+        "extensions-check",
+        "lint, test, build and open them: what the gate does with them",
+    ),
+    (
         "gate",
-        "fmt, clippy, test and audit in that order, stopping at the first failure",
+        "fmt, languages-check, clippy, test, extensions-check and audit in that order, stopping at the first failure",
     ),
     (
         "build",
@@ -40,12 +62,24 @@ const TASKS: &[(&str, &str)] = &[
         "the computer's programs, optimized, as one archive for this system; publishes nothing",
     ),
     (
+        "release-files",
+        "OUT SYSTEM:PROCESSOR:FILE…: the files of a release under their names, with their signed list; publishes nothing",
+    ),
+    (
+        "update-key",
+        "FILE: a new key that signs releases; the secret half goes to FILE, the public one is printed",
+    ),
+    (
         "android-check",
-        "Android-only code linted for the phones (warnings denied) and the app's JUnit tests; builds no package",
+        "Android-only code linted for the phones (warnings denied) and the app's Java tests; builds no package",
     ),
     (
         "android-dev",
-        "debuggable APK for the phones (arm64), built fresh; installs nothing",
+        "[x86_64]: debuggable APK for the phones (arm64) or for an emulator, built fresh; installs nothing",
+    ),
+    (
+        "android-trial",
+        "[x86_64]: the same as another application, `ro.athena.trial`, for a phone where somebody uses Athena, or for an emulator; installs nothing",
     ),
     (
         "android-release",
@@ -74,12 +108,33 @@ fn cargo(args: &[&str]) -> Result<(), String> {
     run("cargo", args)
 }
 
-/// What the Android builds use under `ANDROID_HOME`: the NDK version the Gradle module names and the build tools that
+/// What the Android builds use under `ANDROID_HOME`: the NDK, and the build tools that make,
 /// align, sign and inspect a package.
 const NDK: &str = "ndk/27.2.12479018";
 const BUILD_TOOLS: &str = "build-tools/36.0.0";
-/// The one ABI built: the phones Athena is tested on.
-const ABI: &str = "arm64-v8a";
+/// A processor that packages are built for: Android's name of it, and that of Rust's target.
+#[derive(Clone, Copy)]
+struct Processor {
+    abi: &'static str,
+    target: &'static str,
+}
+/// That of the phones Athena is tested on, and of all that is published.
+const PHONES: Processor = Processor {
+    abi: "arm64-v8a",
+    target: "aarch64-linux-android",
+};
+/// That of an emulator on a computer, for a trial that needs no phone.
+const EMULATOR: Processor = Processor {
+    abi: "x86_64",
+    target: "x86_64-linux-android",
+};
+
+/// The native library as it was linked, with its symbols.
+struct Linked {
+    library: PathBuf,
+    processor: Processor,
+}
+
 const PACKAGE: &str = "ro.athena";
 /// The version every artifact carries: the workspace's.
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -102,8 +157,6 @@ impl Android {
             ("ANDROID_NDK_HOME", ndk.clone()),
             ("ANDROID_NDK", ndk),
             ("CARGO_TARGET_DIR", "target/android".to_owned()),
-            // The version name Gradle writes into the package: the workspace's, never a second copy.
-            ("ATHENA_VERSION", VERSION.to_owned()),
         ];
         Ok(Android { sdk, environment })
     }
@@ -120,91 +173,96 @@ impl Android {
         format!("{}/{BUILD_TOOLS}/{name}", self.sdk)
     }
 
-    /// Rust for the phones, optimized, staged where Gradle packages it from. The library as it was linked, with its
-    /// symbols: the packaged one is stripped, and a crash written as library+offset (athena-android/src/crash.rs) is read
-    /// back into functions and lines with this one.
-    fn native(&self) -> Result<PathBuf, String> {
-        // cargo-ndk's -o copies unrelated .so files left by previous builds too. Stage only this target.
+    /// Rust for `processor`, optimized, with the symbols: the packaged library is stripped, and a crash written as
+    /// library+offset (athena-android/src/crash.rs) is read back into functions and lines with this one.
+    fn native(&self, processor: Processor) -> Result<Linked, String> {
         // With its symbols, unlike the computer's programs (`strip = true` in the workspace's release profile).
-        self.ndk(&[
-            "build",
-            "--locked",
-            "--release",
-            "--config",
-            "profile.release.strip=\"debuginfo\"",
-            "-p",
-            "athena-android",
-        ])?;
-        // Gradle tracks this file as an input and strips symbols when packaging the library.
-        let linked =
-            PathBuf::from("target/android/aarch64-linux-android/release/libathena_android.so");
-        let abi = Path::new("target/android/app-jni").join(ABI);
-        std::fs::create_dir_all(&abi).map_err(|e| e.to_string())?;
-        std::fs::copy(&linked, abi.join("libathena_android.so")).map_err(|e| e.to_string())?;
-        stage_engine_java()?;
-        Ok(linked)
+        self.ndk(
+            processor,
+            &[
+                "build",
+                "--locked",
+                "--release",
+                "--config",
+                "profile.release.strip=\"debuginfo\"",
+                "-p",
+                "athena-android",
+            ],
+        )?;
+        let library = format!(
+            "target/android/{}/release/{}",
+            processor.target,
+            package::LIBRARY
+        );
+        Ok(Linked {
+            library: library.into(),
+            processor,
+        })
     }
 
-    /// `cargo <args>` for the phones' ABI through cargo-ndk, which names the NDK's compilers and linker.
-    fn ndk(&self, args: &[&str]) -> Result<(), String> {
-        let mut all = vec!["ndk", "--platform", "30", "-t", ABI];
+    /// `cargo <args>` for `processor` through cargo-ndk, which names the NDK's compilers and linker.
+    fn ndk(&self, processor: Processor, args: &[&str]) -> Result<(), String> {
+        let mut all = vec!["ndk", "--platform", "30", "-t", processor.abi];
         all.extend(args);
         run_with("cargo", &all, &self.environment())
     }
-
-    fn gradle(&self, tasks: &[&str]) -> Result<(), String> {
-        let mut args = vec!["android/gradlew", "--project-dir", "android", "--no-daemon"];
-        args.extend(tasks);
-        run_with("sh", &args, &self.environment())
-    }
 }
 
-/// Gradle compiles the engine's activity class from the same `xen-ui` version the native library was built with: the
-/// class is copied from the resolved package, never kept in this repository.
-fn stage_engine_java() -> Result<(), String> {
+/// The engine's activity class, compiled from the same `xen-ui` version the native library was built with: from the
+/// resolved package itself, never kept in this repository.
+fn engine_java() -> Result<String, String> {
     let metadata = output_of("cargo", &["metadata", "--format-version", "1", "--locked"])?;
     let metadata: serde_json::Value =
         serde_json::from_str(&metadata).map_err(|error| format!("cargo metadata: {error}"))?;
     let source = engine_package_directory(&metadata)?.join("android/java");
-    let destination = Path::new("target/android/xen-java");
-    if destination.exists() {
-        std::fs::remove_dir_all(destination)
-            .map_err(|error| format!("{}: {error}", destination.display()))?;
-    }
-    let mut pending = vec![source.clone()];
-    let mut copied = 0;
-    while let Some(folder) = pending.pop() {
-        let entries =
-            std::fs::read_dir(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
-        for entry in entries {
-            let path = entry
-                .map_err(|error| format!("{}: {error}", folder.display()))?
-                .path();
-            if path.is_dir() {
-                pending.push(path);
-            } else if path
-                .extension()
-                .is_some_and(|extension| extension == "java")
-            {
-                let relative = path
-                    .strip_prefix(&source)
-                    .map_err(|error| error.to_string())?;
-                let target = destination.join(relative);
-                if let Some(parent) = target.parent() {
-                    std::fs::create_dir_all(parent)
-                        .map_err(|error| format!("{}: {error}", parent.display()))?;
-                }
-                std::fs::copy(&path, &target)
-                    .map_err(|error| format!("{}: {error}", target.display()))?;
-                copied += 1;
-            }
-        }
-    }
-    if copied == 0 {
-        return Err(format!("no Java source in {}", source.display()));
-    }
-    Ok(())
+    source
+        .to_str()
+        .map(str::to_owned)
+        .ok_or_else(|| "the path of the xen-ui package is not UTF-8".into())
 }
+
+/// Who a package of the app is for.
+#[derive(Clone, Copy, PartialEq)]
+enum For {
+    /// Whoever works on it: debuggable, with a few classes and declarations of its own.
+    Its,
+    /// Everybody, who installs it by hand and the newer ones from inside.
+    All,
+    /// Google Play, which installs the newer ones itself and wants nobody else to.
+    Play,
+}
+
+/// The Athena app.
+fn app<'a>(
+    sources: &'a [&'a str],
+    native: Option<&'a Linked>,
+    version_code: u32,
+    whose: For,
+) -> Module<'a> {
+    let debuggable = whose == For::Its;
+    Module {
+        name: if debuggable { "app-debug" } else { "app" },
+        package: PACKAGE,
+        beside: None,
+        manifest: "android/app/src/main/AndroidManifest.xml",
+        overlay: match whose {
+            For::Its => Some("android/app/src/debug/AndroidManifest.xml"),
+            For::All => Some("android/app/src/release/AndroidManifest.xml"),
+            For::Play => None,
+        },
+        sources,
+        resources: Some("android/app/src/main/res"),
+        libraries: Vec::new(),
+        stubs: Some("android/stubs/src/main"),
+        native,
+        version_code,
+        debuggable,
+    }
+}
+
+const APP: &str = "android/app/src/main";
+/// Athena's own API: its interfaces, which the privileged process implements, and the client library made of them.
+const API: &str = "android/api/src/main";
 
 /// The folder of the one `xen-ui` package in `cargo metadata`'s output.
 fn engine_package_directory(metadata: &serde_json::Value) -> Result<PathBuf, String> {
@@ -225,70 +283,152 @@ fn engine_package_directory(metadata: &serde_json::Value) -> Result<PathBuf, Str
 }
 
 /// What the host gate cannot see: `athena-android` and the Android branches of `athena-ui` linted for the phones' target,
-/// and the app's JUnit tests on the engine activity of the resolved `xen-ui`. Nothing is packaged or signed.
+/// and the app's Java tests on the engine activity of the resolved `xen-ui`. Nothing is packaged or signed.
 fn android_check() -> Result<(), String> {
     let android = Android::find()?;
-    android.ndk(&[
-        "clippy",
-        "--locked",
-        "-p",
-        "athena-android",
-        "--",
-        "-D",
-        "warnings",
-    ])?;
-    stage_engine_java()?;
-    android.gradle(&[":app:testDebugUnitTest"])
+    android.ndk(
+        PHONES,
+        &[
+            "clippy",
+            "--locked",
+            "-p",
+            "athena-android",
+            "--",
+            "-D",
+            "warnings",
+        ],
+    )?;
+    let engine = engine_java()?;
+    android.test(
+        &Module {
+            name: "app-test",
+            ..app(
+                &[APP, "android/app/src/debug", API, &engine],
+                None,
+                1,
+                For::Its,
+            )
+        },
+        &[
+            "android/app/src/test/java",
+            "android/app/src/testDebug/java",
+        ],
+    )
 }
 
-/// A debuggable APK for the phones, from a fresh build. Rust is built optimized for arm64 (the phones Athena is tested
-/// on); Gradle only packages what was just built and refuses to run without it. Nothing is installed or signed with a
-/// release key: Gradle's own debug signer is used.
+/// The processor that was said after the name of a task: none is that of the phones.
+fn processor_asked() -> Result<Processor, String> {
+    match arguments().as_slice() {
+        [] => Ok(PHONES),
+        [abi] if *abi == EMULATOR.abi => Ok(EMULATOR),
+        other => Err(format!("nothing is built for {}", other.join(" "))),
+    }
+}
+
+/// The debuggable APK as another application, for a phone where somebody uses Athena (Android has one code for a package,
+/// whoever's profile it is in) or for an emulator, when its processor is said.
+fn android_trial() -> Result<(), String> {
+    let android = Android::find()?;
+    let linked = android.native(processor_asked()?)?;
+    let output = Path::new("target/distribution/android/trial");
+    std::fs::create_dir_all(output).map_err(|e| e.to_string())?;
+    let engine = engine_java()?;
+    let apk = output.join("athena-trial.apk");
+    android.debug(
+        &Module {
+            name: "app-trial",
+            beside: Some((&format!("{PACKAGE}.trial"), "Athena trial")),
+            ..app(
+                &[APP, "android/app/src/debug", API, &engine],
+                Some(&linked),
+                1,
+                For::Its,
+            )
+        },
+        &apk,
+    )?;
+    eprintln!("APK: {}", apk.display());
+    Ok(())
+}
+
+/// A debuggable APK for the phones, or for an emulator, from a fresh build with Rust optimized. Nothing is installed or
+/// signed with a release key: the computer's own Android debug key signs it.
 fn android_dev() -> Result<(), String> {
     let android = Android::find()?;
-    let linked = android.native()?;
-    let built = Path::new("target/android/gradle/app/outputs/apk/debug/app-debug.apk");
-    android.gradle(&["assembleDebug", ":api:assembleRelease"])?;
-    if !built.is_file() {
-        return Err("the build returned success but produced no APK; nothing staged".into());
-    }
+    let linked = android.native(processor_asked()?)?;
     let output = Path::new("target/distribution/android/debug");
-    std::fs::create_dir_all(output).map_err(|e| e.to_string())?;
-    std::fs::copy(built, output.join("athena-debug.apk")).map_err(|e| e.to_string())?;
     let sdk = output.join("sdk");
     std::fs::create_dir_all(&sdk).map_err(|e| e.to_string())?;
-    for (source, name) in [
-        (
-            "target/android/gradle/api/outputs/aar/api-release.aar",
-            "athena-api.aar",
+    let engine = engine_java()?;
+    android.debug(
+        &app(
+            &[APP, "android/app/src/debug", API, &engine],
+            Some(&linked),
+            development_version_code()?,
+            For::Its,
         ),
-        ("LICENSE", "LICENSE"),
-        ("NOTICE", "NOTICE"),
-    ] {
-        std::fs::copy(source, sdk.join(name)).map_err(|e| format!("{source}: {e}"))?;
+        &output.join("athena-debug.apk"),
+    )?;
+    android.archive("api", API, &sdk.join("athena-api.aar"))?;
+    for name in ["LICENSE", "NOTICE"] {
+        std::fs::copy(name, sdk.join(name)).map_err(|e| format!("{name}: {e}"))?;
     }
-    // The probe is a development tool that knocks at the broker the way a foreign app would; it is staged beside the app.
-    let probe = Path::new("target/android/gradle/probe/outputs/apk/debug/probe-debug.apk");
-    std::fs::copy(probe, output.join("athena-probe-debug.apk")).map_err(|e| e.to_string())?;
-    // The development clients of the Shizuku and Stellar APIs are built on the upstream libraries, unmodified, and staged the same way;
-    // the one of Athena's own API on its client library (`android/api`).
-    for (module, name) in [
-        ("client-shizuku", "athena-client-shizuku-debug.apk"),
-        ("client-stellar", "athena-client-stellar-debug.apk"),
-        ("client-athena", "athena-client-athena-debug.apk"),
+    // Development tools, staged beside the app. The probe knocks at the broker the way a foreign app would. The clients of
+    // the Shizuku and Stellar APIs are built on the upstream libraries, unmodified; the one of Athena's own API on its
+    // client library (`android/api`).
+    for (module, package, api) in [
+        ("probe", "ro.athena.probe", None),
+        ("client-athena", "ro.athena.clientathena", Some(API)),
+        ("client-shizuku", "ro.athena.clientshizuku", None),
+        ("client-stellar", "ro.athena.clientstellar", None),
     ] {
-        let built = format!("target/android/gradle/{module}/outputs/apk/debug/{module}-debug.apk");
-        std::fs::copy(&built, output.join(name)).map_err(|e| format!("{built}: {e}"))?;
+        let source = format!("android/{module}/src/main");
+        let folder = format!("android/{module}/libraries");
+        let libraries = package::libraries(&folder)?;
+        // Stellar's licence does not let this repository carry its library: only a computer that has it builds that client.
+        if module == "client-stellar" && libraries.is_empty() {
+            eprintln!("{module}: NOT built, {folder} is empty (docs/architecture.md)");
+            continue;
+        }
+        let sources: Vec<&str> = [Some(source.as_str()), api].into_iter().flatten().collect();
+        android.debug(
+            &Module {
+                name: module,
+                package,
+                beside: None,
+                manifest: &format!("{source}/AndroidManifest.xml"),
+                overlay: None,
+                sources: &sources,
+                resources: None,
+                libraries,
+                stubs: None,
+                native: None,
+                version_code: 1,
+                debuggable: true,
+            },
+            &output.join(format!("athena-{module}-debug.apk")),
+        )?;
     }
     stage_symbols(&linked, output)?;
     eprintln!("APK: {}", output.join("athena-debug.apk").display());
     Ok(())
 }
 
-fn stage_symbols(linked: &Path, output: &Path) -> Result<(), String> {
+/// A local development package has no build number: its version code only has to be accepted over what a phone holds, which
+/// `./dev.sh deploy` says in ATHENA_ANDROID_VERSION_CODE.
+fn development_version_code() -> Result<u32, String> {
+    match env::var("ATHENA_ANDROID_VERSION_CODE") {
+        Ok(text) => text
+            .parse()
+            .map_err(|_| format!("ATHENA_ANDROID_VERSION_CODE is `{text}`: not a version code")),
+        Err(_) => Ok(1),
+    }
+}
+
+fn stage_symbols(linked: &Linked, output: &Path) -> Result<(), String> {
     let symbols = output.join("symbols");
     std::fs::create_dir_all(&symbols).map_err(|e| e.to_string())?;
-    std::fs::copy(linked, symbols.join("libathena_android.so")).map_err(|e| e.to_string())?;
+    std::fs::copy(&linked.library, symbols.join(package::LIBRARY)).map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -300,19 +440,11 @@ fn required(name: &str, why: &str) -> Result<String, String> {
         .ok_or_else(|| format!("set {name}: {why}"))
 }
 
-/// The build number of a release: the Android version code. Android installs a package only over a lower one, so every
-/// release has a greater number than the one before.
+/// The number of the release that is built, which is the Android version code: Android installs a package only over a lower
+/// one, so every release has a greater number than the one before.
 fn build_number() -> Result<u32, String> {
-    let text = required(
-        "ATHENA_BUILD_NUMBER",
-        "the release's build number (the Android version code), a whole number of at least 1",
-    )?;
-    match text.parse::<u32>() {
-        Ok(number) if number >= 1 && number.to_string() == text => Ok(number),
-        _ => Err(format!(
-            "ATHENA_BUILD_NUMBER is `{text}`: a whole number of at least 1, written plainly"
-        )),
-    }
+    let number = release::required()?.number;
+    u32::try_from(number).map_err(|_| format!("Android has no version code {number}"))
 }
 
 /// The lines of `text` that start with `prefix`, without it.
@@ -336,7 +468,7 @@ fn apk_signers(printed: &str) -> Vec<String> {
 }
 
 /// The package people install: not debuggable, built fresh, signed here with the application's own key and checked before
-/// it is staged. Gradle packages it unsigned and never sees a key.
+/// it is staged. The key is seen by `apksigner` alone.
 ///
 /// The key is a keystore outside the repository, named by `ATHENA_ANDROID_KEYSTORE`; `apksigner` reads its password from
 /// `ATHENA_ANDROID_KEYSTORE_PASSWORD` itself, so it is on no command line. `ATHENA_ANDROID_KEY_ALIAS` names the key when the
@@ -356,16 +488,17 @@ fn android_release() -> Result<(), String> {
         return Err("ATHENA_ANDROID_KEYSTORE does not name a file".into());
     }
     let android = Android::find()?;
-    let linked = android.native()?;
-    android.gradle(&[":app:assembleRelease"])?;
-    let unsigned =
-        "target/android/gradle/app/outputs/apk/release/app-release-unsigned.apk".to_owned();
-    if !Path::new(&unsigned).is_file() {
-        return Err("the build returned success but produced no APK; nothing staged".into());
-    }
+    let linked = android.native(PHONES)?;
+    let engine = engine_java()?;
+    let unsigned = android.unsigned(&app(
+        &[APP, "android/app/src/release", API, &engine],
+        Some(&linked),
+        build,
+        For::All,
+    ))?;
     let output = Path::new("target/distribution/android/release");
     std::fs::create_dir_all(output).map_err(|e| e.to_string())?;
-    let apk = output.join(format!("athena-{VERSION}-{build}-{ABI}.apk"));
+    let apk = output.join(release::name("android", "aarch64", updates::Kind::Package)?);
     let apk_text = apk.to_str().ok_or("the APK path is not UTF-8")?;
     let mut sign = vec![
         "sign",
@@ -424,8 +557,9 @@ fn android_release() -> Result<(), String> {
     if badging.lines().any(|line| line == "application-debuggable") {
         return Err("the release APK is debuggable".into());
     }
-    if lines_after(&badging, "native-code: ") != [format!("'{ABI}'")] {
-        return Err(format!("the APK does not carry {ABI} alone"));
+    let abi = PHONES.abi;
+    if lines_after(&badging, "native-code: ") != [format!("'{abi}'")] {
+        return Err(format!("the APK does not carry {abi} alone"));
     }
     stage_symbols(&linked, output)?;
     eprintln!("signer SHA-256: {signer}");
@@ -451,17 +585,25 @@ fn android_play() -> Result<(), String> {
     if !Path::new(&keystore).is_file() {
         return Err("ATHENA_PLAY_UPLOAD_KEYSTORE does not name a file".into());
     }
-    let android = Android::find()?;
-    let linked = android.native()?;
-    android.gradle(&[":app:bundleRelease"])?;
-    let built = Path::new("target/android/gradle/app/outputs/bundle/release/app-release.aab");
-    if !built.is_file() {
-        return Err("the build returned success but produced no bundle; nothing staged".into());
-    }
+    let mut android = Android::find()?;
+    // Such an Athena looks for no newer one itself.
+    android
+        .environment
+        .push(("ATHENA_STORE", "play".to_owned()));
+    let linked = android.native(PHONES)?;
     let output = Path::new("target/distribution/android/play");
     std::fs::create_dir_all(output).map_err(|e| e.to_string())?;
     let bundle = output.join(format!("athena-{VERSION}-{build}.aab"));
-    std::fs::copy(built, &bundle).map_err(|e| e.to_string())?;
+    let engine = engine_java()?;
+    android.bundle(
+        &app(
+            &[APP, "android/app/src/release", API, &engine],
+            Some(&linked),
+            build,
+            For::Play,
+        ),
+        &bundle,
+    )?;
     let bundle_text = bundle.to_str().ok_or("the bundle path is not UTF-8")?;
     let store = [
         "-storetype",
@@ -505,50 +647,31 @@ fn android_play() -> Result<(), String> {
 }
 
 /// The programs a computer runs, optimized, with the licence and notice, as one archive named for this system: what a
-/// release carries for it. The same on Linux, Windows and macOS; `tar` is each system's own.
+/// release carries for it. The same on Linux, Windows and macOS.
 fn dist() -> Result<(), String> {
-    cargo(&[
-        "build",
-        "--release",
-        "--locked",
-        "-p",
-        "athena-app",
-        "-p",
+    let mut packages = vec!["-p", "athena-app", "-p", "athena-desktop"];
+    packages.extend(["-p", "athena-plugin-runtime"]);
+    let mut programs = vec![
+        "athena",
         "athena-desktop",
-        "--bins",
-    ])?;
+        "athena-daemon",
+        "athena-wasm-host",
+    ];
+    // What watches the others for crashes, where that can be done.
+    if cfg!(target_os = "linux") {
+        packages.extend(["-p", "athena-diag"]);
+        programs.push("athena-diag");
+    }
+    let mut build = vec!["build", "--release", "--locked"];
+    build.extend(packages);
+    build.push("--bins");
+    cargo(&build)?;
     let built = env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| "target".into())
         .join("release");
-    let system = format!("{}-{}", env::consts::OS, env::consts::ARCH);
-    let stage = Path::new("target/distribution").join(&system);
-    let folder = format!("athena-{VERSION}-{system}");
-    let inside = stage.join(&folder);
-    if inside.exists() {
-        std::fs::remove_dir_all(&inside).map_err(|e| e.to_string())?;
-    }
-    std::fs::create_dir_all(&inside).map_err(|e| e.to_string())?;
-    for program in ["athena", "athena-desktop", "athena-daemon"] {
-        let name = format!("{program}{}", env::consts::EXE_SUFFIX);
-        std::fs::copy(built.join(&name), inside.join(&name)).map_err(|e| format!("{name}: {e}"))?;
-    }
-    for name in ["LICENSE", "NOTICE"] {
-        std::fs::copy(name, inside.join(name)).map_err(|e| format!("{name}: {e}"))?;
-    }
-    let archive = format!("{folder}.tar.gz");
-    let stage_text = stage.to_str().ok_or("the staging path is not UTF-8")?;
-    run(
-        "tar",
-        &[
-            "-czf",
-            &format!("{stage_text}/{archive}"),
-            "-C",
-            stage_text,
-            &folder,
-        ],
-    )?;
-    eprintln!("archive: {}", stage.join(archive).display());
+    let archive = release::pack(&built, &programs)?;
+    eprintln!("archive: {}", archive.display());
     Ok(())
 }
 
@@ -584,9 +707,89 @@ fn run_with(program: &str, args: &[&str], environment: &[(&str, &str)]) -> Resul
         Err(format!("{program} exited with {status}"))
     }
 }
+
+/// How the code writes a sentence: in Rust, with a short name in the interface, and in Java.
+const MARKS: [Mark; 3] = [
+    Mark {
+        name: "sentence!",
+        text: 0,
+        several: Some(1),
+    },
+    Mark {
+        name: "t!",
+        text: 0,
+        several: Some(1),
+    },
+    Mark {
+        name: "Words.of",
+        text: 1,
+        several: None,
+    },
+];
+
+/// The sentences of the Rust and Java code in these folders.
+fn sentences(folders: &[PathBuf]) -> Result<Found, String> {
+    let found = Found::read(Path::new(""), folders, &MARKS).map_err(|error| error.to_string())?;
+    if !found.unread.is_empty() {
+        let unread = found.unread.join("\n  ");
+        return Err(format!(
+            "these say no text where they stand, so nobody can translate it:\n  {unread}"
+        ));
+    }
+    Ok(found)
+}
+
+/// Gathers what the code says to a person, and brings the files of the languages up to date with that. With `check` nothing
+/// is written, and what would be is an error.
+fn languages(check: bool) -> Result<(), String> {
+    let said = |error: std::io::Error| error.to_string();
+    let mut folders = vec![PathBuf::from("android/app/src/main/java")];
+    for entry in std::fs::read_dir("crates").map_err(said)? {
+        folders.push(entry.map_err(said)?.path().join("src"));
+    }
+    folders.sort();
+    let found = sentences(&folders)?;
+    let place = Place {
+        template: PathBuf::from("languages/messages.pot"),
+        files: Path::new("languages").join(VERSION),
+        release: VERSION.to_owned(),
+        made: "Gathered from the code by `cargo xtask languages`.".to_owned(),
+        sums: true,
+    };
+    let report = place.update(&found, check)?;
+    println!("{} sentences", found.sentences.len());
+    for (language, translated, sentences) in report.languages {
+        println!("{language}: {translated} of {sentences}");
+    }
+    if !report.wrong.is_empty() {
+        return Err(report.wrong.join("\n"));
+    }
+    let mut written: Vec<_> = report
+        .written
+        .iter()
+        .map(|p| p.display().to_string())
+        .collect();
+    written.extend(extensions::languages(check)?);
+    match (check, written.is_empty()) {
+        (true, false) => Err(format!(
+            "run `cargo xtask languages`: out of date are {}",
+            written.join(", ")
+        )),
+        _ => Ok(()),
+    }
+}
+
+/// What was said after the name of the task.
+fn arguments() -> Vec<String> {
+    env::args().skip(2).collect()
+}
+
 fn task(name: &str) -> Result<(), String> {
     match name {
-        "fmt" => cargo(&["fmt", "--all", "--", "--check"]),
+        "fmt" => {
+            cargo(&["fmt", "--all", "--", "--check"])?;
+            extensions::cargo("fmt", &["--all", "--", "--check"])
+        }
         "check" => cargo(&["check", "--workspace", "--all-targets", "--locked"]),
         "clippy" => cargo(&[
             "clippy",
@@ -603,8 +806,19 @@ fn task(name: &str) -> Result<(), String> {
             cargo(&["test", "--workspace", "--doc", "--locked"])
         }
         "audit" => cargo(&["audit", "--deny", "warnings"]),
+        "languages" => languages(false),
+        "languages-check" => languages(true),
+        "extensions" => extensions::make(),
+        "extensions-check" => extensions::check(),
         "gate" => {
-            for step in ["fmt", "clippy", "test", "audit"] {
+            for step in [
+                "fmt",
+                "languages-check",
+                "clippy",
+                "test",
+                "extensions-check",
+                "audit",
+            ] {
                 eprintln!("== {step}");
                 task(step)?;
             }
@@ -612,8 +826,11 @@ fn task(name: &str) -> Result<(), String> {
         }
         "build" => cargo(&["build", "--release", "--locked", "-p", "athena-app"]),
         "dist" => dist(),
+        "release-files" => release::files(&arguments()),
+        "update-key" => release::new_key(&arguments()),
         "android-check" => android_check(),
         "android-dev" => android_dev(),
+        "android-trial" => android_trial(),
         "android-release" => android_release(),
         "android-play" => android_play(),
         _ => Err(format!("unknown task `{name}`; run `cargo xtask help`")),

@@ -17,6 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 // The Binder adapters translate their wire formats; this core checks every operation with the manager.
 // The kernel's UID identifies the caller for this transaction only. Android can reuse it after uninstall.
@@ -47,6 +48,7 @@ final class Core {
         synchronized void notifyStanding(long until) throws RemoteException {
             if (lastStanding == until) return;
             flavor.deliverStanding(application, until);
+            if (lastStanding > 0 && until <= 0) flavor.deliverEnded(application);
             lastStanding = until;
         }
     }
@@ -69,6 +71,9 @@ final class Core {
 
         /** Tells the client where it stands now (see `IAthenaService.standing`); only Athena's own API says it. */
         default void deliverStanding(IBinder application, long until) throws RemoteException {}
+
+        /** Takes back from the client the yes that its library keeps for itself, once the grant is over. */
+        default void deliverEnded(IBinder application) throws RemoteException {}
     }
 
     static final class Pending {
@@ -431,15 +436,19 @@ final class Core {
     }
 
     private void clientGone(IBinder application) {
+        List<Client> gone = new ArrayList<>();
         synchronized (lock) {
             for (Iterator<Client> each = clients.iterator(); each.hasNext(); ) {
                 Client client = each.next();
                 if (client.application == application) {
                     pending.removeIf(p -> p.matches(client));
                     each.remove();
+                    gone.add(client);
                 }
             }
         }
+        // Nobody is left to read what it started, or to end it.
+        for (Client client : gone) endProcesses(process -> process.startedBy(client.uid, client.pid));
         clientsChanged();
     }
 
@@ -643,7 +652,7 @@ final class Core {
     /** Starts a process for the caller of the transaction that is running. */
     Spawned spawn(String[] command, String[] environment, String directory) {
         enforceCalling("newProcess");
-        return spawnAs(Binder.getCallingUid(), command, environment, directory);
+        return spawnAs(Binder.getCallingUid(), Binder.getCallingPid(), command, environment, directory);
     }
 
     /**
@@ -653,14 +662,14 @@ final class Core {
     Spawned spawnFor(int uid, String what, String[] command) {
         requireManager("execFor");
         enforce(uid, what);
-        return spawnAs(uid, command, null, null);
+        return spawnAs(uid, 0, command, null, null);
     }
 
-    private Spawned spawnAs(int uid, String[] command, String[] environment, String directory) {
+    private Spawned spawnAs(int uid, int pid, String[] command, String[] environment, String directory) {
         Spawned process;
         synchronized (processLaunch) {
             try {
-                process = new Spawned(command, environment, directory, uid);
+                process = new Spawned(command, environment, directory, uid, pid);
             } catch (IOException e) {
                 throw new IllegalStateException(e.getMessage());
             }
@@ -692,10 +701,15 @@ final class Core {
     }
 
     private void endProcessesOf(int uid) {
+        endProcesses(process -> process.clientUid() == uid);
+        userServices.removeAllOf(uid);
+    }
+
+    private void endProcesses(Predicate<Spawned> which) {
         List<Spawned> doomed = new ArrayList<>();
         synchronized (lock) {
             for (Spawned process : processes) {
-                if (process.clientUid() == uid) {
+                if (which.test(process)) {
                     doomed.add(process);
                 }
             }
@@ -703,7 +717,6 @@ final class Core {
         for (Spawned process : doomed) {
             process.destroy();
         }
-        userServices.removeAllOf(uid);
     }
 
     /**

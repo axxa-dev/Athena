@@ -2,11 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only for trying Brevent's command intent, which Athena answers: an app written for Brevent declares this already. -->
     <queries>
+        <!-- What the manifest of the client library (`android/api`) declares for every app that uses it. -->
+        <provider android:authorities="ro.athena.api" />
         <intent>
             <action android:name="me.piebridge.brevent.intent.action.COMMAND" />
         </intent>
     </queries>
-    <!-- Nothing about Athena is declared here: the library brings the one line Android needs to see the Athena app. -->
     <application android:label="Athena client" android:theme="@android:style/Theme.Material.NoActionBar">
         <!-- Test commands are privileged input, never a public launcher or an app-to-app interface. -->
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"

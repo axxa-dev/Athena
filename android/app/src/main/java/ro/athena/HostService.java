@@ -24,13 +24,15 @@ public class HostService extends Service {
     public static final String ACTION_STOP = "ro.athena.STOP_HOST";
     /** Bring the host back in a process that has no window: handled as a start the system makes by itself (see bringBack). */
     private static final String ACTION_RESUME = "ro.athena.RESUME_HOST";
+    /** On the notification of who asks to pair: the window it opens goes to them (see MainActivity). */
+    static final String ACTION_ASKED = "ro.athena.WHO_ASKS";
     /** How the system treats Athena without its window, as Android's three choices under App info, Battery (see batteryUse). */
     static final int UNRESTRICTED = 0, OPTIMISED = 1, RESTRICTED = 2;
     /** Where this service notes that it holds a running host, with the count of the phone's starts at that moment. */
     private static final String HELD = "host";
     private static final String HELD_IN_START = "held_in_start";
-    private static final String CHANNEL = "host";
-    private static final int NOTIFICATION = 1;
+    private static final String CHANNEL = "host", ASKING = "devices";
+    private static final int NOTIFICATION = 1, REQUEST = 3;
     private static final HostLifecycle lifecycle = new HostLifecycle();
     private static HostService current;
     private int latestStart;
@@ -74,6 +76,15 @@ public class HostService extends Service {
      */
     static native boolean asleepChanged(String filesDirectory, boolean asleep);
 
+    /** Implemented in Rust (java.rs): from now on it says, through tell, who asks to pair with this phone. */
+    private static native void follow(String filesDirectory);
+
+    /** Implemented in Rust (java.rs): the window came before the person, or went. What it shows is not said again. */
+    private static native void inFront(boolean front);
+
+    /** Implemented in Rust (java.rs): the person came by the notification of who asks to pair. */
+    static native void pressed(String filesDirectory);
+
     /**
      * The phone sleeps while its screen is off. Doze is not read on purpose, as in Peersus: it comes only after the screen has
      * been off for a while, and by then the system may have cut the network, so nothing could be said. The word leaves when the
@@ -92,9 +103,13 @@ public class HostService extends Service {
         boolean demoted = current != null && android.os.Build.VERSION.SDK_INT >= 34
                 && current.getForegroundServiceType() == android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE;
         apply(context, lifecycle.resumed(demoted));
+        inFront(true);
     }
 
-    static void paused() { lifecycle.paused(); }
+    static void paused() {
+        lifecycle.paused();
+        inFront(false);
+    }
 
     static void request(Context context, boolean on) {
         if (!on) noteHeld(context, false);
@@ -210,6 +225,7 @@ public class HostService extends Service {
         latestStart = 0;
         current = null;
         stopDiscovery();
+        say(null, null);
         if (getApplication() instanceof WirelessPolicy policy) policy.hostActive(false);
         unregisterReceiver(sleepWatch);
         // Without the service nothing follows the screen: the host, if it still runs with the window, reads as awake.
@@ -289,6 +305,7 @@ public class HostService extends Service {
 
     private void hostReady() {
         noteHeld(this, true);
+        follow(getFilesDir().getAbsolutePath());
         if (getApplication() instanceof WirelessPolicy policy) policy.hostActive(true);
         if (ready) return;
         ready = true;
@@ -370,32 +387,61 @@ public class HostService extends Service {
         adbSwitch = null;
     }
 
+    /** Called from Rust, on any thread: somebody waits for the person, or (null) does not any more. */
+    private static void tell(String title, String text) {
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            if (current != null) current.say(title, text);
+        });
+    }
+
+    private void say(String title, String text) {
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (title == null) {
+            manager.cancel(REQUEST);
+            return;
+        }
+        manager.createNotificationChannel(new NotificationChannel(ASKING, Words.of(this, "Devices that ask to pair"),
+                NotificationManager.IMPORTANCE_HIGH));
+        manager.notify(REQUEST, new Notification.Builder(this, ASKING)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setContentIntent(open(ACTION_ASKED))
+                .setAutoCancel(true)
+                .build());
+    }
+
+    /** The window, for `action` or for nothing in particular. */
+    private PendingIntent open(String action) {
+        return PendingIntent.getActivity(this, 0,
+                new Intent(this, MainActivity.class).setAction(action).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
     private Notification notification() {
         NotificationManager manager = getSystemService(NotificationManager.class);
-        manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Host", NotificationManager.IMPORTANCE_LOW));
-        PendingIntent open = PendingIntent.getActivity(this, 0,
-                new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        manager.createNotificationChannel(new NotificationChannel(CHANNEL, Words.of(this, "Host"), NotificationManager.IMPORTANCE_LOW));
         PendingIntent stop = PendingIntent.getService(this, 1,
                 new Intent(this, HostService.class).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setOnlyAlertOnce(true)
-                .setContentTitle("Athena host is on")
-                .setContentText(address == null ? "Looking for the local ADB listener…" : "ADB · " + address.endpoint())
-                .setContentIntent(open)
+                .setContentTitle(Words.of(this, "Athena host is on"))
+                .setContentText(address == null ? Words.of(this, "Looking for the local ADB listener…")
+                        : "ADB · " + address.endpoint())
+                .setContentIntent(open(null))
                 .setOngoing(true);
         if (address != null) {
             PendingIntent copy = PendingIntent.getActivity(this, 2,
                     new Intent(this, CopyAddressActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     PendingIntent.FLAG_IMMUTABLE);
-            Notification.Action.Builder action = new Notification.Action.Builder(null, "Copy IP:port", copy);
+            Notification.Action.Builder action = new Notification.Action.Builder(null, Words.of(this, "Copy IP:port"), copy);
             if (android.os.Build.VERSION.SDK_INT >= 31) action.setAuthenticationRequired(true);
             builder.addAction(action.build());
         }
         return builder
-                .addAction(new Notification.Action.Builder(null, "Stop host", stop).build())
+                .addAction(new Notification.Action.Builder(null, Words.of(this, "Stop host"), stop).build())
                 .build();
     }
 

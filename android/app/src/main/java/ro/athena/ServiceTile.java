@@ -53,13 +53,15 @@ public final class ServiceTile extends TileService {
         tile.setState(running ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.setLabel("Athena");
         if (Build.VERSION.SDK_INT >= 29) {
-            tile.setSubtitle(running ? "Service running" : starting ? "Starting…" : "Service off");
+            tile.setSubtitle(running ? Words.of(this, "Service running")
+                    : starting ? Words.of(this, "Starting…") : Words.of(this, "Service off"));
         }
         if (Build.VERSION.SDK_INT >= 30) {
-            tile.setStateDescription(running ? "Running" : starting ? "Starting" : "Off");
+            tile.setStateDescription(running ? Words.of(this, "Running")
+                    : starting ? Words.of(this, "Starting…") : Words.of(this, "Off"));
         }
-        tile.setContentDescription(running ? "Athena service, running. Tap to stop it."
-                : "Athena service, off. Tap to start it over Wireless debugging.");
+        tile.setContentDescription(running ? Words.of(this, "Athena service, running. Tap to stop it.")
+                : Words.of(this, "Athena service, off. Tap to start it over Wireless debugging."));
         tile.updateTile();
     }
 
@@ -78,7 +80,7 @@ public final class ServiceTile extends TileService {
         if (Starter.starting()) return;
         if (running()) {
             ManagerLink.stopServer();
-            Starter.stopped();
+            Starter.stopped(this);
         } else {
             Starter.startWireless(this, ServiceTile::refresh);
         }

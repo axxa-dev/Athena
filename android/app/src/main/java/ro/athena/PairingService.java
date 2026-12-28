@@ -61,7 +61,7 @@ public class PairingService extends Service {
         timer.removeCallbacksAndMessages(null);
         timer.postDelayed(() -> {
             if (!ended) {
-                show(done("Pairing timed out. Start it again from Athena when the pairing dialog is open.", false));
+                show(done(Words.of(this, "Pairing timed out. Start it again from Athena when the pairing dialog is open."), false));
                 finish();
             }
         }, LIFETIME_MS);
@@ -85,7 +85,7 @@ public class PairingService extends Service {
                 return;
             }
             if (found == null) {
-                show(done("No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again.", false));
+                show(done(Words.of(this, "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."), false));
                 finish();
             } else {
                 show(askForCode(null));
@@ -104,7 +104,7 @@ public class PairingService extends Service {
             search();
             return;
         }
-        show(progress("Pairing…"));
+        show(progress(Words.of(this, "Pairing…")));
         new Thread(() -> {
             boolean first = !Starter.paired(getFilesDir().getAbsolutePath());
             String error = Starter.pair(getFilesDir().getAbsolutePath(), where.host, where.port, code);
@@ -117,10 +117,10 @@ public class PairingService extends Service {
                     // The first pairing goes straight on to what it is for: the service starts, and Athena comes forward to
                     // show it starting (where the system lets it; otherwise the notification opens it).
                     Starter.startWireless(this);
-                    show(done("Paired. Athena is starting its service: tap to watch.", true));
+                    show(done(Words.of(this, "Paired. Athena is starting its service: tap to watch."), true));
                     openAthena();
                 } else {
-                    show(done("Paired. Athena can now start its service from this phone: tap Start in Athena.", true));
+                    show(done(Words.of(this, "Paired. Athena can now start its service from this phone: tap Start in Athena."), true));
                 }
                 finish();
             } else {
@@ -170,9 +170,9 @@ public class PairingService extends Service {
     private void channel() {
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(
-                new NotificationChannel(CHANNEL, "Pairing code wanted", NotificationManager.IMPORTANCE_HIGH));
+                new NotificationChannel(CHANNEL, Words.of(this, "Pairing code wanted"), NotificationManager.IMPORTANCE_HIGH));
         manager.createNotificationChannel(
-                new NotificationChannel(QUIET_CHANNEL, "Pairing progress", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel(QUIET_CHANNEL, Words.of(this, "Pairing progress"), NotificationManager.IMPORTANCE_LOW));
     }
 
     private void show(Notification notification) {
@@ -189,7 +189,7 @@ public class PairingService extends Service {
     private Notification.Builder base(String text, String channel) {
         return new Notification.Builder(this, channel)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("Wireless debugging pairing")
+                .setContentTitle(Words.of(this, "Wireless debugging pairing"))
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setCategory(Notification.CATEGORY_STATUS)
@@ -202,9 +202,9 @@ public class PairingService extends Service {
     }
 
     private Notification searching() {
-        return base("Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it.")
+        return base(Words.of(this, "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."))
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Cancel", stopIntent()).build())
+                .addAction(new Notification.Action.Builder(null, Words.of(this, "Cancel"), stopIntent()).build())
                 .build();
     }
 
@@ -213,23 +213,24 @@ public class PairingService extends Service {
     }
 
     private Notification askForCode(String problem) {
-        RemoteInput input = new RemoteInput.Builder(KEY_CODE).setLabel("Six-digit pairing code").build();
+        RemoteInput input = new RemoteInput.Builder(KEY_CODE).setLabel(Words.of(this, "Six-digit pairing code")).build();
         // Mutable: the system writes the typed code into it.
         PendingIntent reply = PendingIntent.getService(this, 2, new Intent(this, PairingService.class).setAction(CODE),
                 PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        String text = problem == null ? "Found the pairing dialog. Tap Enter code and type the six digits it shows." : problem;
+        String text = problem == null ? Words.of(this, "Found the pairing dialog. Tap Enter code and type the six digits it shows.")
+                : problem;
         // On the loud channel and allowed to alert again: it must drop down over Settings, where the person is looking at the code.
         return base(text, CHANNEL)
                 .setOnlyAlertOnce(false)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Enter code", reply).addRemoteInput(input).build())
-                .addAction(new Notification.Action.Builder(null, "Cancel", stopIntent()).build())
+                .addAction(new Notification.Action.Builder(null, Words.of(this, "Enter code"), reply).addRemoteInput(input).build())
+                .addAction(new Notification.Action.Builder(null, Words.of(this, "Cancel"), stopIntent()).build())
                 .build();
     }
 
     private Notification done(String text, boolean good) {
         return base(text, good ? CHANNEL : QUIET_CHANNEL).setOngoing(false).setAutoCancel(true)
-                .setContentTitle(good ? "Paired with this phone" : "Wireless debugging pairing")
+                .setContentTitle(good ? Words.of(this, "Paired with this phone") : Words.of(this, "Wireless debugging pairing"))
                 .setContentIntent(athenaIntent())
                 .build();
     }

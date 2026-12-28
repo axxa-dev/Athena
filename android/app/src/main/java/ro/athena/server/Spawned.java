@@ -18,13 +18,16 @@ import java.util.concurrent.TimeUnit;
 final class Spawned {
     private final Process process;
     private final int uid;
+    private final int pid;
     private ParcelFileDescriptor input;
     private ParcelFileDescriptor output;
     private ParcelFileDescriptor error;
 
-    Spawned(String[] command, String[] environment, String directory, int uid) throws IOException {
+    /** {@code pid} is the client's process, or 0 when it is asked for on the client's behalf. */
+    Spawned(String[] command, String[] environment, String directory, int uid, int pid) throws IOException {
         this.process = Runtime.getRuntime().exec(command, environment, directory == null ? null : new File(directory));
         this.uid = uid;
+        this.pid = pid;
     }
 
     /** Register the process with the core before starting this waiter: it may have already exited. */
@@ -44,6 +47,10 @@ final class Spawned {
 
     int clientUid() {
         return uid;
+    }
+
+    boolean startedBy(int uid, int pid) {
+        return this.uid == uid && this.pid == pid;
     }
 
     /** The client writes here; it is the process's standard input. */

@@ -4,8 +4,8 @@ import java.net.InetAddress;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.Test;
-import static org.junit.Assert.*;
+import ro.athena.check.Test;
+import static ro.athena.check.Assert.*;
 
 public class AdbDiscoveryTest {
     @Test public void onlyLocalWifiAnnouncementsQualifyAndIpv4WinsRegardlessOfOrder() throws Exception {

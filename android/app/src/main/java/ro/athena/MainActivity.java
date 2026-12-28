@@ -43,6 +43,22 @@ public class MainActivity extends XenActivity {
                 surface.requestFocus();
             }
         });
+        if (state == null) cameBy(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        cameBy(intent);
+    }
+
+    /** Who asks to pair is shown to a person who pressed that notification; not again when the window comes back from the
+     *  recent ones, with the same intent. */
+    private void cameBy(android.content.Intent intent) {
+        boolean again = (intent.getFlags() & android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (!again && HostService.ACTION_ASKED.equals(intent.getAction())) {
+            HostService.pressed(getFilesDir().getAbsolutePath());
+        }
     }
 
     public boolean reducedMotion() {
@@ -85,6 +101,11 @@ public class MainActivity extends XenActivity {
         return ManagerLink.rivalsSeen(this);
     }
 
+    /** How Android says Athena ended, see {@link Endings}. Called by Rust. */
+    public String endings() {
+        return Endings.of(this);
+    }
+
     /** The Shizuku/Stellar managers installed, comma separated ("Stellar"). Called by Rust. */
     public String installedManagers() {
         return String.join(",", RivalNotice.installed(this));
@@ -117,6 +138,17 @@ public class MainActivity extends XenActivity {
         }
     }
 
+    /** Gives Android the newer Athena that is in the file at `path`; false when it does not take it. Called by Rust. */
+    public boolean installNewer(String path) {
+        try {
+            NewerAthena.give(this, new java.io.File(path));
+            return true;
+        } catch (java.io.IOException | RuntimeException e) {
+            android.util.Log.w("athena", "newer Athena not given to Android", e);
+            return false;
+        }
+    }
+
     /** What the privileged process says it is (see ManagerLink), or null when none is connected. Called by Rust. */
     public String serviceState() {
         return ManagerLink.state();
@@ -131,7 +163,7 @@ public class MainActivity extends XenActivity {
     public void stopService() {
         if (Starter.starting()) return;
         ManagerLink.stopServer();
-        Starter.stopped();
+        Starter.stopped(this);
     }
 
     /** "restart" reloads the connected service; "wireless" and "root" start it. False while another start runs. */
@@ -249,7 +281,8 @@ public class MainActivity extends XenActivity {
     private void continuePairing() {
         android.app.NotificationManager notifications = getSystemService(android.app.NotificationManager.class);
         if (!notifications.areNotificationsEnabled()) {
-            android.widget.Toast.makeText(this, "Pairing needs Athena's notifications: turn them on, then press Pair again.",
+            android.widget.Toast.makeText(this,
+                    Words.of(this, "Pairing needs Athena's notifications: turn them on, then press Pair again."),
                     android.widget.Toast.LENGTH_LONG).show();
             startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
@@ -261,7 +294,8 @@ public class MainActivity extends XenActivity {
                 && !overlayAskedForPairing) {
             overlayAskedForPairing = true;
             pairingAfterOverlay = true;
-            android.widget.Toast.makeText(this, "Allow Athena over other apps, so it opens by itself once paired.",
+            android.widget.Toast.makeText(this,
+                    Words.of(this, "Allow Athena over other apps, so it opens by itself once paired."),
                     android.widget.Toast.LENGTH_LONG).show();
             startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     android.net.Uri.parse("package:" + getPackageName())));
@@ -287,7 +321,8 @@ public class MainActivity extends XenActivity {
                         .putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
                         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (RuntimeException unavailable) {
-                android.widget.Toast.makeText(this, "Open Developer options and enable Wireless debugging.",
+                android.widget.Toast.makeText(this,
+                        Words.of(this, "Open Developer options and enable Wireless debugging."),
                         android.widget.Toast.LENGTH_LONG).show();
                 return false;
             }
@@ -357,40 +392,88 @@ public class MainActivity extends XenActivity {
         });
     }
 
-    private static final int PICK_FONT = 7302;
-    private int fontLimit;
-    private static native void fontPicked(byte[] bytes, String problem);
+    private static final int PICK_FILE = 7302;
+    private int fileLimit;
 
-    public void pickFont(int limit) {
+    /** Implemented in Rust (java.rs). `problem` is null, or what went wrong: "nobody" to choose with, "large" or "unread". */
+    private static native void filePicked(byte[] bytes, String problem);
+
+    /** Called from Rust (java.rs): the person is to choose a file of at most `limit` bytes. `title` is over the choice. */
+    public void pickFile(int limit, String title) {
         runOnUiThread(() -> {
-            fontLimit = limit;
-            // Providers often label .ttf and .otf as generic binary data. Skia validates the contents.
+            fileLimit = limit;
+            // Providers often label fonts and language files as generic binary data. Whoever takes the file looks at what it is.
             android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT)
                     .setType("*/*").addCategory(android.content.Intent.CATEGORY_OPENABLE);
             try {
-                startActivityForResult(android.content.Intent.createChooser(pick, "Choose a terminal font"), PICK_FONT);
+                startActivityForResult(android.content.Intent.createChooser(pick, title), PICK_FILE);
             } catch (RuntimeException e) {
-                fontPicked(null, "No app here can choose a font.");
+                filePicked(null, "nobody");
             }
         });
     }
 
-    private void readFont(android.net.Uri uri, int limit) {
+    private void readFile(android.net.Uri uri, int limit) {
         try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
             if (in == null) throw new java.io.IOException();
             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
             byte[] buffer = new byte[16384];
             for (int n; (n = in.read(buffer)) != -1; ) {
                 if (n > limit - bytes.size()) {
-                    fontPicked(null, "Choose a font file up to 16 MiB.");
+                    filePicked(null, "large");
                     return;
                 }
                 bytes.write(buffer, 0, n);
             }
-            fontPicked(bytes.toByteArray(), null);
+            filePicked(bytes.toByteArray(), null);
         } catch (java.io.IOException | RuntimeException e) {
-            fontPicked(null, "Cannot read the font file.");
+            filePicked(null, "unread");
         }
+    }
+
+    private static final int SAVE_FILE = 7303;
+    /** What is saved once the person said where. The activity can be made anew in between. */
+    private static volatile byte[] toSave;
+
+    /** Implemented in Rust (java.rs): a file was not saved. `problem` is "nobody" to choose with, or "unwritten". */
+    private static native void fileUnsaved(String problem);
+
+    /** Called from Rust (java.rs): the person says where `bytes` are saved, by the name `name` or another. */
+    public void saveFile(String name, byte[] bytes) {
+        runOnUiThread(() -> {
+            toSave = bytes;
+            String ending = name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
+            String type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ending);
+            android.content.Intent save = new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT)
+                    .setType(type == null ? "application/octet-stream" : type)
+                    .addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                    .putExtra(android.content.Intent.EXTRA_TITLE, name);
+            try {
+                startActivityForResult(save, SAVE_FILE);
+            } catch (RuntimeException e) {
+                toSave = null;
+                fileUnsaved("nobody");
+            }
+        });
+    }
+
+    private void writeFile(android.net.Uri uri, byte[] bytes) {
+        try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+            if (out == null) throw new java.io.IOException();
+            out.write(bytes);
+        } catch (java.io.IOException | RuntimeException e) {
+            fileUnsaved("unwritten");
+        }
+    }
+
+    /** Called from Rust (java.rs): starts the process of a page of an extension. The descriptor to speak with it over. */
+    public int startExtension(long id) throws java.io.IOException {
+        return ExtensionHost.start(getApplicationContext(), id);
+    }
+
+    /** Called from Rust (java.rs). */
+    public void endExtension(long id) {
+        ExtensionHost.end(getApplicationContext(), id);
     }
 
     /** The request code of the picture the person chooses for this phone's profile. */
@@ -411,9 +494,9 @@ public class MainActivity extends XenActivity {
                     .setType("image/*")
                     .addCategory(android.content.Intent.CATEGORY_OPENABLE);
             try {
-                startActivityForResult(android.content.Intent.createChooser(pick, "Choose a picture"), PICK_PICTURE);
+                startActivityForResult(android.content.Intent.createChooser(pick, Words.of(this, "Choose a picture")), PICK_PICTURE);
             } catch (RuntimeException e) {
-                android.widget.Toast.makeText(this, "No app here can choose a picture.", android.widget.Toast.LENGTH_LONG).show();
+                android.widget.Toast.makeText(this, Words.of(this, "No app here can choose a picture."), android.widget.Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -445,7 +528,8 @@ public class MainActivity extends XenActivity {
             }
             try { startActivityForResult(intent, request); }
             catch (RuntimeException unavailable) {
-                completeTerminal(id, request == TERMINAL_FILE ? "!File picker unavailable" : "!Speech recognition unavailable");
+                completeTerminal(id, "!" + (request == TERMINAL_FILE ? Words.of(this, "File picker unavailable")
+                        : Words.of(this, "Speech recognition unavailable")));
             }
         });
         return id;
@@ -464,14 +548,14 @@ public class MainActivity extends XenActivity {
             byte[] buf = new byte[16384];
             for (int n; (n = in.read(buf)) >= 0;) {
                 if (data.size() + n > 4 * 1024 * 1024) {
-                    completeTerminal(id, "!Choose a file up to 4 MiB");
+                    completeTerminal(id, "!" + Words.of(this, "Choose a file up to 4 MiB"));
                     return;
                 }
                 data.write(buf, 0, n);
             }
             completeTerminal(id, "+" + android.util.Base64.encodeToString(data.toByteArray(), android.util.Base64.NO_WRAP));
         } catch (java.io.IOException | RuntimeException e) {
-            completeTerminal(id, "!Could not read the selected file");
+            completeTerminal(id, "!" + Words.of(this, "Could not read the selected file"));
         }
     }
 
@@ -488,17 +572,24 @@ public class MainActivity extends XenActivity {
             } else if (data.getData() != null && "content".equals(data.getData().getScheme())) {
                 android.net.Uri uri = data.getData();
                 new Thread(() -> readTerminalFile(id, uri), "terminal-file").start();
-            } else completeTerminal(id, "!Invalid file selection");
+            } else completeTerminal(id, "!" + Words.of(this, "Invalid file selection"));
             return;
         }
-        if (request == PICK_FONT) {
+        if (request == PICK_FILE) {
             android.net.Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
             if (uri == null) {
-                fontPicked(null, null);
+                filePicked(null, null);
             } else {
-                int limit = fontLimit;
-                new Thread(() -> readFont(uri, limit), "athena-font").start();
+                int limit = fileLimit;
+                new Thread(() -> readFile(uri, limit), "athena-file").start();
             }
+            return;
+        }
+        if (request == SAVE_FILE) {
+            android.net.Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+            byte[] bytes = toSave;
+            toSave = null;
+            if (uri != null && bytes != null) new Thread(() -> writeFile(uri, bytes), "athena-save").start();
             return;
         }
         if (request != PICK_PICTURE || result != RESULT_OK || data == null || data.getData() == null) {
@@ -508,7 +599,7 @@ public class MainActivity extends XenActivity {
         String files = getFilesDir().getAbsolutePath();
         new Thread(() -> {
             byte[] rgba = squarePicture(uri);
-            String problem = rgba == null ? "That picture could not be read." : profilePicture(files, rgba);
+            String problem = rgba == null ? Words.of(this, "That picture could not be read.") : profilePicture(files, rgba);
             if (problem != null) {
                 runOnUiThread(() -> android.widget.Toast.makeText(this, problem, android.widget.Toast.LENGTH_LONG).show());
             }

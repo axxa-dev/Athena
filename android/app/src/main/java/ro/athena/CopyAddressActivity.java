@@ -26,16 +26,16 @@ public final class CopyAddressActivity extends Activity {
                     AdbDiscovery.Found current = HostService.currentAddress();
                     if (!live || (cached != null && current != cached)
                             || (current != null && !current.endpoint().equals(selected.endpoint()))) {
-                        Toast.makeText(this, "ADB address no longer available", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, Words.of(this, "ADB address no longer available"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     getSystemService(ClipboardManager.class).setPrimaryClip(
-                            ClipData.newPlainText("ADB address", selected.endpoint()));
+                            ClipData.newPlainText(Words.of(this, "ADB address"), selected.endpoint()));
                     if (Build.VERSION.SDK_INT < 33) {
-                        Toast.makeText(this, "ADB address copied", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, Words.of(this, "ADB address copied"), Toast.LENGTH_SHORT).show();
                     }
                 } catch (RuntimeException denied) {
-                    Toast.makeText(this, "Could not copy the ADB address", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, Words.of(this, "Could not copy the ADB address"), Toast.LENGTH_SHORT).show();
                 } finally {
                     finish();
                 }

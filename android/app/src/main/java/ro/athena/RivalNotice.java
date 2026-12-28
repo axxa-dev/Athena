@@ -76,8 +76,11 @@ final class RivalNotice {
                     names.add(name);
                 }
             }
-            String who = String.join(" and ", names);
-            manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Other services",
+            String who = names.get(0);
+            for (String name : names.subList(1, names.size())) {
+                who = Words.of(app, "{names} and {name}", "names", who, "name", name);
+            }
+            manager.createNotificationChannel(new NotificationChannel(CHANNEL, Words.of(app, "Other services"),
                     NotificationManager.IMPORTANCE_HIGH));
             PendingIntent open = PendingIntent.getActivity(app, 0,
                     new Intent(app, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
@@ -85,14 +88,14 @@ final class RivalNotice {
                     new Intent(ACTION_STOP).setClass(app, PanelReceiver.class), PendingIntent.FLAG_IMMUTABLE);
             Notification notification = new Notification.Builder(app, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle(who + "'s service is running too")
-                    .setContentText("Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs.")
-                    .setStyle(new Notification.BigTextStyle().bigText("Apps take whichever service reaches them first, so some "
-                            + "will not see Athena. Stop " + who + "'s service while Athena runs; you can start it again in "
-                            + who + " later."))
+                    .setContentTitle(Words.of(app, "{names}'s service is running too", "names", who))
+                    .setContentText(Words.of(app, "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."))
+                    .setStyle(new Notification.BigTextStyle().bigText(Words.of(app,
+                            "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later.",
+                            "names", who)))
                     .setOnlyAlertOnce(true)
                     .setContentIntent(open)
-                    .addAction(new Notification.Action.Builder(null, "Stop it", stop).build())
+                    .addAction(new Notification.Action.Builder(null, Words.of(app, "Stop it"), stop).build())
                     .build();
             manager.notify(ID, notification);
         }, "athena-rivals").start();

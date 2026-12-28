@@ -46,20 +46,21 @@ public class BreventCommandActivity extends Activity {
         String command = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_COMMAND);
         int uid = caller();
         if (command == null || command.trim().isEmpty()) {
-            done("No command was given.", -1);
+            done(Words.of(this, "No command was given."), -1);
             return;
         }
         if (uid < 0) {
-            done("Athena cannot tell which app asked, so it runs nothing.", -1);
+            done(Words.of(this, "Athena cannot tell which app asked, so it runs nothing."), -1);
             return;
         }
         view.setText("$ " + command + "\n");
-        view.append("Waiting for approval…\n");
+        view.append(Words.of(this, "Waiting for approval…") + "\n");
         pending = result -> {
             if (isFinishing() || isDestroyed() || pending == null) return;
             pending = null;
             if (result != 1) {
-                done(result == 0 ? "Access denied by the user." : "Permission request unavailable.", -1);
+                done(result == 0 ? Words.of(this, "Access denied by the user.")
+                        : Words.of(this, "Permission request unavailable."), -1);
                 return;
             }
             // The server rechecks the caller's live grant immediately before execution.

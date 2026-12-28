@@ -1,6 +1,7 @@
 package ro.athena.api;
 
-// A process the service started for an app. It is ended when the app's grant ends.
+// A process the service started for an app. It is ended when the app's grant ends, and with the process of the app that
+// attached and started it.
 interface IAthenaProcess {
     // Where the app writes the process's standard input.
     ParcelFileDescriptor input();

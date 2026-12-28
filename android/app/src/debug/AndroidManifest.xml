@@ -13,9 +13,9 @@
             android:name=".DebugReceiver"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-        <!-- Debug build only: the way to try the boot path from a shell without restarting the phone. The receiver of the main
-             manifest gets this action added here; a release build does not listen for it at all. -->
-        <receiver android:name=".BootReceiver" android:exported="true">
+        <!-- Debug build only: the way to try the boot path from a shell without restarting the phone. A release build does not
+             listen for this action at all. -->
+        <receiver android:name=".DebugBootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="ro.athena.TEST_BOOT" />
             </intent-filter>

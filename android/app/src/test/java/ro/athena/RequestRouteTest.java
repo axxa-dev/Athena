@@ -1,7 +1,7 @@
 package ro.athena;
 
-import org.junit.Test;
-import static org.junit.Assert.*;
+import ro.athena.check.Test;
+import static ro.athena.check.Assert.*;
 
 public class RequestRouteTest {
     @Test public void notificationUsesActualRouteWithoutReassigningTheCaller() {

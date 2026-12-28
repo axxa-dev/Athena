@@ -4,10 +4,10 @@ import java.io.ByteArrayInputStream;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 import java.nio.charset.StandardCharsets;
-import org.junit.Test;
+import ro.athena.check.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static ro.athena.check.Assert.assertEquals;
+import static ro.athena.check.Assert.assertFalse;
 
 public class BreventCommandActivityTest {
     @Test(timeout = 5000)

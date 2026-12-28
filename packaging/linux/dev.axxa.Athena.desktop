@@ -2,7 +2,7 @@
 Type=Application
 Name=Athena
 Exec=athena-desktop
-Icon=ro.athena.Desktop
+Icon=dev.axxa.Athena
 Terminal=false
 Categories=Utility;
-StartupWMClass=ro.athena.Desktop
+StartupWMClass=dev.axxa.Athena

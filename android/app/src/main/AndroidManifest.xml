@@ -30,11 +30,13 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_application"
+        android:roundIcon="@mipmap/ic_application"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
             android:enableOnBackInvokedCallback="true"
             android:exported="true"
             android:launchMode="singleTask"
@@ -73,6 +75,13 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Pairs this app with the phone's own wireless debugging while the person types the pairing code" />
         </service>
+        <!-- A page of an extension runs here, as a user of its own that may do nothing and reaches nothing. Each has its own
+             process (ExtensionHost). Not exported: only Athena starts it. -->
+        <service
+            android:name=".ExtensionService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":extension" />
         <!-- Told by the system that the phone has started or that this app was updated, to switch the host on again when the
              person asked for that. The system is the only sender of these actions; the receiver reads nothing from the intent. -->
         <receiver
@@ -98,6 +107,10 @@
                 android:value="true" />
         </service>
         <!-- The answers of a request's notification; reached only by this app's own pending intents. -->
+        <!-- What Android says of a newer Athena it was given. -->
+        <receiver
+            android:name=".NewerAthena"
+            android:exported="false" />
         <receiver
             android:name=".PanelReceiver"
             android:exported="false" />

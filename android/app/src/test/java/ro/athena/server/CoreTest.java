@@ -5,11 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import org.junit.Test;
+import ro.athena.check.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static ro.athena.check.Assert.assertEquals;
+import static ro.athena.check.Assert.assertFalse;
+import static ro.athena.check.Assert.assertTrue;
 
 public class CoreTest {
     @Test
@@ -101,11 +101,25 @@ public class CoreTest {
         for (long value : new long[] {-1, -1, 0, 0, 50, 50, 80, -1, -1}) first.notifyStanding(value);
         new Core.Client(10, 52, "", listener, null, null).notifyStanding(-1);
         assertEquals(List.of(-1L, 0L, 50L, 80L, -1L, -1L), listener.received);
+        assertEquals(1, listener.ended);
+    }
+
+    @Test
+    public void aYesIsTakenBackOnceWhenItsGrantIsOver() throws Exception {
+        Listener listener = new Listener();
+        Core.Client client = new Core.Client(10, 52, "", listener, null, null);
+        for (long value : new long[] {Long.MAX_VALUE, 50, -1, -1, 0}) client.notifyStanding(value);
+        assertEquals(1, listener.ended);
+        // Allowed again, and asked again as that one ends.
+        for (long value : new long[] {70, 0, -1}) client.notifyStanding(value);
+        assertEquals(2, listener.ended);
     }
 
     private static final class Listener implements Core.Flavor {
         final List<Long> received = new ArrayList<>();
+        int ended;
         @Override public void deliverStanding(android.os.IBinder app, long until) { received.add(until); }
+        @Override public void deliverEnded(android.os.IBinder app) { ended++; }
         @Override public String name() { return "test"; }
         @Override public android.os.Bundle bound(int uid, String context, boolean granted) { throw new AssertionError(); }
         @Override public android.os.Bundle answered(boolean allowed, boolean once, String name) { throw new AssertionError(); }
@@ -116,7 +130,10 @@ public class CoreTest {
     @Test
     public void aProcessThatExitedBeforeRegistrationStillSignalsCleanup() throws Exception {
         String java = new File(System.getProperty("java.home"), "bin/java").getPath();
-        Spawned child = new Spawned(new String[] {java, "-version"}, null, null, 1);
+        Spawned child = new Spawned(new String[] {java, "-version"}, null, null, 1, 2);
+        // What one process of an app started does not end with another process of it.
+        assertTrue(child.startedBy(1, 2));
+        assertFalse(child.startedBy(1, 3));
         assertEquals(0, child.waitFor());
         CountDownLatch removed = new CountDownLatch(1);
         child.watchExit(removed::countDown);

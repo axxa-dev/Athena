@@ -7,7 +7,12 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+athena-plugin-api = { workspace = true, features = ["pack"] }
+athena-plugin-runtime.workspace = true
 serde_json.workspace = true
+languages = { workspace = true, features = ["collect"] }
+updates = { workspace = true, features = ["publish"] }
+getrandom.workspace = true
 
 [lints]
 workspace = true
