@@ -283,8 +283,8 @@ fn device_language() -> Option<Language> {
     Language::of_environment()
 }
 
-/// What the desktop asks of its windows, followed on `runtime`. The first answer is waited for briefly, so that the window
-/// does not open in the wrong colours and then change.
+/// What the desktop asks of its windows, followed on `runtime`. The first answer is waited for briefly, so that nothing
+/// moves in a window that opens where the person wants that still.
 pub fn desktop_theme(runtime: &Runtime) -> tokio::sync::watch::Receiver<system_theme::Wishes> {
     let mut theme = system_theme::watch(runtime.handle());
     runtime.block_on(async {

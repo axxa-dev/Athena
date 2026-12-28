@@ -267,11 +267,6 @@ pub trait DesktopBackend: Send + Sync + 'static {
     }
     fn open_url(&self, url: &str) -> Result<(), Sentence>;
     fn changes(&self) -> tokio::sync::watch::Receiver<u64>;
-    /// Whether the desktop asks for dark windows, when the backend can tell (the toolkit cannot on Linux); `None` leaves it
-    /// to the toolkit.
-    fn system_dark(&self) -> Option<bool> {
-        None
-    }
     /// What this window is when it is not the real thing, shown in its title bar ("Demo · read-only").
     fn note(&self) -> Option<Sentence> {
         None
@@ -409,7 +404,21 @@ impl PartialEq for DeskLink {
 /// The phone pages' backend, answered from the desktop's: what a computer has (appearance, motion, identity, a browser and
 /// a clipboard) is its own, and what only a phone has is empty or refused.
 #[cfg(not(target_os = "android"))]
-pub(super) struct Bridge(pub(super) Arc<dyn DesktopBackend>);
+pub(super) struct Bridge(
+    Arc<dyn DesktopBackend>,
+    /// Whether the system is dark, as its windows are told.
+    std::sync::Mutex<Option<bool>>,
+);
+
+#[cfg(not(target_os = "android"))]
+impl Bridge {
+    pub(super) fn new(backend: Arc<dyn DesktopBackend>) -> Self {
+        Self(backend, Default::default())
+    }
+    fn dark(&self) -> std::sync::MutexGuard<'_, Option<bool>> {
+        self.1.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
 
 #[cfg(not(target_os = "android"))]
 impl Backend for Bridge {
@@ -562,7 +571,10 @@ impl Backend for Bridge {
         self.0.changes()
     }
     fn system_dark(&self) -> Option<bool> {
-        self.0.system_dark()
+        *self.dark()
+    }
+    fn system_is_dark(&self, dark: Option<bool>) -> bool {
+        std::mem::replace(&mut *self.dark(), dark) != dark
     }
     fn profile_name(&self) -> Option<String> {
         Some(self.0.profile_name())

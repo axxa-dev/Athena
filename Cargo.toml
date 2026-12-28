@@ -36,10 +36,10 @@ publish = false
 [workspace.dependencies]
 # The Xen engine (https://github.com/axxa-dev/Xen), from crates.io. Its development pre-releases may change the API
 # between any two of them, so every Xen crate names the same one exactly; moving to another is a deliberate change.
-xen = { package = "xen-ui", version = "=0.1.0-dev.8" }
-xen-kit = { version = "=0.1.0-dev.8" }
-xen-terminal = "=0.1.0-dev.8"
-xen-lend = "=0.1.0-dev.8"
+xen = { package = "xen-ui", version = "=0.1.0-dev.9" }
+xen-kit = { version = "=0.1.0-dev.9" }
+xen-terminal = "=0.1.0-dev.9"
+xen-lend = "=0.1.0-dev.9"
 athena-api = { path = "crates/athena-api" }
 # The same in every application of ours: change it in site-kit, `bun kit.js update` brings it here.
 languages = { package = "axxa-languages", path = "vendor/axxa-languages", features = ["serde"] }

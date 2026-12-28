@@ -434,9 +434,6 @@ impl DesktopBackend for Remote {
     fn changes(&self) -> watch::Receiver<u64> {
         self.changes.subscribe()
     }
-    fn system_dark(&self) -> Option<bool> {
-        self.theme.borrow().dark
-    }
     fn reduced_motion(&self) -> bool {
         self.theme.borrow().still
     }

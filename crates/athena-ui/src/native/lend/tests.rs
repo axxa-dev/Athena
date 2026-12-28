@@ -269,7 +269,7 @@ impl Both {
             went: Default::default(),
         });
         let app = App::new(
-            Arc::new(crate::desktop::Bridge(desk.clone())),
+            Arc::new(crate::desktop::Bridge::new(desk.clone())),
             Some(desk.clone()),
         );
         let lender = Lender::new(friends(ID, "Athena")).at(place.path());
@@ -668,6 +668,17 @@ fn what_the_mouse_marks_over_there_is_copied_and_pasted_with_the_middle_button()
 }
 
 #[test]
+fn a_window_is_as_dark_as_the_system_until_it_says_otherwise() {
+    let mut both = Both::lent();
+    for dark in [Some(false), Some(true), None] {
+        let mut state = WindowState::new((420., 330.), 1.);
+        state.dark = dark;
+        both.lend.window(state);
+        assert_eq!(both.lend.app().app.backend.system_dark(), dark);
+    }
+}
+
+#[test]
 fn the_cursor_says_whether_the_keys_go_there() {
     let mut both = Both::lent();
     let seen = |both: &mut Both| {
@@ -676,11 +687,10 @@ fn the_cursor_says_whether_the_keys_go_there() {
         both.host.frame();
         both.host.pixels().to_vec()
     };
-    // The window had the keyboard before the terminal was in it, and nothing tells of that. What is typed does.
-    let hollow = seen(&mut both);
-    both.host
-        .key(stroke(KeyValue::Character("l"), Modifiers::default()));
+    // The window had the keyboard before the terminal was in it.
     let keyed = seen(&mut both);
+    both.host.focus(false);
+    let hollow = seen(&mut both);
     assert!(keyed != hollow);
     for _ in 0..2 {
         both.host.focus(false);

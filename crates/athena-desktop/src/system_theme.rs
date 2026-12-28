@@ -1,13 +1,10 @@
-//! What the desktop asks of its windows and the toolkit does not learn on Linux: whether they are dark, and whether they move
-//! less. The freedesktop portal is asked once and then followed by its change signal. Taken from Peersus. No polling; when
+//! What the desktop asks of its windows and the toolkit does not learn on Linux: whether they move less. The freedesktop portal is asked once and then followed by its change signal. Taken from Peersus. No polling; when
 //! the portal goes away the answer is unknown until it is back (tried again after 1, 2, 4… up to 30 s).
 use tokio::sync::watch;
 
 /// What the desktop asks for, as far as it says anything.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Wishes {
-    /// `Some(true)` dark, `Some(false)` light; the toolkit's own answer is used otherwise.
-    pub dark: Option<bool>,
     /// Nothing that only looks nice moves.
     pub still: bool,
 }
@@ -37,8 +34,7 @@ pub fn watch(executor: &tokio::runtime::Handle) -> watch::Receiver<Wishes> {
 
 /// Every setting that says something of it. GNOME had the last one before there was one for all desktops.
 #[cfg(target_os = "linux")]
-const ASKED: [(&str, &str); 3] = [
-    ("org.freedesktop.appearance", "color-scheme"),
+const ASKED: [(&str, &str); 2] = [
     ("org.freedesktop.appearance", "reduced-motion"),
     ("org.gnome.desktop.interface", "enable-animations"),
 ];
@@ -95,16 +91,10 @@ async fn follow(sender: &watch::Sender<Wishes>) -> zbus::Result<()> {
     }
 }
 
-/// From what the settings say, in their order. The theme: 1 prefers dark, 2 prefers light, anything else is no preference.
-/// Motion: 1 asks for less. Animations: 0 turns them off.
+/// From what the settings say, in their order. Motion: 1 asks for less. Animations: 0 turns them off.
 #[cfg(any(target_os = "linux", test))]
-fn wishes([scheme, motion, animations]: [Option<u32>; 3]) -> Wishes {
+fn wishes([motion, animations]: [Option<u32>; 2]) -> Wishes {
     Wishes {
-        dark: match scheme {
-            Some(1) => Some(true),
-            Some(2) => Some(false),
-            _ => None,
-        },
         still: motion == Some(1) || animations == Some(0),
     }
 }
@@ -114,16 +104,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_preference_and_unknown_values_leave_it_to_the_toolkit() {
-        for (said, dark) in [(1, Some(true)), (2, Some(false)), (0, None), (99, None)] {
-            assert_eq!(wishes([Some(said), None, None]).dark, dark);
-        }
-        assert_eq!(wishes([None; 3]), Wishes::default());
-    }
-
-    #[test]
     fn either_setting_for_less_motion_is_enough_and_silence_is_not() {
-        let still = |motion, animations| wishes([None, motion, animations]).still;
+        let still = |motion, animations| wishes([motion, animations]).still;
         assert!(still(Some(1), Some(1)) && still(Some(0), Some(0)) && still(None, Some(0)));
         assert!(!still(Some(0), Some(1)) && !still(None, None) && !still(Some(2), None));
     }

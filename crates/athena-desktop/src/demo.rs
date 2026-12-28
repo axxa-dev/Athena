@@ -328,10 +328,6 @@ impl DesktopBackend for Demo {
     fn note(&self) -> Option<Sentence> {
         Some(sentence!("Demo · read-only"))
     }
-    fn system_dark(&self) -> Option<bool> {
-        let theme = self.theme.lock().unwrap_or_else(|e| e.into_inner());
-        theme.as_ref().and_then(|theme| theme.borrow().dark)
-    }
     fn reduced_motion(&self) -> bool {
         let theme = self.theme.lock().unwrap_or_else(|e| e.into_inner());
         theme.as_ref().is_some_and(|theme| theme.borrow().still)

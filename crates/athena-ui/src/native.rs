@@ -50,15 +50,13 @@ pub const DESKTOP_ID: &str = "dev.axxa.Athena";
 pub fn desktop(backend: Arc<dyn DesktopBackend>) -> Result<(), String> {
     backend.observe(crate::desktop::Feed::Devices);
     let app = App::new(
-        Arc::new(crate::desktop::Bridge(backend.clone())),
+        Arc::new(crate::desktop::Bridge::new(backend.clone())),
         Some(backend),
     )?;
     xen::run_with_options(
         xen::WindowOptions::new("Athena")
             .app_id(DESKTOP_ID)
-            .renderer(app.renderer)
-            // A driver reads what it keeps on the disk, and a busy one takes many seconds for that.
-            .software_first(true),
+            .renderer(app.renderer),
         app,
     )
 }
@@ -111,7 +109,7 @@ pub fn preview(
     height: u32,
 ) -> Result<Vec<u32>, String> {
     let mut app = App::new(
-        Arc::new(crate::desktop::Bridge(backend.clone())),
+        Arc::new(crate::desktop::Bridge::new(backend.clone())),
         Some(backend),
     )?;
     match what {
@@ -1139,7 +1137,7 @@ impl Render for App {
     fn window_changed(&mut self, state: &xen::WindowState) -> bool {
         self.fullscreen = state.fullscreen;
         self.notices.seen(state.visible, std::time::Instant::now());
-        false
+        self.backend.system_is_dark(state.dark)
     }
     fn take_window_command(&mut self) -> Option<xen::WindowCommand> {
         let asked = self.window_command.take();

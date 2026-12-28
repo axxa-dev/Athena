@@ -867,6 +867,10 @@ pub trait Backend: Send + Sync + 'static {
     fn system_dark(&self) -> Option<bool> {
         None
     }
+    /// What a window was told of that, for a backend that cannot ask. Answers whether it is news.
+    fn system_is_dark(&self, _dark: Option<bool>) -> bool {
+        false
+    }
     fn terminal_picker(&self, _voice: bool) -> Option<String> {
         None
     }

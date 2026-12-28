@@ -101,7 +101,7 @@ pub fn lend(run: Lends) -> Result<(), Sentence> {
     };
     let friends = Friends::open(own, InFile::new(run.keep)).map_err(Sentence::quoted)?;
     let app = App::new(
-        Arc::new(crate::desktop::Bridge(run.backend.clone())),
+        Arc::new(crate::desktop::Bridge::new(run.backend.clone())),
         Some(run.backend),
     )?;
     let mut lend = Lend::new(app, Lender::new(friends));
@@ -1088,7 +1088,6 @@ impl Render for Lend {
                     .app_id(DESKTOP_ID)
                     .size(420., 330.)
                     .min_size(Some((340., 260.)))
-                    .software_first(true)
             });
         }
         // Only loans that `hear` was told of are named here.
@@ -1110,10 +1109,11 @@ impl Render for Lend {
         !panel
     }
     fn window_changed(&mut self, state: &WindowState) -> bool {
+        let dark = self.app.backend.system_is_dark(state.dark);
         let Some(one) = self.at_hand() else {
-            return false;
+            return dark;
         };
-        std::mem::replace(&mut one.around, state.around) != state.around
+        std::mem::replace(&mut one.around, state.around) != state.around || dark
     }
     fn take_window_command(&mut self) -> Option<WindowCommand> {
         self.at_hand()?.live.as_mut()?.asks.take()
@@ -1134,10 +1134,6 @@ impl Render for Lend {
     }
     fn key(&mut self, stroke: &xen::Keystroke<'_>) -> bool {
         let backend = self.app.backend.clone();
-        if let Some(one) = self.at_hand() {
-            // One that opened in a window with the keyboard is not told that it has that.
-            one.focused = true;
-        }
         let Some(live) = self.writes() else {
             return false;
         };
