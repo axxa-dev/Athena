@@ -431,7 +431,7 @@ impl Ui<'_> {
         let size = 27. * self.s.text_scale;
         self.app.assets.serif.paint(
             self.s,
-            r.at(72., 4., r.w - 72., 40.),
+            r.at(72., 4., r.w - 72., size.max(40.)),
             size,
             self.p.ink,
             &one.name,

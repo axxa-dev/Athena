@@ -1,41 +1,25 @@
 use super::*;
 use std::{borrow::Cow, cell::RefCell};
-use xen::{Align, Label, Picture, Typeface};
+use xen::{Align, FontProvider, Label, Picture, Typeface};
 use xen_kit::{Button, Theme};
 
 pub(super) struct Assets {
     pub mark: Picture,
     pub hero: Picture,
-    pub serif: Serif,
+    /// The face of titles.
+    pub serif: Typeface,
     pub icons: Typeface,
     pub symbols: Option<Typeface>,
     pub caption: Picture,
     pub target_dark: Picture,
     pub target_light: Picture,
     fira: std::cell::OnceCell<Option<Typeface>>,
-    cjk: std::cell::OnceCell<Option<Typeface>>,
+    pub wide: FontProvider,
     system: Option<Typeface>,
     pub custom: Option<Typeface>,
     pub catalog: super::catalog::Catalog,
     pub installed: Option<String>,
     faces: RefCell<Vec<(Arc<[u8]>, Picture)>>,
-}
-/// The face of titles. The height it gives itself ends below the marks of its capitals, so what it writes is given the room
-/// that they stand in: without that "În" was read "In".
-pub(super) struct Serif(Typeface);
-impl Serif {
-    pub fn width(&self, text: &str, size: f32) -> f32 {
-        self.0.width(text, size)
-    }
-    /// Write `text` with its top left at that of `r`, as [`Typeface::paint`] does: `size` is what it is on the screen.
-    pub fn paint(&self, s: &mut Scene<u64>, r: Rect, size: f32, ink: u32, text: &str) {
-        let marks = size * 0.4;
-        let line = self.0.label(text, size, ink).measure().height;
-        let bounds = Rect::new(r.x, r.y - marks, r.w, line + 2. * marks);
-        // A label is drawn at the scale of texts, which is in `size` by now.
-        let size = size / s.text_scale;
-        self.0.label(text, size, ink).paint(s, bounds);
-    }
 }
 fn picture(data: &[u8]) -> Result<Picture, Sentence> {
     let decoded = image::load_from_memory(data)
@@ -115,56 +99,60 @@ fn system_font() -> Option<Typeface> {
     let path = "";
     Typeface::new(std::fs::read(path).ok()?).ok()
 }
+/// The face of the system for the wide letters of Chinese, Japanese and Korean, which none of the others has.
+fn wide_face() -> Option<Typeface> {
+    #[cfg(target_os = "android")]
+    let (path, index) = ("/system/fonts/NotoSansCJK-Regular.ttc", 0);
+    #[cfg(target_os = "linux")]
+    let found = std::process::Command::new("fc-match")
+        .args(["-f", "%{index} %{file}", "sans:lang=zh-cn:charset=4e2d"])
+        .output()
+        .ok()?;
+    #[cfg(target_os = "linux")]
+    let (path, index) = {
+        let (index, path) = std::str::from_utf8(&found.stdout).ok()?.split_once(' ')?;
+        // Above the lower half stands which of its named styles it is.
+        (path, index.parse::<u32>().ok()? & 0xffff)
+    };
+    #[cfg(target_os = "windows")]
+    let (path, index) = (
+        std::path::PathBuf::from(std::env::var_os("WINDIR")?).join("Fonts/msyh.ttc"),
+        0,
+    );
+    #[cfg(target_os = "macos")]
+    let (path, index) = ("/System/Library/Fonts/PingFang.ttc", 0);
+    #[cfg(not(any(
+        target_os = "android",
+        target_os = "linux",
+        target_os = "windows",
+        target_os = "macos"
+    )))]
+    let (path, index) = ("", 0);
+    Typeface::from_index(std::fs::read(path).ok()?, index).ok()
+}
+/// Who answers for a letter that no other face has. The face is read when the first wide letter is met: it is large, and
+/// most people never see one.
+fn wide() -> FontProvider {
+    let face = std::sync::OnceLock::new();
+    FontProvider::new(move |letter| -> Option<Typeface> {
+        let is_wide = unicode_width::UnicodeWidthChar::width(letter) == Some(2);
+        is_wide.then(|| face.get_or_init(wide_face).clone())?
+    })
+}
 impl Assets {
-    pub fn terminal_fallback(&self, scene: &mut Scene<u64>) {
-        if !scene
-            .text
-            .chars()
-            .any(|ch| unicode_width::UnicodeWidthChar::width(ch) == Some(2))
-        {
-            return;
-        }
-        if let Some(face) = self.cjk.get_or_init(|| {
-            #[cfg(target_os = "android")]
-            let path = "/system/fonts/NotoSansCJK-Regular.ttc";
-            #[cfg(target_os = "linux")]
-            let path = String::from_utf8(
-                std::process::Command::new("fc-match")
-                    .args(["-f", "%{file}", "monospace:lang=zh-cn:charset=4e2d"])
-                    .output()
-                    .ok()?
-                    .stdout,
-            )
-            .ok()?;
-            #[cfg(target_os = "windows")]
-            let path = std::path::PathBuf::from(std::env::var_os("WINDIR")?).join("Fonts/msyh.ttc");
-            #[cfg(target_os = "macos")]
-            let path = "/System/Library/Fonts/PingFang.ttc";
-            #[cfg(not(any(
-                target_os = "android",
-                target_os = "linux",
-                target_os = "windows",
-                target_os = "macos"
-            )))]
-            let path = "";
-            Typeface::new(std::fs::read(path).ok()?).ok()
-        }) {
-            face.fallback(scene);
-        }
-    }
     pub fn new() -> Result<Self, Sentence> {
         Ok(Self {
             symbols: symbols(),
-            cjk: Default::default(),
+            wide: wide(),
             caption: scrim(0, 51),
             target_dark: scrim(36, 204),
             target_light: scrim(232, 204),
             mark: picture(include_bytes!("../../../../assets/app/mark.png"))?,
             hero: picture(include_bytes!("../../../../assets/app/header.webp"))?,
-            serif: Serif(
-                Typeface::new(include_bytes!("../../../../assets/fonts/Newsreader.ttf").as_slice())
-                    .map_err(Sentence::quoted)?,
-            ),
+            serif: Typeface::new(
+                include_bytes!("../../../../assets/fonts/Newsreader.ttf").as_slice(),
+            )
+            .map_err(Sentence::quoted)?,
             icons: Typeface::new(
                 include_bytes!(
                     "../../../../assets/fonts/JetBrainsMono/JetBrainsMonoNerdFontMono-Regular.ttf"
@@ -598,14 +586,16 @@ impl<'a> Ui<'a> {
             11.,
             self.p.gold,
         );
-        let size = (if self.area.w < 480. { 39. } else { 52. } * self.s.text_scale)
-            .min(self.area.w / self.app.assets.serif.width(title, 1.).max(1.));
-        let r = self.row(size * 1.3);
         let face = &self.app.assets.serif;
+        // With the faces that letters the face of titles does not have come from.
+        let wide = face.label(title, 100., 0).measure_in(self.s).width / 100.;
+        let size = (if self.area.w < 480. { 39. } else { 52. } * self.s.text_scale)
+            .min(self.area.w / wide.max(1.));
+        let r = self.row(size * 1.3);
         face.paint(self.s, r, size, self.p.ink, title);
         face.paint(
             self.s,
-            r.at(face.width(title, size), 0., 20., r.h),
+            r.at(wide * size, 0., 20., r.h),
             size,
             self.p.gold,
             ".",
@@ -780,12 +770,24 @@ mod tests {
     }
 
     #[test]
+    fn a_wide_letter_is_looked_for_on_every_page() {
+        let phone = Arc::new(super::super::tests::PhoneFixture::default());
+        let mut app = App::new(phone, None).unwrap();
+        for page in [Page::Access, Page::Device, Page::Languages] {
+            app.go(page);
+            let scene = super::super::tests::frame(&mut app, 800.);
+            let asked = scene.font_provider.as_ref().map(FontProvider::id);
+            assert_eq!(asked, Some(app.assets.wide.id()), "{page:?}");
+        }
+    }
+
+    #[test]
     fn a_title_keeps_the_marks_of_its_capitals() {
         let phone = Arc::new(super::super::tests::PhoneFixture::default());
         let app = App::new(phone, None).unwrap();
         // The first line of the picture that has ink in it.
         let first = |title: &str| {
-            let mut scene = Scene::default();
+            let mut scene = Scene::<u64>::default();
             scene.reset(Rect::new(0., 0., 120., 80.));
             let place = Rect::new(8., 30., 100., 40.);
             let serif = &app.assets.serif;

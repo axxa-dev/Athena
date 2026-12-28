@@ -1258,6 +1258,7 @@ impl Render for App {
             f.fallback(s);
         }
         self.assets.icons.fallback(s);
+        self.assets.wide.install(s);
         self.narrow = self.backend.is_computer() && r.w < 550.;
         self.overlay &= self.narrow;
         self.compact = self.fold.unwrap_or(r.w < 740.) || self.narrow;
@@ -1314,9 +1315,6 @@ impl Render for App {
                     s.request_frame_in(Duration::ZERO);
                 }
             }
-        }
-        if self.page == Page::Terminal {
-            self.assets.terminal_fallback(s);
         }
         self.field = field;
         self.marker = marker;

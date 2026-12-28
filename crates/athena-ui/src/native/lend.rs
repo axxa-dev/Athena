@@ -703,7 +703,6 @@ impl Lend {
                 &mut one.list,
             );
         }
-        self.app.assets.terminal_fallback(s);
     }
 
     fn paint_panel(&mut self, s: &mut Scene<u64>, r: Rect) {
@@ -1243,6 +1242,7 @@ impl Render for Lend {
             symbols.fallback(s);
         }
         self.app.assets.icons.fallback(s);
+        self.app.assets.wide.install(s);
         if self.on_panel() {
             self.paint_panel(s, r);
         } else {
