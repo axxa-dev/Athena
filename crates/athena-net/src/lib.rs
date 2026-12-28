@@ -15,14 +15,17 @@ pub mod pair;
 pub mod permissions;
 pub mod presence;
 pub mod shell;
+pub mod store;
 pub mod tunnel;
+pub mod web;
 
+use athena_api::{Sentence, sentence};
 pub use endpoint::{
     Network, NetworkError, Reach, bind, bind_on, direct, listening_port, local_addresses, nearby,
     valid_relay_url,
 };
 pub use host::Host;
-pub use iroh::{Endpoint, EndpointAddr, EndpointId, SecretKey};
+pub use iroh::{Endpoint, EndpointAddr, EndpointId, SecretKey, Watcher};
 pub use permissions::Permissions;
 
 use athena_core::{PeerKey, Principal};
@@ -37,6 +40,6 @@ pub fn peer_key(id: EndpointId) -> PeerKey {
 }
 
 /// The endpoint a key names, or why the bytes are not a valid public key.
-pub fn endpoint_id(key: &PeerKey) -> Result<EndpointId, String> {
-    EndpointId::from_bytes(key.as_bytes()).map_err(|_| "that is not a valid device key".to_owned())
+pub fn endpoint_id(key: &PeerKey) -> Result<EndpointId, Sentence> {
+    EndpointId::from_bytes(key.as_bytes()).map_err(|_| sentence!("that is not a valid device key"))
 }

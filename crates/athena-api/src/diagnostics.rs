@@ -24,9 +24,12 @@ pub enum Event {
     CommandFailed,
     SlowRefresh,
     SlowFrame,
-    Panic,
-    Stopped,
     Metal,
+    /// The window took far too long over one thing.
+    NoAnswer,
+    CaptureOn,
+    CaptureOff,
+    ReportsDeleted,
 }
 impl Event {
     pub fn label(self) -> &'static str {
@@ -53,8 +56,10 @@ impl Event {
             Self::CommandFailed => "Command failed",
             Self::SlowRefresh => "Data refresh over 250 ms",
             Self::SlowFrame => "Frame over 100 ms",
-            Self::Panic => "Panic",
-            Self::Stopped => "Session stopped",
+            Self::NoAnswer => "No answer",
+            Self::CaptureOn => "Crash capture on",
+            Self::CaptureOff => "Crash capture off",
+            Self::ReportsDeleted => "Crash reports deleted",
         }
     }
 }

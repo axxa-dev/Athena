@@ -10,6 +10,8 @@
 //!   links in app storage); other platforms use a hard link.
 //!
 //! The approach follows Peersus's `key_file`, written again here against Athena's own types.
+use crate::store;
+use athena_api::{says, sentence};
 use iroh::SecretKey;
 #[cfg(unix)]
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
@@ -18,15 +20,20 @@ use std::{io, path::Path};
 /// The file's name in the state directory.
 pub const FILE: &str = "identity.key";
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum IdentityError {
-    #[error("the stored identity is not valid; it has not been replaced")]
     Invalid,
-    #[error("the stored identity could not be read; it has not been replaced: {0}")]
     Unreadable(io::Error),
-    #[error("the identity could not be saved: {0}")]
     NotSaved(io::Error),
 }
+says!(IdentityError {
+    Self::Invalid => sentence!("the stored identity is not valid; it has not been replaced"),
+    Self::Unreadable(error) => sentence!(
+        "the stored identity could not be read; it has not been replaced: {reason}",
+        reason = error,
+    ),
+    Self::NotSaved(error) => sentence!("the identity could not be saved: {reason}", reason = error),
+});
 
 fn read(path: &Path) -> Result<Option<SecretKey>, IdentityError> {
     match std::fs::read(path) {
@@ -64,7 +71,7 @@ pub fn load(directory: &Path) -> Result<SecretKey, IdentityError> {
     if let Some(key) = read(&path)? {
         return Ok(key);
     }
-    std::fs::create_dir_all(directory).map_err(IdentityError::NotSaved)?;
+    store::folder(directory).map_err(IdentityError::NotSaved)?;
     let key = SecretKey::generate();
     // A name of its own per start, from random bytes (a fresh public key is exactly that).
     let suffix: String = key.public().as_bytes()[..8]
@@ -104,22 +111,17 @@ pub const PREVIOUS: &str = "identity.key.previous";
 /// Make this device a new one, because its person asked: a new key replaces the old, which is kept once as [`PREVIOUS`].
 /// Everyone who allowed the old key must allow the new one; everyone this device allowed stays allowed.
 pub fn reset(directory: &Path) -> Result<SecretKey, IdentityError> {
-    std::fs::create_dir_all(directory).map_err(IdentityError::NotSaved)?;
     let path = directory.join(FILE);
-    let key = SecretKey::generate();
-    let mut file = tempfile::NamedTempFile::new_in(directory).map_err(IdentityError::NotSaved)?;
-    io::Write::write_all(&mut file, &key.to_bytes()).map_err(IdentityError::NotSaved)?;
-    file.as_file().sync_all().map_err(IdentityError::NotSaved)?;
-    #[cfg(unix)]
-    std::fs::set_permissions(file.path(), std::fs::Permissions::from_mode(0o600))
-        .map_err(IdentityError::NotSaved)?;
-    match std::fs::rename(&path, directory.join(PREVIOUS)) {
-        Ok(()) => {}
+    // The old key is kept beside the new one before it is replaced: at no moment is there none, whatever ends this program.
+    match std::fs::read(&path) {
+        Ok(old) => {
+            store::write(&directory.join(PREVIOUS), &old).map_err(IdentityError::NotSaved)?;
+        }
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-        Err(error) => return Err(IdentityError::NotSaved(error)),
+        Err(error) => return Err(IdentityError::Unreadable(error)),
     }
-    file.persist(&path)
-        .map_err(|error| IdentityError::NotSaved(error.error))?;
+    let key = SecretKey::generate();
+    store::write(&path, &key.to_bytes()).map_err(IdentityError::NotSaved)?;
     Ok(key)
 }
 

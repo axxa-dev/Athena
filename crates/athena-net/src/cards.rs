@@ -5,12 +5,12 @@
 //! handshake proved is still what every grant is made to. The store is bounded ([`MAX_CARDS`]): a stranger that knocks
 //! with a new key each time only ever pushes out the cards seen longest ago. Saving is best effort: a card that is not
 //! written is shown again at the device's next knock.
+use crate::store;
 use athena_api::Card;
 use athena_core::PeerKey;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
-    io::Write,
     path::{Path, PathBuf},
     sync::{Mutex, MutexGuard},
 };
@@ -114,15 +114,8 @@ impl Cards {
         let Some(path) = &self.path else {
             return;
         };
-        let directory = path.parent().unwrap_or(Path::new("."));
-        let write = || -> std::io::Result<()> {
-            std::fs::create_dir_all(directory)?;
-            let mut file = tempfile::NamedTempFile::new_in(directory)?;
-            file.write_all(&serde_json::to_vec(seen).map_err(std::io::Error::other)?)?;
-            file.persist(path).map_err(|e| e.error)?;
-            Ok(())
-        };
-        if let Err(error) = write() {
+        let bytes = serde_json::to_vec(seen).map_err(std::io::Error::other);
+        if let Err(error) = bytes.and_then(|bytes| store::write(path, &bytes)) {
             tracing::warn!("a device's card was not saved: {error}");
         }
     }

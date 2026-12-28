@@ -106,7 +106,7 @@ async fn real_adbd_pty_keeps_shell_state_across_resize() {
                     .execute(command, |frame| {
                         input
                             .try_send(Keys::Typed(frame))
-                            .map_err(|e| e.to_string())
+                            .map_err(athena_api::Sentence::quoted)
                     })
                     .unwrap();
                 step += 1;

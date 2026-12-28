@@ -61,7 +61,13 @@ pub enum Keys {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Run {
+    /// Empty when there are [`Run::words`].
+    #[serde(default)]
     pub command: String,
+    /// A program and what it is given, each as it is, with no shell between: nobody has to know which shell the computer
+    /// has to say it right. A computer whose Athena is from before them refuses the frame.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub words: Vec<String>,
     /// Run it on a terminal of this kind and size; with no command, the person's own shell, as when they sign in. A
     /// computer whose Athena is from before terminals refuses the frame.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -85,17 +91,32 @@ impl Run {
     pub fn command(command: &str) -> Run {
         Run {
             command: command.to_owned(),
+            words: Vec::new(),
             terminal: None,
             input: false,
         }
     }
 
-    /// This command if it is one the computer runs: at most [`MAX_COMMAND`] bytes and no NUL, which no shell takes; not
-    /// empty, unless it is a terminal, where none is the person's own shell. A terminal's kind is a short plain name and
-    /// its size is not nothing.
+    /// One program with its words, the first of which is its name, and nothing on its input.
+    pub fn program(words: Vec<String>) -> Run {
+        Run {
+            words,
+            ..Run::command("")
+        }
+    }
+
+    /// This command if it is one the computer runs: at most [`MAX_COMMAND`] bytes and no NUL, which no system takes; not
+    /// empty, unless it is a terminal, where none is the person's own shell. It is a line or it is words, not both. A
+    /// terminal's kind is a short plain name and its size is not nothing.
     pub fn checked(self) -> Option<Run> {
+        let words = match self.words.first() {
+            None => true,
+            Some(program) => {
+                !program.is_empty() && self.command.is_empty() && self.terminal.is_none()
+            }
+        };
         let terminal = match &self.terminal {
-            None => !self.command.trim().is_empty(),
+            None => !self.words.is_empty() || !self.command.trim().is_empty(),
             Some(terminal) => {
                 !terminal.term.is_empty()
                     && terminal.term.len() <= MAX_TERM
@@ -107,7 +128,9 @@ impl Run {
                     && terminal.columns > 0
             }
         };
-        (terminal && self.command.len() <= MAX_COMMAND && !self.command.contains('\0'))
+        let texts = || self.words.iter().chain([&self.command]);
+        let length: usize = texts().map(String::len).sum();
+        (words && terminal && length <= MAX_COMMAND && !texts().any(|text| text.contains('\0')))
             .then_some(self)
     }
 }
@@ -166,13 +189,12 @@ mod tests {
     fn a_terminal_needs_no_command_but_a_plain_kind_and_a_size() {
         let on = |command: &str, term: &str, rows, columns| {
             Run {
-                command: command.to_owned(),
                 terminal: Some(Terminal {
                     term: term.to_owned(),
                     rows,
                     columns,
                 }),
-                input: false,
+                ..Run::command(command)
             }
             .checked()
         };
@@ -184,6 +206,36 @@ mod tests {
         assert!(on("", &"x".repeat(MAX_TERM + 1), 24, 80).is_none());
         assert!(on("", "xterm", 0, 80).is_none());
         assert!(on("a\0b", "xterm", 24, 80).is_none());
+    }
+
+    #[test]
+    fn words_are_run_as_they_are_and_never_beside_a_line_or_on_a_terminal() {
+        let words = |words: &[&str]| Run::program(words.iter().map(|&word| word.into()).collect());
+        let frame = crate::frame::encode(&words(&["df", "a b"])).unwrap();
+        assert_eq!(&frame[4..], br#"{"command":"","words":["df","a b"]}"#);
+        assert!(words(&["df", ""]).checked().is_some());
+        assert!(words(&[]).checked().is_none());
+        assert!(words(&["", "a"]).checked().is_none());
+        assert!(words(&["df", "a\0"]).checked().is_none());
+        assert!(words(&["df", &"a".repeat(MAX_COMMAND)]).checked().is_none());
+        let both = Run {
+            command: "id".into(),
+            ..words(&["df"])
+        };
+        assert!(both.checked().is_none());
+        let terminal = Terminal {
+            term: "xterm".into(),
+            rows: 24,
+            columns: 80,
+        };
+        assert!(
+            Run {
+                terminal: Some(terminal),
+                ..words(&["df"])
+            }
+            .checked()
+            .is_none()
+        );
     }
 
     #[test]

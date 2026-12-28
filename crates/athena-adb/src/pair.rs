@@ -10,6 +10,7 @@ use crate::{
     spake2::{Role, Spake2},
     tls,
 };
+use athena_api::{says, sentence};
 use ring::{
     aead::{AES_128_GCM, Aad, LessSafeKey, Nonce, UnboundKey},
     hkdf,
@@ -35,16 +36,28 @@ const MAX_PAYLOAD: usize = PEER_INFO_SIZE * 2;
 const PEER_INFO_PUBLIC_KEY: u8 = 0;
 const PEER_INFO_GUID: u8 = 1;
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum PairError {
-    #[error("the phone's pairing service could not be reached: {0}")]
-    Io(#[from] std::io::Error),
-    #[error("the secure connection to the pairing service failed: {0}")]
-    Tls(#[from] rustls::Error),
-    #[error("the pairing code is wrong, or the pairing dialog was closed")]
+    Io(std::io::Error),
+    Tls(rustls::Error),
     WrongCode,
-    #[error("the pairing service answered something unexpected: {0}")]
     Protocol(&'static str),
+}
+says!(PairError {
+    Self::Io(error) => sentence!("the phone's pairing service could not be reached: {reason}", reason = error),
+    Self::Tls(error) => sentence!("the secure connection to the pairing service failed: {reason}", reason = error.to_string()),
+    Self::WrongCode => sentence!("the pairing code is wrong, or the pairing dialog was closed"),
+    Self::Protocol(what) => sentence!("the pairing service answered something unexpected: {what}", what = *what),
+});
+impl From<std::io::Error> for PairError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+impl From<rustls::Error> for PairError {
+    fn from(error: rustls::Error) -> Self {
+        Self::Tls(error)
+    }
 }
 
 /// Pair with the pairing service at `address` (the port the phone's pairing dialog advertises) using the `code` it shows. The

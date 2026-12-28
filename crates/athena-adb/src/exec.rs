@@ -32,13 +32,34 @@ const STDERR: u8 = 2;
 const EXIT: u8 = 3;
 const WINDOW_SIZE: u8 = 5;
 
+/// Where a command wrote something.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Wrote {
+    Output,
+    /// Only a device that speaks shell protocol 2 tells it apart.
+    Error,
+}
+
 /// Run `command` with `sh` on the device behind `stream`, giving what it prints to `output` as it comes (its output and error
 /// together, in the order they arrive). Ends when the command ends, with its exit code when the device tells it, or when
 /// `stop` is ready: the command is then closed and its code is not known.
 pub async fn exec<S>(
-    mut stream: S,
+    stream: S,
     command: &str,
     mut output: impl FnMut(&[u8]),
+    stop: impl Future<Output = ()>,
+) -> Result<Option<i32>, AdbError>
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
+    exec_apart(stream, command, |_, bytes| output(bytes), stop).await
+}
+
+/// [`exec`], saying of each piece where the command wrote it.
+pub async fn exec_apart<S>(
+    mut stream: S,
+    command: &str,
+    mut output: impl FnMut(Wrote, &[u8]),
     stop: impl Future<Output = ()>,
 ) -> Result<Option<i32>, AdbError>
 where
@@ -75,7 +96,7 @@ where
                 if v2 {
                     packets.take(&message.data, &mut output, &mut code);
                 } else {
-                    output(&message.data);
+                    output(Wrote::Output, &message.data);
                 }
                 write(&mut stream, OKAY, LOCAL, remote, &[]).await?;
             }
@@ -236,7 +257,11 @@ pub async fn terminal<S: AsyncRead + AsyncWrite + Unpin>(
         match message.command {
             OKAY => ready = true,
             WRTE => {
-                packets.take(&message.data, &mut output, &mut code);
+                packets.take(
+                    &message.data,
+                    &mut |_, bytes: &[u8]| output(bytes),
+                    &mut code,
+                );
                 if packets.pending.len() > crate::client::LARGEST as usize {
                     return Err(AdbError::Protocol("oversized ADB terminal packet"));
                 }
@@ -269,7 +294,7 @@ struct Packets {
 }
 
 impl Packets {
-    fn take(&mut self, data: &[u8], output: &mut impl FnMut(&[u8]), code: &mut Option<i32>) {
+    fn take(&mut self, data: &[u8], output: &mut impl FnMut(Wrote, &[u8]), code: &mut Option<i32>) {
         self.pending.extend_from_slice(data);
         let mut at = 0;
         while self.pending.len() - at >= 5 {
@@ -284,7 +309,8 @@ impl Packets {
             }
             let body = &self.pending[at + 5..at + 5 + length];
             match self.pending[at] {
-                STDOUT | STDERR => output(body),
+                STDOUT => output(Wrote::Output, body),
+                STDERR => output(Wrote::Error, body),
                 EXIT => *code = body.first().map(|byte| i32::from(*byte)),
                 _ => {}
             }
@@ -346,18 +372,17 @@ mod tests {
         wire.extend(packet(EXIT, &[3]));
         for cut in 0..wire.len() {
             let mut packets = Packets::default();
-            let (mut printed, mut code) = (Vec::new(), None);
-            packets.take(
-                &wire[..cut],
-                &mut |b: &[u8]| printed.extend_from_slice(b),
-                &mut code,
-            );
-            packets.take(
-                &wire[cut..],
-                &mut |b: &[u8]| printed.extend_from_slice(b),
-                &mut code,
-            );
+            let (mut printed, mut errors, mut code) = (Vec::new(), Vec::new(), None);
+            let mut note = |wrote, bytes: &[u8]| {
+                printed.extend_from_slice(bytes);
+                if wrote == Wrote::Error {
+                    errors.extend_from_slice(bytes);
+                }
+            };
+            packets.take(&wire[..cut], &mut note, &mut code);
+            packets.take(&wire[cut..], &mut note, &mut code);
             assert_eq!(printed, b"hello oops world", "cut at {cut}");
+            assert_eq!(errors, b"oops ", "cut at {cut}");
             assert_eq!(code, Some(3), "cut at {cut}");
         }
     }

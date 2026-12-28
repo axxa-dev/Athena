@@ -21,6 +21,7 @@
 //! No randomness is made here: the caller gives each side's number, from the operating system. Nothing here touches the
 //! network or keeps anything.
 
+use athena_api::{says, sentence};
 /// How many numbers both screens show.
 pub const COUNT: usize = 5;
 /// Each number is below this.
@@ -134,11 +135,13 @@ pub fn sequences_match(numbers: &Numbers, here: &[u8], there: &[u8]) -> bool {
 
 /// The other side did not keep to the ceremony: what it revealed is not what it committed to, or a step came out of order.
 /// Nothing is paired.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PairingError {
-    #[error("the other device revealed a number it had not committed to")]
     Broken,
 }
+says!(PairingError {
+    Self::Broken => sentence!("the other device revealed a number it had not committed to"),
+});
 
 /// The side that asks. It learns the responder's commitment, gives its own number, and learns the code when the responder
 /// reveals its number.

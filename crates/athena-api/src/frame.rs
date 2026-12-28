@@ -2,18 +2,21 @@
 //!
 //! The length is checked before a byte of the body is read, so a caller cannot make a host
 //! allocate more than [`MAX_FRAME`].
+use crate::{says, sentence};
 use serde::{Serialize, de::DeserializeOwned};
 
 /// The largest body a control frame may carry: room for a [`Card`](crate::card::Card) with its picture.
 pub const MAX_FRAME: usize = 32 * 1024;
 
-#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum FrameError {
-    #[error("frame is empty or larger than {MAX_FRAME} bytes")]
     Size,
-    #[error("frame is not valid for this message")]
     Invalid,
 }
+says!(FrameError {
+    Self::Size => sentence!("frame is empty or larger than {most} bytes", most = MAX_FRAME),
+    Self::Invalid => sentence!("frame is not valid for this message"),
+});
 
 /// `value` as a frame: its length, then its JSON.
 pub fn encode<T: Serialize>(value: &T) -> Result<Vec<u8>, FrameError> {

@@ -10,6 +10,7 @@ use athena_api::{
     frame::{self, FrameError},
     message::{Hello, Welcome},
 };
+use athena_api::{says, sentence};
 use iroh::{
     Endpoint, EndpointAddr,
     endpoint::{Connection, ConnectionError},
@@ -22,19 +23,21 @@ pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(25);
 /// Before a greeting cut short is said again.
 const AGAIN: Duration = Duration::from_secs(1);
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum ControlError {
     /// The host answered and closed the connection: this device has no permission there.
-    #[error("the device refused this computer: it has not been granted anything there")]
     Refused,
-    #[error("the device could not be reached: {0}")]
     Unreachable(String),
     /// The connection ended before the answer: the host was stopped, or is starting again.
-    #[error("the connection to the device was lost before it answered: it may be starting again")]
     Lost,
-    #[error("the device sent something this version does not understand")]
     Protocol,
 }
+says!(ControlError {
+    Self::Refused => sentence!("the device refused this computer: it has not been granted anything there"),
+    Self::Unreachable(reason) => sentence!("the device could not be reached: {reason}", reason = reason),
+    Self::Lost => sentence!("the connection to the device was lost before it answered: it may be starting again"),
+    Self::Protocol => sentence!("the device sent something this version does not understand"),
+});
 
 pub(crate) async fn write_frame<T: Serialize>(
     tx: &mut iroh::endpoint::SendStream,

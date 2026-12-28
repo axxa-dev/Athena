@@ -1,5 +1,6 @@
 //! A device's name and picture changed from another device, between two real endpoints in one process: only a device
 //! that is let in may, and what it is shown afterwards is what the device answered.
+use athena_api::sentence;
 use athena_api::{ALPN_CONTROL, Capability, Card, card::KEPT_BYTES};
 use athena_core::Principal;
 use athena_net::{
@@ -33,7 +34,7 @@ async fn rig(takes_changes: bool) -> Rig {
                 OwnChange::Picture(_) => permissions.own_card().unwrap().name,
             };
             if name == "Unkeepable" {
-                return Err("the disk is full".into());
+                return Err(sentence!("the disk is full"));
             }
             kept.lock().unwrap().push((who.clone(), change));
             permissions.set_own_card(Card::new(&name, None));

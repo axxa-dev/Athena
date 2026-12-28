@@ -33,8 +33,8 @@ pub enum Role {
 }
 
 /// The peer's message is not a point of the curve.
-#[derive(Debug, thiserror::Error)]
-#[error("the other side sent a message that is not a point of the curve")]
+/// The other side sent a message that is not a point of the curve.
+#[derive(Debug)]
 pub struct BadMessage;
 
 /// One run of the exchange, after this side's message is made and before the peer's is read.

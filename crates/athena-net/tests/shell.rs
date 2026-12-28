@@ -2,6 +2,7 @@
 //! paired device runs anything.
 #![cfg(all(unix, feature = "shell"))]
 use athena_api::Capability;
+use athena_api::{Sentence, sentence};
 use athena_core::{Lifetime, Principal};
 use athena_net::{
     Host, Permissions, Reach, SecretKey, bind, peer_key,
@@ -37,7 +38,7 @@ async fn rig(paired: bool) -> Rig {
 }
 
 /// Run `command` on the rig's computer: what it printed and how it ended.
-async fn run(rig: &Rig, command: &str) -> Result<(String, Option<i32>), String> {
+async fn run(rig: &Rig, command: &str) -> Result<(String, Option<i32>), Sentence> {
     let (tx, rx) = rig.caller.open_bi().await?;
     let mut printed = Vec::new();
     let code = tokio::time::timeout(
@@ -51,8 +52,32 @@ async fn run(rig: &Rig, command: &str) -> Result<(String, Option<i32>), String> 
         ),
     )
     .await
-    .map_err(|_| "no answer in time".to_owned())??;
+    .map_err(|_| sentence!("no answer in time"))??;
     Ok((String::from_utf8_lossy(&printed).into_owned(), code))
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_program_gets_its_words_as_they_are_and_no_shell_reads_them() {
+    let rig = rig(true).await;
+    let said = async |words: &[&str]| {
+        let (tx, rx) = rig.caller.open_bi().await?;
+        let words = words.iter().map(|&word| word.to_owned()).collect();
+        let mut printed = Vec::new();
+        let output = |bytes: &[u8]| printed.extend_from_slice(bytes);
+        let code = shell::run_program(tx, rx, words, output, std::future::pending()).await?;
+        Ok::<_, Sentence>((String::from_utf8_lossy(&printed).into_owned(), code))
+    };
+    let odd = ["printf", "%s|", "a b", "$HOME", "'; id; '", "", "`id`"];
+    assert_eq!(
+        said(&odd).await.unwrap(),
+        ("a b|$HOME|'; id; '||`id`|".into(), Some(0))
+    );
+    assert_eq!(said(&["false"]).await.unwrap().1, Some(1));
+    let missing = said(&["no-such-program-here"]).await.unwrap_err();
+    assert!(
+        missing.to_string().contains("could not run it"),
+        "{missing}"
+    );
 }
 
 /// Run `command` with `pieces` on its input; `whole` says whether the end of it is told or the sender just stops.
@@ -61,7 +86,7 @@ async fn feed(
     command: &str,
     pieces: Vec<Vec<u8>>,
     whole: bool,
-) -> Result<(Vec<u8>, Option<i32>), String> {
+) -> Result<(Vec<u8>, Option<i32>), Sentence> {
     let (tx, rx) = rig.caller.open_bi().await?;
     let (sender, input) = tokio::sync::mpsc::channel(pieces.len() + 1);
     for piece in pieces {
@@ -84,7 +109,7 @@ async fn feed(
         ),
     )
     .await
-    .map_err(|_| "no answer in time".to_owned())??;
+    .map_err(|_| sentence!("no answer in time"))??;
     Ok((printed, code))
 }
 
@@ -214,7 +239,7 @@ async fn on_terminal(
     command: &str,
     keys: Vec<Keys>,
     hang_up: bool,
-) -> Result<(String, Option<i32>), String> {
+) -> Result<(String, Option<i32>), Sentence> {
     let (tx, rx) = rig.caller.open_bi().await?;
     let (typing, typed) = tokio::sync::mpsc::channel(8);
     let mut shown = Vec::new();
@@ -242,7 +267,7 @@ async fn on_terminal(
         }
     })
     .await
-    .map_err(|_| "no answer in time".to_owned())??;
+    .map_err(|_| sentence!("no answer in time"))??;
     Ok((String::from_utf8_lossy(&shown).into_owned(), code))
 }
 
@@ -309,7 +334,7 @@ async fn managed_shell_keeps_state_and_receives_background_output_between_comman
                 |frame| {
                     input
                         .try_send(Keys::Typed(frame))
-                        .map_err(|e| e.to_string())
+                        .map_err(athena_api::Sentence::quoted)
                 },
             )
             .unwrap();

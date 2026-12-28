@@ -4,6 +4,7 @@
 //!
 //! An announcement is a claim, not a proof: it is used only as a connect code would be (where to dial a key). Dialling then
 //! proves the key, and the device asked still decides with its person whether to let the caller in.
+use athena_api::{Sentence, sentence};
 use athena_core::PeerKey;
 use mdns_sd::{IfKind, ServiceDaemon, ServiceEvent, ServiceInfo};
 use std::{
@@ -105,8 +106,13 @@ impl Announcement {
         name: &str,
         port: u16,
         listen: Option<IpAddr>,
-    ) -> Result<Announcement, String> {
-        let failed = |e: mdns_sd::Error| format!("could not announce on the network: {e}");
+    ) -> Result<Announcement, Sentence> {
+        let failed = |error: mdns_sd::Error| {
+            sentence!(
+                "could not announce on the network: {reason}",
+                reason = error.to_string()
+            )
+        };
         let daemon = daemon().map_err(failed)?;
         let instance = instance(key);
         let host = format!("{instance}.local.");
@@ -124,10 +130,7 @@ impl Announcement {
                     .map(|interface| (interface.name.clone(), interface.ip()))
                     .collect();
                 let (interface, addresses) =
-                    on_one_address(address, &interfaces).ok_or_else(|| {
-                        "could not announce on the network: this device does not have the address it listens on"
-                            .to_owned()
-                    })?;
+                    on_one_address(address, &interfaces).ok_or(sentence!("could not announce on the network: this device does not have the address it listens on"))?;
                 daemon.disable_interface(IfKind::All).map_err(failed)?;
                 daemon
                     .enable_interface(IfKind::Name(interface))
@@ -171,11 +174,19 @@ pub struct Looking {
 
 impl Looking {
     /// Listen, calling `changed` whenever what is found changes (from a thread of its own).
-    pub fn start(changed: impl Fn() + Send + 'static) -> Result<Looking, String> {
-        let daemon = daemon().map_err(|e| format!("could not look on the network: {e}"))?;
-        let events = daemon
-            .browse(SERVICE)
-            .map_err(|e| format!("could not look on the network: {e}"))?;
+    pub fn start(changed: impl Fn() + Send + 'static) -> Result<Looking, Sentence> {
+        let daemon = daemon().map_err(|e| {
+            sentence!(
+                "could not look on the network: {reason}",
+                reason = e.to_string()
+            )
+        })?;
+        let events = daemon.browse(SERVICE).map_err(|e| {
+            sentence!(
+                "could not look on the network: {reason}",
+                reason = e.to_string()
+            )
+        })?;
         let found: Arc<Mutex<HashMap<String, Found>>> = Arc::default();
         let kept = found.clone();
         std::thread::Builder::new()
@@ -223,7 +234,7 @@ impl Looking {
                     }
                 }
             })
-            .map_err(|e| format!("could not look on the network: {e}"))?;
+            .map_err(|e| sentence!("could not look on the network: {reason}", reason = e))?;
         Ok(Looking { daemon, found })
     }
 

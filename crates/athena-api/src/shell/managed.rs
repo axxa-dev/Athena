@@ -1,6 +1,7 @@
 //! Application-owned command records over the byte streams of a single PTY.
 //! No login prompt, readline or local echo. Only a running program consumes raw
 //! input. Output (including output from background jobs) never stops at Done.
+use crate::{Sentence, sentence};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use std::hash::{BuildHasher, RandomState};
 
@@ -86,8 +87,8 @@ done'"#
     pub fn execute(
         &mut self,
         text: &str,
-        send: impl FnOnce(Vec<u8>) -> Result<(), String>,
-    ) -> Result<(), String> {
+        send: impl FnOnce(Vec<u8>) -> Result<(), Sentence>,
+    ) -> Result<(), Sentence> {
         self.execute_with_stdin(text, None, send)
     }
 
@@ -97,13 +98,13 @@ done'"#
         &mut self,
         text: &str,
         file: Option<&str>,
-        send: impl FnOnce(Vec<u8>) -> Result<(), String>,
-    ) -> Result<(), String> {
+        send: impl FnOnce(Vec<u8>) -> Result<(), Sentence>,
+    ) -> Result<(), Sentence> {
         if self.phase != Phase::Idle {
-            return Err("The session is not ready for a command".into());
+            return Err(sentence!("The session is not ready for a command"));
         }
         if text.trim().is_empty() || text.contains('\0') || text.len() > super::MAX_COMMAND {
-            return Err("Invalid or oversized command".into());
+            return Err(sentence!("Invalid or oversized command"));
         }
         let encoded = STANDARD.encode(text);
         let mut frame = format!("\n{}+\n", self.tag).into_bytes();
@@ -120,7 +121,7 @@ done'"#
                     .bytes()
                     .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
             {
-                return Err("Invalid file data".into());
+                return Err(sentence!("Invalid file data"));
             }
             frame.extend_from_slice(b"!\n");
             for chunk in data.as_bytes().chunks(768) {
@@ -189,7 +190,11 @@ mod tests {
             for b in ready.as_bytes().chunks(n) {
                 session.receive(b, |b| output.extend_from_slice(b));
             }
-            assert!(session.execute("pwd", |_| Err("not sent".into())).is_err());
+            assert!(
+                session
+                    .execute("pwd", |_| Err(sentence!("not sent")))
+                    .is_err()
+            );
             assert_eq!(session.phase(), Phase::Idle);
             session.execute("pwd", |_| Ok(())).unwrap();
             assert!(session.execute("pwd", |_| panic!()).is_err());

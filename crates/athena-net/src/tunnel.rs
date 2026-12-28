@@ -10,7 +10,9 @@
 //! caller needs, and it pairs nothing. Without one, the bytes go to `adbd` as they are, and `adbd` decides on its own whether
 //! the caller's `adb` key is trusted.
 use crate::{Permissions, principal_of};
+use athena_api::Sentence;
 use athena_api::{ALPN_ADB, Capability, close};
+use athena_api::{says, sentence};
 use athena_core::Principal;
 use iroh::{
     Endpoint, EndpointAddr,
@@ -38,17 +40,17 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(25);
 const ADB_DIAL_TIMEOUT: Duration = Duration::from_secs(5);
 const COPY_BUFFER: usize = 32 * 1024;
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum TunnelError {
-    #[error("the local tunnel port must be on loopback, not exposed to the network")]
     NotLoopback,
-    #[error("cannot open the local port: {0}")]
     Listen(std::io::Error),
-    #[error(
-        "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
-    )]
     TargetNotLoopback,
 }
+says!(TunnelError {
+    Self::NotLoopback => sentence!("the local tunnel port must be on loopback, not exposed to the network"),
+    Self::Listen(error) => sentence!("cannot open the local port: {reason}", reason = error),
+    Self::TargetNotLoopback => sentence!("the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"),
+});
 
 /// Where this device's ADB daemon listens, asked for again at every stream because a wireless
 /// debugging port changes whenever it is switched.
@@ -445,13 +447,13 @@ impl Direct {
     }
 
     /// One ADB connection to the device, as a stream: what it says is what its `adbd` says (spoken for, see the module).
-    pub async fn open(&self) -> Result<tokio::io::Join<RecvStream, SendStream>, String> {
+    pub async fn open(&self) -> Result<tokio::io::Join<RecvStream, SendStream>, Sentence> {
         let (tx, rx) = self.open_bi().await?;
         Ok(tokio::io::join(rx, tx))
     }
 
     /// One stream to the device, both ways.
-    pub async fn open_bi(&self) -> Result<(SendStream, RecvStream), String> {
+    pub async fn open_bi(&self) -> Result<(SendStream, RecvStream), Sentence> {
         let mut slot = self.connection.lock().await;
         let live = slot
             .as_ref()
@@ -465,17 +467,24 @@ impl Direct {
                     self.endpoint.connect(self.peer.clone(), self.alpn),
                 )
                 .await
-                .map_err(|_| "the device did not answer in time".to_owned())?
-                .map_err(|error| format!("the device could not be reached: {error}"))?;
+                .map_err(|_| sentence!("the device did not answer in time"))?
+                .map_err(|error| {
+                    sentence!(
+                        "the device could not be reached: {reason}",
+                        reason = error.to_string()
+                    )
+                })?;
                 *slot = Some(fresh.clone());
                 fresh
             }
         };
         drop(slot);
-        connection
-            .open_bi()
-            .await
-            .map_err(|error| format!("the device closed the connection: {error}"))
+        connection.open_bi().await.map_err(|error| {
+            sentence!(
+                "the device closed the connection: {reason}",
+                reason = error.to_string()
+            )
+        })
     }
 
     /// See [`carried`]. Zero while the connection is being made.

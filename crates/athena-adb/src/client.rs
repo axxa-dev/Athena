@@ -5,6 +5,7 @@
 //! the connection is TLS, and `adbd` admits a paired key only) or `AUTH` (a plain TCP port: a signed token, or the public key
 //! offered for the person to accept on the phone).
 use crate::{key::AdbKey, tls};
+use athena_api::{says, sentence};
 use rustls::{ClientConnection, StreamOwned, pki_types::ServerName};
 use std::{
     io::{Read, Write},
@@ -28,27 +29,33 @@ const AUTH_PUBLIC_KEY: u32 = 3;
 /// What a message may carry at most, whatever the other side says.
 pub(crate) const LARGEST: u32 = 1024 * 1024;
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum AdbError {
-    #[error("the phone's ADB could not be reached: {0}")]
-    Io(#[from] std::io::Error),
-    #[error("Phone reachable, but ADB did not respond. Check Wireless debugging on that phone.")]
+    Io(std::io::Error),
     Unavailable,
-    #[error("the phone's ADB refused this app's key; pair again in Wireless debugging: {0}")]
     NotPaired(rustls::Error),
-    #[error(
-        "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
-    )]
     NotAccepted,
-    #[error("the phone's ADB refused to run the command")]
     Refused,
-    #[error(
-        "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on \
-         that phone, and pair it with its own Wireless debugging)"
-    )]
     NotSpokenFor,
-    #[error("the phone's ADB answered something unexpected: {0}")]
     Protocol(&'static str),
+}
+says!(AdbError {
+    Self::Io(error) => sentence!("the phone's ADB could not be reached: {reason}", reason = error),
+    Self::Unavailable => sentence!("Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."),
+    Self::NotPaired(error) => sentence!(
+        "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}",
+        reason = error.to_string(),
+    ),
+    Self::NotAccepted => sentence!("the phone's ADB did not accept this app (the request on the phone was refused or not answered)"),
+    Self::Refused => sentence!("the phone's ADB refused to run the command"),
+    Self::NotSpokenFor => sentence!("the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on \
+         that phone, and pair it with its own Wireless debugging)"),
+    Self::Protocol(what) => sentence!("the phone's ADB answered something unexpected: {what}", what = *what),
+});
+impl From<std::io::Error> for AdbError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
 }
 
 trait Channel: Read + Write + Send {}

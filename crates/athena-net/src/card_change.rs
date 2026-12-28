@@ -15,32 +15,33 @@ use athena_api::{
     card::{Change, Changed, KEPT_BYTES},
     close,
 };
+use athena_api::{says, sentence};
 use iroh::{
     Endpoint, EndpointAddr,
     endpoint::{Connection, ConnectionError},
 };
 
-#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum ChangeError {
     /// The device answered and closed the connection: it does not let this one in.
-    #[error("it does not let this device in: pair with it first")]
     Refused,
-    #[error("it could not be reached: {0}")]
     Unreachable(String),
     /// Reached, and it keeps its name and picture to itself, or could not keep the new one.
-    #[error("it did not take the change")]
     Unavailable,
-    #[error("it sent something this version does not understand")]
     Protocol,
     /// Its Athena does not know this protocol: it was reached, and the handshake found nothing in common.
-    #[error(
-        "its Athena is older than this one: update it there, then its name and picture can be changed from here"
-    )]
     Older,
     /// The picture is not [`KEPT_BYTES`] of pixels, or the name is not one a device can have.
-    #[error("that is not a name or a picture a device can have")]
     Invalid,
 }
+says!(ChangeError {
+    Self::Refused => sentence!("it does not let this device in: pair with it first"),
+    Self::Unreachable(reason) => sentence!("it could not be reached: {reason}", reason = reason),
+    Self::Unavailable => sentence!("it did not take the change"),
+    Self::Protocol => sentence!("it sent something this version does not understand"),
+    Self::Older => sentence!("its Athena is older than this one: update it there, then its name and picture can be changed from here"),
+    Self::Invalid => sentence!("that is not a name or a picture a device can have"),
+});
 
 /// Answer one [`Change`] on `connection`.
 pub async fn serve_connection(connection: Connection, permissions: Permissions) {

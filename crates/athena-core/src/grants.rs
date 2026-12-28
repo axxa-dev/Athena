@@ -1,6 +1,7 @@
 //! The table of grants. Pure: the clock is passed in, nothing is read or written.
 use crate::principal::Principal;
 use athena_api::Capability;
+use athena_api::{says, sentence};
 use serde::{Deserialize, Serialize};
 
 /// The most grants a table holds, so stored state and the work to check it stay bounded.
@@ -63,15 +64,20 @@ impl Decision {
     }
 }
 
-#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum TableError {
-    #[error("the table holds {MAX_GRANTS} grants; revoke one first")]
     Full,
-    #[error("the stored grants are not valid: {0}")]
     Invalid(String),
-    #[error("{0} cannot be granted to this kind of party")]
     WrongAudience(Capability),
 }
+says!(TableError {
+    Self::Full => sentence!("the table holds {most} grants; revoke one first", most = MAX_GRANTS),
+    Self::Invalid(reason) => sentence!("the stored grants are not valid: {reason}", reason = reason),
+    Self::WrongAudience(capability) => sentence!(
+        "{capability} cannot be granted to this kind of party",
+        capability = capability.to_string(),
+    ),
+});
 
 /// Every grant, at most one per principal and capability.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

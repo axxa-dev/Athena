@@ -9,6 +9,7 @@ use athena_api::{
     ALPN_PRESENCE, close,
     presence::{BEAT, SILENCE, read as read_word, word},
 };
+use athena_api::{says, sentence};
 use iroh::{
     Endpoint, EndpointAddr,
     endpoint::{Connection, ConnectionError},
@@ -19,20 +20,22 @@ use tokio::sync::watch;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(25);
 
 /// Why following a device ended.
-#[derive(Debug, PartialEq, Eq, thiserror::Error)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum PresenceError {
     /// The device does not let this one know: nothing is granted to it there, or no longer.
-    #[error("the device does not let this one see it")]
     Refused,
-    #[error("the device could not be reached: {0}")]
     Unreachable(String),
     /// The device was reached and then went away: the connection ended or fell silent.
-    #[error("the device went away")]
     Lost,
     /// The device is there and sleeps: it was left alone, to be asked again later (see `athena_api::presence`).
-    #[error("the device sleeps")]
     Asleep,
 }
+says!(PresenceError {
+    Self::Refused => sentence!("the device does not let this one see it"),
+    Self::Unreachable(reason) => sentence!("the device could not be reached: {reason}", reason = reason),
+    Self::Lost => sentence!("the device went away"),
+    Self::Asleep => sentence!("the device sleeps"),
+});
 
 /// Serve one accepted presence connection: say whether this device sleeps, as `asleep` says, until the caller leaves, its
 /// grants end, or the host stops.

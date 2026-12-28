@@ -1,6 +1,7 @@
 //! The key this app is known by to the phone's own `adbd`: an RSA key of 2048 bits, as ADB requires, kept in the app's private
 //! folder, and the self-signed certificate made from it for TLS. Pairing gives `adbd` the public half; every later connection
 //! proves the private half.
+use athena_api::{says, sentence};
 use base64::Engine;
 use rsa::{
     PrivateKey,
@@ -17,14 +18,21 @@ pub const FILE: &str = "adbkey.pk8";
 /// 2048 bits, the only size `adbd`'s key format holds, as 32-bit words.
 const WORDS: usize = 64;
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum KeyError {
-    #[error("the ADB key could not be read or saved: {0}")]
-    Io(#[from] std::io::Error),
-    #[error("the stored ADB key is not a valid key; it was left as it is")]
+    Io(std::io::Error),
     Corrupt,
-    #[error("the ADB key could not be made: {0}")]
     Make(String),
+}
+says!(KeyError {
+    Self::Io(error) => sentence!("the ADB key could not be read or saved: {reason}", reason = error),
+    Self::Corrupt => sentence!("the stored ADB key is not a valid key; it was left as it is"),
+    Self::Make(reason) => sentence!("the ADB key could not be made: {reason}", reason = reason),
+});
+impl From<std::io::Error> for KeyError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
 }
 
 /// The key, its certificate and its public half in ADB's own encoding.

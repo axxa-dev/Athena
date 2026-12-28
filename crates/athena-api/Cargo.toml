@@ -10,7 +10,8 @@ publish.workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
-thiserror.workspace = true
+# The languages Athena speaks: its sentences travel in English and are looked up where they are shown.
+languages.workspace = true
 base64.workspace = true
 
 [lints]

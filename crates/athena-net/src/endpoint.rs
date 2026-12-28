@@ -1,5 +1,6 @@
 //! Binding the encrypted endpoint. This is the only place a socket is opened.
 use athena_api::{ALPN_ADB, ALPN_CARD, ALPN_CONTROL, ALPN_PAIR, ALPN_PRESENCE, ALPN_SHELL};
+use athena_api::{says, sentence};
 use iroh::{
     Endpoint, RelayMap, RelayMode, RelayUrl, SecretKey, TransportAddr,
     endpoint::{AfterHandshakeOutcome, Builder, Connection, EndpointHooks, presets},
@@ -64,17 +65,19 @@ impl From<Reach> for Network {
 }
 
 /// Why a [`Network`] cannot be had. Nothing is opened then: a choice that cannot be kept is never replaced by a wider one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NetworkError {
-    #[error("a relay is https:// and its host, nothing more")]
     Relay,
-    #[error("a relay of your own is used only when reaching beyond this network")]
     RelayOnLan,
-    #[error("listening on one address is for this network only: a relay would go around it")]
     ListenWithRelay,
-    #[error("a device cannot listen on that address")]
     Listen,
 }
+says!(NetworkError {
+    Self::Relay => sentence!("a relay is https:// and its host, nothing more"),
+    Self::RelayOnLan => sentence!("a relay of your own is used only when reaching beyond this network"),
+    Self::ListenWithRelay => sentence!("listening on one address is for this network only: a relay would go around it"),
+    Self::Listen => sentence!("a device cannot listen on that address"),
+});
 
 impl Network {
     /// Whether these choices can be had together.
@@ -201,14 +204,31 @@ pub fn local_network(address: IpAddr) -> bool {
     }
 }
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum BindError {
-    #[error("could not open the network endpoint: {0}")]
-    Bind(#[from] iroh::endpoint::BindError),
-    #[error("could not open the network endpoint on that port: {0}")]
-    Address(#[from] iroh::endpoint::InvalidSocketAddr),
-    #[error("{0}")]
-    Network(#[from] NetworkError),
+    Bind(iroh::endpoint::BindError),
+    Address(iroh::endpoint::InvalidSocketAddr),
+    Network(NetworkError),
+}
+says!(BindError {
+    Self::Bind(error) => sentence!("could not open the network endpoint: {reason}", reason = error.to_string()),
+    Self::Address(error) => sentence!("could not open the network endpoint on that port: {reason}", reason = error.to_string()),
+    Self::Network(error) => error.sentence(),
+});
+impl From<iroh::endpoint::BindError> for BindError {
+    fn from(error: iroh::endpoint::BindError) -> Self {
+        Self::Bind(error)
+    }
+}
+impl From<iroh::endpoint::InvalidSocketAddr> for BindError {
+    fn from(error: iroh::endpoint::InvalidSocketAddr) -> Self {
+        Self::Address(error)
+    }
+}
+impl From<NetworkError> for BindError {
+    fn from(error: NetworkError) -> Self {
+        Self::Network(error)
+    }
 }
 
 /// Every protocol an Athena endpoint offers.

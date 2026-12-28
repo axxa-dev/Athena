@@ -12,6 +12,7 @@ use athena_api::{
     frame::{self, FrameError},
     pair::{Opening, Step},
 };
+use athena_api::{says, sentence};
 use athena_core::pairing::{
     Commitment, Initiator, Numbers, Parties, Responder, Role, sequences_match,
 };
@@ -31,28 +32,26 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(25);
 const PAIRED: u32 = 0;
 
 /// How a pairing ended for the device that asked.
-#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum PairError {
-    #[error("the other device could not be reached: {0}")]
     Unreachable(String),
-    #[error(
-        "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
-    )]
     Differs,
-    #[error("the pairing was cancelled")]
     Refused,
-    #[error("nobody answered in time")]
     Expired,
-    #[error("the other device is asked to pair by too many devices right now")]
     Busy,
-    #[error(
-        "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person \
-         choose under Network to be reached from anywhere"
-    )]
     NotNearby,
-    #[error("the other device did not keep to the pairing protocol")]
     Protocol,
 }
+says!(PairError {
+    Self::Unreachable(reason) => sentence!("the other device could not be reached: {reason}", reason = reason),
+    Self::Differs => sentence!("the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"),
+    Self::Refused => sentence!("the pairing was cancelled"),
+    Self::Expired => sentence!("nobody answered in time"),
+    Self::Busy => sentence!("the other device is asked to pair by too many devices right now"),
+    Self::NotNearby => sentence!("the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person \
+         choose under Network to be reached from anywhere"),
+    Self::Protocol => sentence!("the other device did not keep to the pairing protocol"),
+});
 
 async fn write<T: Serialize>(tx: &mut SendStream, value: &T) -> Result<(), PairError> {
     let bytes = frame::encode(value).map_err(|_| PairError::Protocol)?;

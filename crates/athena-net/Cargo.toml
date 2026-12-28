@@ -13,18 +13,20 @@ athena-api.workspace = true
 athena-core.workspace = true
 iroh.workspace = true
 # Waiting on a connection's paths (endpoint.rs), the stream helpers iroh itself uses.
-n0-future = "0.3.2"
-mdns-sd = "0.23"
+n0-future.workspace = true
+mdns-sd.workspace = true
+reqwest.workspace = true
 # The addresses this device has, for its person to choose where it listens (endpoint.rs).
-if-addrs = "0.16"
+if-addrs.workspace = true
 tokio.workspace = true
-thiserror.workspace = true
 tracing.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 # The random numbers of a pairing (pair.rs), from the operating system.
 getrandom.workspace = true
+# What a person runs here is started as this program was, which leaves no picture of its own memory (shell.rs).
+incidents = { workspace = true, optional = true }
 
 [target.'cfg(unix)'.dependencies]
 # `process`: ending a command and what it started (shell.rs).
@@ -33,7 +35,7 @@ pty-process = { workspace = true, optional = true }
 
 [features]
 # Serving commands to paired devices, as a computer does (shell.rs); a phone only runs them elsewhere.
-shell = ["tokio/process", "dep:pty-process"]
+shell = ["tokio/process", "dep:pty-process", "dep:incidents"]
 
 [dev-dependencies]
 # The tests cover the computer's side too (tests/shell.rs).

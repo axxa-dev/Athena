@@ -1,10 +1,11 @@
 //! Who a grant belongs to.
-use athena_api::Audience;
+use athena_api::Sentence;
+use athena_api::{Audience, sentence};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use std::{fmt, str::FromStr};
 
 macro_rules! hex32 {
-    ($(#[$meta:meta])* $name:ident, $what:literal) => {
+    ($(#[$meta:meta])* $name:ident, $refused:expr) => {
         $(#[$meta])*
         #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub struct $name([u8; 32]);
@@ -28,11 +29,11 @@ macro_rules! hex32 {
             }
         }
         impl FromStr for $name {
-            type Err = String;
-            fn from_str(text: &str) -> Result<Self, String> {
+            type Err = Sentence;
+            fn from_str(text: &str) -> Result<Self, Sentence> {
                 let mut bytes = [0u8; 32];
                 hex::decode_to_slice(text.trim(), &mut bytes)
-                    .map_err(|_| concat!("a ", $what, " is 64 hexadecimal characters").to_owned())?;
+                    .map_err(|_| $refused)?;
                 Ok(Self(bytes))
             }
         }
@@ -54,12 +55,12 @@ hex32!(
     /// A remote device: its Ed25519 public key. The transport proves it during the handshake, so it
     /// is never a claim a message makes.
     PeerKey,
-    "device key"
+    sentence!("a device key is 64 hexadecimal characters")
 );
 hex32!(
     /// SHA-256 of the certificate that signed a local app.
     Cert,
-    "certificate digest"
+    sentence!("a certificate digest is 64 hexadecimal characters")
 );
 
 /// The party a grant is for.
@@ -116,17 +117,17 @@ impl Principal {
 
     /// The app principal named by `text`, as [`app_id`](Self::app_id) wrote it. A device key, a package alone and anything
     /// else is refused.
-    pub fn from_app_id(text: &str) -> Result<Self, String> {
+    pub fn from_app_id(text: &str) -> Result<Self, Sentence> {
         let mut parts = text.splitn(3, ':');
         let (Some(user), Some(package), Some(cert)) = (parts.next(), parts.next(), parts.next())
         else {
-            return Err("an app is named user:package:certificate".to_owned());
+            return Err(sentence!("an app is named user:package:certificate"));
         };
         let user: u32 = user
             .parse()
-            .map_err(|_| "the Android user of an app is a number".to_owned())?;
+            .map_err(|_| sentence!("the Android user of an app is a number"))?;
         if !valid_package(package) {
-            return Err("that is not an Android package name".to_owned());
+            return Err(sentence!("that is not an Android package name"));
         }
         Ok(Principal::app(user, package, cert.parse()?))
     }
