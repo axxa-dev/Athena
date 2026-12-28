@@ -1,0 +1,2983 @@
+msgid ""
+msgstr ""
+"Language: ro\n"
+"X-Language-Name: Română\n"
+"X-Translation: ai\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+
+msgid "+   Add a file…"
+msgstr "+   Adaugă un fișier…"
+
+msgid "+   Add an extension"
+msgstr "+   Adaugă o extensie"
+
+msgid "+   Add device"
+msgstr "+   Adaugă dispozitiv"
+
+msgid "+   Add font…"
+msgstr "+   Adaugă font…"
+
+msgid "1,234"
+msgstr "1234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "A command is still running"
+msgstr "O comandă rulează încă"
+
+msgid "A file with such a name cannot be written in a line"
+msgstr "Un fișier cu un asemenea nume nu poate fi scris într-un rând"
+
+msgid "A name is 1 to {most} characters, on one line."
+msgstr "Un nume are între 1 și {most} caractere, pe un singur rând."
+
+msgid "A new device asks to pair"
+msgstr "Un dispozitiv nou cere asocierea"
+
+msgid "A relay is https:// and its host, nothing more."
+msgstr "Un releu înseamnă https:// și gazda lui, nimic mai mult."
+
+msgid "A start is already running."
+msgstr "O pornire este deja în curs."
+
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr "Un bacșiș nu cumpără niciun produs, serviciu, acces sau recompensă. Procesatorul poate reține comisioane. Nu se promite nicio deducere fiscală."
+
+msgid "ADB address"
+msgstr "Adresa ADB"
+
+msgid "ADB address copied"
+msgstr "Adresa ADB a fost copiată"
+
+msgid "ADB address no longer available"
+msgstr "Adresa ADB nu mai este disponibilă"
+
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr "ADB, root, Shizuku, Stellar, remedierea erorilor wireless, depanare"
+
+msgid "About"
+msgstr "Despre"
+
+msgid "About & support"
+msgstr "Despre și susținere"
+
+msgid "About it"
+msgstr "Despre ea"
+
+msgid "Accent"
+msgstr "Accent"
+
+msgid "Accent · #RRGGBB"
+msgstr "Accent · #RRGGBB"
+
+msgid "Accept and install"
+msgstr "Accept și instalează"
+
+msgid "Access"
+msgstr "Acces"
+
+msgid "Access denied by the user."
+msgstr "Accesul a fost refuzat de utilizator."
+
+msgid "Access granted"
+msgstr "Acces acordat"
+
+msgid "Access refused by you"
+msgstr "Acces refuzat de tine"
+
+msgid "Activity"
+msgstr "Activitate"
+
+msgid "Add"
+msgstr "Adaugă"
+
+msgid "Add a device"
+msgstr "Adaugă un dispozitiv"
+
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr "După o repornire, încearcă să pornească serviciul privilegiat, dacă telefonul este asociat, conectat la Wi-Fi și Remedierea erorilor wireless este deja activă. Athena nu o activează singură."
+
+msgid "All"
+msgstr "Toate"
+
+msgid "Allow"
+msgstr "Permite"
+
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr "Permite Athenei să apară peste alte aplicații, ca să se deschidă singură după asociere."
+
+msgid "Allow {label} without an expiry?"
+msgstr "Îi permiți aplicației {label} accesul fără termen?"
+
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr "Dacă îi permiți, poate face pe acest telefon tot ce poate ADB: rulează comenzi, schimbă setări și permisiunile altor aplicații."
+
+msgid "Always"
+msgstr "Mereu"
+
+msgid "Amber"
+msgstr "Chihlimbar"
+
+msgid "An AppImage does not replace itself."
+msgstr "Un AppImage nu se înlocuiește singur."
+
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr "O extensie adaugă pagini pentru dispozitivele tale. Rulează separat de Athena și face numai ce îi permiți."
+
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr "O extensie nu are voie să facă nimic până nu îi permiți, pentru fiecare dispozitiv în parte. Dacă alegi Întreabă, vezi fiecare comandă înainte să ruleze. Ce oprești este refuzat de la următoarea comandă."
+
+msgid "Android did not install it."
+msgstr "Android nu a instalat-o."
+
+msgid "Android did not install it: {reason}"
+msgstr "Android nu a instalat-o: {reason}"
+
+msgid "Android does not take it from Athena."
+msgstr "Android nu o primește de la Athena."
+
+msgid "Android ended it"
+msgstr "A oprit-o Android"
+
+msgid "Android found that it used too much"
+msgstr "Android a găsit că folosea prea mult"
+
+msgid "Android needed the memory"
+msgstr "Android a avut nevoie de memorie"
+
+msgid "Animations, effects"
+msgstr "Animații, efecte"
+
+msgid "Another file is being chosen already."
+msgstr "Se alege deja un alt fișier."
+
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr "Altă intrare de pornire folosește deja acest nume. A rămas neschimbată."
+
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr "Altă intrare de pornire folosește deja acest nume. A rămas neschimbată."
+
+msgid "App requests"
+msgstr "Cereri ale aplicațiilor"
+
+msgid "Appearance"
+msgstr "Aspect"
+
+msgid "Appearance, theme, dark, light, colours"
+msgstr "Aspect, temă, întunecat, luminos, culori"
+
+msgid "Appearance…"
+msgstr "Aspect…"
+
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr "Aplicațiile pe care le asociezi cu Athena pot arăta în fereastra lor un terminal al acestui calculator. Ești întrebat de fiecare dată."
+
+msgid "Applications…"
+msgstr "Aplicații…"
+
+msgid "Apps"
+msgstr "Aplicații"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr "Aplicațiile iau serviciul care ajunge primul la ele, așa că unele nu vor vedea Athena. Oprește-l cât timp rulează Athena."
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr "Aplicațiile iau serviciul care ajunge primul la ele, așa că unele nu vor vedea Athena. Oprește serviciul {names} cât timp rulează Athena; îl poți porni din nou mai târziu din {names}."
+
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr "Aplicațiile scrise pentru Shizuku ajung la serviciul privilegiat al Athenei prin aceeași interfață. I-a fost studiată arhitectura; nu s-a copiat cod."
+
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr "Aplicațiile scrise pentru Stellar ajung la același serviciu prin interfața lui. I-a fost studiată arhitectura; nu s-a copiat cod."
+
+msgid "Ask"
+msgstr "Întreabă"
+
+msgid "Ask the system to stop the listed services?"
+msgstr "Ceri sistemului să oprească serviciile din listă?"
+
+msgid "Ask your root manager to start the service?"
+msgstr "Ceri managerului tău de root să pornească serviciul?"
+
+msgid "Asked for what Athena does not offer"
+msgstr "A cerut ceva ce Athena nu oferă"
+
+msgid "Asking for root…"
+msgstr "Se cere root…"
+
+msgid "Asking the device"
+msgstr "Se întreabă dispozitivul"
+
+msgid "Athena"
+msgstr "Athena"
+
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr "Athena nu poate afla ce aplicație a cerut, așa că nu rulează nimic."
+
+msgid "Athena could not be started again: {reason}"
+msgstr "Athena nu a putut fi repornită: {reason}"
+
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr "Athena dă celor cărora le permiți puterea unui shell asupra acestui telefon: un calculator aprobat primește ADB-ul telefonului, iar o aplicație aprobată primește serviciul privilegiat, care poate instala și șterge aplicații, poate schimba permisiuni și setări și poate citi tot ce poate citi shell-ul. Permite numai calculatoarelor și aplicațiilor în care ai încredere și retrage ce nu mai folosești."
+
+msgid "Athena host is on"
+msgstr "Gazda Athena este pornită"
+
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr "Athena este într-un folder al sistemului, unde numai el o poate înlocui."
+
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr "Athena se bazează pe biblioteci ale unor terți, pe sistemul de operare și, când o folosești, pe rețeaua dintre dispozitivele tale. Componentele terților își păstrează propriile licențe, condiții și note."
+
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr "Serviciul Athena, oprit. Atinge ca să-l pornești prin Remedierea erorilor wireless."
+
+msgid "Athena service, running. Tap to stop it."
+msgstr "Serviciul Athena, pornit. Atinge ca să-l oprești."
+
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr "Athena {version} este instalată. Rulează de la următoarea pornire."
+
+msgid "Athena {version} is on its way…"
+msgstr "Athena {version} se descarcă…"
+
+msgid "Athena {version} is there"
+msgstr "A apărut Athena {version}"
+
+msgid "Athena {version} is there."
+msgstr "A apărut Athena {version}."
+
+msgid "Athena {version} runs from the next start"
+msgstr "Athena {version} rulează de la următoarea pornire"
+
+msgid "Athena's background service did not answer: {reason}"
+msgstr "Serviciul din fundal al Athenei nu a răspuns: {reason}"
+
+msgid "Athena's background service did not start in time"
+msgstr "Serviciul din fundal al Athenei nu a pornit la timp"
+
+msgid "Athena's background service did not start in time: {reason}"
+msgstr "Serviciul din fundal al Athenei nu a pornit la timp: {reason}"
+
+msgid "Athena's background service does not answer: {reason}"
+msgstr "Serviciul din fundal al Athenei nu răspunde: {reason}"
+
+msgid "Athena's background service ended."
+msgstr "Serviciul din fundal al Athenei s-a oprit."
+
+msgid "Athena's background service is not running; it is being started again."
+msgstr "Serviciul din fundal al Athenei nu rulează; se pornește din nou."
+
+msgid "Attached via {api}"
+msgstr "Conectată prin {api}"
+
+msgid "Auto · {renderer}"
+msgstr "Automat · {renderer}"
+
+msgid "Automatic"
+msgstr "Automat"
+
+msgid "Automatic · {language}"
+msgstr "Automat · {language}"
+
+msgid "Automatic, as this device"
+msgstr "Automat, ca dispozitivul"
+
+msgid "Availability"
+msgstr "Disponibilitate"
+
+msgid "Available"
+msgstr "Disponibil"
+
+msgid "Back"
+msgstr "Înapoi"
+
+msgid "Back a page"
+msgstr "O pagină înapoi"
+
+msgid "Background"
+msgstr "Fundal"
+
+msgid "Background · #RRGGBB"
+msgstr "Fundal · #RRGGBB"
+
+msgid "Battery manager"
+msgstr "Managerul bateriei"
+
+msgid "Battery settings"
+msgstr "Setări baterie"
+
+msgid "Before you install it"
+msgstr "Înainte să o instalezi"
+
+msgid "Built with"
+msgstr "Construită cu"
+
+msgid "By device"
+msgstr "După dispozitiv"
+
+msgid "By extension"
+msgstr "După extensie"
+
+msgid "Call blocked: no active permission"
+msgstr "Apel blocat: nicio permisiune activă"
+
+msgid "Called a system service"
+msgstr "A apelat un serviciu de sistem"
+
+msgid "Can reach this device"
+msgstr "Pot ajunge la acest dispozitiv"
+
+msgid "Cancel"
+msgstr "Anulează"
+
+msgid "Cancel pairing"
+msgstr "Anulează asocierea"
+
+msgid "Cannot inspect login startup: {reason}"
+msgstr "Pornirea la autentificare nu poate fi verificată: {reason}"
+
+msgid "Cannot load the selected family"
+msgstr "Fontul ales nu poate fi încărcat"
+
+msgid "Cannot open the application folder: {reason}"
+msgstr "Dosarul aplicației nu poate fi deschis: {reason}"
+
+msgid "Cannot open the font file."
+msgstr "Fișierul fontului nu poate fi deschis."
+
+msgid "Cannot read the font file."
+msgstr "Fișierul fontului nu poate fi citit."
+
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr "Plățile cu cardul folosesc contul Stripe al creatorului, acolo unde Ko-fi îl oferă; metodele de plată diferă. Athena nu umblă niciodată cu datele cardului tău."
+
+msgid "Changed an app's permission"
+msgstr "A schimbat permisiunea unei aplicații"
+
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr "Alege acum Athena în cealaltă aplicație. Apoi amândouă arată același număr."
+
+msgid "Choose a PNG or a JPEG picture."
+msgstr "Alege o imagine PNG sau JPEG."
+
+msgid "Choose a connected device above to follow its log."
+msgstr "Alege mai sus un dispozitiv conectat, ca să-i urmărești jurnalul."
+
+msgid "Choose a file up to 4 MiB"
+msgstr "Alege un fișier de cel mult 4 MiB"
+
+msgid "Choose a font file up to 16 MiB."
+msgstr "Alege un fișier de font de cel mult 16 MiB."
+
+msgid "Choose a language file"
+msgstr "Alege un fișier de limbă"
+
+msgid "Choose a picture"
+msgstr "Alege o imagine"
+
+msgid "Choose a terminal font"
+msgstr "Alege un font pentru terminal"
+
+msgid "Choose an extension"
+msgstr "Alege o extensie"
+
+msgid "Choose device"
+msgstr "Alege dispozitivul"
+
+msgid "Choose the device to run it on"
+msgstr "Alege dispozitivul pe care să ruleze"
+
+msgid "Clear"
+msgstr "Golește"
+
+msgid "Clear app history"
+msgstr "Golește istoricul aplicațiilor"
+
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr "Golești istoricul aplicațiilor? Cererile în așteptare și activitatea din rețea rămân."
+
+msgid "Clear history"
+msgstr "Golește istoricul"
+
+msgid "Clear the events?"
+msgstr "Golești evenimentele?"
+
+msgid "Clear the phone's log?"
+msgstr "Golești jurnalul telefonului?"
+
+msgid "Clear the saved command history?"
+msgstr "Golești istoricul comenzilor?"
+
+msgid "Close the window"
+msgstr "Închide fereastra"
+
+msgid "Colour, theme"
+msgstr "Culoare, temă"
+
+msgid "Command history & ADB"
+msgstr "Istoricul comenzilor și ADB"
+
+msgid "Commands and their output will appear here."
+msgstr "Aici apar comenzile și ce scriu ele."
+
+msgid "Command…"
+msgstr "Comandă…"
+
+msgid "Compatibility"
+msgstr "Compatibilitate"
+
+msgid "Compose"
+msgstr "Compune"
+
+msgid "Compose a line"
+msgstr "Compune o linie"
+
+msgid "Computer"
+msgstr "Calculator"
+
+msgid "Computers"
+msgstr "Calculatoare"
+
+msgid "Confirm"
+msgstr "Confirmă"
+
+msgid "Connect"
+msgstr "Conectare"
+
+msgid "Connect code"
+msgstr "Cod de conectare"
+
+msgid "Connected"
+msgstr "Conectat"
+
+msgid "Connecting adb"
+msgstr "Se conectează adb"
+
+msgid "Connecting to shell…"
+msgstr "Se conectează la shell…"
+
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr "Se conectează la ADB-ul telefonului pe portul {port}…"
+
+msgid "Connecting to {name}"
+msgstr "Se conectează la {name}"
+
+msgid "Connecting…"
+msgstr "Se conectează…"
+
+msgid "Connection blocked: no active grant"
+msgstr "Conexiune blocată: nicio permisiune activă"
+
+msgid "Connections, on and off, address, code"
+msgstr "Conexiuni, pornit și oprit, adresă, cod"
+
+msgid "Console"
+msgstr "Consolă"
+
+msgid "Copied"
+msgstr "Copiat"
+
+msgid "Copy"
+msgstr "Copiază"
+
+msgid "Copy IP:port"
+msgstr "Copiază IP:port"
+
+msgid "Copy address"
+msgstr "Copiază adresa"
+
+msgid "Copy code"
+msgstr "Copiază codul"
+
+msgid "Copy connect code"
+msgstr "Copiază codul de conectare"
+
+msgid "Copy identity"
+msgstr "Copiază identitatea"
+
+msgid "Copy serial"
+msgstr "Copiază seria"
+
+msgid "Copy start command"
+msgstr "Copiază comanda de pornire"
+
+msgid "Copy summary"
+msgstr "Copiază rezumatul"
+
+msgid "Copy this theme"
+msgstr "Copiază tema"
+
+msgid "Copy what is marked"
+msgstr "Copiază ce este marcat"
+
+msgid "Coral"
+msgstr "Coral"
+
+msgid "Could not copy the ADB address"
+msgstr "Adresa ADB nu a putut fi copiată"
+
+msgid "Could not read the selected file"
+msgstr "Fișierul ales nu a putut fi citit"
+
+msgid "Could not save this font."
+msgstr "Fontul nu a putut fi salvat."
+
+msgid "Crash reports"
+msgstr "Rapoarte de erori"
+
+msgid "Credits"
+msgstr "Mulțumiri"
+
+msgid "Current target"
+msgstr "Ținta curentă"
+
+msgid "Custom"
+msgstr "Personalizat"
+
+msgid "Cut off"
+msgstr "Întrerupt"
+
+msgid "Delete every crash report kept on this device?"
+msgstr "Ștergi toate rapoartele de erori păstrate pe acest dispozitiv?"
+
+msgid "Delete reports"
+msgstr "Șterge rapoartele"
+
+msgid "Demo · read-only"
+msgstr "Demonstrație · doar citire"
+
+msgid "Deny"
+msgstr "Refuză"
+
+msgid "Device"
+msgstr "Dispozitiv"
+
+msgid "Device added"
+msgstr "Dispozitiv adăugat"
+
+msgid "Device name"
+msgstr "Numele dispozitivului"
+
+msgid "Device {key} added"
+msgstr "Dispozitivul {key} a fost adăugat"
+
+msgid "Devices"
+msgstr "Dispozitive"
+
+msgid "Devices that ask to pair"
+msgstr "Dispozitive care cer asocierea"
+
+msgid "Diagnostics"
+msgstr "Diagnostic"
+
+msgid "Diagnostics  ›"
+msgstr "Diagnostic  ›"
+
+msgid "Did not run"
+msgstr "Nu a rulat"
+
+msgid "Disconnect"
+msgstr "Deconectează"
+
+msgid "Discoverable nearby"
+msgstr "Vizibil în apropiere"
+
+msgid "Display name"
+msgstr "Nume afișat"
+
+msgid "Display over other apps"
+msgstr "Apare peste alte aplicații"
+
+msgid "Do not run it"
+msgstr "Nu rula"
+
+msgid "Done"
+msgstr "Gata"
+
+msgid "Download"
+msgstr "Descarcă"
+
+msgid "Early releases too"
+msgstr "Și versiunile timpurii"
+
+msgid "Edit relay"
+msgstr "Modifică releul"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "End"
+msgstr "Încheie"
+
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr "Închei sesiunea curentă și schimbi shell-ul? Programul care rulează și textul netrimis se pierd."
+
+msgid "End-to-end encrypted"
+msgstr "Criptat de la un capăt la altul"
+
+msgid "Ended"
+msgstr "S-a terminat"
+
+msgid "Ended with {code}"
+msgstr "S-a terminat cu {code}"
+
+msgid "Engine"
+msgstr "Motor"
+
+msgid "English is part of Athena and needs no file."
+msgstr "Engleza face parte din Athena și nu are nevoie de fișier."
+
+msgid "Enter code"
+msgstr "Introdu codul"
+
+msgid "Error"
+msgstr "Erori"
+
+msgid "Events"
+msgstr "Evenimente"
+
+msgid "Every key as it was"
+msgstr "Toate tastele cum au fost"
+
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr "Tot ce mai este în listă are licențe MIT, Apache-2.0, BSD sau ISC, care cer ca notele lor să însoțească programul."
+
+msgid "Exit {code}"
+msgstr "Cod {code}"
+
+msgid "Exited · {code}"
+msgstr "S-a încheiat · {code}"
+
+msgid "Extensions"
+msgstr "Extensii"
+
+msgid "Extensions of Athena"
+msgstr "Extensii Athena"
+
+msgid "Extensions…"
+msgstr "Extensii…"
+
+msgid "Failed"
+msgstr "Eșuat"
+
+msgid "Fetching…"
+msgstr "Se descarcă…"
+
+msgid "File picker unavailable"
+msgstr "Nu se poate alege un fișier aici"
+
+msgid "File → stdin"
+msgstr "Fișier → stdin"
+
+msgid "Fill the screen"
+msgstr "Tot ecranul"
+
+msgid "Finish picking first"
+msgstr "Termină întâi de ales"
+
+msgid "Flatpak keeps this Athena up to date."
+msgstr "Pe aceasta o ține la zi Flatpak."
+
+msgid "Fold the menu"
+msgstr "Strânge meniul"
+
+msgid "Follow the log of {phone}"
+msgstr "Urmărește jurnalul: {phone}"
+
+msgid "Follow {phone} instead"
+msgstr "Urmărește {phone} în schimb"
+
+msgid "Following the log of {name}"
+msgstr "Se urmărește jurnalul: {name}"
+
+msgid "Font picker closed"
+msgstr "Alegerea fontului s-a închis"
+
+msgid "Font picker unavailable"
+msgstr "Nu se poate alege un font aici"
+
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Pentru telefonul acesta, Athena are nevoie de Remedierea erorilor wireless, pornită și asociată o dată: Conectare, Serviciu privilegiat."
+
+msgid "Forest"
+msgstr "Pădure"
+
+msgid "Forget"
+msgstr "Uită"
+
+msgid "Forget device"
+msgstr "Uită dispozitivul"
+
+msgid "Forget {name} and remove the saved connection?"
+msgstr "Uiți {name} și ștergi conexiunea salvată?"
+
+msgid "Forward a page"
+msgstr "O pagină înainte"
+
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr "Dialogul de asociere a fost găsit. Atinge Introdu codul și scrie cele șase cifre pe care le arată."
+
+msgid "Full"
+msgstr "Completă"
+
+msgid "Get Athena  ↗"
+msgstr "Ia Athena  ↗"
+
+msgid "Get it  ↗"
+msgstr "Ia-o  ↗"
+
+msgid "GitHub does not want to be asked for a while."
+msgstr "GitHub nu vrea să mai fie întrebat o vreme."
+
+msgid "Give every shortcut its own key again?"
+msgstr "Dai înapoi fiecărei scurtături tasta ei?"
+
+msgid "Google Play keeps Athena up to date."
+msgstr "Pe Athena o ține la zi Google Play."
+
+msgid "Graphics card"
+msgstr "Placa grafică"
+
+msgid "Hidden"
+msgstr "Ascunse"
+
+msgid "Hide"
+msgstr "Ascunde"
+
+msgid "Hold and drag to reorder"
+msgstr "Ține apăsat și trage ca să reordonezi"
+
+msgid "Home"
+msgstr "Acasă"
+
+msgid "Host"
+msgstr "Gazdă"
+
+msgid "Host is off"
+msgstr "Gazda e oprită"
+
+msgid "Host is on"
+msgstr "Gazda e pornită"
+
+msgid "Host was turned off"
+msgstr "Gazda a fost oprită"
+
+msgid "How Android ended Athena"
+msgstr "Cum a oprit Android Athena"
+
+msgid "Identity"
+msgstr "Identitate"
+
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr "Dacă Athena îți e de folos, poți lăsa un bacșiș de bunăvoie. Tot ce face Athena rămâne gratuit, fără reclame, funcții plătite sau acces prioritar."
+
+msgid "In a terminal"
+msgstr "Într-un terminal"
+
+msgid "Info"
+msgstr "Informații"
+
+msgid "Install it"
+msgstr "Instaleaz-o"
+
+msgid "Install without asking"
+msgstr "Instalează fără să întrebe"
+
+msgid "Installed"
+msgstr "Instalată"
+
+msgid "Installed for"
+msgstr "Instalată pentru"
+
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr "Instalarea nu permite nimic din toate acestea. Le permiți mai târziu, pentru fiecare dispozitiv în parte."
+
+msgid "Interface"
+msgstr "Interfață"
+
+msgid "Internet, port, address, connection"
+msgstr "Internet, port, adresă, conexiune"
+
+msgid "Invalid file data"
+msgstr "Date de fișier nevalide"
+
+msgid "Invalid file selection"
+msgstr "Fișierul ales nu e valid"
+
+msgid "Invalid or oversized command"
+msgstr "Comandă nevalidă sau prea lungă"
+
+msgid "Invalid picture"
+msgstr "Imagine nevalidă"
+
+msgid "Invalid program path."
+msgstr "Calea programului nu e validă."
+
+msgid "It asks for nothing: it can only show its own pages."
+msgstr "Nu cere nimic: poate numai să-și arate paginile."
+
+msgid "It cannot be run: {reason}"
+msgstr "Nu poate fi pornită: {reason}"
+
+msgid "It could not be fetched: {reason}"
+msgstr "Nu a putut fi descărcată: {reason}"
+
+msgid "It could not be kept: {reason}"
+msgstr "Nu a putut fi păstrată: {reason}"
+
+msgid "It could not be started: {reason}"
+msgstr "Nu a putut fi pornită: {reason}"
+
+msgid "It could not start"
+msgstr "Nu a putut porni"
+
+msgid "It crashed"
+msgstr "S-a oprit cu o eroare"
+
+msgid "It did not answer, so Android ended it"
+msgstr "Nu răspundea, așa că a oprit-o Android"
+
+msgid "It ended by itself"
+msgstr "S-a oprit singură"
+
+msgid "It ended by itself."
+msgstr "S-a oprit singură."
+
+msgid "It ended by itself: {reason}"
+msgstr "S-a oprit singură: {reason}"
+
+msgid "It failed: {reason}"
+msgstr "Nu a reușit: {reason}"
+
+msgid "It has no file for this system."
+msgstr "Nu are un fișier pentru sistemul acesta."
+
+msgid "It is not installed any more."
+msgstr "Nu mai este instalată."
+
+msgid "It is not the program you paired."
+msgstr "Nu este programul pe care l-ai asociat."
+
+msgid "It keeps as much as an extension may already."
+msgstr "Păstrează deja cât are voie o extensie."
+
+msgid "It runs {program}"
+msgstr "Rulează {program}"
+
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr "Ia locul versiunii {version} și primește ce a păstrat aceea. Ce avea voie aceea să facă se retrage."
+
+msgid "It takes the place of {friend}, which is paired now."
+msgstr "Ia locul lui {friend}, asociată acum."
+
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr "Îi spune celui care repară Athena unde era fiecare parte a ei. Ce ai scris și ce s-a văzut lipsește, cât se poate. Dă-l numai cuiva în care ai încredere."
+
+msgid "It wanted more memory than an extension may have."
+msgstr "A vrut mai multă memorie decât are voie o extensie."
+
+msgid "It was closed or stopped by its person"
+msgstr "A fost închisă sau oprită de om"
+
+msgid "It was frozen when it had to answer"
+msgstr "Era înghețată când trebuia să răspundă"
+
+msgid "It was updated"
+msgstr "A fost actualizată"
+
+msgid "It worked too long on one thing."
+msgstr "A lucrat prea mult la un singur lucru."
+
+msgid "Its file is another one now. Open the page again."
+msgstr "Fișierul ei este altul acum. Deschide pagina din nou."
+
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr "Fișierele ei nu sunt încă semnate, așa că Athena nu le ia singură."
+
+msgid "Its name among extensions"
+msgstr "Numele ei printre extensii"
+
+msgid "Keep a minidump"
+msgstr "Păstrează un minidump"
+
+msgid "Keep running in the background"
+msgstr "Continuă să ruleze în fundal"
+
+msgid "Keep the host and connections running after the last window closes."
+msgstr "Gazda și conexiunile rămân pornite după ce se închide ultima fereastră."
+
+msgid "Keyboard"
+msgstr "Tastatură"
+
+msgid "Language files"
+msgstr "Fișiere de limbă"
+
+msgid "Languages"
+msgstr "Limbi"
+
+msgid "Languages cannot be chosen here."
+msgstr "Aici nu se poate alege limba."
+
+msgid "Languages…"
+msgstr "Limbi…"
+
+msgid "Larger"
+msgstr "Mai mare"
+
+msgid "Lend the terminal"
+msgstr "Împrumută terminalul"
+
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr "Permite Athenei să apară peste aplicații, ca să răspunzi într-un panou."
+
+msgid "Licence"
+msgstr "Licență"
+
+msgid "Licence  ↗"
+msgstr "Licența  ↗"
+
+msgid "Licence: {name}"
+msgstr "Licența: {name}"
+
+msgid "Licences"
+msgstr "Licențe"
+
+msgid "Ligatures"
+msgstr "Ligaturi"
+
+msgid "Light"
+msgstr "Luminos"
+
+msgid "Line+"
+msgstr "Rând+"
+
+msgid "Listen on"
+msgstr "Ascultă pe"
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Look now"
+msgstr "Caută acum"
+
+msgid "Look once a day"
+msgstr "Caută o dată pe zi"
+
+msgid "Looking for languages…"
+msgstr "Se caută limbile…"
+
+msgid "Looking for the local ADB listener…"
+msgstr "Se caută ADB-ul local…"
+
+msgid "Looking for the wireless-debugging port…"
+msgstr "Se caută portul pentru Remedierea erorilor wireless…"
+
+msgid "Looking…"
+msgstr "Se caută…"
+
+msgid "Mark the output above"
+msgstr "Marchează rezultatul de deasupra"
+
+msgid "Mark the output below"
+msgstr "Marchează rezultatul de dedesubt"
+
+msgid "May it do this?"
+msgstr "Are voie să facă asta?"
+
+msgid "Midnight"
+msgstr "Miezul nopții"
+
+msgid "Mint"
+msgstr "Mentă"
+
+msgid "Mist"
+msgstr "Ceață"
+
+msgid "Motion"
+msgstr "Mișcare"
+
+msgid "My relay"
+msgstr "Releul meu"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Name your relay first: https:// and its host."
+msgstr "Numește întâi releul tău: https:// și gazda lui."
+
+msgid "Name, picture, avatar, profile, key"
+msgstr "Nume, poză, avatar, profil, cheie"
+
+msgid "Nearby"
+msgstr "În apropiere"
+
+msgid "Network"
+msgstr "Rețea"
+
+msgid "Network settings unavailable"
+msgstr "Setările rețelei nu sunt disponibile"
+
+msgid "Network updated. Restart to apply."
+msgstr "Rețeaua a fost schimbată. Repornește ca să se aplice."
+
+msgid "New connections are paused."
+msgstr "Conexiunile noi sunt oprite."
+
+msgid "New device"
+msgstr "Dispozitiv nou"
+
+msgid "New devices"
+msgstr "Dispozitive noi"
+
+msgid "Newest"
+msgstr "Cele mai noi"
+
+msgid "Next"
+msgstr "Mai departe"
+
+msgid "No"
+msgstr "Nu"
+
+msgid "No active session"
+msgstr "Nicio sesiune activă"
+
+msgid "No activity yet."
+msgstr "Încă nicio activitate."
+
+msgid "No app here can choose a file."
+msgstr "Nicio aplicație de aici nu poate alege un fișier."
+
+msgid "No app here can choose a picture."
+msgstr "Nicio aplicație de aici nu poate alege o imagine."
+
+msgid "No app here can choose where a file is saved."
+msgstr "Nicio aplicație de aici nu poate alege unde se salvează un fișier."
+
+msgid "No application yet."
+msgstr "Încă nicio aplicație."
+
+msgid "No command was given."
+msgstr "Nu s-a dat nicio comandă."
+
+msgid "No device backend"
+msgstr "Lipsește legătura cu dispozitivele"
+
+msgid "No device connection"
+msgstr "Nicio legătură cu dispozitivele"
+
+msgid "No device it is for is connected."
+msgstr "Nu este conectat niciun dispozitiv pentru care este făcută."
+
+msgid "No events yet."
+msgstr "Încă niciun eveniment."
+
+msgid "No extension asks for anything here."
+msgstr "Nicio extensie nu cere nimic aici."
+
+msgid "No extension is called {id}."
+msgstr "Nicio extensie nu se numește {id}."
+
+msgid "No font storage"
+msgstr "Fonturile nu pot fi păstrate aici"
+
+msgid "No home folder."
+msgstr "Lipsește dosarul personal."
+
+msgid "No languages are published for this version yet."
+msgstr "Pentru această versiune nu s-a publicat încă nicio limbă."
+
+msgid "No lines yet."
+msgstr "Încă niciun rând."
+
+msgid "No matching apps."
+msgstr "Nicio aplicație nu se potrivește."
+
+msgid "No matching computers."
+msgstr "Niciun calculator nu se potrivește."
+
+msgid "No other device"
+msgstr "Niciun alt dispozitiv"
+
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr "Nu s-a găsit niciun dialog de asociere. Deschide Remedierea erorilor wireless → Asociază dispozitivul folosind codul, apoi încearcă din nou."
+
+msgid "No problems reported."
+msgstr "Nicio problemă raportată."
+
+msgid "No startup folder."
+msgstr "Lipsește dosarul de pornire."
+
+msgid "No terminal"
+msgstr "Niciun terminal"
+
+msgid "No user profile."
+msgstr "Lipsește profilul utilizatorului."
+
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr "Remedierea erorilor wireless nu a fost găsită. Conectează-te la Wi-Fi, activeaz-o în Opțiuni pentru dezvoltatori și încearcă din nou."
+
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr "Nimeni nu garantează pentru ea, în afară de cine a făcut-o. Instaleaz-o dacă știi de unde este fișierul."
+
+msgid "None"
+msgstr "Niciuna"
+
+msgid "None yet."
+msgstr "Niciuna încă."
+
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr "Niciuna încă. O extensie este un fișier care se termină în .wasm."
+
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr "Niciunul. Rapoartele rămân pe acest dispozitiv, iar cele vechi pleacă singure."
+
+msgid "Not downloaded"
+msgstr "Nedescărcată"
+
+msgid "Not now: tap outside. It stays under Access."
+msgstr "Nu acum: atinge în afară. Rămâne în Acces."
+
+msgid "Not on a computer."
+msgstr "Nu pe un calculator."
+
+msgid "Not on this device."
+msgstr "Nu pe acest dispozitiv."
+
+msgid "Not on this system"
+msgstr "Nu pe sistemul acesta"
+
+msgid "Not paired"
+msgstr "Neasociat"
+
+msgid "Not watched"
+msgstr "Neurmărită"
+
+msgid "Nothing allowed"
+msgstr "Nimic permis"
+
+msgid "Nothing by itself"
+msgstr "Nimic de la sine"
+
+msgid "Nothing can be kept as `{name}`."
+msgstr "Nu se poate păstra nimic cu numele `{name}`."
+
+msgid "Nothing here says that."
+msgstr "Nimic de aici nu spune asta."
+
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr "Nimic din această notă nu exclude răspunderea pe care legea aplicabilă nu permite să fie exclusă și nu limitează drepturi la care legea nu lasă să se renunțe."
+
+msgid "Nothing is found on the network here."
+msgstr "Aici nu se caută nimic în rețea."
+
+msgid "Nothing is kept here."
+msgstr "Aici nu se păstrează nimic."
+
+msgid "Nothing is lent here."
+msgstr "Aici nu se împrumută nimic."
+
+msgid "Nothing matches in the paused log."
+msgstr "Nimic nu se potrivește în jurnalul oprit."
+
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr "Nu s-a deschis nimic: dispozitivul nu poate asculta acum pe {address} ({reason}). Alege în Rețea unde ascultă."
+
+msgid "Notice"
+msgstr "Notă"
+
+msgid "Notices"
+msgstr "Note"
+
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr "Observă când se schimbă rețelele telefonului. O copie locală ține în afara programului biblioteca chrono, rămasă fără întreținere."
+
+msgid "Notifications"
+msgstr "Notificări"
+
+msgid "Now say yes in {name} too."
+msgstr "Spune acum da și în {name}."
+
+msgid "Off"
+msgstr "Oprit"
+
+msgid "Offline"
+msgstr "Deconectat"
+
+msgid "On"
+msgstr "Pornit"
+
+msgid "On other pages"
+msgstr "Pe alte pagini"
+
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr "În aceeași rețea apare singur aici. Din altă parte, adaugă-l prin codul de conectare copiat de acolo."
+
+msgid "On this device"
+msgstr "Pe acest dispozitiv"
+
+msgid "One hour"
+msgstr "O oră"
+
+msgid "One of its permissions was changed"
+msgstr "I s-a schimbat o permisiune"
+
+msgid "Online"
+msgstr "Conectat"
+
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr "Numai o parte din programe sunt noi. Instalează Athena din nou: {reason}"
+
+msgid "Open Athena"
+msgstr "Deschide Athena"
+
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr "Deschide Athena și pe celălalt dispozitiv: aplicația pe telefon, programul acesta pe calculator."
+
+msgid "Open Athena to install it."
+msgstr "Deschide Athena ca să o instalezi."
+
+msgid "Open Athena to see what is new."
+msgstr "Deschide Athena ca să vezi ce este nou."
+
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr "Deschide Athena ca să atingi numerele pe care le arată dispozitivul."
+
+msgid "Open Developer options and enable Wireless debugging."
+msgstr "Deschide Opțiuni pentru dezvoltatori și activează Remedierea erorilor wireless."
+
+msgid "Open Ko-fi  ↗"
+msgstr "Deschide Ko-fi  ↗"
+
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr "Deschide Setări → Opțiuni pentru dezvoltatori → Remedierea erorilor wireless → Asociază dispozitivul folosind codul. Athena îl caută."
+
+msgid "Open a terminal on this computer"
+msgstr "Deschide un terminal pe acest calculator"
+
+msgid "Open a terminal on this phone"
+msgstr "Deschide un terminal pe acest telefon"
+
+msgid "Open a terminal?"
+msgstr "Deschizi un terminal?"
+
+msgid "Open again"
+msgstr "Deschide din nou"
+
+msgid "Open folder"
+msgstr "Deschide folderul"
+
+msgid "Open now"
+msgstr "Deschise acum"
+
+msgid "Open source · {licence} · {version}"
+msgstr "Cod deschis · {licence} · {version}"
+
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr "Optimizată: telefonul poate opri gazda cât timp stă nefolosit, iar dispozitivele asociate o pierd până deschizi Athena. Alege Fără restricții ca să rămână la îndemână."
+
+msgid "Or choose a connected device above."
+msgstr "Sau alege mai sus un dispozitiv conectat."
+
+msgid "Other applications"
+msgstr "Alte aplicații"
+
+msgid "Other applications cannot show the terminal here."
+msgstr "Aici alte aplicații nu pot arăta terminalul."
+
+msgid "Other devices"
+msgstr "Alte dispozitive"
+
+msgid "Other services"
+msgstr "Alte servicii"
+
+msgid "Output truncated by the device"
+msgstr "Răspuns scurtat de dispozitiv"
+
+msgid "Overview"
+msgstr "Privire de ansamblu"
+
+msgid "Package"
+msgstr "Pachet"
+
+msgid "Page {page} of {all}"
+msgstr "Pagina {page} din {all}"
+
+msgid "Pages"
+msgstr "Pagini"
+
+msgid "Pages for your devices that others make."
+msgstr "Pagini pentru dispozitivele tale, făcute de alții."
+
+msgid "Pages others make"
+msgstr "Pagini făcute de alții"
+
+msgid "Pair"
+msgstr "Asociază"
+
+msgid "Pair again"
+msgstr "Asociază din nou"
+
+msgid "Pair an application"
+msgstr "Asociază o aplicație"
+
+msgid "Pair this phone"
+msgstr "Asociază telefonul"
+
+msgid "Paired"
+msgstr "Asociat"
+
+msgid "Paired devices"
+msgstr "Dispozitive asociate"
+
+msgid "Paired devices can reach this device."
+msgstr "Dispozitivele asociate pot ajunge la acest dispozitiv."
+
+msgid "Paired with this phone"
+msgstr "Asociat cu acest telefon"
+
+msgid "Paired with {name}"
+msgstr "Asociat cu {name}"
+
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr "Asociat. Athena își poate porni acum serviciul de pe acest telefon: atinge Pornește în Athena."
+
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr "Asociat. Athena își pornește serviciul: atinge ca să urmărești."
+
+msgid "Pairing"
+msgstr "Se asociază"
+
+msgid "Pairing code wanted"
+msgstr "Se cere codul de asociere"
+
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr "Asocierea are nevoie de notificările Athenei: activează-le, apoi apasă din nou Asociază."
+
+msgid "Pairing progress"
+msgstr "Mersul asocierii"
+
+msgid "Pairing request"
+msgstr "Cerere de asociere"
+
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr "Asocierea a expirat. Pornește-o din nou din Athena când dialogul de asociere este deschis."
+
+msgid "Pairing with {name} cancelled"
+msgstr "Asocierea cu {name} a fost anulată"
+
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr "Asociere cu {name}: atinge aceeași ordine pe ambele ecrane"
+
+msgid "Pairing…"
+msgstr "Se asociază…"
+
+msgid "Paper"
+msgstr "Hârtie"
+
+msgid "Part of Athena"
+msgstr "Parte din Athena"
+
+msgid "Paste"
+msgstr "Lipește"
+
+msgid "Paste a theme…"
+msgstr "Lipește o temă…"
+
+msgid "Paste exceeds 1 MiB"
+msgstr "Textul lipit depășește 1 MiB"
+
+msgid "Pause"
+msgstr "Pauză"
+
+msgid "Permission request unavailable."
+msgstr "Permisiunea nu poate fi cerută acum."
+
+msgid "Permissions"
+msgstr "Permisiuni"
+
+msgid "Permissions…"
+msgstr "Permisiuni…"
+
+msgid "Phone log"
+msgstr "Jurnal telefon"
+
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr "Telefonul răspunde, dar ADB nu. Verifică Remedierea erorilor wireless pe acel telefon."
+
+msgid "Phones"
+msgstr "Telefoane"
+
+msgid "Picker unavailable"
+msgstr "Nu se poate alege aici"
+
+msgid "Pictures"
+msgstr "Imagini"
+
+msgid "Press Back again to exit"
+msgstr "Apasă din nou Înapoi ca să ieși"
+
+msgid "Press a key…"
+msgstr "Apasă o tastă…"
+
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr "Apasă pe un rând, apoi tasta pe care să o aibă. Backspace îl lasă fără tastă, iar Escape cum era."
+
+msgid "Privileged service"
+msgstr "Serviciu privilegiat"
+
+msgid "Public"
+msgstr "Public"
+
+msgid "Pure Black"
+msgstr "Negru pur"
+
+msgid "Put every card back where it was?"
+msgstr "Pui fiecare card la loc?"
+
+msgid "Ran a command"
+msgstr "A rulat o comandă"
+
+msgid "Rasterises vector shapes in the window."
+msgstr "Transformă formele vectoriale din fereastră în pixeli."
+
+msgid "Reach"
+msgstr "Acoperire"
+
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr "Citește și scrie permisiunile salvate și mesajele dintre părțile Athenei."
+
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr "Citește fonturile: cel al aplicației și cele instalate pe dispozitiv, pentru literele care îi lipsesc."
+
+msgid "Reconnect"
+msgstr "Reconectează"
+
+msgid "Reduced"
+msgstr "Redusă"
+
+msgid "Refresh"
+msgstr "Reîmprospătează"
+
+msgid "Refused by the system"
+msgstr "Refuzat de sistem"
+
+msgid "Relay URL"
+msgstr "Adresa releului"
+
+msgid "Remove"
+msgstr "Scoate"
+
+msgid "Remove this picture?"
+msgstr "Ștergi această imagine?"
+
+msgid "Remove {name}, and everything it kept?"
+msgstr "Scoți {name} și tot ce a păstrat?"
+
+msgid "Remove {name}?"
+msgstr "Scoți {name}?"
+
+msgid "Renderer"
+msgstr "Desenare"
+
+msgid "Rendering"
+msgstr "Desenare"
+
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr "Înlocuiești identitatea? Asocierile existente nu vor mai merge și trebuie refăcute."
+
+msgid "Requested access"
+msgstr "A cerut acces"
+
+msgid "Requested access via {api}"
+msgstr "A cerut acces prin {api}"
+
+msgid "Reset"
+msgstr "Resetează"
+
+msgid "Reset identity"
+msgstr "Resetează identitatea"
+
+msgid "Restart"
+msgstr "Repornește"
+
+msgid "Restart failed. Check the service status and try again."
+msgstr "Repornirea a eșuat. Verifică starea serviciului și încearcă din nou."
+
+msgid "Restart not confirmed. Check the running service."
+msgstr "Repornirea nu s-a confirmat. Verifică serviciul care rulează."
+
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr "Repornirea nu s-a confirmat. Serviciul nou nu s-a conectat în 15 secunde."
+
+msgid "Restart the active service?"
+msgstr "Repornești serviciul activ?"
+
+msgid "Restarting the privileged service…"
+msgstr "Se repornește serviciul privilegiat…"
+
+msgid "Restore wireless debugging"
+msgstr "Reactivează Remedierea erorilor wireless"
+
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr "Restricționată: telefonul nu permite nimic în fundal, așa că gazda rulează numai cât este deschisă fereastra. Alege Fără restricții ca să rămână la îndemână."
+
+msgid "Resume"
+msgstr "Continuă"
+
+msgid "Retry"
+msgstr "Reîncearcă"
+
+msgid "Return to live shell"
+msgstr "Înapoi la shell"
+
+msgid "Revoke"
+msgstr "Retrage"
+
+msgid "Revoke access for {label}?"
+msgstr "Retragi accesul pentru {label}?"
+
+msgid "Revoke access for {who}?"
+msgstr "Retragi accesul pentru {who}?"
+
+msgid "Risks"
+msgstr "Riscuri"
+
+msgid "Root"
+msgstr "Root"
+
+msgid "Root is not available on this phone: {reason}"
+msgstr "Root nu este disponibil pe acest telefon: {reason}"
+
+msgid "Root was refused or is not available (exit {code})."
+msgstr "Root a fost refuzat sau nu este disponibil (cod {code})."
+
+msgid "Rose"
+msgstr "Roz"
+
+msgid "Run in the background"
+msgstr "Rulează în fundal"
+
+msgid "Run it"
+msgstr "Rulează"
+
+msgid "Running"
+msgstr "Rulează"
+
+msgid "Running as root"
+msgstr "Rulează ca root"
+
+msgid "Running as shell"
+msgstr "Rulează ca shell"
+
+msgid "Running as uid {uid}"
+msgstr "Rulează ca uid {uid}"
+
+msgid "Running with unknown rights"
+msgstr "Rulează cu drepturi necunoscute"
+
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr "Ține conexiunile și așteptările ferestrei fără să se blocheze unele pe altele."
+
+msgid "Save the file"
+msgstr "Salvează fișierul"
+
+msgid "Say yes only if {name} shows this number now."
+msgstr "Spune da numai dacă {name} arată acum acest număr."
+
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr "Spune pe desktop că un dispozitiv cere asocierea sau că a apărut o Athena mai nouă, cât timp nicio fereastră Athena nu este în față."
+
+msgid "Scale"
+msgstr "Mărime"
+
+msgid "Search"
+msgstr "Caută"
+
+msgid "Search access"
+msgstr "Caută în acces"
+
+msgid "Search the log"
+msgstr "Caută în jurnal"
+
+msgid "Search the log…"
+msgstr "Caută în jurnal…"
+
+msgid "Search the settings…"
+msgstr "Caută în setări…"
+
+msgid "Search…"
+msgstr "Caută…"
+
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr "Măsurile de securitate reduc riscul; nu pot garanta că nu vor exista niciodată vulnerabilități, acces neautorizat sau dezvăluiri. Un calculator, o aplicație sau o extensie compromisă căreia i-ai permis accesul poate face tot ce i-ai permis."
+
+msgid "Separate text size"
+msgstr "Mărime separată a textului"
+
+msgid "Service"
+msgstr "Serviciu"
+
+msgid "Service off"
+msgstr "Serviciu oprit"
+
+msgid "Service restarted. Apps can reconnect now."
+msgstr "Serviciul a repornit. Aplicațiile se pot reconecta."
+
+msgid "Service running"
+msgstr "Serviciu pornit"
+
+msgid "Session closed"
+msgstr "Sesiune încheiată"
+
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr "Numai durate și tipuri de evenimente. Nimic nu se trimite automat."
+
+msgid "Session unavailable. Reconnect this computer."
+msgstr "Sesiunea nu este disponibilă. Reconectează acest calculator."
+
+msgid "Set as target"
+msgstr "Alege ca țintă"
+
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr "Așază textul din fereastră: ce semn devine fiecare literă și unde stă."
+
+msgid "Shortcuts"
+msgstr "Scurtături"
+
+msgid "Shortcuts  ›"
+msgstr "Scurtături  ›"
+
+msgid "Show"
+msgstr "Arată"
+
+msgid "Signed by"
+msgstr "Semnată de"
+
+msgid "Six-digit pairing code"
+msgstr "Codul de asociere, din șase cifre"
+
+msgid "Size at 100%"
+msgstr "Mărimea la 100%"
+
+msgid "Sky"
+msgstr "Cer"
+
+msgid "Sleeping"
+msgstr "Doarme"
+
+msgid "Smaller"
+msgstr "Mai mic"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Something it needs ended"
+msgstr "S-a oprit ceva de care are nevoie"
+
+msgid "Source  ↗"
+msgstr "Sursa  ↗"
+
+msgid "Speech recognition unavailable"
+msgstr "Recunoașterea vorbirii nu este disponibilă"
+
+msgid "Start"
+msgstr "Pornește"
+
+msgid "Start Athena again? Open terminals and connections end."
+msgstr "Repornești Athena? Terminalele și conexiunile deschise se închid."
+
+msgid "Start at login"
+msgstr "Pornește la autentificare"
+
+msgid "Start it now"
+msgstr "Pornește-o acum"
+
+msgid "Start the privileged service when the phone starts"
+msgstr "Pornește serviciul privilegiat odată cu telefonul"
+
+msgid "Start when the phone starts"
+msgstr "Pornește odată cu telefonul"
+
+msgid "Start with root"
+msgstr "Pornește cu root"
+
+msgid "Start with the system, boot, battery"
+msgstr "Pornire odată cu sistemul, repornire, baterie"
+
+msgid "Started its own service"
+msgstr "Și-a pornit propriul serviciu"
+
+msgid "Started; waiting for it to reach Athena…"
+msgstr "Pornit; se așteaptă să ajungă la Athena…"
+
+msgid "Starting…"
+msgstr "Se pornește…"
+
+msgid "Startup cannot be changed in this preview."
+msgstr "Pornirea nu poate fi schimbată în această previzualizare."
+
+msgid "Stop"
+msgstr "Oprește"
+
+msgid "Stop conflicting services"
+msgstr "Oprește serviciile în conflict"
+
+msgid "Stop following"
+msgstr "Nu mai urmări"
+
+msgid "Stop host"
+msgstr "Oprește gazda"
+
+msgid "Stop it"
+msgstr "Oprește-l"
+
+msgid "Stop the privileged service?"
+msgstr "Oprești serviciul privilegiat?"
+
+msgid "Stopped"
+msgstr "Oprit"
+
+msgid "Stopped."
+msgstr "Oprit."
+
+msgid "Sure?"
+msgstr "Sigur?"
+
+msgid "Switches on the left"
+msgstr "Comutatoare la stânga"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "System Mono"
+msgstr "Mono de sistem"
+
+msgid "Take back everything {name} may do?"
+msgstr "Retragi tot ce are voie să facă {name}?"
+
+msgid "Take everything back"
+msgstr "Retrage tot"
+
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr "Atinge cele cinci numere în aceeași ordine pe amândouă. De atunci se cunosc."
+
+msgid "Tap the numbers in the same order on both devices."
+msgstr "Atinge numerele în aceeași ordine pe ambele dispozitive."
+
+msgid "Tap the same sequence on the other device."
+msgstr "Atinge aceeași ordine pe celălalt dispozitiv."
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Terminal font"
+msgstr "Fontul terminalului"
+
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr "Fonturile terminalului: JetBrains Mono și Fira Code, completate de Nerd Fonts v3.5.1. Ambele au licența SIL Open Font License 1.1."
+
+msgid "Terminal input busy"
+msgstr "Terminalul este ocupat"
+
+msgid "Terminal text"
+msgstr "Textul terminalului"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Text · #RRGGBB"
+msgstr "Text · #RRGGBB"
+
+msgid "That file could not be read."
+msgstr "Fișierul nu a putut fi citit."
+
+msgid "That file is too large to be a profile picture."
+msgstr "Fișierul este prea mare pentru o imagine de profil."
+
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr "Acesta este codul de conectare al acestui telefon: adaugă-l pe al celuilalt."
+
+msgid "That language is not on this device."
+msgstr "Limba aceasta nu este pe dispozitiv."
+
+msgid "That pairing has ended: pair again from the other device."
+msgstr "Asocierea aceea s-a încheiat: asociază din nou de pe celălalt dispozitiv."
+
+msgid "That picture could not be read."
+msgstr "Imaginea nu a putut fi citită."
+
+msgid "That picture is not the size a profile picture is kept at."
+msgstr "Imaginea nu are mărimea la care se păstrează una de profil."
+
+msgid "That picture is too large to use."
+msgstr "Imaginea este prea mare ca să fie folosită."
+
+msgid "The Windows desktop requires its private application data folder."
+msgstr "Pe Windows, aplicația are nevoie de dosarul ei privat de date."
+
+msgid "The app was turned off or changed"
+msgstr "Aplicația a fost dezactivată sau schimbată"
+
+msgid "The background service"
+msgstr "Serviciul din fundal"
+
+msgid "The background service is missing beside the window."
+msgstr "Lângă fereastră lipsește serviciul din fundal."
+
+msgid "The cards are back where they were."
+msgstr "Cardurile sunt din nou la locul lor."
+
+msgid "The clipboard did not take the text"
+msgstr "Textul nu a putut fi copiat"
+
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr "Codul a fost greșit sau dialogul de asociere s-a închis. Deschide-l din nou și scrie codul nou."
+
+msgid "The cryptographic building blocks under rustls."
+msgstr "Elementele criptografice de sub rustls."
+
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr "Conexiunea criptată dintre un calculator căruia i-ai permis accesul și acest telefon, prin orice rețea."
+
+msgid "The encryption of those connections."
+msgstr "Criptarea acelor conexiuni."
+
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr "Extensia alege singură ce face aici. Poate ajunge la tot ce este pe dispozitiv: fișiere, conturi, alte aplicații."
+
+msgid "The file could not be read: {reason}"
+msgstr "Fișierul nu a putut fi citit: {reason}"
+
+msgid "The file could not be written there."
+msgstr "Fișierul nu a putut fi scris acolo."
+
+msgid "The file does not say which language it is."
+msgstr "Fișierul nu spune ce limbă este."
+
+msgid "The file is too large."
+msgstr "Fișierul este prea mare."
+
+msgid "The file was not saved: {reason}"
+msgstr "Fișierul nu a fost salvat: {reason}"
+
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr "Interpretorul în care rulează extensiile, separat de tot restul."
+
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr "Adresa salvată pe care ascultă nu poate fi citită. Alege-o din nou în Rețea."
+
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr "Alegerea salvată pentru rețea nu poate fi citită. Alege din nou în Rețea."
+
+msgid "The language could not be kept: {reason}"
+msgstr "Limba nu a putut fi păstrată: {reason}"
+
+msgid "The languages can be asked for again in a while."
+msgstr "Limbile pot fi cerute din nou peste un timp."
+
+msgid "The languages could not be fetched: {reason}"
+msgstr "Limbile nu au putut fi descărcate: {reason}"
+
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr "Licența și nota acestui fișier nu au fost acceptate. Citește-le și încearcă din nou."
+
+msgid "The list of your devices could not be opened."
+msgstr "Lista dispozitivelor tale nu a putut fi deschisă."
+
+msgid "The log could not be followed: {reason}"
+msgstr "Jurnalul nu a putut fi urmărit: {reason}"
+
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr "Manifestul acestei extensii este greșit: {reason}"
+
+msgid "The native window, input, components and scene compositor."
+msgstr "Fereastra nativă, tastele și mouse-ul, componentele și compunerea scenei."
+
+msgid "The new programs could not be put in place: {reason}"
+msgstr "Programele noi nu au putut fi puse la loc: {reason}"
+
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr "Versiunea nouă nu este semnată de cine face Athena. Nu a fost luată."
+
+msgid "The page is closed."
+msgstr "Pagina este închisă."
+
+msgid "The pairing code has six digits."
+msgstr "Codul de asociere are șase cifre."
+
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr "Telefonul a rulat comanda de pornire, dar procesul nu a rămas. Jurnalul lui este {file}."
+
+msgid "The phone's log ended"
+msgstr "Jurnalul telefonului s-a încheiat"
+
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr "Procesul a pornit, dar nu a ajuns la Athena. Jurnalul lui este {file}."
+
+msgid "The profile it is in was stopped"
+msgstr "Profilul în care se află a fost oprit"
+
+msgid "The program path is not UTF-8."
+msgstr "Calea programului nu este UTF-8."
+
+msgid "The release is not there any more."
+msgstr "Versiunea nu mai este acolo."
+
+msgid "The same number?"
+msgstr "Același număr?"
+
+msgid "The service is no longer running. Start it again."
+msgstr "Serviciul nu mai rulează. Pornește-l din nou."
+
+msgid "The session is not ready for a command"
+msgstr "Sesiunea nu este gata pentru o comandă"
+
+msgid "The shell has not begun yet"
+msgstr "Shell-ul nu a pornit încă"
+
+msgid "The start failed."
+msgstr "Pornirea a eșuat."
+
+msgid "The startup folder is not absolute."
+msgstr "Dosarul de pornire nu are o cale completă."
+
+msgid "The system did not keep the login setting."
+msgstr "Sistemul nu a păstrat setarea de pornire."
+
+msgid "The system does not say which program it is."
+msgstr "Sistemul nu spune ce program este."
+
+msgid "The system ended it with signal {number}"
+msgstr "A oprit-o sistemul, cu semnalul {number}"
+
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr "Sistemul are Athena {version} și te întreabă dacă să o instaleze."
+
+msgid "The terminal in other applications"
+msgstr "Terminalul în alte aplicații"
+
+msgid "The terminal is not lent now."
+msgstr "Terminalul nu este împrumutat acum."
+
+msgid "The terminal is not lent."
+msgstr "Terminalul nu este împrumutat."
+
+msgid "The two are not paired."
+msgstr "Cele două nu sunt asociate."
+
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr "Serviciile utilizatorului și felul în care pornesc, studiate pentru arhitectura lor; nu s-a copiat cod."
+
+msgid "The whole licence  ↗"
+msgstr "Licența întreagă  ↗"
+
+msgid "The window"
+msgstr "Fereastra"
+
+msgid "Theme"
+msgstr "Temă"
+
+msgid "There are no extensions here."
+msgstr "Aici nu sunt extensii."
+
+msgid "There are no languages to choose here."
+msgstr "Aici nu sunt limbi de ales."
+
+msgid "There is no folder {folder} here."
+msgstr "Aici nu există dosarul {folder}."
+
+msgid "There is no room."
+msgstr "Nu mai este loc."
+
+msgid "There is none that is newer, as far as is known."
+msgstr "Din câte se știe, nu este niciuna mai nouă."
+
+msgid "There is nothing to install."
+msgstr "Nu este nimic de instalat."
+
+msgid "They did nothing yet."
+msgstr "Nu au făcut nimic încă."
+
+msgid "Third-party notices"
+msgstr "Notele terților"
+
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr "Athena aceasta a fost compilată manual și nu se actualizează de aici."
+
+msgid "This computer"
+msgstr "Acest calculator"
+
+msgid "This computer cannot host."
+msgstr "Acest calculator nu poate fi gazdă."
+
+msgid "This computer has a new picture"
+msgstr "Acest calculator are o imagine nouă"
+
+msgid "This computer is called “{name}” now"
+msgstr "Acest calculator se numește acum „{name}”"
+
+msgid "This computer's host is off"
+msgstr "Gazda acestui calculator este oprită"
+
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr "Gazda acestui calculator este pornită: dispozitivele de lângă el se pot asocia, iar cele asociate rulează comenzi aici"
+
+msgid "This computer's host started again on the network you chose"
+msgstr "Gazda acestui calculator a repornit pe rețeaua aleasă"
+
+msgid "This device"
+msgstr "Acest dispozitiv"
+
+msgid "This device has a new identity: each device must allow it again"
+msgstr "Acest dispozitiv are o identitate nouă: fiecare dispozitiv trebuie să-i permită din nou accesul"
+
+msgid "This device is not known any more."
+msgstr "Dispozitivul acesta nu mai este cunoscut."
+
+msgid "This extension is damaged: {reason}"
+msgstr "Extensia aceasta este deteriorată: {reason}"
+
+msgid "This extension is made for a newer Athena."
+msgstr "Extensia aceasta este făcută pentru o Athena mai nouă."
+
+msgid "This file is larger than an extension may be."
+msgstr "Fișierul acesta este mai mare decât are voie o extensie."
+
+msgid "This file is not an extension of Athena."
+msgstr "Fișierul acesta nu este o extensie Athena."
+
+msgid "This is no language file."
+msgstr "Acesta nu este un fișier de limbă."
+
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr "Aceasta nu este o temă. O temă numește cel puțin trei culori: bg, fg și accent."
+
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr "Aceasta este demonstrația: nu se schimbă nimic. Rulează athena-desktop fără --demo ca să-ți folosești telefoanele."
+
+msgid "This is your own theme now"
+msgstr "Aceasta este acum tema ta"
+
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr "Acest serviciu mai vechi trebuie actualizat o dată manual. Atinge Oprește, apoi pornește-l din nou, ca Repornește să funcționeze."
+
+msgid "This once"
+msgstr "Doar acum"
+
+msgid "This page is for no device."
+msgstr "Pagina aceasta nu este pentru niciun dispozitiv."
+
+msgid "This page is for other devices."
+msgstr "Pagina aceasta este pentru alte dispozitive."
+
+msgid "This phone"
+msgstr "Acest telefon"
+
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr "Telefonul a oprit Athena cel puțin {time} cât a stat nefolosit, iar atunci nimic nu a ajuns la ea. Așa face managerul bateriei de la producător, orice ai alege în Android. Permite-i Athenei acolo să ruleze în fundal."
+
+msgid "This phone's identity is made new on its Identity card."
+msgstr "Identitatea acestui telefon se reface din cardul Identitate."
+
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Terminalul acestui telefon are nevoie de Remedierea erorilor wireless, activă și asociată o dată: Conectare, Serviciu privilegiat."
+
+msgid "This request has already ended."
+msgstr "Cererea s-a încheiat deja."
+
+msgid "This session"
+msgstr "Sesiunea aceasta"
+
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr "Programul este oferit CA ATARE, fără garanții sau condiții de niciun fel, așa cum spun secțiunile 7 și 8 din licența Apache 2.0. În limita permisă de legea aplicabilă, autorii și contribuitorii nu răspund pentru pierderi care apar din folosirea lui."
+
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr "Textul acesta nu se poate citi pe fundalul ales, așa că apare cu negru sau cu alb."
+
+msgid "This window does not host."
+msgstr "Această fereastră nu este gazdă."
+
+msgid "Time left"
+msgstr "Timp rămas"
+
+msgid "To Connect"
+msgstr "În Conectare"
+
+msgid "To Device"
+msgstr "În Dispozitiv"
+
+msgid "Translate Athena  ↗"
+msgstr "Tradu Athena  ↗"
+
+msgid "Translation, language"
+msgstr "Traducere, limbă"
+
+msgid "TrueType or OpenType"
+msgstr "TrueType sau OpenType"
+
+msgid "Trust & access"
+msgstr "Încredere și acces"
+
+msgid "Tunnel open at {address}"
+msgstr "Tunel deschis la {address}"
+
+msgid "Turn host on"
+msgstr "Pornește gazda"
+
+msgid "Turn the host on or off"
+msgstr "Comută gazda"
+
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr "Pornește gazda după o repornire, ca telefonul să poată fi găsit de calculatoarele cărora le-ai permis accesul fără să deschizi Athena. Are nevoie de opțiunea de mai sus."
+
+msgid "Unavailable"
+msgstr "Indisponibil"
+
+msgid "Unpair"
+msgstr "Disociază"
+
+msgid "Unpaired"
+msgstr "Neasociat"
+
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr "Fără restricții: Android lasă gazda să ruleze cât timp telefonul stă nefolosit."
+
+msgid "Until revoked"
+msgstr "Până la retragere"
+
+msgid "Until unpaired"
+msgstr "Până la disociere"
+
+msgid "Updates"
+msgstr "Actualizări"
+
+msgid "Use Athena Shell"
+msgstr "Folosește shell-ul Athena"
+
+msgid "Use Default shell"
+msgstr "Folosește shell-ul implicit"
+
+msgid "Use a six-digit RGB colour"
+msgstr "Folosește o culoare RGB din șase cifre"
+
+msgid "User {number}"
+msgstr "Utilizatorul {number}"
+
+msgid "Version, release, upgrade, new"
+msgstr "Versiune, actualizare, nou"
+
+msgid "Violet"
+msgstr "Violet"
+
+msgid "Waiting for approval"
+msgstr "Așteaptă aprobarea"
+
+msgid "Waiting for approval via {api}"
+msgstr "Așteaptă aprobarea prin {api}"
+
+msgid "Waiting for approval…"
+msgstr "Se așteaptă aprobarea…"
+
+msgid "Waiting for shell · Reconnect"
+msgstr "Se așteaptă shell-ul · Reconectează"
+
+msgid "Waiting for the other device…"
+msgstr "Se așteaptă celălalt dispozitiv…"
+
+msgid "Warn"
+msgstr "Avertismente"
+
+msgid "Watched"
+msgstr "Urmărită"
+
+msgid "What came is larger than a release can be."
+msgstr "Ce a venit este mai mare decât poate fi o versiune."
+
+msgid "What came is no language of this version."
+msgstr "Ce a venit nu este o limbă a acestei versiuni."
+
+msgid "What came is no list of releases."
+msgstr "Ce a venit nu este o listă de versiuni."
+
+msgid "What came is not what was published. It was not taken."
+msgstr "Ce a venit nu este ce s-a publicat. Nu a fost luat."
+
+msgid "What changes for you"
+msgstr "Ce se schimbă pentru tine"
+
+msgid "What is new  ↗"
+msgstr "Ce este nou  ↗"
+
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr "Ce se scrie acolo rulează în numele tău, cu tot ce ai voie să faci aici și pe dispozitivele asociate cu acest calculator."
+
+msgid "What it may do"
+msgstr "Ce are voie să facă"
+
+msgid "What it will ask for"
+msgstr "Ce va cere"
+
+msgid "What lends the terminal ended by itself."
+msgstr "Programul care împrumută terminalul s-a încheiat singur."
+
+msgid "What they did"
+msgstr "Ce au făcut"
+
+msgid "What went wrong for apps"
+msgstr "Ce nu a mers pentru aplicații"
+
+msgid "When Athena crashes"
+msgstr "Când Athena se oprește cu o eroare"
+
+msgid "When something goes wrong"
+msgstr "Când ceva nu merge"
+
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr "Cât timp tastatura este la un terminal, ce poate auzi un shell ajunge la el, de exemplu Ctrl cu o literă."
+
+msgid "While both run"
+msgstr "Cât rulează ambele"
+
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr "Cât timp gazda este pornită, telefonul o ține așa și după ce închizi fereastra și arată o notificare pentru ea. Dacă notificările sunt blocate, sistemul o ascunde, iar gazda rulează în continuare."
+
+msgid "Window"
+msgstr "Fereastră"
+
+msgid "Wireless debugging pairing"
+msgstr "Asociere pentru Remedierea erorilor wireless"
+
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr "Remedierea erorilor wireless · Asociază cu codul din notificarea sistemului, apoi pornește cât ești conectat la Wi-Fi."
+
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr "Remedierea erorilor wireless · Asociat. Pornește cât timp este activă."
+
+msgid "Wireless pairing"
+msgstr "Asociere wireless"
+
+msgid "Wireless restore is unavailable in this build."
+msgstr "Reactivarea nu este disponibilă în această versiune."
+
+msgid "Written in"
+msgstr "Textele sunt în"
+
+msgid "Yes, the same"
+msgstr "Da, același"
+
+msgid "You have no device it is for."
+msgstr "Nu ai niciun dispozitiv pentru care este făcută."
+
+msgid "You refused"
+msgstr "Ai refuzat"
+
+msgid "Your file"
+msgstr "Fișierul tău"
+
+msgid "Your first device"
+msgstr "Primul tău dispozitiv"
+
+msgid "Your own"
+msgstr "A ta"
+
+msgid "Your sequence: {words}"
+msgstr "Ordinea ta: {words}"
+
+msgid "Zoom, size, larger, smaller, letters"
+msgstr "Zoom, mărime, mai mare, mai mic, litere"
+
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr "„{address}” nu este o adresă ca 192.168.1.5:4000 sau phone.example.org:4000"
+
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr "„{listen}” nu este o adresă ca 192.168.1.5"
+
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr "„{mode}” nu este o acoperire: lan, public sau relay"
+
+msgid "`{name}` is not a setting's name"
+msgstr "„{name}” nu este numele unei setări"
+
+msgid "`{what}` starts the key of more than one device"
+msgstr "cu „{what}” încep cheile mai multor dispozitive"
+
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr "amprenta unui certificat are 64 de caractere hexazecimale"
+
+msgid "a device cannot listen on that address"
+msgstr "un dispozitiv nu poate asculta pe acea adresă"
+
+msgid "a device key is 64 hexadecimal characters"
+msgstr "cheia unui dispozitiv are 64 de caractere hexazecimale"
+
+msgid "a grant of zero seconds would end before it began"
+msgstr "o permisiune de zero secunde s-ar încheia înainte să înceapă"
+
+msgid "a line cannot end with \\"
+msgstr "un rând nu se poate termina cu \\"
+
+msgid "a quote is not closed"
+msgstr "o ghilimea nu este închisă"
+
+msgid "a relay is https:// and its host, nothing more"
+msgstr "un releu înseamnă https:// și gazda lui, nimic mai mult"
+
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr "un releu propriu se folosește numai dincolo de această rețea"
+
+msgid "a setting is one line"
+msgstr "o setare are un singur rând"
+
+msgid "adb could not be started: {reason}"
+msgstr "adb nu a putut fi pornit: {reason}"
+
+msgid "adb could not connect: {said}"
+msgstr "adb nu s-a putut conecta: {said}"
+
+msgid "adb did not answer in time"
+msgstr "adb nu a răspuns la timp"
+
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr "adb nu este instalat aici sau nu este în PATH (pune calea lui în ATHENA_ADB)"
+
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr "adb a ajuns la telefon, dar acesta nu este gata ({state})"
+
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr "o adresă singură nu spune care dispozitiv este: copiază de acolo codul de conectare"
+
+msgid "an address needs a port"
+msgstr "o adresă are nevoie de un port"
+
+msgid "an app is named user:package:certificate"
+msgstr "o aplicație se numește utilizator:pachet:certificat"
+
+msgid "athena serve"
+msgstr "athena serve"
+
+msgid "athena-diag did not start"
+msgstr "athena-diag nu a pornit"
+
+msgid "athena-diag ended by itself"
+msgstr "athena-diag s-a oprit singur"
+
+msgid "athena-diag is not installed"
+msgstr "athena-diag nu este instalat"
+
+msgid "cannot open the local port: {reason}"
+msgstr "portul local nu poate fi deschis: {reason}"
+
+msgid "cannot reach the local service: {reason}"
+msgstr "serviciul local nu poate fi găsit: {reason}"
+
+msgid "choose --always or --for, not both"
+msgstr "alege --always sau --for, nu amândouă"
+
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr "nu s-a putut anunța în rețea: dispozitivul nu are adresa pe care ascultă"
+
+msgid "could not announce on the network: {reason}"
+msgstr "nu s-a putut anunța în rețea: {reason}"
+
+msgid "could not look on the network: {reason}"
+msgstr "nu s-a putut căuta în rețea: {reason}"
+
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr "legătura la rețea nu a putut fi deschisă pe acel port: {reason}"
+
+msgid "could not open the network endpoint: {reason}"
+msgstr "legătura la rețea nu a putut fi deschisă: {reason}"
+
+msgid "could not present the frame"
+msgstr "imaginea nu a putut fi afișată"
+
+msgid "could not read the settings: {reason}"
+msgstr "setările nu au putut fi citite: {reason}"
+
+msgid "could not save the settings: {reason}"
+msgstr "setările nu au putut fi salvate: {reason}"
+
+msgid "could not start the network runtime: {reason}"
+msgstr "partea de rețea nu a putut porni: {reason}"
+
+msgid "device initialization failed"
+msgstr "dispozitivul grafic nu a pornit"
+
+msgid "display surface unavailable"
+msgstr "suprafața de afișare nu este disponibilă"
+
+msgid "frame is empty or larger than {most} bytes"
+msgstr "mesajul este gol sau are peste {most} octeți"
+
+msgid "frame is not valid for this message"
+msgstr "mesajul nu are forma așteptată"
+
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr "de pe un telefon, terminalul rulează comenzi de shell: „{line}” are nevoie de adb pe un calculator"
+
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr "dă comanda de rulat: aici nu se oferă un shell interactiv"
+
+msgid "it could not be reached: {reason}"
+msgstr "nu a putut fi găsit: {reason}"
+
+msgid "it did not take the change"
+msgstr "nu a acceptat schimbarea"
+
+msgid "it does not let this device in"
+msgstr "nu îi permite accesul acestui dispozitiv"
+
+msgid "it does not let this device in any more"
+msgstr "nu îi mai permite accesul acestui dispozitiv"
+
+msgid "it does not let this device in: pair with it first"
+msgstr "nu îi permite accesul acestui dispozitiv: asociază-l întâi"
+
+msgid "it sent something this version does not understand"
+msgstr "a trimis ceva ce această versiune nu înțelege"
+
+msgid "it serves as many devices as it can already"
+msgstr "servește deja câte dispozitive poate"
+
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr "Athena de acolo este mai veche decât aceasta și nu poate rula asta: actualizeaz-o acolo"
+
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr "Athena de acolo este mai veche și nu are terminal: actualizeaz-o acolo sau dă o comandă de rulat"
+
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr "Athena de acolo este mai veche și nu trimite date unei comenzi: actualizeaz-o acolo sau rulează cu -n, fără date"
+
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr "Athena de acolo este mai veche: actualizeaz-o acolo, apoi numele și imaginea se pot schimba de aici"
+
+msgid "just now"
+msgstr "chiar acum"
+
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr "ascultarea pe o singură adresă e numai pentru această rețea: un releu ar ocoli-o"
+
+msgid "machine translated"
+msgstr "tradusă automat"
+
+msgid "never"
+msgstr "niciodată"
+
+msgid "never reached"
+msgstr "nu a fost văzut niciodată"
+
+msgid "no activity to keep"
+msgstr "nicio activitate de păstrat"
+
+msgid "no browser could open it"
+msgstr "niciun browser nu l-a putut deschide"
+
+msgid "no browser here"
+msgstr "aici nu există browser"
+
+msgid "no compatible adapter"
+msgstr "niciun adaptor compatibil"
+
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr "niciun dispozitiv nu se numește „{what}”: dă numele lui, începutul cheii sau codul de conectare"
+
+msgid "nobody answered in time"
+msgstr "nimeni nu a răspuns la timp"
+
+msgid "not included in this build"
+msgstr "nu este inclus în această versiune"
+
+msgid "only a CPU driver available"
+msgstr "este disponibil numai un driver pe procesor"
+
+msgid "reached {when}"
+msgstr "văzut {when}"
+
+msgid "say how long: --for 2h, or --always"
+msgstr "spune cât timp: --for 2h sau --always"
+
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr "spune ce să facă adb: adb devices, adb install app.apk…"
+
+msgid "shader pipeline failed"
+msgstr "programele grafice nu au pornit"
+
+msgid "stdin"
+msgstr "stdin"
+
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr "comanda aceasta nu poate fi trimisă: este goală sau conține un NUL"
+
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr "comanda nu poate fi trimisă: este goală, prea lungă sau conține un NUL"
+
+msgid "that device is not announced on this network any more"
+msgstr "dispozitivul nu mai este anunțat în această rețea"
+
+msgid "that device is not known here"
+msgstr "dispozitivul nu este cunoscut aici"
+
+msgid "that is not a name or a picture a device can have"
+msgstr "acesta nu este un nume sau o imagine pe care le poate avea un dispozitiv"
+
+msgid "that is not a valid device key"
+msgstr "aceasta nu este o cheie de dispozitiv validă"
+
+msgid "that is not an Android package name"
+msgstr "acesta nu este numele unui pachet Android"
+
+msgid "that is the socket's own call"
+msgstr "acesta este un apel al socketului însuși"
+
+msgid "that is too long"
+msgstr "este prea lung"
+
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr "terminalul nu poate fi cerut: tipul sau mărimea lui nu este validă"
+
+msgid "the ADB key could not be made: {reason}"
+msgstr "cheia ADB nu a putut fi creată: {reason}"
+
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr "cheia ADB nu a putut fi citită sau salvată: {reason}"
+
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr "ținta ADB trebuie să fie pe loopback; tunelul ajunge la adbd-ul acestui dispozitiv și la nimic altceva"
+
+msgid "the Android user of an app is a number"
+msgstr "utilizatorul Android al unei aplicații este un număr"
+
+msgid "the Java machine is not available"
+msgstr "mașina Java nu este disponibilă"
+
+msgid "the activity belongs to another virtual machine"
+msgstr "activitatea aparține altei mașini virtuale"
+
+msgid "the background service's log cannot be opened: {reason}"
+msgstr "jurnalul serviciului din fundal nu poate fi deschis: {reason}"
+
+msgid "the browser could not be opened: {reason}"
+msgstr "browserul nu a putut fi deschis: {reason}"
+
+msgid "the call into Android failed"
+msgstr "apelul către Android a eșuat"
+
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr "comanda a depășit {seconds} secunde și a fost oprită"
+
+msgid "the command was cut off: {reason}"
+msgstr "comanda a fost întreruptă: {reason}"
+
+msgid "the computer closed the connection: {reason}"
+msgstr "calculatorul a închis conexiunea: {reason}"
+
+msgid "the computer could not run it: {reason}"
+msgstr "calculatorul nu a putut-o rula: {reason}"
+
+msgid "the computer ended the command midway"
+msgstr "calculatorul a oprit comanda la mijloc"
+
+msgid "the computer sent an exit code that is not one"
+msgstr "calculatorul a trimis un cod de ieșire nevalid"
+
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr "legătura cu dispozitivul s-a pierdut înainte să răspundă: poate că repornește"
+
+msgid "the device closed the connection: {reason}"
+msgstr "dispozitivul a închis conexiunea: {reason}"
+
+msgid "the device could not be reached: {reason}"
+msgstr "dispozitivul nu a putut fi găsit: {reason}"
+
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr "dispozitivul nu a răspuns la {address}: este pornită gazda în Athena de acolo?"
+
+msgid "the device did not answer in time"
+msgstr "dispozitivul nu a răspuns la timp"
+
+msgid "the device does not know this one: pair with it again"
+msgstr "dispozitivul nu îl cunoaște pe acesta: asociază-le din nou"
+
+msgid "the device does not let this one see it"
+msgstr "dispozitivul nu se lasă văzut de acesta"
+
+msgid "the device offered this one neither ADB nor its commands"
+msgstr "dispozitivul nu i-a oferit acestuia nici ADB, nici comenzile lui"
+
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr "dispozitivul a refuzat acest calculator: acolo nu i s-a permis nimic"
+
+msgid "the device sent something this version does not understand"
+msgstr "dispozitivul a trimis ceva ce această versiune nu înțelege"
+
+msgid "the device sleeps"
+msgstr "dispozitivul doarme"
+
+msgid "the device was not kept"
+msgstr "dispozitivul nu a fost păstrat"
+
+msgid "the device went away"
+msgstr "dispozitivul a plecat"
+
+msgid "the identity could not be saved: {reason}"
+msgstr "identitatea nu a putut fi salvată: {reason}"
+
+msgid "the input could not be read: {reason}"
+msgstr "datele nu au putut fi citite: {reason}"
+
+msgid "the input ended before it was whole"
+msgstr "datele s-au încheiat înainte să fie întregi"
+
+msgid "the local service belongs to another user"
+msgstr "serviciul local aparține altui utilizator"
+
+msgid "the local service did not answer in time"
+msgstr "serviciul local nu a răspuns la timp"
+
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr "portul local al tunelului trebuie să fie pe loopback, nu expus în rețea"
+
+msgid "the lock cannot be opened: {reason}"
+msgstr "fișierul de blocare nu poate fi deschis: {reason}"
+
+msgid "the lock cannot be taken: {reason}"
+msgstr "fișierul de blocare nu poate fi luat: {reason}"
+
+msgid "the other device could not be reached: {reason}"
+msgstr "celălalt dispozitiv nu a putut fi găsit: {reason}"
+
+msgid "the other device did not keep to the pairing protocol"
+msgstr "celălalt dispozitiv nu a respectat protocolul de asociere"
+
+msgid "the other device is asked to pair by too many devices right now"
+msgstr "prea multe dispozitive cer acum asocierea cu celălalt"
+
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr "celălalt dispozitiv se asociază numai în rețeaua lui și a fost găsit din afara ei: asociază acolo sau alege pe el, în Rețea, să poată fi găsit de oriunde"
+
+msgid "the other device revealed a number it had not committed to"
+msgstr "celălalt dispozitiv a arătat un număr pe care nu îl anunțase"
+
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr "codul de asociere este greșit sau dialogul de asociere a fost închis"
+
+msgid "the pairing service answered something unexpected: {what}"
+msgstr "serviciul de asociere a răspuns ceva neașteptat: {what}"
+
+msgid "the pairing was cancelled"
+msgstr "asocierea a fost anulată"
+
+msgid "the permissions could not be saved: {reason}"
+msgstr "permisiunile nu au putut fi salvate: {reason}"
+
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr "telefonul a cerut o cheie ADB proprie a acestui dispozitiv: Athena de acolo nu vorbește încă ADB în locul lui (actualizează Athena pe acel telefon și asociaz-o cu Remedierea erorilor wireless de pe el)"
+
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr "telefonul nu a acceptat cheia adb a acestui calculator: permite remedierea erorilor prin USB pe telefon, apoi conectează din nou"
+
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr "telefonul este deja ales: lasă deoparte -s, -t, -d și -e"
+
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr "ADB-ul telefonului a răspuns ceva neașteptat: {what}"
+
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr "ADB-ul telefonului nu a putut fi găsit: {reason}"
+
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr "ADB-ul telefonului nu a acceptat această aplicație (cererea de pe telefon a fost refuzată sau a rămas fără răspuns)"
+
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr "ADB-ul telefonului a refuzat cheia acestei aplicații; asociază din nou în Remedierea erorilor wireless: {reason}"
+
+msgid "the phone's ADB refused to run the command"
+msgstr "ADB-ul telefonului a refuzat să ruleze comanda"
+
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr "serviciul de asociere al telefonului nu a putut fi găsit: {reason}"
+
+msgid "the running service did not answer: {reason}"
+msgstr "serviciul pornit nu a răspuns: {reason}"
+
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr "conexiunea sigură cu serviciul de asociere a eșuat: {reason}"
+
+msgid "the socket cannot be made private: {reason}"
+msgstr "socketul nu poate fi făcut privat: {reason}"
+
+msgid "the socket cannot be opened: {reason}"
+msgstr "socketul nu poate fi deschis: {reason}"
+
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr "cheia ADB salvată nu este validă; a rămas așa cum era"
+
+msgid "the stored grants are not valid: {reason}"
+msgstr "permisiunile salvate nu sunt valide: {reason}"
+
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr "identitatea salvată nu a putut fi citită; nu a fost înlocuită: {reason}"
+
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr "identitatea salvată nu este validă; nu a fost înlocuită"
+
+msgid "the table holds {most} grants; revoke one first"
+msgstr "lista are {most} permisiuni; retrage întâi una"
+
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr "cele două ordini nu au fost la fel: nu s-a asociat nimic. Asociază din nou și atinge aceeași ordine pe amândouă"
+
+msgid "the window cannot follow the service: {reason}"
+msgstr "fereastra nu poate urmări serviciul: {reason}"
+
+msgid "this device is stopping"
+msgstr "acest dispozitiv se oprește"
+
+msgid "this is not a connect code: copy it on the other device"
+msgstr "acesta nu este un cod de conectare: copiază-l de pe celălalt dispozitiv"
+
+msgid "this phone's ADB closed the connection"
+msgstr "ADB-ul acestui telefon a închis conexiunea"
+
+msgid "this phone's ADB closed the terminal"
+msgstr "ADB-ul acestui telefon a închis terminalul"
+
+msgid "use --demo or --demot alone"
+msgstr "folosește numai --demo sau --demot"
+
+msgid "via {api}"
+msgstr "prin {api}"
+
+msgid "wants to use the privileged service"
+msgstr "vrea să folosească serviciul privilegiat"
+
+msgid "working…"
+msgstr "se lucrează…"
+
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr "scrie un număr și o unitate: 90s, 15m, 2h sau 7d"
+
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr "scrie un număr întreg și o unitate: 90s, 15m, 2h sau 7d"
+
+msgid "{app} wants to use the privileged service"
+msgstr "{app} vrea să folosească serviciul privilegiat"
+
+msgid "{before} is called “{name}” now"
+msgstr "{before} se numește acum „{name}”"
+
+msgid "{capability} cannot be granted to this kind of party"
+msgstr "{capability} nu poate fi permis unei astfel de părți"
+
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] "O cerere de acces · Vezi"
+msgstr[1] "{count} cereri de acces · Vezi"
+msgstr[2] "{count} de cereri de acces · Vezi"
+
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] "{count} conectat"
+msgstr[1] "{count} conectate"
+msgstr[2] "{count} conectate"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "acum o zi"
+msgstr[1] "acum {count} zile"
+msgstr[2] "acum {count} de zile"
+
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] "{count} dispozitiv cere asocierea"
+msgstr[1] "{count} dispozitive cer asocierea"
+msgstr[2] "{count} de dispozitive cer asocierea"
+
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] "{count} extensie"
+msgstr[1] "{count} extensii"
+msgstr[2] "{count} de extensii"
+
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] "acum {count} h"
+msgstr[1] "acum {count} h"
+msgstr[2] "acum {count} h"
+
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] "încă {count} h"
+msgstr[1] "încă {count} h"
+msgstr[2] "încă {count} h"
+
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] "{count} min"
+msgstr[1] "{count} min"
+msgstr[2] "{count} min"
+
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] "acum {count} min"
+msgstr[1] "acum {count} min"
+msgstr[2] "acum {count} min"
+
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] "încă {count} min"
+msgstr[1] "încă {count} min"
+msgstr[2] "încă {count} min"
+
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] "{count} asociat"
+msgstr[1] "{count} asociate"
+msgstr[2] "{count} asociate"
+
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] "{count} s"
+msgstr[1] "{count} s"
+msgstr[2] "{count} s"
+
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] "acum {count} s"
+msgstr[1] "acum {count} s"
+msgstr[2] "acum {count} s"
+
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] "încă {count} s"
+msgstr[1] "încă {count} s"
+msgstr[2] "încă {count} s"
+
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] "Un serviciu oprit"
+msgstr[1] "{count} servicii oprite"
+msgstr[2] "{count} de servicii oprite"
+
+msgid "{device} is not paired with this computer any more."
+msgstr "{device} nu mai este asociat cu acest calculator."
+
+msgid "{device}: take back everything the extensions may do here?"
+msgstr "{device}: retragi tot ce au voie extensiile să facă aici?"
+
+msgid "{device}: {name} is about to run this"
+msgstr "{device}: {name} vrea să ruleze asta"
+
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr "{device}: {name} nu are voie să facă nimic aici până nu îi permiți."
+
+msgid "{given} of {all} allowed"
+msgstr "{given} din {all} permise"
+
+msgid "{host} is not an address"
+msgstr "{host} nu este o adresă"
+
+msgid "{key} already does something: {does}"
+msgstr "{key} face deja altceva: {does}"
+
+msgid "{names} and {name}"
+msgstr "{names} și {name}"
+
+msgid "{names}'s service is running too"
+msgstr "Rulează și serviciul {names}"
+
+msgid "{name} added"
+msgstr "{name} a fost adăugat"
+
+msgid "{name} asks to pair"
+msgstr "{name} cere asocierea"
+
+msgid "{name} closed"
+msgstr "{name} s-a închis"
+
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr "{name} nu a putut fi anunțat: disociază acest dispozitiv și de pe el"
+
+msgid "{name} does not ask for {right}."
+msgstr "{name} nu cere {right}."
+
+msgid "{name} forgot this device too"
+msgstr "{name} a uitat și el acest dispozitiv"
+
+msgid "{name} has a new picture"
+msgstr "{name} are o imagine nouă"
+
+msgid "{name} has no picture now"
+msgstr "{name} nu mai are imagine"
+
+msgid "{name} is a computer: it has no phone log"
+msgstr "{name} este un calculator: nu are jurnal de telefon"
+
+msgid "{name} is not open: connect it first"
+msgstr "{name} nu este deschis: conectează-l întâi"
+
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr "{name} nu este asociat cu acest dispozitiv. Numele și imaginea sunt ale lui: le poate schimba numai un dispozitiv căruia îi permite accesul."
+
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr "{name} nu este acum acolo. Numele și imaginea sunt ale lui și se schimbă cât timp poate fi găsit."
+
+msgid "{name} is open"
+msgstr "{name} este deschis"
+
+msgid "{name} is open: adb -s {serial}"
+msgstr "{name} este deschis: adb -s {serial}"
+
+msgid "{name} says: {why}"
+msgstr "{name} spune: {why}"
+
+msgid "{name} was not changed: {reason}"
+msgstr "{name} nu a fost schimbat: {reason}"
+
+msgid "{name}: {reason}"
+msgstr "{name}: {reason}"
+
+msgid "{port} is not a port"
+msgstr "{port} nu este un port"
+
+msgid "{program} could not be started: {reason}"
+msgstr "{program} nu a putut fi pornit: {reason}"
+
+msgid "{program} crashed"
+msgstr "{program} s-a oprit cu o eroare"
+
+msgid "{program} did not answer"
+msgstr "{program} nu a răspuns"
+
+msgid "{program} had an error of its own"
+msgstr "{program} a avut o eroare a sa"
+
+msgid "{tag} is no language."
+msgstr "{tag} nu este o limbă."
+
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr "{who} vrea să arate un terminal al acestui calculator, în dosarul tău personal."
+
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr "{who} vrea să arate un terminal al acestui calculator, în {folder}."
+
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] "… încă un rând mai sus · Copiază le ia pe toate"
+msgstr[1] "… încă {count} rânduri mai sus · Copiază le ia pe toate"
+msgstr[2] "… încă {count} de rânduri mai sus · Copiază le ia pe toate"
+
+msgid "‹a name›"
+msgstr "‹un nume›"
+
+msgid "‹a number›"
+msgstr "‹un număr›"
+
+msgid "‹anything›"
+msgstr "‹orice›"
+
+msgid "›   Enter command…"
+msgstr "›   Scrie o comandă…"

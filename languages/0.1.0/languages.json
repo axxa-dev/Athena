@@ -1,0 +1,14 @@
+{
+  "release": "0.1.0",
+  "messages": 976,
+  "languages": [
+    {
+      "language": "ro",
+      "name": "Română",
+      "translated": 976,
+      "bytes": 91442,
+      "machine": true,
+      "sum": "58ba5b1dc6e1c9f859feeedac3e3144687da3d9c53536f600f0f412208adcc30"
+    }
+  ]
+}
