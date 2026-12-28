@@ -107,12 +107,12 @@ impl Ui<'_> {
             let bounds = r.at((r.w - w) * 0.5, (r.h - 230.) * 0.5, w, 230.);
             self.panel(bounds);
             self.area = bounds.inset(20., 12.);
-            self.section("Confirm");
+            self.section(t!("Confirm"));
             self.paragraph(prompt, p.ink);
             self.y = 148.;
             self.group([
-                ("Cancel", Action::Cancel, false),
-                ("Confirm", Action::Accept, true),
+                (t!("Cancel"), Action::Cancel, false),
+                (t!("Confirm"), Action::Accept, true),
             ]);
             self.s.on_key(Key::Back, self.ids.bind(Action::Cancel));
             return (0., 0.);
@@ -125,13 +125,13 @@ impl Ui<'_> {
             self.s.quad(panel, 0., p.card);
             self.area = panel.inset(12., 16.);
             self.y = 0.;
-            self.group([("A T H E N A     ‹", Action::Fold, false)]);
+            self.group([(plain("A T H E N A     ‹"), Action::Fold, false)]);
             self.y += 14.;
-            for page in [Page::Devices, Page::Terminal, Page::Console, Page::Computer] {
+            for &page in app.pages() {
                 self.group([(page.name(), Action::Nav(page), page == app.page)]);
             }
             let on = app.backend.host_on();
-            self.toggle("Host", on, Action::Host(!on));
+            self.toggle(t!("Host"), on, Action::Host(!on));
             return (0., 0.);
         }
         let can_back = !desktop
@@ -211,9 +211,9 @@ impl Ui<'_> {
                 self.button(
                     header.at(r.w - 103., 6., 96., 42.),
                     if live.active(TermKey::Compose) {
-                        "stdin"
+                        t!("stdin")
                     } else {
-                        "Editor"
+                        t!("Editor")
                     },
                     Action::Terminal(TermKey::Compose),
                     false,
@@ -221,9 +221,17 @@ impl Ui<'_> {
             }
         } else {
             let on = app.backend.host_on();
+            let title = self.say(if on {
+                t!("Host is on")
+            } else {
+                t!("Host is off")
+            });
+            // As wide as its words need in any language, up to the name beside it.
+            let words = Label::new(&title, 13., 0).measure_in(self.s).width * self.s.text_scale;
+            let wide = (words + 28.).min(r.w - 186.).max(108.);
             self.button(
-                header.at(r.w - 122., 7., 108., 40.),
-                if on { "Host is on" } else { "Host is off" },
+                header.at(r.w - wide - 14., 7., wide, 40.),
+                plain(title),
                 Action::Host(!on),
                 on,
             );
@@ -239,16 +247,29 @@ impl Ui<'_> {
         }
         let active = match app.page {
             Page::About | Page::Licences if desktop => Page::About,
-            Page::About | Page::Licences => pages[3],
+            Page::About | Page::Licences => Page::Device,
             Page::Terminal if !desktop => Page::Activity,
             Page::Diagnostics if desktop => Page::Computer,
+            #[cfg(not(target_os = "android"))]
+            Page::Shortcuts => Page::Computer,
             Page::Diagnostics => Page::Activity,
+            Page::Extensions | Page::Extension | Page::Opened if desktop => Page::Extensions,
+            Page::Extensions
+            | Page::Extension
+            | Page::Opened
+            | Page::Permissions
+            | Page::Appearance
+            | Page::Languages
+                if !desktop =>
+            {
+                Page::Device
+            }
             _ => app.page,
         };
         let mut target = Rect::default();
-        for (i, page) in pages.into_iter().enumerate().filter(|_| !toolbar) {
+        for (i, &page) in pages.iter().enumerate().filter(|_| !toolbar) {
             let cell = if desktop {
-                let step = ((nav.h - 172.) / 4.).clamp(39., 54.);
+                let step = ((nav.h - 172.) / pages.len() as f32).clamp(39., 54.);
                 nav.at(8., 8. + i as f32 * step, side - 16., (step - 4.).min(48.))
             } else {
                 nav.columns::<4>(0.)[i].inset(3., 4.)
@@ -275,7 +296,7 @@ impl Ui<'_> {
                 }
             } else {
                 self.icon(cell.band(4., 30.), page.icon(), ink);
-                Label::new(page.name(), 11., ink)
+                Label::new(&self.say(page.name()), 11., ink)
                     .align(Align::Center)
                     .paint(self.s, cell.band(33., 24.));
                 if selected {
@@ -294,7 +315,7 @@ impl Ui<'_> {
             let ink = if selected { p.gold } else { p.muted };
             self.icon(about.at(5., 1., 40., 42.), "", ink);
             if side > 100. {
-                self.label(about.at(48., 0., about.w - 48., 44.), "About", 15., ink);
+                self.label(about.at(48., 0., about.w - 48., 44.), t!("About"), 15., ink);
             }
             if selected {
                 target = about.at(0., 10., 3., 24.);
@@ -321,7 +342,11 @@ impl Ui<'_> {
             self.y = nav.h - 164.;
             let on = app.backend.host_on();
             self.toggle(
-                if on { "Host is on" } else { "Host is off" },
+                if on {
+                    t!("Host is on")
+                } else {
+                    t!("Host is off")
+                },
                 on,
                 Action::Host(!on),
             );
@@ -335,13 +360,13 @@ impl Ui<'_> {
             if side > 110. {
                 self.label(
                     profile.at(54., 3., profile.w - 56., 25.),
-                    &app.backend.profile_name().unwrap_or_default(),
+                    plain(app.backend.profile_name().unwrap_or_default()),
                     14.,
                     p.ink,
                 );
                 self.label(
                     profile.at(54., 25., profile.w - 56., 22.),
-                    "This computer",
+                    t!("This computer"),
                     12.,
                     p.muted,
                 );
@@ -350,22 +375,35 @@ impl Ui<'_> {
         let pane = r.at(side, 0., r.w - side, r.h - foot);
         let pad: f32 = if body.w < 530. { 16. } else { 34. };
         let inset = pad.max((body.w - 1050.) * 0.5);
-        if desktop && matches!(app.page, Page::Computer | Page::About) {
-            let title = app.page.name();
+        if desktop
+            && matches!(
+                app.page,
+                Page::Computer | Page::About | Page::Appearance | Page::Languages
+            )
+        {
+            let title = &*self.say(app.page.name());
             let width = (body.w - inset - 126.).max(0.);
             let size = (27. * self.s.text_scale)
                 .min(32.)
                 .min(width / app.assets.serif.width(title, 1.).max(1.));
             app.assets.serif.paint(
                 self.s,
-                header.at(side + inset, (54. - size * 1.25) * 0.5, width, 47.),
+                // The middle of its capitals on the line of the buttons beside it.
+                header.at(side + inset, 27. - size * 0.385, width, 47.),
                 size,
                 p.ink,
                 title,
             );
         }
         if let Some((kind, editor)) = field
-            && !matches!(kind, Field::Name | Field::Rename(_) | Field::LogSearch)
+            && !matches!(
+                kind,
+                Field::Name
+                    | Field::Rename(_)
+                    | Field::Settings
+                    | Field::LogSearch
+                    | Field::Extension(_)
+            )
             && (desktop || *kind != Field::Search)
         {
             let prompts = if *kind == Field::Command {
@@ -373,33 +411,52 @@ impl Ui<'_> {
             } else {
                 vec![]
             };
-            let h = if prompts.is_empty() { 48. } else { 84. };
+            let command = *kind == Field::Command;
+            // Where the window is narrow, what is asked for stands over the line it is written on: beside it, it was cut.
+            let over = if command || body.w >= 530. {
+                0.
+            } else {
+                4. + 18. * self.s.text_scale
+            };
+            let h = over + if prompts.is_empty() { 48. } else { 84. };
             let panel = body.band(body.h - h, h);
             body.h -= h;
             self.s.quad(panel, 0., p.card);
             let inner = panel.inset(12., 0.);
             let title = match kind {
-                Field::Command => "Shell command",
-                Field::Search => "Search access",
-                Field::Name => "Display name",
-                Field::Rename(_) => "Device name",
-                Field::Add => "Connect code or address",
-                Field::Relay => "Relay URL",
-                Field::Accent => "Accent · #RRGGBB",
-                Field::LogSearch => "Search the log",
+                Field::Command => plain("›"),
+                Field::Search => t!("Search access").into(),
+                Field::Name => t!("Display name").into(),
+                Field::Rename(_) => t!("Device name").into(),
+                Field::Add => t!("Connect code").into(),
+                Field::Relay => t!("Relay URL").into(),
+                Field::Accent => t!("Accent · #RRGGBB").into(),
+                Field::Page(Shade::Background) => t!("Background · #RRGGBB").into(),
+                Field::Page(Shade::Text) => t!("Text · #RRGGBB").into(),
+                Field::Theme => t!("Theme").into(),
+                // Written in its place on the page.
+                Field::Settings | Field::LogSearch | Field::Extension(_) => {
+                    t!("Search the log").into()
+                }
             };
-            let command = *kind == Field::Command;
             let lead = if command {
                 22.
+            } else if over > 0. {
+                0.
             } else {
-                (inner.w * 0.3).min(120.)
+                (inner.w * 0.3).min(190.)
             };
-            self.label(
-                inner.at(0., 0., lead, 46.),
-                if command { "›" } else { title },
-                14.,
-                p.gold,
-            );
+            if over > 0. {
+                self.label(
+                    inner.at(8., 4., inner.w - 8., over - 4.),
+                    title,
+                    12.,
+                    p.gold,
+                );
+            } else {
+                self.label(inner.at(0., 0., lead, 46.), title, 14., p.gold);
+            }
+            let inner = inner.at(0., over, inner.w, inner.h - over);
             let input = inner.at(lead, 0., inner.w - lead - 80., 46.);
             self.s.quad(input.band(44., 1.), 0., p.gold);
             if *kind == Field::Command {
@@ -423,13 +480,13 @@ impl Ui<'_> {
             );
             self.button(
                 inner.at(inner.w - 80., 0., 40., 46.),
-                "↵",
+                plain("↵"),
                 Action::Submit,
                 false,
             );
             self.button(
                 inner.at(inner.w - 40., 0., 40., 46.),
-                "×",
+                plain("×"),
                 Action::CloseField,
                 false,
             );
@@ -439,13 +496,13 @@ impl Ui<'_> {
                 .into_iter()
                 .zip(prompts)
             {
-                self.button(r, &cmd, Action::Suggest(cmd.clone()), false);
+                self.button(r, plain(&*cmd), Action::Suggest(cmd.clone()), false);
             }
         } else if desktop && app.page == Page::Terminal && (app.commands || app.live.is_none()) {
             let entry = body.band(body.h - 62., 52.).inset(inset, 0.);
             body.h -= 66.;
             self.surface(entry, Action::Edit(Field::Command, String::new()), p.card);
-            self.label(entry.inset(14., 0.), "›   Enter command…", 15., p.gold);
+            self.label(entry.inset(14., 0.), t!("›   Enter command…"), 15., p.gold);
             self.s.on_key(
                 Key::Enter,
                 self.ids.bind(Action::Edit(Field::Command, String::new())),
@@ -459,19 +516,19 @@ impl Ui<'_> {
             let inner = bar.inset(inset.max(12.), 10.);
             self.label(
                 inner.at(0., 0., (inner.w - 196.).max(0.), inner.h),
-                "Hold and drag to reorder",
+                t!("Hold and drag to reorder"),
                 14.,
                 p.muted,
             );
             self.button(
                 inner.at(inner.w - 190., 0., 88., inner.h),
-                "Reset",
-                Action::ResetLayout.confirm("Put every card back where it was?"),
+                t!("Reset"),
+                Action::ResetLayout.confirm(t!("Put every card back where it was?")),
                 false,
             );
             self.button(
                 inner.at(inner.w - 96., 0., 96., inner.h),
-                "Done",
+                t!("Done"),
                 Action::DoneArranging,
                 true,
             );
@@ -495,7 +552,7 @@ impl Ui<'_> {
             if desktop && body.w >= 510. {
                 self.button(
                     header.at(side + 12., 6., 90., 42.),
-                    "Compose",
+                    t!("Compose"),
                     Action::Terminal(TermKey::Compose),
                     live.active(TermKey::Compose),
                 );
@@ -512,7 +569,7 @@ impl Ui<'_> {
                 }
             }
             self.s.on_scroll(body, 0);
-            self.live_screen(live, body.inset(12., 2.));
+            self.live_screen(live, body.inset(12., 2.), app.focused || !desktop);
             if toolbar && live.active(TermKey::Pad) {
                 self.terminal_pad(live, body);
             }
@@ -537,25 +594,30 @@ impl Ui<'_> {
                 p,
                 area,
                 inline: field.as_mut(),
+                heard: None,
                 font_anchor: None,
                 menu: None,
                 y: match app.page {
                     Page::Computer | Page::About => 0.,
+                    Page::Appearance | Page::Languages if desktop => 0.,
                     Page::Console | Page::Terminal => 6.,
                     _ => 18.,
                 } - app.offset,
             };
-            if desktop && matches!(app.page, Page::Licences | Page::Diagnostics) {
+            let from = match app.page {
+                Page::Licences => Some(Page::About),
+                Page::Extension => Some(Page::Extensions),
+                Page::Diagnostics => Some(Page::Computer),
+                #[cfg(not(target_os = "android"))]
+                Page::Shortcuts => Some(Page::Computer),
+                _ => None,
+            };
+            if let Some(page) = from.filter(|_| desktop) {
                 let back = u.row(36.);
-                let page = if app.page == Page::Licences {
-                    Page::About
-                } else {
-                    Page::Computer
-                };
                 u.button(
                     back.at(0., 0., 106., 32.),
-                    &format!("‹  {}", page.name()),
-                    Action::Nav(page),
+                    plain(format!("‹  {}", u.say(page.name()))),
+                    Action::Back,
                     false,
                 );
             }
@@ -569,6 +631,14 @@ impl Ui<'_> {
                 Page::Diagnostics if desktop => u.diagnostics(),
                 Page::Activity | Page::Diagnostics => u.activity(),
                 Page::About | Page::Licences => u.about(),
+                #[cfg(not(target_os = "android"))]
+                Page::Shortcuts => u.shortcuts(),
+                Page::Extensions => u.extensions(),
+                Page::Extension => u.extension(),
+                Page::Opened => u.opened(),
+                Page::Permissions => u.permissions(),
+                Page::Appearance => u.appearance(),
+                Page::Languages => u.languages_page(),
             }
             // Cancel subpixel accumulation from layout starting at -offset. A stationary
             // thumb at the end must not schedule corrective frames on every redraw.
@@ -607,7 +677,7 @@ impl Ui<'_> {
             let toast = body.at((body.w - width) * 0.5, body.h - 60., width, 44.);
             self.s.quad(toast, 16., p.gold);
             self.s.quad(toast.inset(1., 1.), 15., p.card);
-            Label::new("Press Back again to exit", 14., p.gold)
+            Label::new(&self.say(t!("Press Back again to exit")), 14., p.gold)
                 .align(Align::Center)
                 .shrink_to_fit(10.)
                 .paint(self.s, toast.inset(8., 0.));

@@ -10,10 +10,18 @@ members = [
     "crates/athena-view",
     "crates/athena-android",
     "crates/athena-desktop",
+    "crates/athena-diag",
+    "crates/athena-plugin-api",
+    "crates/athena-plugin-runtime",
     "xtask",
 ]
 default-members = ["crates/athena-app", "crates/athena-desktop"]
 exclude = [
+    "extensions",
+    "vendor/axxa-diagnostics",
+    "vendor/axxa-languages",
+    "vendor/axxa-themes",
+    "vendor/axxa-updates",
     "vendor/vtcore",
     "vendor/netwatch", "vendor/iroh",
 ]
@@ -21,50 +29,89 @@ exclude = [
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.96"
+rust-version = "1.101"
 license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
 # The Xen engine (https://github.com/axxa-dev/Xen), from crates.io. Its development pre-releases may change the API
 # between any two of them, so every Xen crate names the same one exactly; moving to another is a deliberate change.
-# Without the engine's Wayland title bar: the application paints its own frame on every platform.
-xen = { package = "xen-ui", version = "=0.1.0-dev.6", default-features = false, features = ["bundled-font"] }
-xen-kit = { version = "=0.1.0-dev.6", default-features = false, features = ["bundled-font"] }
-xen-terminal = "=0.1.0-dev.6"
+xen = { package = "xen-ui", version = "=0.1.0-dev.8" }
+xen-kit = { version = "=0.1.0-dev.8" }
+xen-terminal = "=0.1.0-dev.8"
+xen-lend = "=0.1.0-dev.8"
 athena-api = { path = "crates/athena-api" }
+# The same in every application of ours: change it in site-kit, `bun kit.js update` brings it here.
+languages = { package = "axxa-languages", path = "vendor/axxa-languages", features = ["serde"] }
+incidents = { package = "axxa-diagnostics", path = "vendor/axxa-diagnostics", features = ["serde"] }
+updates = { package = "axxa-updates", path = "vendor/axxa-updates" }
+themes = { package = "axxa-themes", path = "vendor/axxa-themes" }
 athena-core = { path = "crates/athena-core" }
 athena-net = { path = "crates/athena-net" }
 athena-adb = { path = "crates/athena-adb" }
+# What Android says to its log.
+android_logger = "0.15"
+log = "0.4"
 jni = "0.22.4"
 athena-app = { path = "crates/athena-app", default-features = false }
 athena-ui = { path = "crates/athena-ui" }
 athena-view = { path = "crates/athena-view" }
+athena-plugin-api = { path = "crates/athena-plugin-api", default-features = false }
+athena-plugin-runtime = { path = "crates/athena-plugin-runtime" }
+# An extension is WebAssembly in this interpreter: it is all safe Rust, and needs no memory that is written and then run.
+wasmi = { version = "2", default-features = false, features = ["stable", "std", "validate", "auto-dispatch"] }
+# What Linux lets the process of an extension do. It is of Firecracker, and is all of its libraries but `libc`.
+seccompiler = "0.5.0"
+libc = "0.2"
+toml = { version = "1.2", default-features = false, features = ["std", "serde", "parse"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 bytes = "1"
-thiserror = "2"
 hex = "0.4"
 blake3 = "1.8.9"
 # The operating system's randomness, for the pairing numbers.
 getrandom = "0.4.4"
 base64 = "0.23.1"
+# ADB's own pairing and its encrypted connection (athena-adb).
+curve25519-dalek = "5.1"
+ring = "0.17.14"
+rsa = { version = "0.10", features = ["pkcs1v15"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+tokio-rustls = { version = "0.26", default-features = false }
 # Pictures: a profile picture a person chooses on their own disk is decoded (image, bounded) on the computer only; the
 # window encodes the small raw pictures that travel into PNG to draw them (png). Pinned as Peersus pins them.
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
 png = "0.18.1"
 rfd = "0.18"
 tempfile = "3"
+wat = "1.264"
 # A terminal for a paired device on a computer (athena-net, shell.rs): the pseudo-terminal and the shell on it.
 pty-process = { version = "0.5.4", features = ["async"] }
 vt100 = "0.18.1"
+vtcore = { path = "vendor/vtcore" }
+fontdb = "0.24"
 unicode-width = "0.2.2"
+# Letters without their accents, for who looks for something. The addresses of iroh bring it anyway.
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
 clap = { version = "4", features = ["derive"] }
 iroh = "1.7"
+# Waiting on a connection's paths (athena-net, endpoint.rs), the stream helpers iroh itself uses.
+n0-future = "0.3.2"
+# The devices of this network, and the addresses this one has on it.
+mdns-sd = "0.23"
+if-addrs = "0.16"
+# The one web client, which iroh brings anyway. It has no certificates of its own (athena-net, web.rs).
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util", "net", "signal"] }
 rustix = { version = "1", features = ["fs"] }
+# The desktop's bus on Linux: its dark or light preference, its notifications, its sleep.
+zbus = { version = "6.6.0", default-features = false, features = ["tokio", "proxy"] }
+futures-lite = "2.7.0"
+# The service's socket on Windows, and what a person chose there.
+uds_windows = "1.2.1"
+windows-registry = "0.101.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -79,6 +126,13 @@ correctness = "deny"
 debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
+# An extension in an interpreter that is not optimized takes ten times as long for everything.
+[profile.dev.package.wasmi]
+opt-level = 3
+[profile.dev.package.wasmi_ir]
+opt-level = 3
+[profile.dev.package.wasmi_core]
+opt-level = 3
 
 # Whole-program LTO and no symbol table: the computer's programs are about a fifth smaller and nothing reads their
 # symbols (a crash report names no function). The phones' library keeps its symbols: see `Android::native` in xtask.

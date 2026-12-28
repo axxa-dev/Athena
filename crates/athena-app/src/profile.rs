@@ -4,15 +4,15 @@
 //! Kept in the state folder as `profile.json` (the name) and `profile.rgba` (the picture's [`SIDE`] square of raw pixels,
 //! never decoded again once it was chosen). A computer reads the picture file itself (`picture.rs`); a phone's system
 //! hands over pixels already made square.
-use crate::store;
 use athena_api::{Card, card::PICTURE_SIDE};
+use athena_api::{Sentence, sentence};
 use athena_core::Principal;
-use athena_net::{Permissions, permissions::OwnChange};
+use athena_net::{Permissions, permissions::OwnChange, store};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-const NAME_FILE: &str = "profile.json";
-const PICTURE_FILE: &str = "profile.rgba";
+pub const NAME_FILE: &str = "profile.json";
+pub const PICTURE_FILE: &str = "profile.rgba";
 /// The side of a profile picture as it is kept, and as another device sends one it asks this one to wear.
 pub const SIDE: u32 = athena_api::card::KEPT_SIDE;
 /// Bytes of a kept picture: straight RGBA.
@@ -51,32 +51,34 @@ impl Profile {
     }
 
     /// Change the name, after checking it is one a phone will show.
-    pub fn set_name(home: &Path, name: &str) -> Result<(), String> {
+    pub fn set_name(home: &Path, name: &str) -> Result<(), Sentence> {
         let name = valid_name(name)?;
-        let bytes = serde_json::to_vec(&Stored { name }).map_err(|e| e.to_string())?;
-        store::write(&home.join(NAME_FILE), &bytes).map_err(|e| e.to_string())
+        let bytes = serde_json::to_vec(&Stored { name }).map_err(Sentence::quoted)?;
+        store::write(&home.join(NAME_FILE), &bytes).map_err(Sentence::quoted)
     }
 
     /// Make the picture in the file at `path` the profile's.
     #[cfg(feature = "desktop")]
-    pub fn set_picture_file(home: &Path, path: &Path) -> Result<(), String> {
-        let pixels = crate::picture::read(path).map_err(|refused| refused.words().to_owned())?;
+    pub fn set_picture_file(home: &Path, path: &Path) -> Result<(), Sentence> {
+        let pixels = crate::picture::read(path)?;
         Profile::set_picture(home, &pixels)
     }
 
     /// Make `pixels`, [`SIDE`] square and straight RGBA, the profile's picture.
-    pub fn set_picture(home: &Path, pixels: &[u8]) -> Result<(), String> {
+    pub fn set_picture(home: &Path, pixels: &[u8]) -> Result<(), Sentence> {
         if pixels.len() != PICTURE_BYTES {
-            return Err("That picture is not the size a profile picture is kept at.".into());
+            return Err(sentence!(
+                "That picture is not the size a profile picture is kept at."
+            ));
         }
-        store::write(&home.join(PICTURE_FILE), pixels).map_err(|e| e.to_string())
+        store::write(&home.join(PICTURE_FILE), pixels).map_err(Sentence::quoted)
     }
 
-    pub fn clear_picture(home: &Path) -> Result<(), String> {
+    pub fn clear_picture(home: &Path) -> Result<(), Sentence> {
         match std::fs::remove_file(home.join(PICTURE_FILE)) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(e) => Err(e.to_string()),
+            Err(e) => Err(Sentence::quoted(e)),
         }
     }
 
@@ -105,7 +107,7 @@ pub fn keep_change(
     permissions: &Permissions,
     who: &Principal,
     change: OwnChange,
-) -> Result<Kept, String> {
+) -> Result<Kept, Sentence> {
     // The name as this device says it: where none was ever chosen an app says its own default, not the one read here.
     let before = permissions
         .own_card()
@@ -143,12 +145,12 @@ pub fn keep_change(
 }
 
 /// `name` as it is kept, or why a phone would not show it.
-pub(crate) fn valid_name(name: &str) -> Result<String, String> {
+pub(crate) fn valid_name(name: &str) -> Result<String, Sentence> {
     let name = name.trim();
     if Card::new(name, None).is_none() {
-        return Err(format!(
-            "A name is 1 to {} characters, on one line.",
-            athena_api::card::MAX_NAME
+        return Err(sentence!(
+            "A name is 1 to {most} characters, on one line.",
+            most = athena_api::card::MAX_NAME
         ));
     }
     Ok(name.to_owned())

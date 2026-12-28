@@ -91,7 +91,7 @@ impl Ui<'_> {
     pub fn support(&mut self) {
         let r = self.row(96.).inset(0., 5.);
         if self.s.visible(r).h > 0. {
-            let id = self.ids.bind(Action::Url(support::KO_FI_URL));
+            let id = self.ids.bind(Action::Url(support::KO_FI_URL.to_owned()));
             self.s.control(r, id);
             let hot = self.s.feedback.hovered == Some(id) || self.s.feedback.focused == Some(id);
             let still = self.app.reduced_motion();
@@ -118,7 +118,8 @@ impl Ui<'_> {
                 .min(26.)
                 .min(width / serif.width(brand, 1.).max(1.));
             serif.paint(self.s, r.at(x, 42. - size, width, 31.), size, GOLD, brand);
-            xen::Label::new("Open Ko-fi  ↗", 14., if hot { GOLD } else { 0xffefd7 })
+            let open = self.say(t!("Open Ko-fi  ↗"));
+            xen::Label::new(&open, 14., if hot { GOLD } else { 0xffefd7 })
                 .shrink_to_fit(10.)
                 .paint(self.s, r.at(x, 45., width, 26.));
             let left = x + serif.width(brand, size).max(86.) + 10.;
@@ -127,9 +128,9 @@ impl Ui<'_> {
                 self.s.clip(art, |s| aurora(s, art, t));
             }
         }
-        self.paragraph(support::DESCRIPTION, self.p.ink);
-        self.text(support::PAYMENT_NOTE);
-        self.text(support::TERMS);
+        self.paragraph(Sentence::titled(support::DESCRIPTION), self.p.ink);
+        self.text(Sentence::titled(support::PAYMENT_NOTE));
+        self.text(Sentence::titled(support::TERMS));
     }
 }
 #[test]

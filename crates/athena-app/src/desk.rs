@@ -7,9 +7,11 @@ use crate::{
     network::Choices,
     phones::{Phone, Phones},
     profile::Profile,
+    program::{self, Ran},
     session::{self, Opened, Step},
     settings::Settings,
 };
+use athena_api::{Said, Sentence, sentence};
 use athena_core::PeerKey;
 use athena_net::{
     Endpoint, SecretKey, bind, card_change,
@@ -47,14 +49,14 @@ pub const RUN_TIME: Duration = Duration::from_secs(120);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LinkState {
     Off,
-    /// Asking the phone, opening the port or connecting `adb`: the words say which.
-    Opening(String),
+    /// Asking the phone, opening the port or connecting `adb`: the sentence says which.
+    Opening(Sentence),
     /// Open: `adb -s <serial>` reaches it.
     Open {
         serial: String,
         since: u64,
     },
-    Failed(String),
+    Failed(Sentence),
 }
 
 /// Where a pairing with a phone is, for the person beside the two devices.
@@ -132,7 +134,7 @@ pub enum Tone {
 pub struct ConsoleLine {
     pub at: u64,
     pub tone: Tone,
-    pub text: String,
+    pub text: Said,
 }
 
 /// A command run in the terminal.
@@ -142,7 +144,8 @@ pub struct RunView {
     /// The phone it ran on, by name.
     pub phone: String,
     pub line: String,
-    pub output: String,
+    /// What it printed, or why it did not run.
+    pub output: Said,
     pub running: bool,
     pub code: Option<i32>,
     pub cut: bool,
@@ -225,7 +228,7 @@ struct Inner {
     default_name: Option<String>,
     /// Listening on the network for devices that announce themselves, from the first time the list is asked for; the
     /// error when the network refused it, which is not asked again.
-    looking: Mutex<Option<Result<Looking, String>>>,
+    looking: Mutex<Option<Result<Looking, Sentence>>>,
     /// Whether this device sleeps, when something tells (a phone's screen): while it does, nobody looks at the list
     /// and no paired device is followed (see [`Desk::follow_while_awake`]).
     sleeping: Mutex<Option<watch::Receiver<bool>>>,
@@ -241,7 +244,7 @@ pub struct Desk {
 
 impl Desk {
     /// The desk kept in `home`, doing its work on `runtime`. Opens no socket until a phone is connected.
-    pub fn open(home: &Path, runtime: Handle) -> Result<Desk, String> {
+    pub fn open(home: &Path, runtime: Handle) -> Result<Desk, Sentence> {
         Desk::open_sharing(home, runtime, Arc::new(Settings::open(home)?), None)
     }
 
@@ -252,8 +255,8 @@ impl Desk {
         runtime: Handle,
         settings: Arc<Settings>,
         default_name: Option<String>,
-    ) -> Result<Desk, String> {
-        let key = identity::load(home).map_err(|e| e.to_string())?;
+    ) -> Result<Desk, Sentence> {
+        let key = identity::load(home).map_err(Sentence::quoted)?;
         let (changed, _) = watch::channel(0);
         Ok(Desk {
             inner: Arc::new(Inner {
@@ -300,6 +303,11 @@ impl Desk {
         &self.inner.settings
     }
 
+    /// The settings, for another part of this process that keeps state in the same folder.
+    pub fn shared_settings(&self) -> Arc<Settings> {
+        self.inner.settings.clone()
+    }
+
     /// This computer's key, which a phone's person compares with the one on the phone.
     pub fn identity(&self) -> String {
         peer_key(self.key().public()).to_string()
@@ -315,16 +323,16 @@ impl Desk {
 
     /// Make this computer a new one, because its person asked: a new key, every phone closed. Each phone must allow it
     /// again; the old key is kept once beside the new one.
-    pub fn reset_identity(&self) -> Result<(), String> {
-        let key = identity::reset(&self.inner.home).map_err(|e| e.to_string())?;
+    pub fn reset_identity(&self) -> Result<(), Sentence> {
+        let key = identity::reset(&self.inner.home).map_err(Sentence::quoted)?;
         self.take_identity(key);
         Ok(())
     }
 
     /// This device's identity was replaced by another part of this process (a phone's own reset, which this desk shares):
     /// the new key is used from now on, and every phone is closed, for each to allow this device again.
-    pub fn identity_replaced(&self) -> Result<(), String> {
-        let key = identity::load(&self.inner.home).map_err(|e| e.to_string())?;
+    pub fn identity_replaced(&self) -> Result<(), Sentence> {
+        let key = identity::load(&self.inner.home).map_err(Sentence::quoted)?;
         self.take_identity(key);
         Ok(())
     }
@@ -343,7 +351,7 @@ impl Desk {
             desk.inner.reconnect.send_replace(());
             desk.say(
                 Tone::Warn,
-                "This device has a new identity: each device must allow it again".to_owned(),
+                sentence!("This device has a new identity: each device must allow it again"),
             );
         });
         self.bump();
@@ -380,35 +388,35 @@ impl Desk {
         }
     }
 
-    pub fn set_name(&self, name: &str) -> Result<(), String> {
+    pub fn set_name(&self, name: &str) -> Result<(), Sentence> {
         Profile::set_name(&self.inner.home, name)?;
         self.say(
             Tone::Info,
-            format!(
-                "This computer is called \u{201c}{}\u{201d} now",
-                name.trim()
+            sentence!(
+                "This computer is called \u{201c}{name}\u{201d} now",
+                name = name.trim()
             ),
         );
         Ok(())
     }
 
     #[cfg(feature = "desktop")]
-    pub fn set_picture(&self, path: &Path) -> Result<(), String> {
+    pub fn set_picture(&self, path: &Path) -> Result<(), Sentence> {
         Profile::set_picture_file(&self.inner.home, path)?;
-        self.say(Tone::Info, "This computer has a new picture".to_owned());
+        self.say(Tone::Info, sentence!("This computer has a new picture"));
         Ok(())
     }
 
-    pub fn clear_picture(&self) -> Result<(), String> {
+    pub fn clear_picture(&self) -> Result<(), Sentence> {
         Profile::clear_picture(&self.inner.home)?;
         self.bump();
         Ok(())
     }
 
     /// Write a line to the console.
-    pub fn say(&self, tone: Tone, text: String) {
+    pub fn say(&self, tone: Tone, text: impl Into<Said>) {
         let mut state = self.state();
-        push_line(&mut state, tone, text);
+        push_line(&mut state, tone, text.into());
         drop(state);
         self.bump();
     }
@@ -461,9 +469,9 @@ impl Desk {
     }
 
     /// Remember the phone a connect code names. Its key.
-    pub fn add_phone(&self, code: &str) -> Result<String, String> {
+    pub fn add_phone(&self, code: &str) -> Result<String, Sentence> {
         let key = self.inner.phones.add(code)?;
-        self.say(Tone::Info, format!("Device {} added", &key[..8]));
+        self.say(Tone::Info, sentence!("Device {key} added", key = &key[..8]));
         // A phone added is a phone wanted: the pairing starts at once, and both people compare the code.
         self.pair(&key);
         Ok(key)
@@ -497,7 +505,7 @@ impl Desk {
         new
     }
 
-    fn looking(&self) -> MutexGuard<'_, Option<Result<Looking, String>>> {
+    fn looking(&self) -> MutexGuard<'_, Option<Result<Looking, Sentence>>> {
         self.inner.looking.lock().unwrap_or_else(|e| e.into_inner())
     }
 
@@ -652,7 +660,7 @@ impl Desk {
     fn computer(&self, key: &str) -> bool {
         self.inner
             .phones
-            .find(key)
+            .get(key)
             .is_ok_and(|phone| phone.is_computer())
     }
 
@@ -695,9 +703,8 @@ impl Desk {
                 reconnect.borrow_and_update();
                 let Some(live) = inner.upgrade() else { return };
                 Desk { inner: live }.connect_present();
-                // The CLI can also edit a desktop's list. On Android we own it: wait without a timer
-                // until a peer, pairing or attempted connection changes, or the desk goes away.
-                if cfg!(target_os = "android") && reconnect.changed().await.is_err() {
+                // Until a device, a pairing or an attempted connection changes, or the desk goes away.
+                if reconnect.changed().await.is_err() {
                     return;
                 }
             }
@@ -705,16 +712,18 @@ impl Desk {
     }
 
     /// Keep the device `key` found on this network, as [`Desk::add_phone`] would with its connect code. Its key.
-    pub fn add_found(&self, key: &str) -> Result<String, String> {
+    pub fn add_found(&self, key: &str) -> Result<String, Sentence> {
         let key: PeerKey = key.parse()?;
         let device = self
             .nearby()
             .into_iter()
             .find(|device| device.key == key)
-            .ok_or("that device is not announced on this network any more")?;
+            .ok_or(sentence!(
+                "that device is not announced on this network any more"
+            ))?;
         let code = crate::connect_code(&device.key, &device.addrs);
         let key = self.inner.phones.add_found(&code, &device.name)?;
-        self.say(Tone::Info, format!("{} added", device.name));
+        self.say(Tone::Info, sentence!("{name} added", name = &device.name));
         self.pair(&key);
         Ok(key)
     }
@@ -722,39 +731,39 @@ impl Desk {
     /// Ask the device `key` to be called `name`. The name is the device's own, kept there: nothing is changed here until
     /// it answers with who it is now, and nothing is kept to be sent later. So it has to let this device in (be paired)
     /// and be there.
-    pub fn rename_phone(&self, key: &str, name: &str) -> Result<(), String> {
+    pub fn rename_phone(&self, key: &str, name: &str) -> Result<(), Sentence> {
         let name = crate::profile::valid_name(name)?;
         self.change_card(key, OwnChange::Name(name))
     }
 
     /// Ask the device `key` to wear the picture in the file at `path`, or none; as [`Desk::rename_phone`] asks for a name.
     #[cfg(feature = "desktop")]
-    pub fn set_phone_picture(&self, key: &str, path: Option<&Path>) -> Result<(), String> {
+    pub fn set_phone_picture(&self, key: &str, path: Option<&Path>) -> Result<(), Sentence> {
         let pixels = match path {
-            Some(path) => Some(picture::read(path).map_err(|refused| refused.words().to_owned())?),
+            Some(path) => Some(picture::read(path)?),
             None => None,
         };
         self.change_card(key, OwnChange::Picture(pixels))
     }
 
     /// Ask the device `key` to wear no picture.
-    pub fn clear_phone_picture(&self, key: &str) -> Result<(), String> {
+    pub fn clear_phone_picture(&self, key: &str) -> Result<(), Sentence> {
         self.change_card(key, OwnChange::Picture(None))
     }
 
-    fn change_card(&self, key: &str, change: OwnChange) -> Result<(), String> {
-        let phone = self.inner.phones.find(key)?;
+    fn change_card(&self, key: &str, change: OwnChange) -> Result<(), Sentence> {
+        let phone = self.inner.phones.get(key)?;
         if !phone.paired {
-            return Err(format!(
-                "{} is not paired with this device. Its name and picture are its own: only a device it lets in can \
+            return Err(sentence!(
+                "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can \
                  change them.",
-                phone.name
+                name = &phone.name
             ));
         }
         if self.state().presence.get(&phone.key) == Some(&Presence::Offline) {
-            return Err(format!(
-                "{} is not there now. Its name and picture are its own, changed while it can be reached.",
-                phone.name
+            return Err(sentence!(
+                "{name} is not there now. Its name and picture are its own, changed while it can be reached.",
+                name = &phone.name
             ));
         }
         let (_, address) = crate::parse_connect_code(&phone.code)?;
@@ -763,26 +772,41 @@ impl Desk {
             let asked = match desk.endpoint().await {
                 Ok(endpoint) => card_change::change(&endpoint, address, change.clone())
                     .await
-                    .map_err(|error| error.to_string()),
+                    .map_err(Sentence::from),
                 Err(error) => Err(error),
             };
             match asked {
                 Ok(card) => {
                     let said = match &change {
                         OwnChange::Name(_) => {
-                            format!("{} is called \u{201c}{}\u{201d} now", phone.name, card.name)
+                            sentence!(
+                                "{before} is called \u{201c}{name}\u{201d} now",
+                                before = &phone.name,
+                                name = &card.name
+                            )
                         }
-                        OwnChange::Picture(Some(_)) => format!("{} has a new picture", card.name),
-                        OwnChange::Picture(None) => format!("{} has no picture now", card.name),
+                        OwnChange::Picture(Some(_)) => {
+                            sentence!("{name} has a new picture", name = &card.name)
+                        }
+                        OwnChange::Picture(None) => {
+                            sentence!("{name} has no picture now", name = &card.name)
+                        }
                     };
                     if let Err(error) = desk.inner.phones.answered(&phone.key, Some(&card), now()) {
-                        desk.say(Tone::Warn, format!("{}: {error}", phone.name));
+                        desk.say(
+                            Tone::Warn,
+                            sentence!("{name}: {reason}", name = &phone.name, reason = error),
+                        );
                     }
                     desk.say(Tone::Info, said);
                 }
                 Err(error) => desk.say(
                     Tone::Warn,
-                    format!("{} was not changed: {error}", phone.name),
+                    sentence!(
+                        "{name} was not changed: {reason}",
+                        name = &phone.name,
+                        reason = error
+                    ),
                 ),
             }
         });
@@ -791,10 +815,10 @@ impl Desk {
 
     /// Unpair the phone `key` and forget it here. The phone is told, when it can be reached, so that it forgets this device
     /// too; it is forgotten here whether or not it could be told.
-    pub fn forget_phone(&self, key: &str) -> Result<(), String> {
+    pub fn forget_phone(&self, key: &str) -> Result<(), Sentence> {
         self.disconnect(key);
         self.cancel_pairing(key);
-        let phone = self.inner.phones.find(key)?;
+        let phone = self.inner.phones.get(key)?;
         if phone.paired
             && let Ok((_, address)) = crate::parse_connect_code(&phone.code)
         {
@@ -805,22 +829,50 @@ impl Desk {
                     return;
                 };
                 match pair::unpair(&endpoint, address).await {
-                    Ok(()) => desk.say(Tone::Info, format!("{name} forgot this device too")),
+                    Ok(()) => desk.say(
+                        Tone::Info,
+                        sentence!("{name} forgot this device too", name = name),
+                    ),
                     Err(_) => desk.say(
                         Tone::Warn,
-                        format!("{name} could not be told: unpair this device on it as well"),
+                        sentence!(
+                            "{name} could not be told: unpair this device on it as well",
+                            name = name
+                        ),
                     ),
                 }
             });
         }
         self.inner.phones.forget(key)?;
+        self.let_go(key);
+        Ok(())
+    }
+
+    /// Nothing of a device that is kept no more stays here.
+    fn let_go(&self, key: &str) {
         self.follow_paired(self.inner.phones.list());
         let mut state = self.state();
         if state.target.as_deref() == Some(key) {
             state.target = None;
         }
+        state.links.remove(key);
         state.runs.retain(|run| run.key != key);
         drop(state);
+        self.bump();
+    }
+
+    /// Another program of this person changed what is kept of the devices: one that is kept no more is closed, and a new one
+    /// is followed and opened as if it had been added here.
+    pub fn look(&self) -> Result<(), Sentence> {
+        let kept = self.inner.phones.load()?;
+        let mut gone: Vec<String> = self.state().links.keys().cloned().collect();
+        gone.retain(|key| !kept.iter().any(|phone| phone.key == *key));
+        for key in &gone {
+            self.disconnect(key);
+            self.cancel_pairing(key);
+            self.let_go(key);
+        }
+        self.inner.reconnect.send_replace(());
         self.bump();
         Ok(())
     }
@@ -831,7 +883,7 @@ impl Desk {
         endpoint: &Endpoint,
         key: &str,
         address: athena_net::EndpointAddr,
-    ) -> Result<bool, String> {
+    ) -> Result<bool, Sentence> {
         match control::hello(endpoint, address, self.profile().card()).await {
             Ok(welcome) if !welcome.offered.is_empty() => {
                 let phones = &self.inner.phones;
@@ -840,7 +892,7 @@ impl Desk {
                 Ok(true)
             }
             Ok(_) | Err(ControlError::Refused | ControlError::Protocol) => Ok(false),
-            Err(error) => Err(error.to_string()),
+            Err(error) => Err(error.into()),
         }
     }
 
@@ -851,7 +903,7 @@ impl Desk {
         if self.state().pairings.contains_key(key) {
             return;
         }
-        let Ok(phone) = self.inner.phones.find(key) else {
+        let Ok(phone) = self.inner.phones.get(key) else {
             return;
         };
         let address = match crate::parse_connect_code(&phone.code) {
@@ -890,15 +942,15 @@ impl Desk {
                 }
                 desk.say(
                     Tone::Info,
-                    format!(
-                        "Pairing with {}: tap the same sequence on both screens",
-                        phone.name
+                    sentence!(
+                        "Pairing with {name}: tap the same sequence on both screens",
+                        name = &phone.name
                     ),
                 );
                 pair::pair(&endpoint, address, desk.profile().card(), shown)
                     .await
                     .map(Some)
-                    .map_err(|error| error.to_string())
+                    .map_err(Sentence::from)
             }
             .await;
             desk.state().pairings.remove(&key);
@@ -913,11 +965,17 @@ impl Desk {
                         let _ = desk.inner.phones.set_paired(&key, true);
                     }
                     let _ = desk.inner.phones.set_auto(&key, true);
-                    desk.say(Tone::Good, format!("Paired with {}", desk.name_of(&key)));
+                    desk.say(
+                        Tone::Good,
+                        sentence!("Paired with {name}", name = desk.name_of(&key)),
+                    );
                     desk.connect(&key);
                     desk.inner.reconnect.send_replace(());
                 }
-                Err(words) => desk.say(Tone::Bad, format!("{name}: {words}")),
+                Err(why) => desk.say(
+                    Tone::Bad,
+                    sentence!("{name}: {reason}", name = name, reason = why),
+                ),
             }
             desk.bump();
         });
@@ -967,7 +1025,7 @@ impl Desk {
             pairing.task.abort();
             self.say(
                 Tone::Info,
-                format!("Pairing with {} cancelled", self.name_of(key)),
+                sentence!("Pairing with {name} cancelled", name = self.name_of(key)),
             );
         }
     }
@@ -997,7 +1055,7 @@ impl Desk {
         self.bump();
     }
 
-    async fn endpoint(&self) -> Result<Endpoint, String> {
+    async fn endpoint(&self) -> Result<Endpoint, Sentence> {
         let shared = self
             .inner
             .shared
@@ -1017,7 +1075,7 @@ impl Desk {
         // As this device's person chose, read now: the choice may have changed since the last endpoint (see
         // [`Desk::endpoint_changed`]). Pairing needs the other device beside this one whatever it says.
         let network = Choices::read(&self.inner.settings)?.network()?;
-        let endpoint = bind(self.key(), network).await.map_err(|e| e.to_string())?;
+        let endpoint = bind(self.key(), network).await.map_err(Sentence::quoted)?;
         *slot = Some(endpoint.clone());
         Ok(endpoint)
     }
@@ -1025,7 +1083,7 @@ impl Desk {
     fn name_of(&self, key: &str) -> String {
         self.inner
             .phones
-            .find(key)
+            .get(key)
             .map(|phone| phone.name)
             .unwrap_or_else(|_| key.get(..8).unwrap_or(key).to_owned())
     }
@@ -1054,7 +1112,7 @@ impl Desk {
                 return;
             }
         }
-        let Ok(phone) = self.inner.phones.find(key) else {
+        let Ok(phone) = self.inner.phones.get(key) else {
             return;
         };
         // Only a paired phone lets this device in: one that is not is paired first, beside it.
@@ -1067,8 +1125,8 @@ impl Desk {
             let _ = self.inner.phones.set_auto(key, true);
         }
         let name = self.name_of(key);
-        self.set_link(key, LinkState::Opening("Asking the device".into()));
-        self.say(Tone::Info, format!("Connecting to {name}"));
+        self.set_link(key, LinkState::Opening(sentence!("Asking the device")));
+        self.say(Tone::Info, sentence!("Connecting to {name}", name = name));
         let desk = self.clone();
         let key_owned = key.to_owned();
         let task = self.inner.runtime.spawn(async move {
@@ -1077,17 +1135,17 @@ impl Desk {
                 let endpoint = desk.endpoint().await?;
                 let card = desk.profile().card();
                 let step = |step| {
-                    let (state, words) = match step {
-                        Step::Asking => (LinkState::Opening("Asking the device".into()), None),
+                    let (state, said) = match step {
+                        Step::Asking => (LinkState::Opening(sentence!("Asking the device")), None),
                         Step::Tunnel(at) => (
-                            LinkState::Opening("Connecting adb".into()),
-                            Some(format!("Tunnel open at {at}")),
+                            LinkState::Opening(sentence!("Connecting adb")),
+                            Some(sentence!("Tunnel open at {address}", address = at)),
                         ),
-                        Step::Adb => (LinkState::Opening("Connecting adb".into()), None),
+                        Step::Adb => (LinkState::Opening(sentence!("Connecting adb")), None),
                     };
                     desk.set_link(&key, state);
-                    if let Some(words) = words {
-                        desk.say(Tone::Info, words);
+                    if let Some(said) = said {
+                        desk.say(Tone::Info, said);
                     }
                 };
                 // A computer gives its own `adb` a port; a phone has no `adb`, and keeps the way in this process.
@@ -1129,19 +1187,27 @@ impl Desk {
                         }
                     }
                     if serial.is_empty() {
-                        desk.say(Tone::Good, format!("{name} is open"));
+                        desk.say(Tone::Good, sentence!("{name} is open", name = name));
                     } else {
-                        desk.say(Tone::Good, format!("{name} is open: adb -s {serial}"));
+                        desk.say(
+                            Tone::Good,
+                            sentence!(
+                                "{name} is open: adb -s {serial}",
+                                name = name,
+                                serial = &serial
+                            ),
+                        );
                     }
                 }
-                Err(words) => {
+                Err(why) => {
                     // The phone unpaired this device (or forgot it): it is paired no more here either, and not asked again by
                     // itself until it is paired again.
-                    if words == session::NOT_PAIRED {
+                    if why == session::NotOpen::NotPaired {
                         let _ = desk.inner.phones.set_paired(&key, false);
                         let _ = desk.inner.phones.set_auto(&key, false);
                     }
-                    desk.set_link(&key, LinkState::Failed(words.clone()));
+                    let why = Sentence::from(why);
+                    desk.set_link(&key, LinkState::Failed(why.clone()));
                     let wait = desk.state().links.get_mut(&key).map(|link| {
                         link.failures = link.failures.saturating_add(1);
                         let wait = retry_wait(link.failures);
@@ -1158,7 +1224,10 @@ impl Desk {
                             }
                         });
                     }
-                    desk.say(Tone::Bad, format!("{name}: {words}"));
+                    desk.say(
+                        Tone::Bad,
+                        sentence!("{name}: {reason}", name = name, reason = why),
+                    );
                 }
             }
         });
@@ -1200,7 +1269,7 @@ impl Desk {
             let desk = self.clone();
             self.inner.runtime.spawn(async move {
                 opened.close().await;
-                desk.say(Tone::Info, format!("{name} closed"));
+                desk.say(Tone::Info, sentence!("{name} closed", name = name));
             });
         } else {
             self.bump();
@@ -1295,7 +1364,7 @@ impl Desk {
 
     /// The commands of the computer `key` from this desk's endpoint, open here or not: for what runs beside the service.
     #[cfg(all(feature = "desktop", unix))]
-    pub async fn lend_shell(&self, key: &str) -> Result<Option<Direct>, String> {
+    pub async fn lend_shell(&self, key: &str) -> Result<Option<Direct>, Sentence> {
         if let Some(open) = self.open_shell(key) {
             return Ok(Some(open));
         }
@@ -1320,13 +1389,13 @@ impl Desk {
     /// Run `line` on the target phone: a shell command, or an `adb …` command for it (a phone runs `adb shell …` only).
     ///
     /// On `key` and no other: whoever typed the line meant that device, and it may have gone away since.
-    pub fn run(&self, key: &str, line: &str) -> Result<(), String> {
+    pub fn run(&self, key: &str, line: &str) -> Result<(), Sentence> {
         let line = line.trim();
         if line.is_empty() {
             return Ok(());
         }
         let key = key.to_owned();
-        let not_open = || format!("{} is not open: connect it first", self.name_of(&key));
+        let not_open = || self.not_open(&key);
         let work = match self.open_direct(&key) {
             // A computer runs the line as it is, with its own shell.
             _ if let Some(shell) = self.open_shell(&key) => Work::Shell(shell, line.to_owned()),
@@ -1349,7 +1418,7 @@ impl Desk {
                     id,
                     phone: self.name_of(&key),
                     line: line.to_owned(),
-                    output: String::new(),
+                    output: Said::default(),
                     running: true,
                     code: None,
                     cut: false,
@@ -1383,17 +1452,45 @@ impl Desk {
                 run.stop = None;
                 match result {
                     Ok((text, code, cut)) => {
-                        run.view.output = text;
+                        run.view.output = text.into();
                         run.view.code = code;
                         run.view.cut = cut;
                     }
-                    Err(words) => run.view.output = words,
+                    Err(why) => run.view.output = why.into(),
                 }
             }
             drop(state);
             desk.bump();
         });
         Ok(())
+    }
+
+    /// Run the program that is the first of `words` with the others on the device `key`, which has to be open, and wait until
+    /// it ends or `stop` is ready. No shell of a person's is between, and it is not among [`Desk::runs`].
+    pub async fn program(
+        &self,
+        key: &str,
+        words: Vec<String>,
+        stop: impl Future<Output = ()>,
+    ) -> Result<Ran, Sentence> {
+        if let Some(shell) = self.open_shell(key) {
+            return program::on_computer(&shell, words, stop).await;
+        }
+        if let Some(direct) = self.open_direct(key) {
+            return program::on_phone(direct.open().await?, &words, stop).await;
+        }
+        #[cfg(feature = "desktop")]
+        if let Some(serial) = self.open_serial(key) {
+            return program::by_adb(&serial, &words, stop).await;
+        }
+        Err(self.not_open(key))
+    }
+
+    fn not_open(&self, key: &str) -> Sentence {
+        sentence!(
+            "{name} is not open: connect it first",
+            name = self.name_of(key)
+        )
     }
 
     pub fn stop_run(&self, id: u64) {
@@ -1443,7 +1540,7 @@ impl Desk {
     /// Follow the log of the phone `key` (any open phone, not only the terminal's target), or stop following (`None`). A
     /// different phone starts a fresh log: the lines of two phones are never mixed. A key that cannot be followed (a
     /// computer, a phone not open) is refused before anything changes: the log followed until then goes on.
-    pub fn set_logcat(&self, key: Option<String>) -> Result<(), String> {
+    pub fn set_logcat(&self, key: Option<String>) -> Result<(), Sentence> {
         let Some(key) = key else {
             if let Some(logcat) = self.state().logcat.take() {
                 logcat.task.abort();
@@ -1452,12 +1549,12 @@ impl Desk {
             return Ok(());
         };
         if self.is_computer(&key) {
-            return Err(format!(
-                "{} is a computer: it has no phone log",
-                self.name_of(&key)
+            return Err(sentence!(
+                "{name} is a computer: it has no phone log",
+                name = self.name_of(&key)
             ));
         }
-        let not_open = || format!("{} is not open: connect it first", self.name_of(&key));
+        let not_open = || self.not_open(&key);
         let direct = self.open_direct(&key);
         #[cfg(feature = "desktop")]
         let serial = match &direct {
@@ -1483,18 +1580,21 @@ impl Desk {
         let task = match (direct, serial) {
             (Some(direct), _) => self.inner.runtime.spawn(async move {
                 follow_direct(&desk, &direct).await;
-                desk.say(Tone::Info, "The phone's log ended".to_owned());
+                desk.say(Tone::Info, sentence!("The phone's log ended"));
             }),
             #[cfg(feature = "desktop")]
             (None, Some(serial)) => self.inner.runtime.spawn(async move {
                 follow_adb(&desk, &serial).await;
-                desk.say(Tone::Info, "The phone's log ended".to_owned());
+                desk.say(Tone::Info, sentence!("The phone's log ended"));
             }),
             _ => return Err(not_open()),
         };
         let name = self.name_of(&key);
         self.state().logcat = Some(Logcat { key, task });
-        self.say(Tone::Info, format!("Following the log of {name}"));
+        self.say(
+            Tone::Info,
+            sentence!("Following the log of {name}", name = name),
+        );
         Ok(())
     }
 }
@@ -1510,7 +1610,7 @@ enum Work {
 
 /// The shell command a terminal line is on a phone that speaks ADB in this process: the line itself, or what follows
 /// `adb shell`. Any other `adb …` needs the `adb` program, which a phone does not have.
-fn shell_command(line: &str) -> Result<String, String> {
+fn shell_command(line: &str) -> Result<String, Sentence> {
     let line = line.trim();
     let Some(rest) = line
         .strip_prefix("adb")
@@ -1523,11 +1623,12 @@ fn shell_command(line: &str) -> Result<String, String> {
         Some(command) if command.starts_with(' ') && !command.trim().is_empty() => {
             Ok(command.trim().to_owned())
         }
-        Some(_) if rest.trim() == "shell" => {
-            Err("give the command to run: an interactive shell is not offered here".to_owned())
-        }
-        _ => Err(format!(
-            "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+        Some(_) if rest.trim() == "shell" => Err(sentence!(
+            "give the command to run: an interactive shell is not offered here"
+        )),
+        _ => Err(sentence!(
+            "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer",
+            line = line.to_string()
         )),
     }
 }
@@ -1538,7 +1639,7 @@ async fn run_direct(
     direct: &Direct,
     command: &str,
     stopped: oneshot::Receiver<()>,
-) -> Result<(String, Option<i32>, bool), String> {
+) -> Result<(String, Option<i32>, bool), Sentence> {
     let mut kept = Vec::new();
     let mut cut = false;
     let work = async {
@@ -1555,12 +1656,12 @@ async fn run_direct(
         };
         athena_adb::exec::exec(stream, command, output, stop)
             .await
-            .map_err(|error| error.to_string())
+            .map_err(Sentence::from)
     };
     let code = tokio::time::timeout(RUN_TIME, work).await.map_err(|_| {
-        format!(
-            "the command ran past {} seconds and was ended",
-            RUN_TIME.as_secs()
+        sentence!(
+            "the command ran past {seconds} seconds and was ended",
+            seconds = RUN_TIME.as_secs()
         )
     })??;
     Ok((String::from_utf8_lossy(&kept).into_owned(), code, cut))
@@ -1572,7 +1673,7 @@ async fn run_shell(
     shell: &Direct,
     command: &str,
     stopped: oneshot::Receiver<()>,
-) -> Result<(String, Option<i32>, bool), String> {
+) -> Result<(String, Option<i32>, bool), Sentence> {
     let mut kept = Vec::new();
     let mut cut = false;
     let work = async {
@@ -1590,9 +1691,9 @@ async fn run_shell(
         athena_net::shell::run(tx, rx, command, output, stop).await
     };
     let code = tokio::time::timeout(RUN_TIME, work).await.map_err(|_| {
-        format!(
-            "the command ran past {} seconds and was ended",
-            RUN_TIME.as_secs()
+        sentence!(
+            "the command ran past {seconds} seconds and was ended",
+            seconds = RUN_TIME.as_secs()
         )
     })??;
     Ok((String::from_utf8_lossy(&kept).into_owned(), code, cut))
@@ -1604,7 +1705,10 @@ async fn follow_direct(desk: &Desk, direct: &Direct) {
     let stream = match direct.open().await {
         Ok(stream) => stream,
         Err(error) => {
-            desk.say(Tone::Bad, format!("The log could not be followed: {error}"));
+            desk.say(
+                Tone::Bad,
+                sentence!("The log could not be followed: {reason}", reason = error),
+            );
             return;
         }
     };
@@ -1632,7 +1736,10 @@ async fn follow_direct(desk: &Desk, direct: &Direct) {
     )
     .await
     {
-        desk.say(Tone::Bad, format!("The log could not be followed: {error}"));
+        desk.say(
+            Tone::Bad,
+            sentence!("The log could not be followed: {reason}", reason = error),
+        );
     }
     desk.bump();
 }
@@ -1652,7 +1759,10 @@ async fn follow_adb(desk: &Desk, serial: &str) {
     let mut child = match child {
         Ok(child) => child,
         Err(error) => {
-            desk.say(Tone::Bad, format!("The log could not be followed: {error}"));
+            desk.say(
+                Tone::Bad,
+                sentence!("The log could not be followed: {reason}", reason = error),
+            );
             return;
         }
     };
@@ -1676,7 +1786,7 @@ async fn follow_adb(desk: &Desk, serial: &str) {
     }
 }
 
-fn push_line(state: &mut State, tone: Tone, text: String) {
+fn push_line(state: &mut State, tone: Tone, text: Said) {
     state.console.push_back(ConsoleLine {
         at: now(),
         tone,
@@ -1691,7 +1801,7 @@ fn push_log(state: &mut State, text: String) {
     state.log.push_back(ConsoleLine {
         at: now(),
         tone: log_tone(&text),
-        text,
+        text: Said::Plain(text),
     });
     while state.log.len() > LOG_LINES {
         state.log.pop_front();
@@ -1906,6 +2016,7 @@ mod tests {
         RETRY_FIRST, RETRY_LAST, follow_wait, retry_wait, shell_command, to_connect,
     };
     use crate::phones::Phones;
+    use athena_api::{Said, sentence};
 
     fn a_code() -> String {
         format!(
@@ -1933,12 +2044,12 @@ mod tests {
         assert_eq!(log_tone("12-19 19:10:52.880 D/Gralloc4( 5): x"), Tone::Log);
         assert_eq!(log_tone("--------- beginning of main"), Tone::Log);
         let mut state = State::default();
-        push_line(&mut state, Tone::Good, "Connected".to_owned());
+        push_line(&mut state, Tone::Good, Said::Plain("Connected".to_owned()));
         for n in 0..CONSOLE_LINES * 2 {
             push_log(&mut state, format!("12-19 19:10:52.880 I/t( 1): {n}"));
         }
         assert_eq!(state.console.len(), 1);
-        assert_eq!(state.console[0].text, "Connected");
+        assert_eq!(state.console[0].text.to_string(), "Connected");
         assert_eq!(state.log.back().unwrap().tone, Tone::Info);
     }
 
@@ -1979,7 +2090,7 @@ mod tests {
             "12-19 19:10:52.880 I/t( 1): kept".to_owned(),
         );
         let refused = desk.set_logcat(Some(key)).unwrap_err();
-        assert!(refused.contains("not open"), "{refused}");
+        assert!(refused.to_string().contains("not open"), "{refused}");
         assert_eq!(desk.log().len(), 1);
         desk.set_logcat(None).unwrap();
         assert_eq!(desk.log().len(), 1);
@@ -1996,14 +2107,14 @@ mod tests {
         let name = desk.phones()[0].phone.name.clone();
 
         let refused = desk.rename_phone(&key, "Mine").unwrap_err();
-        assert!(refused.contains("not paired"), "{refused}");
+        assert!(refused.to_string().contains("not paired"), "{refused}");
         let refused = desk.clear_phone_picture(&key).unwrap_err();
-        assert!(refused.contains("not paired"), "{refused}");
+        assert!(refused.to_string().contains("not paired"), "{refused}");
 
         desk.inner.phones.set_paired(&key, true).unwrap();
         desk.set_presence(&key, Presence::Offline);
         let refused = desk.rename_phone(&key, "Mine").unwrap_err();
-        assert!(refused.contains("not there now"), "{refused}");
+        assert!(refused.to_string().contains("not there now"), "{refused}");
 
         // A name no device can have is refused before anyone is asked.
         desk.set_presence(&key, Presence::Online);
@@ -2029,7 +2140,7 @@ mod tests {
                 // Two devices may be called the same: the name is only what is shown.
                 phone: "Same name".to_owned(),
                 line: line.to_owned(),
-                output: String::new(),
+                output: Said::default(),
                 running,
                 code: None,
                 cut: false,
@@ -2152,7 +2263,7 @@ mod tests {
                 desk.connect(&key);
             }
             let settled = || {
-                let phone = desk.inner.phones.find(&key).unwrap();
+                let phone = desk.inner.phones.get(&key).unwrap();
                 let state = desk.state();
                 let open = |link: &Link| matches!(link.state, LinkState::Open { .. });
                 let asked = state.pairings.get(&key).is_some_and(|pairing| {
@@ -2210,7 +2321,7 @@ mod tests {
         desk.set_link(&chosen, LinkState::Off);
         assert_eq!(desk.target(), Some(other.clone()));
         let refused = desk.run(&chosen, "rm -r something").unwrap_err();
-        assert!(refused.contains("is not open"), "{refused}");
+        assert!(refused.to_string().contains("is not open"), "{refused}");
         assert!(desk.state().runs.is_empty());
         // The other one takes what is typed for it.
         desk.run(&other, "true").unwrap();
@@ -2279,6 +2390,42 @@ mod tests {
         desk.shutdown();
     }
 
+    #[test]
+    fn a_device_that_a_command_forgot_is_let_go_and_not_kept_again() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let home = tempfile::tempdir().unwrap();
+        let desk = Desk::open(home.path(), runtime.handle().clone()).unwrap();
+        let (gone, stays) = (a_code(), a_code());
+        let [gone, stays] = [gone, stays].map(|code| desk.inner.phones.add(&code).unwrap());
+        for key in [&gone, &stays] {
+            desk.inner
+                .phones
+                .offered(key, &["shell".to_owned()])
+                .unwrap();
+            desk.set_presence(key, Presence::Online);
+        }
+        desk.connect_present();
+        desk.set_target(&gone);
+        Phones::new(home.path()).forget(&gone).unwrap();
+        desk.look().unwrap();
+        let known: Vec<String> = desk.phones().into_iter().map(|p| p.phone.key).collect();
+        assert_eq!(known, std::slice::from_ref(&stays));
+        assert_eq!(
+            desk.state().links.keys().collect::<Vec<_>>(),
+            [&stays],
+            "it is still open"
+        );
+        assert_eq!(desk.state().target, None);
+        // A list that cannot be read is no reason to let go of anything.
+        std::fs::write(home.path().join("phones.json"), "[{").unwrap();
+        assert!(desk.look().is_err());
+        assert!(desk.state().links.contains_key(&stays));
+        desk.shutdown();
+    }
+
     /// What the people did decides what the desk does by itself: only a paired phone is connected by itself; one the person
     /// disconnected, or that unpaired this device, stays closed (and the choice is kept); a press on Connect makes it come
     /// back by itself again.
@@ -2304,9 +2451,12 @@ mod tests {
         // Not announced here: nothing to do.
         assert!(to_connect(&phones.list(), &[], &links, &none).is_empty());
         // Opening or open: left alone; failed (unreachable): tried again.
-        links.insert(key.clone(), LinkState::Opening("Asking the device".into()));
+        links.insert(
+            key.clone(),
+            LinkState::Opening(sentence!("Asking the device")),
+        );
         assert!(to_connect(&phones.list(), &present, &links, &none).is_empty());
-        links.insert(key.clone(), LinkState::Failed("gone".into()));
+        links.insert(key.clone(), LinkState::Failed(sentence!("gone")));
         assert_eq!(
             to_connect(&phones.list(), &present, &links, &none),
             vec![key.clone()]
@@ -2357,16 +2507,19 @@ mod tests {
         assert!(
             shell_command("adb shell")
                 .unwrap_err()
+                .to_string()
                 .contains("interactive")
         );
         assert!(
             shell_command("adb install app.apk")
                 .unwrap_err()
+                .to_string()
                 .contains("needs adb on a computer")
         );
         assert!(
             shell_command("adb")
                 .unwrap_err()
+                .to_string()
                 .contains("needs adb on a computer")
         );
     }

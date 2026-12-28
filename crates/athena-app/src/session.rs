@@ -7,6 +7,7 @@
 use crate::adb;
 use crate::{parse_connect_code, phones::Phones};
 use athena_api::{Capability, Card};
+use athena_api::{Sentence, says, sentence};
 #[cfg(feature = "desktop")]
 use athena_net::tunnel::{self, Forward};
 use athena_net::{
@@ -15,7 +16,28 @@ use athena_net::{
 use std::net::SocketAddr;
 
 /// What opening says when the phone does not know this device: it was never paired, or either side unpaired since.
-pub const NOT_PAIRED: &str = "the device does not know this one: pair with it again";
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NotOpen {
+    /// It does not let this device in: it was unpaired there, or never paired.
+    NotPaired,
+    /// It was not reached: its host is off, or it is away.
+    Away(Sentence),
+    Said(Sentence),
+}
+says!(NotOpen {
+    Self::NotPaired => sentence!("the device does not know this one: pair with it again"),
+    Self::Away(why) | Self::Said(why) => why.clone(),
+});
+impl From<String> for NotOpen {
+    fn from(why: String) -> Self {
+        Self::Said(Sentence::quoted(why))
+    }
+}
+impl From<Sentence> for NotOpen {
+    fn from(why: Sentence) -> Self {
+        Self::Said(why)
+    }
+}
 
 /// Where opening is, for the person watching.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -103,20 +125,21 @@ async fn knock(
     key: &str,
     card: Option<Card>,
     step: &impl Fn(Step),
-) -> Result<(EndpointAddr, Option<Card>, Offered), String> {
-    let phone = phones.find(key)?;
+) -> Result<(EndpointAddr, Option<Card>, Offered), NotOpen> {
+    let phone = phones.get(key)?;
     let (_, address) = parse_connect_code(&phone.code)?;
     step(Step::Asking);
     let welcome = match control::hello(endpoint, address.clone(), card).await {
         Ok(welcome) => welcome,
-        Err(ControlError::Refused) => return Err(NOT_PAIRED.into()),
+        Err(ControlError::Refused) => return Err(NotOpen::NotPaired),
         Err(ControlError::Unreachable(_)) => {
             let at = phone.code.split_once('@').map_or("its key", |(_, at)| at);
-            return Err(format!(
-                "the device did not answer at {at}: is the host on in Athena there?"
-            ));
+            return Err(NotOpen::Away(sentence!(
+                "the device did not answer at {address}: is the host on in Athena there?",
+                address = at
+            )));
         }
-        Err(error) => return Err(error.to_string()),
+        Err(error) => return Err(Sentence::from(error).into()),
     };
     let _ = phones.answered(&phone.key, welcome.card.as_ref(), now());
     let _ = phones.offered(&phone.key, &welcome.offered);
@@ -126,7 +149,7 @@ async fn knock(
     } else if known.contains(&Capability::Shell) {
         Offered::Shell
     } else {
-        return Err("the device offered this one neither ADB nor its commands".into());
+        return Err(sentence!("the device offered this one neither ADB nor its commands").into());
     };
     Ok((address, welcome.card, offered))
 }
@@ -151,7 +174,7 @@ pub async fn open(
     port: u16,
     connect_adb: bool,
     step: impl Fn(Step),
-) -> Result<Opened, String> {
+) -> Result<Opened, NotOpen> {
     let (address, card, offered) = knock(endpoint, phones, key, card, &step).await?;
     if offered == Offered::Shell {
         return Ok(computer(endpoint, address, card));
@@ -162,14 +185,14 @@ pub async fn open(
         SocketAddr::from(([127, 0, 0, 1], port)),
     )
     .await
-    .map_err(|e| e.to_string())?;
+    .map_err(Sentence::quoted)?;
     let serial = forward.local().to_string();
     step(Step::Tunnel(forward.local()));
     if connect_adb {
         step(Step::Adb);
         if let Err(error) = adb::connect(&serial).await {
             forward.stop().await;
-            return Err(error);
+            return Err(error.into());
         }
     }
     Ok(Opened {
@@ -187,7 +210,7 @@ pub async fn open_direct(
     key: &str,
     card: Option<Card>,
     step: impl Fn(Step),
-) -> Result<Opened, String> {
+) -> Result<Opened, NotOpen> {
     let (address, card, offered) = knock(endpoint, phones, key, card, &step).await?;
     if offered == Offered::Shell {
         return Ok(computer(endpoint, address, card));
@@ -196,7 +219,7 @@ pub async fn open_direct(
     let direct = Direct::new(endpoint.clone(), address);
     athena_adb::exec::check_ready(direct.open().await?)
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(Sentence::quoted)?;
     Ok(Opened {
         way: Way::Direct(direct),
         serial: String::new(),

@@ -5,6 +5,7 @@
 //! read from its header and refused before a pixel is decoded, and the decoder's own limits stay on behind that. Only PNG
 //! and JPEG are read, told by their first bytes and not by the file's name. Pictures from other devices never come here:
 //! they travel as pixels (see `athena_api::card`).
+use athena_api::{says, sentence};
 use image::{ImageDecoder, ImageFormat, ImageReader, Limits, imageops::FilterType};
 use std::io::{Cursor, Read};
 use std::path::Path;
@@ -28,23 +29,13 @@ pub enum Refused {
     Damaged,
 }
 
-impl Refused {
-    pub fn words(self) -> &'static str {
-        match self {
-            Self::Unreadable => "That file could not be read.",
-            Self::FileTooLarge => "That file is too large to be a profile picture.",
-            Self::NotAPicture => "Choose a PNG or a JPEG picture.",
-            Self::PictureTooLarge => "That picture is too large to use.",
-            Self::Damaged => "That picture could not be read.",
-        }
-    }
-}
-
-impl std::fmt::Display for Refused {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.words())
-    }
-}
+says!(Refused {
+    Self::Unreadable => sentence!("That file could not be read."),
+    Self::FileTooLarge => sentence!("That file is too large to be a profile picture."),
+    Self::NotAPicture => sentence!("Choose a PNG or a JPEG picture."),
+    Self::PictureTooLarge => sentence!("That picture is too large to use."),
+    Self::Damaged => sentence!("That picture could not be read."),
+});
 
 /// The picture in the file at `path`: its middle square, [`SIDE`] pixels across, straight RGBA.
 pub fn read(path: &Path) -> Result<Vec<u8>, Refused> {

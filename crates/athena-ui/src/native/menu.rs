@@ -50,26 +50,28 @@ impl Ui<'_> {
         }
     }
 
-    pub fn menu_note(&mut self, text: &str) {
+    pub fn menu_note<'t>(&mut self, text: impl Into<Text<'t>>) {
+        let said = self.written(&text.into()).into_owned();
         if let Some(menu) = &mut self.menu {
-            menu.notes.push(text.to_owned());
+            menu.notes.push(said);
         }
     }
 
-    pub fn option(&mut self, title: &str, action: Action, selected: bool) {
+    pub fn option<'t>(&mut self, title: impl Into<Text<'t>>, action: Action, selected: bool) {
         let ink = if selected { self.p.gold } else { self.p.ink };
-        self.menu_item(title, action, selected, ink);
+        self.menu_item(title.into(), action, selected, ink);
     }
 
     /// A choice that takes something away.
-    pub fn danger(&mut self, title: &str, action: Action) {
-        self.menu_item(title, action, false, self.p.danger);
+    pub fn danger<'t>(&mut self, title: impl Into<Text<'t>>, action: Action) {
+        self.menu_item(title.into(), action, false, self.p.danger);
     }
 
-    fn menu_item(&mut self, title: &str, action: Action, selected: bool, ink: u32) {
+    fn menu_item(&mut self, title: Text<'_>, action: Action, selected: bool, ink: u32) {
+        let said = self.written(&title).into_owned();
         if let Some(menu) = &mut self.menu {
             menu.items.push(Item {
-                title: title.to_owned(),
+                title: said,
                 action,
                 selected,
                 ink,

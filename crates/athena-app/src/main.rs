@@ -7,15 +7,21 @@
 #[cfg(unix)]
 mod scrollback;
 
-use athena_api::Capability;
+#[path = "main/extension.rs"]
+mod extension;
+
+use athena_api::{Capability, Sentence};
 use athena_app::{
-    adb, lifetime,
+    adb, ago,
+    devices::Devices,
+    failures, lifetime,
+    look::{self, Looked},
     network::{Choices, Mode},
     phones::Phones,
     profile::Profile,
-    session::{self, Step},
+    session::{self, NotOpen, Step},
     settings::Settings,
-    state_dir,
+    state_dir, updates,
 };
 use athena_core::{Lifetime, PeerKey, Principal};
 use athena_net::{
@@ -28,7 +34,7 @@ use std::{net::SocketAddr, path::PathBuf, process::ExitCode, sync::Arc};
 #[derive(Parser)]
 #[command(
     name = "athena",
-    version,
+    version = updates::version(),
     about = "Reach your devices over any network: a terminal on a computer, as ssh gives one, and a phone's ADB"
 )]
 struct Cli {
@@ -82,6 +88,29 @@ enum Command {
         /// someone chooses this network only).
         #[arg(long)]
         internet: bool,
+    },
+    /// What was kept of the times Athena failed on this computer. It stays here: nothing sends it anywhere.
+    Reports {
+        /// Print this one, by the name it is listed with.
+        name: Option<String>,
+        /// Have Athena's programs watched for crashes, which keeps a minidump of one, or not. Linux; those that run take it
+        /// up when they start again, or at once where their window is asked.
+        #[arg(long, value_name = "on|off", value_parser = ["on", "off"], conflicts_with = "name")]
+        capture: Option<String>,
+        /// Delete them all.
+        #[arg(long, conflicts_with_all = ["name", "capture"])]
+        forget: bool,
+    },
+    /// Whether there is a newer Athena.
+    Update {
+        /// Put it in place of this one. What runs goes on as it is until it is started again.
+        #[arg(long)]
+        install: bool,
+    },
+    /// Pages others make for your devices. Each runs apart from Athena, and does only what you allow it.
+    Extension {
+        #[command(subcommand)]
+        action: extension::Action,
     },
     /// Connect to a device, as `ssh` does. A computer: a terminal on it, until its shell ends. A phone: a local port
     /// that forwards to its ADB, with this computer's `adb` connected to it, until Ctrl-C.
@@ -166,7 +195,14 @@ enum Command {
     },
     /// The devices this computer knows: what each is, whether it lets this computer in, and when it was last reached.
     #[command(alias = "phones")]
-    Devices,
+    Devices {
+        /// For another program: one line of JSON, with whether each is there.
+        #[arg(long)]
+        json: bool,
+        /// Another such line whenever something of them is different, until the service ends.
+        #[arg(long, requires = "json")]
+        watch: bool,
+    },
     /// Remember a device by its connect code.
     Add {
         /// The connect code the device shows (a phone on its Connect page, a server when `athena serve` starts):
@@ -248,7 +284,7 @@ fn network(home: &std::path::Path, internet: bool) -> Result<Network, String> {
         (true, Mode::Lan) => Mode::Public,
         (true, mode) => mode,
     };
-    Choices { mode, ..choices }.network()
+    Choices { mode, ..choices }.network().map_err(String::from)
 }
 
 fn principal(peer: &str) -> Result<Principal, String> {
@@ -256,6 +292,29 @@ fn principal(peer: &str) -> Result<Principal, String> {
 }
 
 async fn run(cli: Cli) -> Result<ExitCode, String> {
+    let home = state_dir(cli.home.clone());
+    // One that stays with a device keeps nothing but when it was reached, and `serve` is a service itself.
+    let stays = matches!(
+        cli.command,
+        Command::Serve { .. }
+            | Command::Connect { .. }
+            | Command::Shell { .. }
+            | Command::Adb { .. }
+            | Command::Logcat { .. }
+    );
+    let before = look::kept(&home);
+    let ended = obey(cli).await;
+    let told = if stays || look::kept(&home) == before {
+        Ok(())
+    } else {
+        look::again(&home)
+    };
+    let code = ended?;
+    told.map_err(|error| format!("it is kept, but {error}"))?;
+    Ok(code)
+}
+
+async fn obey(cli: Cli) -> Result<ExitCode, String> {
     let chosen_home = cli.home.clone();
     let home = state_dir(cli.home);
     match cli.command {
@@ -305,7 +364,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
                 .map_err(|e| e.to_string())?;
             println!("{count} grant(s) revoked for {principal}");
             if count > 0 {
-                println!("a running host ends its sessions in a few seconds");
+                println!("a running host ends its sessions now");
             }
         }
         Command::List => {
@@ -355,6 +414,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
                 .map(LoopbackTarget::new)
                 .transpose()
                 .map_err(|e| e.to_string())?;
+            let _watched = keep_failures(&home)?;
             let key = identity::load(&home).map_err(|e| e.to_string())?;
             let permissions = Permissions::open(&home).map_err(|e| e.to_string())?;
             permissions.set_own_card(Profile::load(&home).card());
@@ -396,18 +456,28 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
             };
             host.pair_from_anywhere(anywhere);
             // The commands run beside this host go out from it: two endpoints with one key take the relay from each other.
+            // Another run of this program may change who is let in, and who this computer says it is.
+            let look = {
+                let (home, permissions) = (home.clone(), permissions.clone());
+                move || {
+                    permissions.set_own_card(Profile::load(&home).card());
+                    permissions.reload().map_err(Sentence::quoted)
+                }
+            };
+            #[cfg(windows)]
+            look::when_asked(&home, look.clone()).map_err(|e| e.to_string())?;
             #[cfg(unix)]
             let lending = tokio::spawn({
-                let (home, endpoint) = (home.clone(), host.endpoint().clone());
+                let (home, endpoint, look) = (home.clone(), host.endpoint().clone(), look.clone());
                 async move {
-                    if let Err(error) = athena_app::shell_link::lend(home, endpoint).await {
+                    if let Err(error) = athena_app::shell_link::lend(home, endpoint, look).await {
                         eprintln!(
                             "athena: commands run here cannot use this host's connection: {error}"
                         );
                     }
                 }
             });
-            wait_for_stop(&permissions).await;
+            wait_for_stop(look).await;
             #[cfg(unix)]
             {
                 lending.abort();
@@ -490,7 +560,21 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
             );
             println!("identity {}", peer_key(key.public()));
         }
-        Command::Devices => {
+        Command::Devices { json: true, watch } => {
+            use std::io::Write;
+            let tell = |devices: &Devices| {
+                let line = serde_json::to_string(devices).map_err(std::io::Error::from);
+                let mut out = std::io::stdout();
+                line.and_then(|line| writeln!(out, "{line}").and_then(|()| out.flush()))
+                    // Whoever read it is gone.
+                    .is_ok()
+            };
+            match watch {
+                true => Devices::follow(&home, tell)?,
+                false => drop(tell(&Devices::read(&home))),
+            }
+        }
+        Command::Devices { .. } => {
             let phones = Phones::new(&home).list();
             if phones.is_empty() {
                 println!("no devices yet: athena add <connect code>");
@@ -554,6 +638,37 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
             let _ = phones.answered(&found.key, Some(&card), now());
             println!("{}  {}", found.short_key(), card.name);
         }
+        Command::Update { install } => update(&home, install).await?,
+        Command::Reports {
+            name,
+            capture,
+            forget,
+        } => {
+            let folder = incidents::Folder::of(&home);
+            if let Some(name) = name {
+                let text = folder.read(&name).map_err(|e| format!("{name}: {e}"))?;
+                print!("{text}");
+            } else if let Some(capture) = capture {
+                Settings::open(&home)?.set_flag(failures::CAPTURE, capture == "on")?;
+                println!("capture {capture}");
+            } else if forget {
+                println!("deleted {}", folder.delete().map_err(|e| e.to_string())?);
+            } else {
+                for report in folder.reports().map_err(|e| e.to_string())? {
+                    let (when, size) = (ago(report.at / 1000), failures::size(&report));
+                    println!(
+                        "{}  {when}  {size}  {}",
+                        report.name,
+                        failures::what(&report)
+                    );
+                }
+            }
+        }
+        Command::Extension { action } => {
+            for line in extension::run(&home, action)? {
+                println!("{line}");
+            }
+        }
         Command::Forget { phone } => {
             let phones = Phones::new(&home);
             let found = phones.find(&phone)?;
@@ -565,7 +680,7 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
             let found = phones.find(&phone)?;
             let (_, address) = athena_app::parse_connect_code(&found.code)?;
             let endpoint = endpoint(&home, internet).await?;
-            let result = athena_net::pair::pair(
+            let pairing = athena_net::pair::pair(
                 &endpoint,
                 address,
                 Profile::load(&home).card(),
@@ -584,14 +699,22 @@ async fn run(cli: Cli) -> Result<ExitCode, String> {
                         let sequence = std::io::stdin()
                             .read_line(&mut line)
                             .ok()
-                            .map(|_| line.split_whitespace().filter_map(|n| n.parse::<u8>().ok()).collect::<Vec<_>>())
+                            .map(|_| {
+                                line.split_whitespace()
+                                    .filter_map(|n| n.parse::<u8>().ok())
+                                    .collect::<Vec<_>>()
+                            })
                             .filter(|sequence| !sequence.is_empty());
                         let _ = answer.send(sequence);
                     });
                     answered
                 },
-            )
-            .await;
+            );
+            let result = tokio::select! {
+                result = pairing => result,
+                // The other device is told as this end closes, and shows the question no longer.
+                () = asked_to_end() => Err(athena_net::pair::PairError::Refused),
+            };
             endpoint.close().await;
             let paired = result.map_err(|e| e.to_string())?;
             let _ = phones.answered(&found.key, paired.card.as_ref(), now());
@@ -671,15 +794,55 @@ async fn operate(
     internet: bool,
     action: Action,
 ) -> Result<ExitCode, String> {
+    // As `ssh` does: a code of the command's is told from one of Athena's own.
+    let failed = |code: u8, why: &dyn std::fmt::Display| {
+        eprintln!("athena: {why}");
+        Ok(ExitCode::from(code))
+    };
+    match opened(home, device, internet, action).await {
+        Ok(code) => Ok(code),
+        Err(NotOpen::NotPaired) => failed(77, &NotOpen::NotPaired),
+        Err(why @ NotOpen::Away(_)) => failed(69, &why),
+        Err(NotOpen::Said(why)) => failed(255, &why),
+    }
+}
+
+/// Why the service has no shell of a device to lend. It says so in words only, and knows whether the device is there.
+#[cfg(unix)]
+fn not_lent(home: &std::path::Path, key: &str, why: Sentence) -> NotOpen {
+    use athena_app::devices::State;
+    let refused = Sentence::from(control::ControlError::Refused);
+    let away = |devices: Devices| {
+        let mut devices = devices.devices.into_iter();
+        devices.any(|device| device.key == key && device.state == State::Away)
+    };
+    if why.to_string() == refused.to_string() {
+        NotOpen::NotPaired
+    } else if away(Devices::read(home)) {
+        NotOpen::Away(why)
+    } else {
+        NotOpen::Said(why)
+    }
+}
+
+/// The same, with why it was not opened.
+async fn opened(
+    home: &std::path::Path,
+    device: &str,
+    internet: bool,
+    action: Action,
+) -> Result<ExitCode, NotOpen> {
     let phones = Phones::new(home);
     let found = phones.find(device)?;
     #[cfg(unix)]
     if !matches!(action, Action::Adb(_))
         && (!internet || Choices::read(&Settings::open(home)?)?.mode != Mode::Lan)
-        && let Some(stream) = athena_app::shell_link::attach(home, &found.key).await?
+        && let Some(stream) = athena_app::shell_link::attach(home, &found.key)
+            .await
+            .map_err(|why| not_lent(home, &found.key, why))?
     {
         let (rx, tx) = tokio::io::split(stream);
-        return on_computer(tx, rx, &found.name, action).await;
+        return Ok(on_computer(tx, rx, &found.name, action).await?);
     }
     let (port, connect_adb) = match action {
         Action::Connect { port, no_adb } => (port, !no_adb),
@@ -706,13 +869,13 @@ async fn operate(
         let result = if let Some(shell) = opened.shell() {
             match shell.open_bi().await {
                 Ok((tx, rx)) => on_computer(tx, rx, &found.name, action).await,
-                Err(error) => Err(error),
+                Err(error) => Err(error.into()),
             }
         } else {
             on_phone(&opened.serial, action).await
         };
         opened.close().await;
-        result
+        result.map_err(NotOpen::from)
     }
     .await;
     endpoint.close().await;
@@ -783,9 +946,7 @@ async fn on_computer(
             let _ = out.write_all(bytes);
             let _ = out.flush();
         },
-        async {
-            let _ = tokio::signal::ctrl_c().await;
-        },
+        asked_to_end(),
     )
     .await?;
     Ok(match code {
@@ -999,7 +1160,7 @@ async fn on_phone(serial: &str, action: Action) -> Result<ExitCode, String> {
                 println!("adb -s {serial}");
             }
             println!("Ctrl-C to stop");
-            let _ = tokio::signal::ctrl_c().await;
+            asked_to_end().await;
             return Ok(ExitCode::SUCCESS);
         }
         Action::Adb(args) => args,
@@ -1024,7 +1185,7 @@ async fn on_phone(serial: &str, action: Action) -> Result<ExitCode, String> {
         Ok(child) => {
             tokio::select! {
                 status = child.wait() => status.ok().and_then(|s| s.code()).unwrap_or(1),
-                _ = tokio::signal::ctrl_c() => {
+                () = asked_to_end() => {
                     let _ = child.kill().await;
                     130
                 }
@@ -1036,12 +1197,78 @@ async fn on_phone(serial: &str, action: Action) -> Result<ExitCode, String> {
     Ok(ExitCode::from(u8::try_from(code).unwrap_or(1)))
 }
 
+/// Looks for a newer Athena, and with `install` puts it in place, as the window does.
+async fn update(home: &std::path::Path, install: bool) -> Result<(), String> {
+    use updates::{Place, Stage, Updates};
+    let settings = Arc::new(Settings::open(home)?);
+    let updates = Updates::open(home, settings, Place::of_this_computer(), || {});
+    let web = athena_net::web::Https::new()?;
+    if let Stage::Elsewhere(why) = updates.state().stage {
+        return Err(format!("Athena {}: {why}", updates::version()));
+    }
+    updates.look_at(&web).await?;
+    let (build, page) = match updates.state().stage {
+        Stage::There {
+            by_hand: Some(why),
+            build,
+            page,
+        } => {
+            println!("{build}  {page}");
+            return if install { Err(why.into()) } else { Ok(()) };
+        }
+        Stage::There { build, page, .. } => (build, page),
+        _ => {
+            eprintln!("none is newer than {}", updates::version());
+            return Ok(());
+        }
+    };
+    println!("{build}  {page}");
+    if install {
+        updates.fetch(&web).await?;
+        eprintln!("in place: what runs now is the old one until it is started again");
+    } else {
+        eprintln!("`athena update --install` puts it in place");
+    }
+    Ok(())
+}
+
+/// A host that fails leaves a report (`athena reports`), and is watched for crashes while its person has that on. It is, as
+/// long as what is returned is there.
+fn keep_failures(home: &std::path::Path) -> Result<incidents::Capture, String> {
+    const NAME: &str = "athena-serve";
+    let folder = incidents::Folder::of(home);
+    // What a panic says may hold anything, and the log of a service is kept.
+    std::panic::set_hook(Box::new(|panic| {
+        eprintln!("athena: a panic at {}", incidents::said(panic));
+    }));
+    let program = incidents::Program {
+        name: NAME,
+        version: env!("CARGO_PKG_VERSION"),
+    };
+    incidents::watch_panics(program, folder.clone(), |_| ());
+    let helper = incidents::beside(failures::HELPER);
+    let capture = incidents::Capture::new(helper, NAME, folder, |status| {
+        if let incidents::Status::Unavailable(_) = status {
+            eprintln!(
+                "athena: this host is not watched for crashes: {}",
+                failures::state(status)
+            );
+        }
+    });
+    capture.set(Settings::open(home)?.flag(failures::CAPTURE, false));
+    Ok(capture)
+}
+
 #[tokio::main]
 async fn main() -> ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .with_writer(std::io::stderr)
         .init();
+    // It reads the key of this computer.
+    if let Err(error) = incidents::leave_no_core() {
+        tracing::warn!("the system may write this program's memory to the disk: {error}");
+    }
     match run(Cli::parse()).await {
         Ok(code) => code,
         Err(message) => {
@@ -1051,20 +1278,37 @@ async fn main() -> ExitCode {
     }
 }
 
-/// Wait for Ctrl-C. Meanwhile a `grant` or `revoke` made by another run of this program reaches the host that is serving,
-/// and cuts the sessions that lost theirs: within a few seconds, or at once on a hang-up (Unix).
+/// Until this program is asked to end: Ctrl-C, or what a system sends to a service that it stops (Unix). Whoever is connected
+/// is then told, and does not wait for the silence that makes a connection lost.
+async fn asked_to_end() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        if let Ok(mut terminated) = signal(SignalKind::terminate()) {
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => {}
+                _ = terminated.recv() => {}
+            }
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
+}
+
+/// Wait until this program is asked to end, and `look` again at what is kept on a hang-up (Unix), for whoever changed it by
+/// other means than this program.
 #[cfg(unix)]
-async fn wait_for_stop(permissions: &Permissions) {
-    tokio::spawn(permissions.clone().follow_stored());
+async fn wait_for_stop(look: impl Fn() -> Looked) {
     use tokio::signal::unix::{SignalKind, signal};
+    // One wait for the whole time: what is sent while `look` works counts too.
+    let mut ended = std::pin::pin!(asked_to_end());
     let Ok(mut hangup) = signal(SignalKind::hangup()) else {
-        let _ = tokio::signal::ctrl_c().await;
-        return;
+        return ended.await;
     };
     loop {
         tokio::select! {
-            _ = tokio::signal::ctrl_c() => return,
-            _ = hangup.recv() => match permissions.reload() {
+            () = &mut ended => return,
+            _ = hangup.recv() => match look() {
                 Ok(()) => eprintln!("grants reloaded"),
                 Err(error) => eprintln!("grants were not reloaded, the old ones stay: {error}"),
             },
@@ -1073,9 +1317,8 @@ async fn wait_for_stop(permissions: &Permissions) {
 }
 
 #[cfg(not(unix))]
-async fn wait_for_stop(permissions: &Permissions) {
-    tokio::spawn(permissions.clone().follow_stored());
-    let _ = tokio::signal::ctrl_c().await;
+async fn wait_for_stop(_: impl Fn() -> Looked) {
+    asked_to_end().await;
 }
 
 #[cfg(test)]

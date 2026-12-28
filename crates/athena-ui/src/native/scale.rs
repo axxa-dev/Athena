@@ -138,6 +138,19 @@ impl App {
         self.sizes.separate = on;
         self.save_sizes(old);
     }
+    /// So many steps larger, or smaller where they are less than none.
+    #[cfg(not(target_os = "android"))]
+    pub fn step_size(&mut self, axis: Axis, steps: i16) {
+        let old = self.sizes;
+        let most = match axis {
+            Axis::Interface => self.max_ui,
+            _ => 200,
+        };
+        let now = self.sizes.value(axis).min(most);
+        let next = now.saturating_add_signed(steps * 10).clamp(75, most);
+        self.sizes.set(axis, next);
+        self.save_sizes(old);
+    }
     pub fn reset_size(&mut self, axis: Axis) {
         let old = self.sizes;
         self.sizes.set(axis, 100);
@@ -146,14 +159,19 @@ impl App {
 }
 impl Ui<'_> {
     pub fn sizes(&mut self) {
-        self.section("Scale");
-        self.slider(Axis::Interface, "Interface");
+        self.section(t!("Scale"));
+        self.known_as(t!("Zoom, size, larger, smaller, letters"));
+        self.slider(Axis::Interface, t!("Interface"));
         let separate = self.app.sizes.separate;
-        self.toggle("Separate text size", separate, Action::Separate(!separate));
+        self.toggle(
+            t!("Separate text size"),
+            separate,
+            Action::Separate(!separate),
+        );
         if separate {
-            self.slider(Axis::Text, "Text");
+            self.slider(Axis::Text, t!("Text"));
         }
-        self.slider(Axis::Terminal, "Terminal text");
+        self.slider(Axis::Terminal, t!("Terminal text"));
         let px = 15. * self.app.sizes.terminal(self.s.ui_scale);
         let r = self.row((px * 1.5).max(28.));
         if let Some(font) = self.app.assets.mono(self.app.font) {
@@ -166,7 +184,7 @@ impl Ui<'_> {
             );
         }
     }
-    fn slider(&mut self, axis: Axis, title: &str) {
+    fn slider(&mut self, axis: Axis, title: Sentence) {
         let r = self.row(55.);
         let z = self.s.ui_scale;
         let max = if axis == Axis::Interface {

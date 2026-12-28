@@ -10,11 +10,12 @@ impl App {
             self.notices.post(e, Kind::Error);
         }
     }
-    fn execute(&mut self, action: Action) -> Result<(), String> {
+    fn execute(&mut self, action: Action) -> Result<(), Sentence> {
         let b = self.backend.clone();
-        let desk = || self.desk.as_deref().ok_or("No device connection");
+        let desk = || self.desk.as_deref().ok_or(t!("No device connection"));
         match action {
             Action::RefreshDiagnostics => self.read_diagnostics(),
+            Action::Extend(step) => self.extend(step)?,
             Action::CopyDiagnostics => {
                 return self.execute(Action::Copy(self.diagnostic_summary.clone()));
             }
@@ -94,11 +95,13 @@ impl App {
             Action::Host(on) => b.set_host(on)?,
             Action::Copy(text) => {
                 b.copy(&text)?;
-                self.notices.post("Copied", Kind::Success);
+                self.notices.post(t!("Copied"), Kind::Success);
             }
             Action::Edit(field, value) => {
                 let kind = match field {
-                    Field::Search | Field::LogSearch => InputKind::Search,
+                    Field::Search | Field::Settings | Field::LogSearch | Field::Extension(_) => {
+                        InputKind::Search
+                    }
                     Field::Relay | Field::Add => InputKind::Address,
                     _ => InputKind::Text,
                 };
@@ -111,6 +114,15 @@ impl App {
             }
             Action::Submit => self.submit()?,
             Action::CloseField => self.field = None,
+            #[cfg(not(target_os = "android"))]
+            Action::Rekey(id) => self.rekeying = (self.rekeying != Some(id)).then_some(id),
+            #[cfg(not(target_os = "android"))]
+            Action::OwnKeys(id) => self.own_keys(id),
+            Action::StopSeeking => {
+                self.sought.clear();
+                self.field = None;
+                self.offset = 0.;
+            }
             Action::Expand(key) => {
                 self.expanded = (self.expanded.as_ref() != Some(&key)).then_some(key);
                 self.expanded_at = Some(std::time::Instant::now());
@@ -129,6 +141,11 @@ impl App {
                     self.go(Page::Terminal);
                 }
             }
+            Action::Lending(on) => desk()?.set_lending(on)?,
+            Action::Applications => desk()?.show_lending()?,
+            // Its window is one of another run.
+            #[cfg(target_os = "linux")]
+            Action::Lent(_) => {}
             Action::Phone(key, op) => {
                 let d = desk()?;
                 match op {
@@ -233,14 +250,14 @@ impl App {
             }
             Action::Suggest(line) => {
                 if !b.is_computer() {
-                    let live = self.live.as_mut().ok_or("No active session")?;
+                    let live = self.live.as_mut().ok_or(t!("No active session"))?;
                     if !live.active(TermKey::Compose) {
-                        return Err("A command is still running".into());
+                        return Err(t!("A command is still running"));
                     }
                     if !live.active(TermKey::Keyboard) {
                         live.press(TermKey::Keyboard)?;
                     }
-                    live.editor(false).ok_or("Session closed")?.set(line);
+                    live.editor(false).ok_or(t!("Session closed"))?.set(line);
                 } else {
                     self.open_field(Field::Command, Editor::new(InputKind::Text, line));
                 }
@@ -258,10 +275,11 @@ impl App {
                     .iter()
                     .rev()
                     .map(|line| {
+                        let text = line.text.said_in(self.words);
                         if self.console_log {
-                            line.text.clone()
+                            text.into_owned()
                         } else {
-                            format!("{}  {}", line.when, line.text)
+                            format!("{}  {text}", line.when.said_in(self.words))
                         }
                     })
                     .collect::<Vec<_>>()
@@ -294,6 +312,17 @@ impl App {
                 self.expanded = None;
             }
             Action::Appearance(v) => b.set_appearance(v)?,
+            Action::Failure(step) => {
+                b.failure(step)?;
+                self.view.failures = Default::default();
+            }
+            Action::CopyFailure(name) => {
+                return self.execute(Action::Copy(b.failure_text(&name)?));
+            }
+            Action::Language(step) => {
+                b.language(step)?;
+                self.expanded = None;
+            }
             Action::Accent(v) => b.set_accent(v)?,
             Action::Motion(v) => {
                 b.set_preference(Motion::PREFERENCE, v.id())?;
@@ -304,6 +333,7 @@ impl App {
                 b.set_preference(k, v)?;
                 match k {
                     "background" => self.background = v == "on",
+                    "announce" => self.announced = v == "on",
                     "terminal.ligatures" => self.ligatures = v == "on",
                     "terminal.shell" => {
                         self.default_shell = v == "default";
@@ -319,7 +349,7 @@ impl App {
                 self.assets
                     .catalog
                     .get(&name)
-                    .ok_or("Cannot load the selected family")?;
+                    .ok_or(t!("Cannot load the selected family"))?;
                 b.set_preference("terminal.font", &format!("family:{name}"))?;
                 self.assets.installed = Some(name);
                 self.font = "installed";
@@ -333,7 +363,7 @@ impl App {
             Action::PickFont => {
                 if self.picking.is_none() {
                     let (tx, rx) = tokio::sync::oneshot::channel();
-                    b.fonts().ok_or("Font picker unavailable")?.pick(tx)?;
+                    b.fonts().ok_or(t!("Font picker unavailable"))?.pick(tx)?;
                     self.picking = Some(rx);
                 }
             }
@@ -347,11 +377,17 @@ impl App {
             Action::Network(network) => {
                 if b.set_network(&network)? {
                     self.notices
-                        .post("Network updated. Restart to apply.", Kind::Success);
+                        .post(t!("Network updated. Restart to apply."), Kind::Success);
                 }
                 self.expanded = None;
             }
-            Action::Url(url) => b.open_url(url)?,
+            Action::Url(url) => b.open_url(&url)?,
+            Action::Update(step) => {
+                b.update(step)?;
+                if step == UpdateStep::Restart {
+                    self.window_command = Some(xen::WindowCommand::Close);
+                }
+            }
             Action::Access(tab) => {
                 b.set_preference(AccessTab::PREFERENCE, tab.id())?;
                 self.access = tab;
@@ -373,7 +409,14 @@ impl App {
             Action::OpenManager(package) => b.open_manager(&package)?,
             Action::StopRivals => {
                 let count = b.stop_rivals()?;
-                self.notices.post(format!("Stopped {count}"), Kind::Success);
+                self.notices.post(
+                    t!(
+                        "{count} service stopped",
+                        "{count} services stopped",
+                        count = count
+                    ),
+                    Kind::Success,
+                );
             }
             Action::Flag(flag, on) => b.set_flag(flag, on)?,
             Action::Lift(_) => {}
@@ -388,7 +431,7 @@ impl App {
             Action::ResetLayout => {
                 self.keep_layout(initial_layout())?;
                 self.notices
-                    .post("The cards are back where they were.", Kind::Success);
+                    .post(t!("The cards are back where they were."), Kind::Success);
             }
             Action::DoneArranging => {
                 self.arranging = false;
@@ -398,7 +441,7 @@ impl App {
         Ok(())
     }
     /// Show `layout` and keep it in the preferences.
-    pub(super) fn keep_layout(&mut self, layout: Layout) -> Result<(), String> {
+    pub(super) fn keep_layout(&mut self, layout: Layout) -> Result<(), Sentence> {
         self.backend
             .set_preference(Layout::PREFERENCE, &layout.to_line())?;
         self.layout = layout;
@@ -411,11 +454,14 @@ impl App {
             Some(lines) => lines.clone(),
             None => self.desk.as_ref().map(|d| d.log()).unwrap_or_default(),
         };
-        let query = self.log_query.to_lowercase();
+        let query = fold(&self.log_query);
         lines
             .into_iter()
             .filter(|line| log_rank(line.tone) >= self.log_level)
-            .filter(|line| query.is_empty() || line.text.to_lowercase().contains(&query))
+            .filter(|line| {
+                let text = || fold(&line.text.said_in(self.words));
+                query.is_empty() || text().contains(&query)
+            })
             .collect()
     }
     /// The lifted `card` follows the finger to `y`, and takes a neighbour's place once it has gone over half of that
@@ -453,7 +499,7 @@ impl App {
             *self.card_spans.borrow_mut() = order;
         }
     }
-    fn submit(&mut self) -> Result<(), String> {
+    fn submit(&mut self) -> Result<(), Sentence> {
         let Some((field, editor)) = &mut self.field else {
             return Ok(());
         };
@@ -465,63 +511,109 @@ impl App {
                     return Ok(());
                 }
                 let Some(TerminalChoice::Device(key)) = &self.terminal_choice else {
-                    return Err("Choose the device to run it on".into());
+                    return Err(t!("Choose the device to run it on"));
                 };
-                (self.desk.as_ref().ok_or("No terminal")?).run(key, editor.text())?;
+                (self.desk.as_ref().ok_or(t!("No terminal"))?).run(key, editor.text())?;
                 editor.set("");
                 self.history = None;
                 self.draft.clear();
                 self.follow = true;
                 return Ok(());
             }
+            // Each letter was told already.
+            Field::Extension(_) => {}
             Field::Search => self.query = value.to_owned(),
+            Field::Settings => self.sought = value.to_owned(),
             Field::LogSearch => self.log_query = value.to_owned(),
             Field::Name => b.set_profile_name(value)?,
             Field::Add => {
                 self.desk
                     .as_ref()
-                    .ok_or("No device backend")?
+                    .ok_or(t!("No device backend"))?
                     .add_phone(value)?;
                 self.offset = 0.;
-                self.notices.post("Device added", Kind::Success);
+                self.notices.post(t!("Device added"), Kind::Success);
             }
             Field::Rename(key) => self
                 .desk
                 .as_ref()
-                .ok_or("No device backend")?
+                .ok_or(t!("No device backend"))?
                 .rename(key, value)?,
             Field::Relay => {
-                let mut net = b.network().ok_or("Network settings unavailable")?;
+                let mut net = b.network().ok_or(t!("Network settings unavailable"))?;
                 net.reach = NetworkChoices::RELAY.into();
                 net.relay = value.to_owned();
                 b.set_network(&net)?;
             }
             Field::Accent => {
-                let hex = value.trim_start_matches('#');
-                if hex.len() != 6 || !hex.bytes().all(|c| c.is_ascii_hexdigit()) {
-                    return Err("Use a six-digit RGB colour".into());
-                }
-                let [_, r, g, b1] = u32::from_str_radix(hex, 16).unwrap().to_be_bytes();
-                b.set_accent(Accent::Custom(theme::Hsla::from_rgb((r, g, b1))))?;
+                let [_, r, g, blue] = colour(value)?.to_be_bytes();
+                b.set_accent(Accent::Custom((r, g, blue)))?;
+            }
+            Field::Page(shade) => {
+                let (shade, colour) = (*shade, colour(value)?);
+                let own = self.own_page();
+                let (background, text) = match shade {
+                    Shade::Background => (colour, own.text),
+                    Shade::Text => (own.background, colour),
+                };
+                // The others follow from the two again.
+                self.take_own(theme::Own {
+                    background,
+                    text,
+                    apart: Default::default(),
+                })?;
+            }
+            Field::Theme => {
+                let (own, accent) = theme::read(value).ok_or(t!(
+                    "This is no theme. It names three colours at least: bg, fg and accent."
+                ))?;
+                b.set_accent(accent)?;
+                self.take_own(own)?;
+                self.notices
+                    .post(t!("This is your own theme now"), Kind::Success);
             }
         }
         self.field = None;
         Ok(())
     }
+    /// The page the person made, or what is seen now if they made none.
+    pub(super) fn own_page(&self) -> theme::Own {
+        let b = &self.backend;
+        let now = || b.appearance().own(b.system_dark().unwrap_or(true));
+        self.own.unwrap_or_else(now)
+    }
+    fn take_own(&mut self, own: theme::Own) -> Result<(), Sentence> {
+        let own_page = Appearance::Own(own);
+        self.backend.set_preference(OWN_PAGE, &own_page.id())?;
+        self.own = Some(own);
+        self.backend.set_appearance(own_page)
+    }
     pub(super) fn handle_edit(&mut self, edit: Input) {
         match edit {
             Input::Submit => self.apply(Action::Submit),
+            Input::Cancel if matches!(self.field, Some((Field::Settings, _))) => {
+                self.apply(Action::StopSeeking);
+            }
             Input::Cancel => self.field = None,
             Input::Type => {
-                if let Some((Field::LogSearch, editor)) = &self.field {
-                    self.log_query = editor.text().to_owned();
-                }
-                if let Some((Field::Search, editor)) = &self.field {
-                    self.query = editor.text().to_owned();
-                    if self.backend.is_computer() {
-                        self.offset = 0.;
+                if let Some((field, editor)) = &self.field {
+                    let words = match field {
+                        Field::LogSearch => Some(&mut self.log_query),
+                        Field::Settings => Some(&mut self.sought),
+                        Field::Search => Some(&mut self.query),
+                        _ => None,
+                    };
+                    // It may be told of a letter when the field only moved.
+                    if let Some(words) = words.filter(|words| *words != editor.text()) {
+                        editor.text().clone_into(words);
+                        let stays = *field == Field::LogSearch
+                            || *field == Field::Search && !self.backend.is_computer();
+                        if !stays {
+                            self.offset = 0.;
+                        }
                     }
                 }
+                self.write_extension();
                 self.history = None;
             }
             Input::Previous | Input::Next => self.apply(Action::History(edit == Input::Previous)),
@@ -532,7 +624,15 @@ impl App {
                     self.apply(Action::Suggest(s));
                 }
             }
-            Input::Blur if matches!(self.field, Some((Field::Name | Field::Rename(_), _))) => {
+            Input::Blur
+                if matches!(
+                    self.field,
+                    Some((
+                        Field::Name | Field::Rename(_) | Field::Settings | Field::Extension(_),
+                        _
+                    ))
+                ) =>
+            {
                 self.field = None
             }
             Input::Blur | Input::Dismiss => (),
@@ -557,16 +657,16 @@ impl App {
         let Some(rx) = &mut self.picking else { return };
         let result = match rx.try_recv() {
             Err(TryRecvError::Empty) => return,
-            Err(_) => Err("Font picker closed".into()),
+            Err(_) => Err(t!("Font picker closed")),
             Ok(value) => value,
         };
         self.picking = None;
         let result = result.and_then(|bytes| {
             let Some(bytes) = bytes else { return Ok(()) };
-            let face = xen::Typeface::new(bytes.as_slice())?;
+            let face = xen::Typeface::new(bytes.as_slice()).map_err(Sentence::quoted)?;
             self.backend
                 .fonts()
-                .ok_or("No font storage")?
+                .ok_or(t!("No font storage"))?
                 .save(&bytes)?;
             self.assets.custom = Some(face);
             self.execute(Action::Font("custom"))
@@ -597,4 +697,10 @@ pub(super) fn step(index: usize, moved: f32, heights: &[f32]) -> Option<(usize, 
         let before = *heights.get(index.checked_sub(1)?)?;
         (-moved > before / 2.).then_some((index - 1, -before))
     }
+}
+
+/// `#rrggbb`, also without its sign.
+fn colour(text: &str) -> Result<u32, Sentence> {
+    let text = format!("#{}", text.trim().trim_start_matches('#'));
+    themes::read_colour(&text).ok_or(t!("Use a six-digit RGB colour"))
 }

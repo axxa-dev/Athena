@@ -9,8 +9,14 @@
 //! * Every action that would change something is refused with the same sentence, said in the console and on the page.
 //!   Only how the window looks (appearance, accent, motion) can be changed, in memory, and is forgotten when it closes.
 //! * It names itself in the title bar and in its own profile, so nobody takes it for their computer.
+use crate::system_theme::Wishes;
+use athena_api::{Sentence, Words, sentence};
+use athena_app::failures;
+#[cfg(target_os = "linux")]
+use athena_ui::desktop::Lending;
 use athena_ui::{
-    Accent, Appearance, Face,
+    Accent, Appearance, CrashCapture, Face, FailureRow, FailureStep, Failures, LanguageChoices,
+    LanguageRow, LanguageStep, UpdateStage, UpdateStep, Updates,
     desktop::{
         ConsoleItem, DesktopBackend, DevicePresence, LineTone, PhoneItem, PhoneLink, RunItem,
     },
@@ -18,16 +24,27 @@ use athena_ui::{
 use std::{collections::HashMap, sync::Mutex};
 
 /// The sentence every refused action answers with.
-pub const REFUSED: &str =
-    "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones.";
+fn refused() -> Sentence {
+    sentence!(
+        "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+    )
+}
+/// Why the last of its phones is not there.
+fn away() -> Sentence {
+    sentence!("the device did not answer in time")
+}
+/// So many minutes ago.
+fn ago(minutes: u64) -> Sentence {
+    athena_view::ago(athena_net::permissions::now().saturating_sub(minutes * 60))
+}
 /// The demo's own name, said everywhere a computer's name is drawn.
 const MARK: &str = "Synthetic Demo (read-only)";
 
 /// Require a single preview flag; never fall through to a real run on a typo.
-pub fn parse(args: &[String]) -> Result<(), String> {
+pub fn parse(args: &[String]) -> Result<(), Sentence> {
     match args {
         [only] if matches!(only.as_str(), "--demo" | "--demot") => Ok(()),
-        _ => Err("use --demo or --demot alone".into()),
+        _ => Err(sentence!("use --demo or --demot alone")),
     }
 }
 
@@ -48,54 +65,79 @@ fn gradient(side: u32, from: (u8, u8, u8), to: (u8, u8, u8)) -> Face {
 pub struct Demo {
     changed: tokio::sync::watch::Sender<u64>,
     /// The desktop's dark or light preference: how the window looks, not the person's Athena state.
-    theme: Mutex<Option<tokio::sync::watch::Receiver<Option<bool>>>>,
+    theme: Mutex<Option<tokio::sync::watch::Receiver<Wishes>>>,
     looks: Mutex<HashMap<String, String>>,
     console: Mutex<Vec<ConsoleItem>>,
+    words: Words,
+    /// For the pictures of the pages: the demo itself runs no extension.
+    #[cfg(test)]
+    extensions: Option<trial::Shelf>,
 }
 
 impl Demo {
     pub fn new() -> Self {
-        let line = |when: &str, tone, text: &str| ConsoleItem {
-            when: when.to_owned(),
+        let line = |minutes, tone, text: Sentence| ConsoleItem {
+            when: ago(minutes),
             tone,
-            text: text.to_owned(),
+            text: text.into(),
         };
+        // What a phone's log says is no sentence of Athena's.
+        let logged = |text: &str| ConsoleItem {
+            when: ago(0),
+            tone: LineTone::Log,
+            text: text.into(),
+        };
+        let serial = "127.0.0.1:41009";
         Demo {
             changed: tokio::sync::watch::channel(0).0,
             theme: Mutex::new(None),
             looks: Mutex::new(HashMap::new()),
+            words: Words::ENGLISH,
+            #[cfg(test)]
+            extensions: None,
             console: Mutex::new(vec![
-                line(
-                    "",
-                    LineTone::Log,
+                logged(
                     "12-11 22:41:07.112 I/ActivityManager( 1820): Start proc 8123:com.example.notes",
                 ),
-                line(
-                    "",
-                    LineTone::Log,
+                logged(
                     "12-11 22:41:06.904 D/ConnectivityService( 1820): NetworkAgentInfo [WIFI ()] validation passed",
                 ),
-                line("just now", LineTone::Info, "Following the phone's log"),
                 line(
-                    "1 min ago",
-                    LineTone::Good,
-                    "Pixel 8 is open: adb -s 127.0.0.1:41009",
-                ),
-                line(
-                    "1 min ago",
+                    0,
                     LineTone::Info,
-                    "Tunnel open at 127.0.0.1:41009",
+                    sentence!("Following the log of {name}", name = "Pixel 8"),
                 ),
                 line(
-                    "2 min ago",
+                    1,
+                    LineTone::Good,
+                    sentence!(
+                        "{name} is open: adb -s {serial}",
+                        name = "Pixel 8",
+                        serial = serial
+                    ),
+                ),
+                line(
+                    1,
+                    LineTone::Info,
+                    sentence!("Tunnel open at {address}", address = serial),
+                ),
+                line(
+                    2,
                     LineTone::Warn,
-                    "The phone asks its person to allow this computer",
+                    sentence!(
+                        "Pairing with {name}: tap the same sequence on both screens",
+                        name = "Galaxy Tab S9"
+                    ),
                 ),
-                line("2 min ago", LineTone::Info, "Connecting to Galaxy Tab S9"),
                 line(
-                    "5 min ago",
+                    2,
+                    LineTone::Info,
+                    sentence!("Connecting to {name}", name = "Galaxy Tab S9"),
+                ),
+                line(
+                    5,
                     LineTone::Bad,
-                    "Old Moto: the device could not be reached: no answer in time",
+                    sentence!("{name}: {reason}", name = "Old Moto", reason = away()),
                 ),
             ]),
         }
@@ -104,7 +146,7 @@ impl Demo {
     /// Follow the desktop's theme with `theme`, drawing the window again when it changes.
     pub fn follow_theme(
         self: &std::sync::Arc<Self>,
-        theme: tokio::sync::watch::Receiver<Option<bool>>,
+        theme: tokio::sync::watch::Receiver<Wishes>,
         runtime: &tokio::runtime::Handle,
     ) {
         let mut follow = theme.clone();
@@ -122,9 +164,9 @@ impl Demo {
         console.insert(
             0,
             ConsoleItem {
-                when: "just now".to_owned(),
+                when: ago(0),
                 tone: LineTone::Warn,
-                text: REFUSED.to_owned(),
+                text: refused().into(),
             },
         );
         drop(console);
@@ -139,7 +181,7 @@ impl Demo {
             .cloned()
     }
 
-    fn set_look(&self, name: &str, value: &str) -> Result<(), String> {
+    fn set_look(&self, name: &str, value: &str) -> Result<(), Sentence> {
         self.looks
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -155,6 +197,10 @@ impl Default for Demo {
 }
 
 impl DesktopBackend for Demo {
+    #[cfg(test)]
+    fn extensions(&self) -> Option<&dyn athena_ui::extensions::Extensions> {
+        Some(self.extensions.as_ref()?)
+    }
     fn record_event(&self, event: athena_api::diagnostics::Event) {
         crate::diagnostics::record(event);
     }
@@ -174,35 +220,121 @@ impl DesktopBackend for Demo {
             .and_then(|id| Appearance::from_id(&id))
             .unwrap_or_default()
     }
-    fn set_appearance(&self, appearance: Appearance) -> Result<(), String> {
-        self.set_look("appearance", appearance.id())
+    fn set_appearance(&self, appearance: Appearance) -> Result<(), Sentence> {
+        self.set_look("appearance", &appearance.id())
     }
     fn accent(&self) -> Accent {
         self.look("accent")
             .and_then(|id| Accent::from_id(&id))
             .unwrap_or_default()
     }
-    fn set_accent(&self, accent: Accent) -> Result<(), String> {
+    fn set_accent(&self, accent: Accent) -> Result<(), Sentence> {
         self.set_look("accent", &accent.id())
+    }
+    fn words(&self) -> Words {
+        self.words
+    }
+    fn languages(&self) -> Option<LanguageChoices> {
+        let row = |tag: &str, name: &str, percent, machine| LanguageRow {
+            tag: tag.to_owned(),
+            name: name.to_owned(),
+            percent,
+            machine,
+            here: percent == 100,
+            added: false,
+            coming: false,
+        };
+        Some(LanguageChoices {
+            shown: self.words.language().tag().to_owned(),
+            rows: vec![
+                row("de", "Deutsch", 85, true),
+                row("ro", "Română", 100, false),
+            ],
+            ..Default::default()
+        })
+    }
+    fn language(&self, step: LanguageStep) -> Result<(), Sentence> {
+        match step {
+            LanguageStep::Look => Ok(()),
+            _ => Err(refused()),
+        }
+    }
+    fn updates(&self) -> Option<Updates> {
+        Some(Updates {
+            running: "0.1.0-pre.5".to_owned(),
+            daily: true,
+            early: true,
+            alone: Some(false),
+            stage: UpdateStage::There {
+                name: "0.2.0-pre.6".to_owned(),
+                page: "https://github.com/axxa-dev/Athena/releases".to_owned(),
+                by_hand: None,
+            },
+        })
+    }
+    fn update(&self, _step: UpdateStep) -> Result<(), Sentence> {
+        Err(refused())
+    }
+    fn failures(&self) -> Option<Failures> {
+        let row = |what: Sentence, minutes, size: &str| FailureRow {
+            name: String::new(),
+            what,
+            when: ago(minutes),
+            size: size.to_owned(),
+            text: true,
+        };
+        let window = failures::program("athena-desktop");
+        let service = failures::program("athena-daemon");
+        let watched = || failures::state(incidents::Status::Watching);
+        Some(Failures {
+            rows: vec![
+                row(
+                    sentence!("{program} did not answer", program = window.clone()),
+                    190,
+                    "612 KiB",
+                ),
+                row(
+                    sentence!("{program} crashed", program = service.clone()),
+                    3 * 24 * 60,
+                    "1.4 MiB",
+                ),
+            ],
+            folder: None,
+            capture: Some(CrashCapture {
+                on: true,
+                programs: vec![(service, watched()), (window, watched())],
+            }),
+            endings: Vec::new(),
+        })
+    }
+    fn failure(&self, _step: FailureStep) -> Result<(), Sentence> {
+        Err(refused())
+    }
+    fn failure_text(&self, _name: &str) -> Result<String, Sentence> {
+        Err(refused())
     }
     fn preference(&self, name: &str) -> Option<String> {
         self.look(&format!("ui.{name}"))
     }
-    fn set_preference(&self, name: &str, value: &str) -> Result<(), String> {
+    fn set_preference(&self, name: &str, value: &str) -> Result<(), Sentence> {
         self.set_look(&format!("ui.{name}"), value)
     }
-    fn open_url(&self, _url: &str) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn open_url(&self, _url: &str) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
         self.changed.subscribe()
     }
-    fn note(&self) -> Option<&'static str> {
-        Some("Demo · read-only")
+    fn note(&self) -> Option<Sentence> {
+        Some(sentence!("Demo · read-only"))
     }
     fn system_dark(&self) -> Option<bool> {
         let theme = self.theme.lock().unwrap_or_else(|e| e.into_inner());
-        theme.as_ref().and_then(|theme| *theme.borrow())
+        theme.as_ref().and_then(|theme| theme.borrow().dark)
+    }
+    fn reduced_motion(&self) -> bool {
+        let theme = self.theme.lock().unwrap_or_else(|e| e.into_inner());
+        theme.as_ref().is_some_and(|theme| theme.borrow().still)
     }
 
     fn profile_name(&self) -> String {
@@ -211,17 +343,17 @@ impl DesktopBackend for Demo {
     fn profile_face(&self) -> Option<Face> {
         Some(gradient(128, (255, 122, 89), (106, 92, 255)))
     }
-    fn set_profile_name(&self, _name: &str) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn set_profile_name(&self, _name: &str) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn choose_profile_picture(&self) {
         self.refuse();
     }
-    fn clear_profile_picture(&self) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn clear_profile_picture(&self) -> Result<(), Sentence> {
+        Err(refused())
     }
-    fn reset_identity(&self) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn reset_identity(&self) -> Result<(), Sentence> {
+        Err(refused())
     }
 
     fn phones(&self) -> Vec<PhoneItem> {
@@ -229,7 +361,7 @@ impl DesktopBackend for Demo {
                      name: &str,
                      face: Option<Face>,
                      link: PhoneLink,
-                     seen: &str,
+                     minutes: u64,
                      target: bool| PhoneItem {
             key: key.repeat(8),
             name: name.to_owned(),
@@ -240,7 +372,7 @@ impl DesktopBackend for Demo {
                 DevicePresence::Offline
             }),
             link,
-            seen: seen.to_owned(),
+            seen: sentence!("reached {when}", when = ago(minutes)),
             target,
             paired: true,
             pairing: None,
@@ -255,7 +387,7 @@ impl DesktopBackend for Demo {
                 PhoneLink::Open {
                     serial: "127.0.0.1:41009".to_owned(),
                 },
-                "reached just now",
+                0,
                 true,
             ),
             phone(
@@ -263,29 +395,22 @@ impl DesktopBackend for Demo {
                 "Galaxy Tab S9",
                 Some(gradient(64, (52, 152, 219), (142, 68, 173))),
                 PhoneLink::Off,
-                "reached 2 min ago",
+                2,
                 false,
             ),
-            phone(
-                "29304a5b",
-                "Spare phone",
-                None,
-                PhoneLink::Off,
-                "reached 2 h ago",
-                false,
-            ),
+            phone("29304a5b", "Spare phone", None, PhoneLink::Off, 120, false),
             phone(
                 "6c7d8e9f",
                 "Old Moto",
                 None,
-                PhoneLink::Failed("the device could not be reached: no answer in time".to_owned()),
-                "reached 3 d ago",
+                PhoneLink::Failed(away()),
+                3 * 24 * 60,
                 false,
             ),
         ]
     }
-    fn add_phone(&self, _code: &str) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn add_phone(&self, _code: &str) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn connect(&self, _key: &str) {
         self.refuse();
@@ -299,27 +424,43 @@ impl DesktopBackend for Demo {
     fn answer_pairing(&self, _key: &str, _sequence: Option<Vec<u8>>) {
         self.refuse();
     }
-    fn forget(&self, _key: &str) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn forget(&self, _key: &str) -> Result<(), Sentence> {
+        Err(refused())
     }
-    fn rename(&self, _key: &str, _name: &str) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn rename(&self, _key: &str, _name: &str) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn choose_phone_picture(&self, _key: &str) {
         self.refuse();
     }
-    fn clear_phone_picture(&self, _key: &str) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn clear_phone_picture(&self, _key: &str) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn has_own_terminal(&self) -> bool {
         true
+    }
+    #[cfg(target_os = "linux")]
+    fn announces(&self) -> bool {
+        true
+    }
+    fn lending(&self) -> Option<Lending> {
+        Some(Lending {
+            on: true,
+            failed: None,
+        })
+    }
+    fn set_lending(&self, _on: bool) -> Result<(), Sentence> {
+        Err(refused())
+    }
+    fn show_lending(&self) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn set_target(&self, _key: &str) {
         self.refuse();
     }
 
-    fn run(&self, _key: &str, _line: &str) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn run(&self, _key: &str, _line: &str) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn stop_run(&self, _id: u64) {
         self.refuse();
@@ -329,7 +470,7 @@ impl DesktopBackend for Demo {
             id,
             phone: "Pixel 8".to_owned(),
             line: line.to_owned(),
-            output: output.to_owned(),
+            output: output.into(),
             running,
             code,
             cut: false,
@@ -374,8 +515,8 @@ impl DesktopBackend for Demo {
             .find(|phone| phone.target)
             .map(|phone| phone.key)
     }
-    fn set_logcat(&self, _key: Option<String>) -> Result<(), String> {
-        Err(REFUSED.to_owned())
+    fn set_logcat(&self, _key: Option<String>) -> Result<(), Sentence> {
+        Err(refused())
     }
     fn log(&self) -> Vec<ConsoleItem> {
         self.console
@@ -384,7 +525,7 @@ impl DesktopBackend for Demo {
             .iter()
             .filter(|line| line.tone == LineTone::Log)
             .map(|line| ConsoleItem {
-                tone: match athena_app::desk::log_tone(&line.text) {
+                tone: match athena_app::desk::log_tone(&line.text.to_string()) {
                     athena_app::desk::Tone::Bad => LineTone::Bad,
                     athena_app::desk::Tone::Warn => LineTone::Warn,
                     athena_app::desk::Tone::Info => LineTone::Info,
@@ -400,8 +541,11 @@ impl DesktopBackend for Demo {
 }
 
 #[cfg(test)]
+mod trial;
+#[cfg(test)]
 mod tests {
     use super::*;
+    use athena_plugin_api::Call;
 
     #[test]
     fn only_demo_is_a_demo_argument() {
@@ -414,9 +558,9 @@ mod tests {
     #[test]
     fn every_change_is_refused_and_only_the_looks_change() {
         let demo = Demo::new();
-        assert_eq!(demo.add_phone("x").unwrap_err(), REFUSED);
-        assert_eq!(demo.run("a", "ls").unwrap_err(), REFUSED);
-        assert_eq!(demo.reset_identity().unwrap_err(), REFUSED);
+        assert_eq!(demo.add_phone("x").unwrap_err(), refused());
+        assert_eq!(demo.run("a", "ls").unwrap_err(), refused());
+        assert_eq!(demo.reset_identity().unwrap_err(), refused());
         let before = demo.console().len();
         demo.connect("a");
         assert_eq!(demo.console().len(), before + 1);
@@ -431,23 +575,88 @@ mod tests {
         let Some(dir) = std::env::var_os("XEN_TEST_FRAMES") else {
             return;
         };
-        let demo = std::sync::Arc::new(Demo::new());
+        let mut demo = Demo::new();
+        // A language file to see them in, for whoever translates.
+        if let Some(file) = std::env::var_os("XEN_TEST_LANGUAGE") {
+            demo.words = Words::read(&std::fs::read_to_string(file).unwrap()).unwrap();
+        }
         let phones = demo.phones();
+        let keys: Vec<_> = phones.iter().map(|phone| phone.key.clone()).collect();
+        demo.extensions = trial::shelf(demo.words, &keys);
+        let extended = demo.extensions.is_some();
+        let demo = std::sync::Arc::new(demo);
         let menu = |n: usize| Preview::Devices {
             menu: phones[n].key.clone(),
         };
-        let motion = Preview::Computer {
-            menu: "motion".to_owned(),
+        let computer = |menu: &str| Preview::Computer {
+            menu: menu.to_owned(),
         };
-        for (what, name, h) in [
+        let opened = |id: &str, page: &str, calls: &[Call]| Preview::Opened {
+            id: format!("ro.athena.{id}"),
+            page: page.to_owned(),
+            device: Some(phones[0].key.clone()),
+            calls: calls.to_vec(),
+        };
+        let extensions = [
+            (Preview::Extensions, "extensions", 640),
+            (Preview::Offered(0), "extension-offered", 760),
+            (Preview::Offered(1), "extension-licence", 760),
+            (Preview::Offered(2), "extension-notice", 760),
+            (Preview::Permissions, "permissions", 1300),
+            (
+                Preview::Extension("ro.athena.apps".into()),
+                "extension",
+                860,
+            ),
+            (opened("apps", "apps", &[]), "extension-apps", 900),
+            (
+                opened(
+                    "apps",
+                    "apps",
+                    &[Call::Pressed("open:com.example.maps".into())],
+                ),
+                "extension-app",
+                900,
+            ),
+            (
+                opened(
+                    "apps",
+                    "apps",
+                    &[
+                        Call::Pressed("open:com.example.maps".into()),
+                        Call::Pressed("uninstall".into()),
+                    ],
+                ),
+                "extension-asks",
+                640,
+            ),
+            (
+                opened("overview", "overview", &[]),
+                "extension-overview",
+                900,
+            ),
+            (
+                opened("screenshot", "screenshot", &[]),
+                "extension-screenshot",
+                900,
+            ),
+        ];
+        let pages = [
             (Preview::Console { log: false }, "console-events", 640u32),
             (Preview::Console { log: true }, "console-log", 640),
             (menu(0), "menu-first", 760),
             (menu(2), "menu-last", 640),
-            (motion, "menu-motion", 1500),
+            (Preview::Appearance, "appearance", 1100),
+            (Preview::Languages, "languages", 760),
+            (Preview::Sought("theme".into()), "sought", 640),
+            (Preview::Shortcuts, "shortcuts", 760),
+            (Preview::Diagnostics, "diagnostics", 900),
+            (computer(""), "computer", 1200),
             (Preview::Terminal { menu: true }, "terminal-menu", 640),
             (Preview::Terminal { menu: false }, "terminal", 640),
-        ] {
+        ];
+        let extensions = extensions.into_iter().filter(|_| extended);
+        for (what, name, h) in pages.into_iter().chain(extensions) {
             let w = 1000u32;
             let px = preview(demo.clone(), what, w, h).unwrap();
             let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();

@@ -1,12 +1,12 @@
 use super::*;
-use std::cell::RefCell;
+use std::{borrow::Cow, cell::RefCell};
 use xen::{Align, Label, Picture, Typeface};
 use xen_kit::{Button, Theme};
 
 pub(super) struct Assets {
     pub mark: Picture,
     pub hero: Picture,
-    pub serif: Typeface,
+    pub serif: Serif,
     pub icons: Typeface,
     pub symbols: Option<Typeface>,
     pub caption: Picture,
@@ -20,12 +20,29 @@ pub(super) struct Assets {
     pub installed: Option<String>,
     faces: RefCell<Vec<(Arc<[u8]>, Picture)>>,
 }
-fn picture(data: &[u8]) -> Result<Picture, String> {
+/// The face of titles. The height it gives itself ends below the marks of its capitals, so what it writes is given the room
+/// that they stand in: without that "În" was read "In".
+pub(super) struct Serif(Typeface);
+impl Serif {
+    pub fn width(&self, text: &str, size: f32) -> f32 {
+        self.0.width(text, size)
+    }
+    /// Write `text` with its top left at that of `r`, as [`Typeface::paint`] does: `size` is what it is on the screen.
+    pub fn paint(&self, s: &mut Scene<u64>, r: Rect, size: f32, ink: u32, text: &str) {
+        let marks = size * 0.4;
+        let line = self.0.label(text, size, ink).measure().height;
+        let bounds = Rect::new(r.x, r.y - marks, r.w, line + 2. * marks);
+        // A label is drawn at the scale of texts, which is in `size` by now.
+        let size = size / s.text_scale;
+        self.0.label(text, size, ink).paint(s, bounds);
+    }
+}
+fn picture(data: &[u8]) -> Result<Picture, Sentence> {
     let decoded = image::load_from_memory(data)
-        .map_err(|e| e.to_string())?
+        .map_err(Sentence::quoted)?
         .into_rgba8();
     Picture::rgba(decoded.width(), decoded.height(), decoded.into_raw())
-        .ok_or("Invalid picture".into())
+        .ok_or(t!("Invalid picture"))
 }
 fn symbols() -> Option<Typeface> {
     #[cfg(target_os = "linux")]
@@ -135,7 +152,7 @@ impl Assets {
             face.fallback(scene);
         }
     }
-    pub fn new(backend: &dyn Backend) -> Result<Self, String> {
+    pub fn new() -> Result<Self, Sentence> {
         Ok(Self {
             symbols: symbols(),
             cjk: Default::default(),
@@ -144,23 +161,22 @@ impl Assets {
             target_light: scrim(232, 204),
             mark: picture(include_bytes!("../../../../assets/app/mark.png"))?,
             hero: picture(include_bytes!("../../../../assets/app/header.webp"))?,
-            serif: Typeface::new(
-                include_bytes!("../../../../assets/fonts/Newsreader.ttf").as_slice(),
-            )?,
+            serif: Serif(
+                Typeface::new(include_bytes!("../../../../assets/fonts/Newsreader.ttf").as_slice())
+                    .map_err(Sentence::quoted)?,
+            ),
             icons: Typeface::new(
                 include_bytes!(
                     "../../../../assets/fonts/JetBrainsMono/JetBrainsMonoNerdFontMono-Regular.ttf"
                 )
                 .as_slice(),
-            )?,
+            )
+            .map_err(Sentence::quoted)?,
             fira: Default::default(),
             system: system_font(),
             catalog: Default::default(),
             installed: None,
-            custom: backend
-                .fonts()
-                .and_then(FontPicker::saved)
-                .and_then(|bytes| Typeface::new(bytes).ok()),
+            custom: None,
             faces: Default::default(),
         })
     }
@@ -213,6 +229,26 @@ impl Assets {
         Picture::rgba(side, side, data)
     }
 }
+/// `text` in capitals with a space after each: "T H I S   P H O N E". A writing without capitals stays as it is, as its
+/// letters may belong together.
+fn spread(text: &str) -> String {
+    let cased = |c: char| !c.is_alphabetic() || c.is_uppercase() || c.is_lowercase();
+    if !text.chars().all(cased) {
+        return text.to_owned();
+    }
+    let word = |word: &str| {
+        let letters: Vec<String> = word.to_uppercase().chars().map(String::from).collect();
+        letters.join(" ")
+    };
+    let words: Vec<String> = text.split_whitespace().map(word).collect();
+    words.join("   ")
+}
+#[test]
+fn a_heading_is_spread_only_where_letters_stand_apart() {
+    assert_eq!(spread("This phone"), "T H I S   P H O N E");
+    assert_eq!(spread("Prezentare"), "P R E Z E N T A R E");
+    assert_eq!(spread("هذا الهاتف"), "هذا الهاتف");
+}
 fn rgb((r, g, b): theme::Rgb) -> u32 {
     u32::from_be_bytes([0, r, g, b])
 }
@@ -250,6 +286,32 @@ impl Paint {
             ok: if dark { 0x9de7bd } else { 0x167545 },
         }
     }
+    /// Of what stands in another application, which has these colours around it.
+    #[cfg(target_os = "linux")]
+    pub fn among(around: xen::Around) -> Self {
+        let parts = |color: u32| {
+            let [_, r, g, b] = color.to_be_bytes();
+            (r, g, b)
+        };
+        let ground = parts(around.ground);
+        let (page, dark) = match theme::luminance(ground) {
+            ..0.18 => (Appearance::Black, true),
+            _ => (Appearance::Light, false),
+        };
+        let over = |color: u32, part| rgb(theme::tint(parts(color), ground, part));
+        Self {
+            bg: rgb(ground),
+            card: over(around.ink, 0.06),
+            raised: over(around.ink, 0.1),
+            line: over(around.ink, 0.18),
+            ink: rgb(parts(around.ink)),
+            muted: over(around.ink, 0.65),
+            gold: rgb(parts(around.accent)),
+            on: rgb(theme::on_accent(parts(around.accent))),
+            selected: over(around.accent, 0.3),
+            ..Self::resolve(page, dark, Accent::default())
+        }
+    }
 }
 pub(super) struct Ui<'a> {
     pub s: &'a mut Scene<u64>,
@@ -261,7 +323,21 @@ pub(super) struct Ui<'a> {
     pub font_anchor: Option<Rect>,
     pub menu: Option<menu::Menu>,
     pub inline: Option<&'a mut (Field, Editor)>,
+    /// Where what is said is written down, when this is drawn only to hear it (see [`seek`]).
+    pub heard: Option<&'a RefCell<String>>,
 }
+/// As much of the line `text` as `width` says there is `room` for, and an ellipsis for the rest.
+fn ending<'t>(text: &'t str, room: f32, width: impl Fn(&str) -> f32) -> Cow<'t, str> {
+    // Where a text ends is not known to a fraction.
+    if width(text) <= room + 1. {
+        return text.into();
+    }
+    let ends: Vec<usize> = text.char_indices().map(|(at, _)| at).collect();
+    let shortened = |end: usize| format!("{}\u{2026}", text[..end].trim_end());
+    let fit = ends.partition_point(|&end| width(&shortened(end)) <= room);
+    shortened(ends.get(fit.saturating_sub(1)).copied().unwrap_or(0)).into()
+}
+
 impl<'a> Ui<'a> {
     pub fn new(s: &'a mut Scene<u64>, ids: &'a mut Actions, app: &'a App) -> Self {
         Self {
@@ -274,6 +350,7 @@ impl<'a> Ui<'a> {
             font_anchor: None,
             menu: None,
             inline: None,
+            heard: None,
         }
     }
     pub fn editable_name(&mut self, r: Rect, name: &str, field: Field, size: f32) {
@@ -292,7 +369,11 @@ impl<'a> Ui<'a> {
         let hot = self.s.feedback.hovered == Some(id) || self.s.feedback.focused == Some(id);
         self.label(
             r,
-            if name.is_empty() { "This device" } else { name },
+            if name.is_empty() {
+                t!("This device").into()
+            } else {
+                plain(name)
+            },
             size,
             if hot { self.p.gold } else { self.p.ink },
         );
@@ -320,7 +401,7 @@ impl<'a> Ui<'a> {
         self.avatar(r, face, fallback);
         if face.is_some() {
             let x = r.at(r.w - 15., -7., 22., 22.);
-            let id = self.ids.bind(clear.confirm("Remove this picture?"));
+            let id = self.ids.bind(clear.confirm(t!("Remove this picture?")));
             self.s.control(x, id);
             let hot = self.s.feedback.hovered == Some(id) || self.s.feedback.focused == Some(id);
             self.s
@@ -330,14 +411,69 @@ impl<'a> Ui<'a> {
                 .paint(self.s, x);
         }
     }
+    /// `t` as it is written here. Whatever a page says comes through here, and so is heard by who looks for it.
+    pub fn written<'t>(&self, t: &'t Text<'_>) -> std::borrow::Cow<'t, str> {
+        let said = t.said_in(self.app.words);
+        if let Some(heard) = self.heard {
+            let mut heard = heard.borrow_mut();
+            // Also in English, which whoever read about Athena may know it by.
+            for said in [&said, &t.said_in(Words::ENGLISH)] {
+                heard.push_str(said);
+                heard.push('\n');
+            }
+        }
+        said
+    }
+    pub fn say<'t>(&self, t: impl Into<Text<'t>>) -> String {
+        self.written(&t.into()).into_owned()
+    }
+    /// The same where nothing stands before it (see [`Text::begun_in`]).
+    pub fn begin<'t>(&self, t: impl Into<Text<'t>>) -> Text<'static> {
+        plain(t.into().begun_in(self.app.words))
+    }
+    /// Places in `r` for buttons with these words. They are of the same width if every word has room in that, or else each
+    /// as wide as its words need beside the others: a language may have one long word among short ones.
+    pub fn beside(&mut self, r: Rect, gap: f32, titles: &[String]) -> Vec<Rect> {
+        const FREE: f32 = 16.;
+        let size = 13. * self.s.text_scale;
+        let needs = titles
+            .iter()
+            .map(|title| Label::new(title, size, 0).measure_in(self.s).width + FREE);
+        let needs: Vec<f32> = needs.collect();
+        let room = r.w - gap * titles.len().saturating_sub(1) as f32;
+        let same = room / titles.len().max(1) as f32;
+        let scale = room / needs.iter().sum::<f32>().max(1.);
+        let alike = needs.iter().all(|wide| *wide <= same);
+        let mut x = 0.;
+        let place = |wide: f32| {
+            let wide = if alike { same } else { wide * scale };
+            let place = r.at(x, 0., wide, r.h);
+            x += wide + gap;
+            place
+        };
+        needs.into_iter().map(place).collect()
+    }
     pub fn row(&mut self, h: f32) -> Rect {
         let r = self.area.band(self.y, h);
         self.y += h;
         r
     }
-    pub fn label(&mut self, r: Rect, t: &str, size: f32, c: u32) {
+    /// One line. What has no room ends with an ellipsis.
+    pub fn label<'t>(&mut self, r: Rect, t: impl Into<Text<'t>>, size: f32, c: u32) {
         if self.s.visible(r).h > 0. {
-            Label::new(t, size, c).paint(self.s, r);
+            let t = t.into();
+            let text = self.written(&t);
+            let width = |text: &str| {
+                let label = Label::new(text, size, c);
+                label.measure_at_height(self.s, r.h).width
+            };
+            // Asked only of what may be too long: hardly a letter is wider than it is high.
+            let wide = text.chars().count() as f32 * size * self.s.text_scale;
+            let shown = match wide <= r.w {
+                true => text.as_ref().into(),
+                false => ending(&text, r.w, width),
+            };
+            Label::new(&shown, size, c).paint(self.s, r);
         }
     }
     pub fn icon(&mut self, r: Rect, t: &str, c: u32) {
@@ -387,7 +523,18 @@ impl<'a> Ui<'a> {
         .paint(self.s, r);
         id
     }
-    pub fn button(&mut self, r: Rect, t: &str, a: Action, active: bool) {
+    pub fn button<'t>(&mut self, r: Rect, t: impl Into<Text<'t>>, a: Action, active: bool) {
+        self.button_in(r, t, a, active, None);
+    }
+    /// The same in a colour of its own, for one that takes something away.
+    pub fn button_in<'t>(
+        &mut self,
+        r: Rect,
+        t: impl Into<Text<'t>>,
+        a: Action,
+        active: bool,
+        ink: Option<u32>,
+    ) {
         let p = self.p;
         if self.s.visible(r).h <= 0. {
             return;
@@ -415,27 +562,42 @@ impl<'a> Ui<'a> {
         } else if hot || active {
             self.s.quad(r.at(6., r.h - 2., r.w - 12., 1.), 0., p.gold);
         }
-        Label::new(t, 13., if active || hot { p.gold } else { p.ink })
-            .shrink_to_fit(10.)
-            .align(Align::Center)
-            .paint(self.s, r.inset(4., 0.));
+        Label::new(
+            &self.written(&t.into()),
+            13.,
+            ink.unwrap_or(if active || hot { p.gold } else { p.ink }),
+        )
+        .shrink_to_fit(10.)
+        .align(Align::Center)
+        .paint(self.s, r.inset(4., 0.));
     }
-    pub fn group<const N: usize>(&mut self, options: [(&str, Action, bool); N]) {
+    pub fn group<'t, const N: usize>(&mut self, options: [(impl Into<Text<'t>>, Action, bool); N]) {
         let r = self.row(48.).inset(0., 4.);
-        for (r, (title, a, on)) in r.columns::<N>(6.).into_iter().zip(options) {
-            self.button(r, title, a, on);
+        let options = options.map(|(title, a, on)| (self.say(title), a, on));
+        let titles = options.each_ref().map(|(title, ..)| title.clone());
+        let places = self.beside(r, 6., &titles);
+        for (r, (title, a, on)) in places.into_iter().zip(options) {
+            self.button(r, plain(title), a, on);
         }
     }
-    pub fn section(&mut self, t: &str) {
+    pub fn section<'t>(&mut self, t: impl Into<Text<'t>>) {
         self.y += 12.;
         let size = 24. * self.s.text_scale;
         let r = self.row((size * 1.45).max(34.));
-        self.app.assets.serif.paint(self.s, r, size, self.p.ink, t);
+        let t = self.say(t);
+        self.app.assets.serif.paint(self.s, r, size, self.p.ink, &t);
     }
-    pub fn heading(&mut self, kicker: &str, title: &str) {
+    pub fn heading<'t>(&mut self, kicker: impl Into<Text<'t>>, title: impl Into<Text<'t>>) {
+        let title = &*self.say(title);
         let k = self.row(25.);
         self.s.quad(k.at(0., 12., 26., 1.), 0., self.p.gold);
-        self.label(k.at(35., 0., k.w - 35., 25.), kicker, 11., self.p.gold);
+        let kicker = spread(&self.say(kicker));
+        self.label(
+            k.at(35., 0., k.w - 35., 25.),
+            plain(kicker),
+            11.,
+            self.p.gold,
+        );
         let size = (if self.area.w < 480. { 39. } else { 52. } * self.s.text_scale)
             .min(self.area.w / self.app.assets.serif.width(title, 1.).max(1.));
         let r = self.row(size * 1.3);
@@ -453,16 +615,56 @@ impl<'a> Ui<'a> {
         self.s.quad(r, 12., self.p.line);
         self.s.quad(r.inset(1., 1.), 11., self.p.card);
     }
-    pub fn pair(&mut self, title: &str, info: &str) {
-        let r = self.row(45.);
-        let [a, b] = r.columns(8.);
-        self.label(a, title, 14., self.p.ink);
-        self.label(b, info, 13., self.p.muted);
+    pub fn pair<'t>(&mut self, title: impl Into<Text<'t>>, info: impl Into<Text<'t>>) {
+        self.fact(title, info, 45., [self.p.ink, self.p.muted]);
     }
-    pub fn toggle(&mut self, title: &'static str, on: bool, a: Action) {
-        let r = self.row(54.).inset(0., 3.);
+    /// A name and what is known by it, side by side in the two `inks`, each read whole: over as many lines as it needs, in
+    /// a row that is `high` when both need one.
+    pub fn fact<'t>(
+        &mut self,
+        name: impl Into<Text<'t>>,
+        value: impl Into<Text<'t>>,
+        high: f32,
+        inks: [u32; 2],
+    ) {
+        const GAP: f32 = 8.;
+        let (name, value) = (name.into(), value.into());
+        let said = [self.written(&name), self.written(&value)];
+        if self.heard.is_some() {
+            return;
+        }
+        let first = self.area.w * 0.45;
+        let places = [(0., first), (first + GAP, self.area.w - first - GAP)];
+        let lines = [0, 1].map(|n| self.broken(&said[n], places[n].1.max(20.)));
+        let step = 20. * self.s.text_scale;
+        let most = lines[0].len().max(lines[1].len());
+        let r = self.row(high.max(most as f32 * step + high - 20.));
+        for ((lines, (x, wide)), ink) in lines.iter().zip(places).zip(inks) {
+            let top = (r.h - lines.len() as f32 * step) / 2.;
+            for (n, line) in lines.iter().enumerate() {
+                self.label(
+                    r.at(x, top + n as f32 * step, wide, step),
+                    plain(&**line),
+                    14.,
+                    ink,
+                );
+            }
+        }
+    }
+    /// A switch and what it does, over as many lines as that needs: it may be a right that is given.
+    pub fn toggle<'t>(&mut self, title: impl Into<Text<'t>>, on: bool, a: Action) {
+        let title = title.into();
+        let compact = self.area.w < 100.;
+        let words = self.written(&title);
+        let lines = match compact {
+            true => Vec::new(),
+            false => self.broken(&words, self.area.w - 82.),
+        };
+        let step = 20. * self.s.text_scale;
+        let r = self
+            .row((lines.len() as f32 * step + 20.).max(54.))
+            .inset(0., 3.);
         self.surface(r, a, self.p.card);
-        let compact = r.w < 100.;
         let x = if compact {
             (r.w - 44.) / 2.
         } else if self.app.left {
@@ -470,17 +672,20 @@ impl<'a> Ui<'a> {
         } else {
             r.w - 56.
         };
-        let switch = r.at(x, 12., 44., 24.);
+        let switch = r.at(x, (r.h - 24.) / 2., 44., 24.);
         self.s
             .quad(switch, 12., if on { self.p.gold } else { self.p.line });
         let (thumb, moving) = self
             .app
             .switches
             .borrow_mut()
-            .entry(if matches!(title, "Host is on" | "Host is off") {
-                "sidebar host"
-            } else {
-                title
+            .entry(match &title {
+                Text::Plain(name) => name.to_string(),
+                // One switch, whose name says how it stands.
+                Text::Sentence(name) if matches!(name.text(), "Host is on" | "Host is off") => {
+                    "Host".to_owned()
+                }
+                Text::Sentence(name) => name.to_string(),
             })
             .or_default()
             .update(
@@ -497,56 +702,158 @@ impl<'a> Ui<'a> {
         if moving {
             self.s.request_frame_in(Duration::from_millis(16));
         }
-        if compact {
-            return;
+        let words = r.at(if self.app.left { 68. } else { 14. }, 0., r.w - 82., r.h);
+        let top = (r.h - lines.len() as f32 * step) / 2.;
+        for (n, line) in lines.iter().enumerate() {
+            self.label(
+                words.at(0., top + n as f32 * step, words.w, step),
+                plain(&**line),
+                14.,
+                self.p.ink,
+            );
         }
-        Label::new(title, 14., self.p.ink).shrink_to_fit(10.).paint(
-            self.s,
-            r.at(if self.app.left { 68. } else { 14. }, 0., r.w - 82., 48.),
-        );
     }
-    pub fn text(&mut self, t: &str) {
+    pub fn text<'t>(&mut self, t: impl Into<Text<'t>>) {
         self.paragraph(t, self.p.muted);
     }
-    pub fn paragraph(&mut self, t: &str, color: u32) {
+    pub fn paragraph<'t>(&mut self, t: impl Into<Text<'t>>, color: u32) {
+        let t = t.into();
+        let t = self.written(&t);
+        if self.heard.is_some() {
+            return;
+        }
+        for line in self.broken(&t, self.area.w.max(20.)) {
+            let r = self.row(21. * self.s.text_scale);
+            self.label(r, plain(&*line), 14., color);
+        }
+        self.y += 5.;
+    }
+
+    /// `text` in lines that are no longer than `room`, at the size that texts have. A word that is longer is broken too.
+    pub fn broken(&self, text: &str, room: f32) -> Vec<String> {
+        let scale = self.s.text_scale;
+        let size = 14. * scale;
+        let width = |text: &str| Label::new(text, size, 0).measure_in(self.s).width;
+        let mut lines = Vec::new();
         let mut line = String::new();
-        let max = self.area.w.max(20.);
-        let size = 14. * self.s.text_scale;
-        let step = 21. * self.s.text_scale;
-        for paragraph in t.lines() {
+        for paragraph in text.lines() {
             for word in paragraph.split_whitespace() {
                 let mut span = word;
                 if !line.is_empty() {
-                    let w = Label::new(&line, size, 0).measure_in(self.s).width
-                        + 4. * self.s.text_scale
-                        + Label::new(word, size, 0).measure_in(self.s).width;
-                    if w > max {
-                        let r = self.row(step);
-                        self.label(r, &line, 14., color);
-                        line.clear();
+                    if width(&line) + 4. * scale + width(word) > room {
+                        lines.push(std::mem::take(&mut line));
                     } else {
                         line.push(' ');
                     }
                 }
-                while Label::new(span, size, 0).measure_in(self.s).width > max {
+                while width(span) > room {
                     let n = span
                         .char_indices()
                         .skip(1)
-                        .take_while(|(i, _)| {
-                            Label::new(&span[..*i], size, 0).measure_in(self.s).width <= max
-                        })
+                        .take_while(|(i, _)| width(&span[..*i]) <= room)
                         .last()
                         .map_or_else(|| span.chars().next().unwrap().len_utf8(), |(i, _)| i);
-                    let r = self.row(step);
-                    self.label(r, &span[..n], 14., color);
+                    lines.push(span[..n].to_owned());
                     span = &span[n..];
                 }
                 line.push_str(span);
             }
-            let r = self.row(step);
-            self.label(r, &line, 14., color);
-            line.clear();
+            lines.push(std::mem::take(&mut line));
         }
-        self.y += 5.;
+        lines
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_line_without_room_ends_with_an_ellipsis_and_one_with_room_stays() {
+        let width = |text: &str| text.chars().count() as f32;
+        assert_eq!(ending("Studio", 6., width), "Studio");
+        assert_eq!(ending("Studio in the attic", 9., width), "Studio i…");
+        // Not after a space, and never within a letter.
+        assert_eq!(ending("Studio in the attic", 8., width), "Studio…");
+        assert_eq!(ending("țțțțț", 3., width), "țț…");
+        assert_eq!(ending("Studio", 0., width), "…");
+    }
+
+    #[test]
+    fn a_title_keeps_the_marks_of_its_capitals() {
+        let phone = Arc::new(super::super::tests::PhoneFixture::default());
+        let app = App::new(phone, None).unwrap();
+        // The first line of the picture that has ink in it.
+        let first = |title: &str| {
+            let mut scene = Scene::default();
+            scene.reset(Rect::new(0., 0., 120., 80.));
+            let place = Rect::new(8., 30., 100., 40.);
+            let serif = &app.assets.serif;
+            serif.paint(&mut scene, place, 24., 0xffffff, title);
+            let mut raster = xen::Raster::new();
+            raster.prepare(&scene, 1.);
+            let mut pixels = vec![0; 120 * 80];
+            raster.software(&mut pixels, 120, 80);
+            let inked = |line: &[u32]| line.iter().any(|one| one & 0xffffff != 0);
+            pixels.chunks(120).position(inked).unwrap()
+        };
+        assert!(first("În") + 3 < first("In"));
+    }
+
+    #[test]
+    fn buttons_in_a_row_are_alike_until_a_word_needs_more_room() {
+        let phone = Arc::new(super::super::tests::PhoneFixture::default());
+        let app = App::new(phone, None).unwrap();
+        let (mut scene, mut ids) = (Scene::default(), Actions::default());
+        scene.reset(Rect::new(0., 0., 400., 100.));
+        let mut ui = Ui::new(&mut scene, &mut ids, &app);
+        let row = Rect::new(10., 0., 312., 40.);
+        let places = |ui: &mut Ui<'_>, titles: [&str; 3]| {
+            let places = ui.beside(row, 6., &titles.map(str::to_owned));
+            assert_eq!(places[0].x, row.x);
+            for pair in places.windows(2) {
+                assert!((pair[0].x + pair[0].w + 6. - pair[1].x).abs() < 0.01);
+            }
+            assert!((places[2].x + places[2].w - row.x - row.w).abs() < 0.01);
+            places
+        };
+        assert!(
+            places(&mut ui, ["Copy", "Clear", "Follow"])
+                .iter()
+                .all(|r| r.w == 100.)
+        );
+        let long = "The history of applications";
+        let shared = places(&mut ui, ["Copy", long, "Clear"]);
+        let needs = Label::new(long, 13., 0).measure_in(ui.s).width;
+        assert!(needs > 100. && shared[1].w > needs + 8.);
+    }
+
+    #[test]
+    fn a_right_and_a_fact_take_the_lines_they_need_instead_of_being_cut() {
+        let phone = Arc::new(super::super::tests::PhoneFixture::default());
+        let app = App::new(phone, None).unwrap();
+        let high = |wide: f32, draw: fn(&mut Ui<'_>)| {
+            let (mut scene, mut ids) = (Scene::default(), Actions::default());
+            let area = Rect::new(0., 0., wide, 2000.);
+            scene.reset(area);
+            let mut ui = Ui {
+                area,
+                ..Ui::new(&mut scene, &mut ids, &app)
+            };
+            draw(&mut ui);
+            ui.y
+        };
+        let right: fn(&mut Ui<'_>) = |ui| {
+            let right = "Run getprop, dumpsys, df, cat, uname on the device you choose";
+            ui.toggle(plain(right), true, Action::Cancel);
+        };
+        let fact: fn(&mut Ui<'_>) = |ui| {
+            let kernel = "Linux 7.4.0-1.cachyos1.fc45.x86_64";
+            ui.fact(plain("Kernel"), plain(kernel), 34., [1, 2]);
+        };
+        for (draw, one_line) in [(right, 54.), (fact, 34.)] {
+            assert_eq!(high(1200., draw), one_line);
+            assert!(high(330., draw) > one_line);
+        }
     }
 }

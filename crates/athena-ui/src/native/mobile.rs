@@ -9,6 +9,9 @@ pub(super) struct ViewData {
     pub system_motion: OnceCell<bool>,
     pub profile: OnceCell<(String, Option<Face>)>,
     pub network: OnceCell<Option<NetworkChoices>>,
+    pub languages: OnceCell<Option<LanguageChoices>>,
+    pub failures: OnceCell<Option<Failures>>,
+    pub updates: OnceCell<Option<Updates>>,
     pub background: OnceCell<(Option<bool>, Option<bool>, Option<BatteryUse>)>,
     service: OnceCell<Option<ServiceInfo>>,
     managers: OnceCell<Vec<String>>,
@@ -16,6 +19,7 @@ pub(super) struct ViewData {
     pub requests: OnceCell<Vec<AppRequest>>,
     apps: OnceCell<Vec<AppRow>>,
     icons: std::cell::RefCell<std::collections::HashMap<String, Option<xen::Picture>>>,
+    pub heard: super::seek::Heard,
 }
 impl Ui<'_> {
     pub fn phone(&mut self) {
@@ -39,31 +43,21 @@ impl Ui<'_> {
             Default::default()
         };
         if main {
-            self.hero(
-                true,
-                phones
-                    .iter()
-                    .filter(|ph| matches!(ph.link, PhoneLink::Open { .. }))
-                    .count(),
-                phones
-                    .iter()
-                    .filter(|ph| ph.paired)
-                    .map(|p| p.key.as_str())
-                    .chain(guests.iter().map(|g| g.id.0.as_str()))
-                    .collect::<std::collections::HashSet<_>>()
-                    .len(),
-            );
+            self.hero(true, &phones, &guests);
             self.requests();
             self.app_requests();
             if self.app.desk.is_some() {
                 self.group([(
-                    "+   Add device",
+                    t!("+   Add device"),
                     Action::Edit(Field::Add, String::new()),
                     false,
                 )]);
             }
         } else {
-            self.heading("T H I S   P H O N E", "Device");
+            self.heading(t!("This phone"), t!("Device"));
+            if !self.app.arranging && self.sought_on_phone() {
+                return;
+            }
         }
         let arranging = self.app.arranging;
         let lifted = self.app.lifted;
@@ -106,13 +100,13 @@ impl Ui<'_> {
                 .filter(|card| layout.is_hidden(*card))
                 .collect();
             if !hidden.is_empty() {
-                self.section("Hidden");
+                self.section(t!("Hidden"));
                 for card in hidden {
                     let r = self.row(48.).inset(0., 4.);
                     self.label(r.at(0., 0., r.w - 110., r.h), card.name(), 15., self.p.ink);
                     self.button(
                         r.at(r.w - 100., 0., 100., r.h),
-                        "Show",
+                        t!("Show"),
                         Action::Arrange(card, 0),
                         false,
                     );
@@ -144,7 +138,7 @@ impl Ui<'_> {
         }
     }
     /// One card as the page shows it; while arranging, a bar above it says which card it is and moves or hides it.
-    fn arrangeable(
+    pub fn arrangeable(
         &mut self,
         card: CardId,
         area: Area,
@@ -154,7 +148,7 @@ impl Ui<'_> {
     ) {
         if self.app.arranging {
             let r = self.row(44.).inset(0., 3.);
-            self.label(r.at(0., 0., 22., r.h), "⠿", 18., self.p.muted);
+            self.label(r.at(0., 0., 22., r.h), plain("⠿"), 18., self.p.muted);
             let pill = 96.;
             self.label(
                 r.at(26., 0., (r.w - 26. - pill * 2. - 12.).max(0.), r.h),
@@ -162,16 +156,18 @@ impl Ui<'_> {
                 14.,
                 self.p.ink,
             );
-            let other = format!("To {}", area.other().name());
             self.button(
                 r.at(r.w - pill * 2. - 6., 0., pill, r.h),
-                &other,
+                match area.other() {
+                    Area::Connect => t!("To Connect"),
+                    Area::Device => t!("To Device"),
+                },
                 Action::Arrange(card, 2),
                 false,
             );
             self.button(
                 r.at(r.w - pill, 0., pill, r.h),
-                "Hide",
+                t!("Hide"),
                 Action::Arrange(card, 0),
                 false,
             );
@@ -180,101 +176,93 @@ impl Ui<'_> {
             CardId::Service => self.service(),
             CardId::Host => self.host(),
             CardId::Phones => {
-                if self.app.desk.is_some() {
-                    if !phones.is_empty() || guests.is_empty() {
-                        self.phones(phones);
-                    }
-                    self.nearby();
-                    if !main {
-                        self.group([(
-                            "+   Add device",
-                            Action::Edit(Field::Add, String::new()),
-                            false,
-                        )]);
-                    }
-                }
-                if !guests.is_empty() {
-                    self.section(if phones.is_empty() {
-                        "Paired devices"
-                    } else {
-                        "Computers"
-                    });
-                    self.guests(guests);
+                self.known(phones, guests);
+                if self.app.desk.is_some() && !main {
+                    self.group([(
+                        t!("+   Add device"),
+                        Action::Edit(Field::Add, String::new()),
+                        false,
+                    )]);
                 }
             }
             CardId::Identity => self.identity(),
-            CardId::Appearance => self.appearance(),
-            CardId::Motion => self.motion(),
+            CardId::Appearance => self.appearance_card(),
+            CardId::Languages => self.languages_card(),
             CardId::Background => self.background(),
             CardId::Network => self.network(),
+            CardId::Updates => self.updates(),
+            CardId::Extensions => self.extensions_card(),
             CardId::About => self.about_summary(),
             CardId::Risks => self.risks(),
             CardId::Credits => self.credits(),
             CardId::Notices => self.licences(),
         }
     }
-    fn service(&mut self) {
+    pub fn service(&mut self) {
         let b = &self.app.backend;
-        self.section("Privileged service");
+        self.section(t!("Privileged service"));
+        self.known_as(t!("ADB, root, Shizuku, Stellar, wireless debugging"));
         if let Some(service) = self.app.view.service.get_or_init(|| b.service()) {
-            self.paragraph(&format!("Running as {}", service.runs_as), self.p.ok);
-            self.text(&service.apis.join(" · "));
+            self.paragraph(&service.runs_as, self.p.ok);
+            self.text(plain(service.apis.join(" · ")));
             for client in &service.clients {
                 let row = self.row(46.);
                 self.app_picture(row.at(0., 4., 38., 38.), &client.package, &client.package);
                 self.label(
                     row.at(48., 0., row.w - 133., 46.),
-                    &client.package,
+                    plain(&client.package),
                     13.,
                     self.p.ink,
                 );
                 self.label(
                     row.at(row.w - 82., 0., 82., 46.),
-                    &client.api,
+                    plain(&client.api),
                     12.,
                     self.p.muted,
                 );
             }
             self.group([
                 (
-                    "Restart",
-                    Action::Start(StartMethod::Restart).confirm("Restart the active service?"),
+                    t!("Restart"),
+                    Action::Start(StartMethod::Restart).confirm(t!("Restart the active service?")),
                     false,
                 ),
                 (
-                    "Stop",
-                    Action::StopService.confirm("Stop the privileged service?"),
+                    t!("Stop"),
+                    Action::StopService.confirm(t!("Stop the privileged service?")),
                     false,
                 ),
             ]);
         } else if b.service_starting() {
-            self.text("Starting…");
+            self.text(t!("Starting…"));
         } else {
             if b.adb_paired() {
-                self.text("Wireless debugging · Paired. Start while Wireless debugging is on.");
+                self.text(t!(
+                    "Wireless debugging · Paired. Start while Wireless debugging is on."
+                ));
                 self.group([
-                    ("Start", Action::Start(StartMethod::Wireless), true),
-                    ("Pair again", Action::PairService, false),
+                    (t!("Start"), Action::Start(StartMethod::Wireless), true),
+                    (t!("Pair again"), Action::PairService, false),
                 ]);
             } else {
-                self.text("Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi.");
+                self.text(t!("Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."));
                 // A phone that still trusts this app's key starts without pairing again, and marks it paired.
                 self.group([
-                    ("Pair this phone", Action::PairService, true),
-                    ("Start", Action::Start(StartMethod::Wireless), false),
+                    (t!("Pair this phone"), Action::PairService, true),
+                    (t!("Start"), Action::Start(StartMethod::Wireless), false),
                 ]);
             }
             if b.root_available() {
                 self.group([(
-                    "Start with root",
+                    t!("Start with root"),
                     Action::Start(StartMethod::Root)
-                        .confirm("Ask your root manager to start the service?"),
+                        .confirm(t!("Ask your root manager to start the service?")),
                     false,
                 )]);
             }
             let command = b.service_command();
             if !command.is_empty() {
-                self.group([("Copy start command", Action::Copy(command), false)]);
+                self.group([(t!("Copy start command"), Action::Copy(command), false)]);
             }
         }
         if let Some(progress) = b.start_progress() {
@@ -283,11 +271,11 @@ impl Ui<'_> {
         let rivals = self.app.view.rivals.get_or_init(|| b.rivals());
         if !rivals.is_empty() {
             for rival in rivals {
-                self.text(&rival.name);
+                self.text(plain(&rival.name));
             }
             self.group([(
-                "Stop conflicting services",
-                Action::StopRivals.confirm("Ask the system to stop the listed services?"),
+                t!("Stop conflicting services"),
+                Action::StopRivals.confirm(t!("Ask the system to stop the listed services?")),
                 false,
             )]);
         }
@@ -297,7 +285,7 @@ impl Ui<'_> {
             .managers
             .get_or_init(|| b.installed_managers())
         {
-            self.group([(manager, Action::OpenManager(manager.clone()), false)]);
+            self.group([(plain(manager), Action::OpenManager(manager.clone()), false)]);
         }
     }
     fn app_picture(&mut self, r: Rect, package: &str, label: &str) {
@@ -340,34 +328,36 @@ impl Ui<'_> {
             .requests
             .get_or_init(|| self.app.backend.app_requests())
         {
-            self.section("Waiting for approval");
+            self.section(t!("Waiting for approval"));
             let row = self.row(52.);
             self.app_picture(row.at(0., 4., 44., 44.), &req.package, &req.label);
             xen::Label::new(&req.label, 16., self.p.ink)
                 .shrink_to_fit(11.)
                 .paint(self.s, row.at(54., 0., row.w - 54., 52.));
-            self.text(&req.package);
-            self.text(&req.place);
-            self.text(&req.signed_by);
-            self.text(&req.apis.join(" · "));
+            self.text(plain(&req.package));
+            if let Some(place) = &req.place {
+                self.text(place);
+            }
+            self.text(plain(&req.signed_by));
+            self.text(plain(req.apis.join(" · ")));
             self.group([
-                ("Deny", Action::Dismiss(req.id.clone()), false),
+                (t!("Deny"), Action::Dismiss(req.id.clone()), false),
                 (
-                    "One hour",
+                    t!("One hour"),
                     Action::Grant(req.id.clone(), Allow::OneHour),
                     false,
                 ),
                 (
-                    "Always",
+                    t!("Always"),
                     Action::Grant(req.id.clone(), Allow::Always)
-                        .confirm(format!("Allow {} without an expiry?", req.label)),
+                        .confirm(t!("Allow {label} without an expiry?", label = &req.label)),
                     false,
                 ),
             ]);
         }
     }
     pub fn access(&mut self) {
-        self.heading("P E R M I S S I O N S", "Access");
+        self.heading(t!("Permissions"), t!("Access"));
         self.notice_history();
         self.requests();
         self.app_requests();
@@ -375,12 +365,12 @@ impl Ui<'_> {
         let b = &app.backend;
         self.group([
             (
-                "Computers",
+                t!("Computers"),
                 Action::Access(AccessTab::Computers),
                 app.access == AccessTab::Computers,
             ),
             (
-                "Apps",
+                t!("Apps"),
                 Action::Access(AccessTab::Apps),
                 app.access == AccessTab::Apps,
             ),
@@ -402,9 +392,9 @@ impl Ui<'_> {
         } else {
             self.group([(
                 if app.query.is_empty() {
-                    "Search…"
+                    t!("Search…").into()
                 } else {
-                    &app.query
+                    plain(&app.query)
                 },
                 Action::Edit(Field::Search, app.query.clone()),
                 false,
@@ -413,7 +403,8 @@ impl Ui<'_> {
         if app.access == AccessTab::Computers {
             let mut rows = b.devices();
             rows.retain(|d| {
-                matches_search(&app.query, &[&d.who, &d.id.0], d.always, d.seconds_left)
+                let words = [&d.who, &d.id.0, &*self.say(&d.left)];
+                matches_search(&app.query, &words, d.always, d.seconds_left)
             });
             app.sort.apply(
                 &mut rows,
@@ -422,29 +413,37 @@ impl Ui<'_> {
                 |d| d.since,
             );
             if rows.is_empty() {
-                self.text("No matching computers.");
+                self.text(t!("No matching computers."));
             }
             for d in rows {
                 let r = self.row(68.);
                 self.avatar(r.at(0., 10., 46., 46.), d.face.as_ref(), "");
-                self.label(r.at(56., 6., r.w - 150., 26.), &d.who, 15., self.p.ink);
+                self.label(
+                    r.at(56., 6., r.w - 150., 26.),
+                    plain(&d.who),
+                    15.,
+                    self.p.ink,
+                );
                 self.label(r.at(56., 32., r.w - 150., 26.), &d.left, 13., self.p.muted);
                 self.button(
                     r.at(r.w - 90., 10., 90., 44.),
-                    "Revoke",
-                    Action::Revoke(d.id).confirm(format!("Revoke access for {}?", d.who)),
+                    t!("Revoke"),
+                    Action::Revoke(d.id).confirm(t!("Revoke access for {who}?", who = &d.who)),
                     false,
                 );
             }
         } else {
             let mut rows: Vec<_> = app.view.apps.get_or_init(|| b.apps()).iter().collect();
             rows.retain(|d| {
-                matches_search(
-                    &app.query,
-                    &[&d.label, &d.package, &d.place, &d.apis.join(" ")],
-                    d.always,
-                    d.seconds_left,
-                )
+                let place = d.place.as_ref().map(|place| self.say(place));
+                let words = [
+                    &*d.label,
+                    &d.package,
+                    place.as_deref().unwrap_or_default(),
+                    &d.apis.join(" "),
+                    &self.say(&d.left),
+                ];
+                matches_search(&app.query, &words, d.always, d.seconds_left)
             });
             app.sort.apply(
                 &mut rows,
@@ -453,7 +452,7 @@ impl Ui<'_> {
                 |d| d.since,
             );
             if rows.is_empty() {
-                self.text("No matching apps.");
+                self.text(t!("No matching apps."));
             }
             for d in rows {
                 let r = self.row(60.);
@@ -464,13 +463,15 @@ impl Ui<'_> {
                 self.label(r.at(54., 29., r.w - 152., 25.), &d.left, 13., self.p.muted);
                 self.button(
                     r.at(r.w - 90., 7., 90., 44.),
-                    "Revoke",
+                    t!("Revoke"),
                     Action::RevokeApp(d.id.clone())
-                        .confirm(format!("Revoke access for {}?", d.label)),
+                        .confirm(t!("Revoke access for {label}?", label = &d.label)),
                     false,
                 );
-                self.text(&d.package);
-                self.text(&format!("{} · {}", d.place, d.apis.join(" · ")));
+                self.text(plain(&d.package));
+                let place = d.place.as_ref().map(|place| self.say(place));
+                let about: Vec<_> = place.iter().chain(&d.apis).map(String::as_str).collect();
+                self.text(plain(about.join(" · ")));
             }
         }
     }
@@ -478,15 +479,19 @@ impl Ui<'_> {
         let b = &self.app.backend;
         let diagnostics = self.app.page == Page::Diagnostics;
         self.heading(
-            "T H I S   P H O N E",
+            t!("This phone"),
             if diagnostics {
-                "Diagnostics"
+                t!("Diagnostics")
             } else {
-                "Activity"
+                t!("Activity")
             },
         );
-        let activity = ("Activity", Action::Nav(Page::Activity), !diagnostics);
-        let problems = ("Diagnostics", Action::Nav(Page::Diagnostics), diagnostics);
+        let activity = (t!("Activity"), Action::Nav(Page::Activity), !diagnostics);
+        let problems = (
+            t!("Diagnostics"),
+            Action::Nav(Page::Diagnostics),
+            diagnostics,
+        );
         if self.app.desk.as_ref().is_some_and(|d| {
             d.phones()
                 .iter()
@@ -495,41 +500,43 @@ impl Ui<'_> {
             self.group([
                 activity,
                 problems,
-                ("Terminal", Action::Nav(Page::Terminal), false),
+                (t!("Terminal"), Action::Nav(Page::Terminal), false),
             ]);
         } else {
             self.group([activity, problems]);
         }
         let rows = if diagnostics {
-            self.pair("Host", if b.host_on() { "On" } else { "Off" });
+            self.pair(t!("Host"), if b.host_on() { t!("On") } else { t!("Off") });
             self.pair(
-                "Wireless pairing",
+                t!("Wireless pairing"),
                 if b.adb_paired() {
-                    "Paired"
+                    t!("Paired")
                 } else {
-                    "Not paired"
+                    t!("Not paired")
                 },
             );
             self.pair(
-                "Root",
+                t!("Root"),
                 if b.root_available() {
-                    "Available"
+                    t!("Available")
                 } else {
-                    "Unavailable"
+                    t!("Unavailable")
                 },
             );
             if let Some(s) = b.service() {
-                self.pair("Service", &s.runs_as);
+                self.pair(t!("Service"), &s.runs_as);
             }
+            self.failures();
+            self.section(t!("What went wrong for apps"));
             b.problems()
         } else {
             b.activity()
         };
         if rows.is_empty() {
             self.text(if diagnostics {
-                "No problems reported."
+                t!("No problems reported.")
             } else {
-                "No activity yet."
+                t!("No activity yet.")
             });
             return;
         }
@@ -537,10 +544,10 @@ impl Ui<'_> {
             let r = self.row(46.);
             self.button(
                 r.at(r.w - 138., 3., 138., 38.),
-                "Clear app history",
-                Action::ClearActivity.confirm(
-                    "Clear app history? Pending requests and network activity will remain.",
-                ),
+                t!("Clear app history"),
+                Action::ClearActivity.confirm(t!(
+                    "Clear app history? Pending requests and network activity will remain."
+                )),
                 false,
             );
         }
@@ -552,13 +559,13 @@ impl Ui<'_> {
             };
             self.y += 8.;
             self.paragraph(&row.what, color);
-            let mut meta = format!("{} · {}", row.who, row.when);
+            let mut meta = format!("{} · {}", self.say(&row.who), self.say(&row.when));
             if row.count > 1 {
                 meta.push_str(&format!(" · ×{}", row.count));
             }
-            self.text(&meta);
-            if !row.detail.is_empty() {
-                self.text(&row.detail);
+            self.text(plain(meta));
+            if let Some(detail) = &row.detail {
+                self.text(detail);
             }
             self.y += 8.;
             let line = self.row(1.);

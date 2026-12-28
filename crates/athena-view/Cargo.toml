@@ -11,8 +11,16 @@ publish.workspace = true
 athena-api.workspace = true
 athena-app = { workspace = true, features = ["desk"] }
 athena-core.workspace = true
+athena-plugin-api = { workspace = true, features = ["host"] }
 athena-net.workspace = true
 athena-ui.workspace = true
+incidents.workspace = true
+
+[dev-dependencies]
+athena-plugin-api = { workspace = true, features = ["pack"] }
+athena-plugin-runtime.workspace = true
+tempfile.workspace = true
+wat.workspace = true
 
 [lints]
 workspace = true

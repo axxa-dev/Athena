@@ -1,41 +1,64 @@
 //! What Athena's state looks like on screen: the rows of `athena_ui` made from a [`Desk`], from [`Permissions`] and from the
 //! network [`Choices`]. A computer's service and a phone answer the same interface, and answer it from here.
+pub mod announce;
+pub mod extensions;
+
 use athena_api::card::PICTURE_SIDE;
+use athena_api::{Sentence, languages::Language, sentence};
+pub use athena_app::ago;
 use athena_app::{
     desk::{ConsoleLine, Desk, LinkState, PairingState, Presence, RunView, Tone},
+    failures,
+    languages::Languages,
     network::Choices,
     settings::Settings,
+    updates::Updates,
 };
 use athena_core::{PeerKey, Principal};
 use athena_net::{Permissions, discovery::Found, permissions::now};
 use athena_ui::{
-    DeviceId, DeviceRequest, DeviceRow, Face, NetworkChoices,
+    DeviceId, DeviceRequest, DeviceRow, EndingRow, Face, FailureRow, LanguageChoices, LanguageRow,
+    LanguageStep, NetworkChoices, UpdateStage, UpdateStep,
     desktop::{
         ConsoleItem, DevicePresence, LineTone, NearbyItem, PhoneItem, PhoneLink, PhonePairing,
         RunItem,
     },
 };
 
-/// A moment, in seconds since the epoch, as "2 min ago".
-pub fn ago(at: u64) -> String {
-    let seconds = now().saturating_sub(at);
-    match seconds {
-        _ if at == 0 => "never".to_owned(),
-        0..=4 => "just now".to_owned(),
-        5..=59 => format!("{seconds} s ago"),
-        60..=3599 => format!("{} min ago", seconds / 60),
-        3600..=86_399 => format!("{} h ago", seconds / 3600),
-        _ => format!("{} d ago", seconds / 86_400),
-    }
+/// What was kept in `folder` of the times Athena failed, newest first. A folder that cannot be read has nothing to show.
+pub fn failure_rows(folder: &incidents::Folder) -> Vec<FailureRow> {
+    let row = |report: incidents::Report| FailureRow {
+        what: failures::what(&report),
+        when: ago(report.at / 1000),
+        size: failures::size(&report),
+        text: report.text,
+        name: report.name,
+    };
+    folder
+        .reports()
+        .unwrap_or_default()
+        .into_iter()
+        .map(row)
+        .collect()
+}
+
+/// How Android says Athena ended, newest first (see [`failures::endings`]).
+pub fn ending_rows(told: &str) -> Vec<EndingRow> {
+    let row = |ending: failures::Ending| EndingRow {
+        what: ending.what,
+        when: ago(ending.at),
+        detail: ending.detail,
+    };
+    failures::endings(told).into_iter().map(row).collect()
 }
 
 /// How long a permission still holds; `always` says it for one with no end.
-pub fn left(seconds: Option<u64>, always: &str) -> String {
+pub fn left(seconds: Option<u64>, always: &Sentence) -> Sentence {
     match seconds {
-        None => always.to_owned(),
-        Some(s) if s >= 3600 => format!("{} h left", s / 3600),
-        Some(s) if s >= 60 => format!("{} min left", s / 60),
-        Some(s) => format!("{s} s left"),
+        None => always.clone(),
+        Some(s) if s >= 3600 => sentence!("{count} h left", "{count} h left", count = s / 3600),
+        Some(s) if s >= 60 => sentence!("{count} min left", "{count} min left", count = s / 60),
+        Some(s) => sentence!("{count} s left", "{count} s left", count = s),
     }
 }
 
@@ -52,7 +75,7 @@ pub fn card_name(permissions: &Permissions, principal: &Principal) -> Option<Str
 /// The devices let in here. `unnamed` names one that gave no name; `always` is said as in [`left`].
 pub fn device_rows(
     permissions: &Permissions,
-    always: &str,
+    always: &Sentence,
     unnamed: impl Fn(&PeerKey) -> String,
 ) -> Vec<DeviceRow> {
     let now = now();
@@ -100,12 +123,12 @@ pub fn device_requests(permissions: &Permissions) -> Vec<DeviceRequest> {
 }
 
 /// Take back everything `device` may do here.
-pub fn revoke_device(permissions: &Permissions, device: &DeviceId) -> Result<(), String> {
+pub fn revoke_device(permissions: &Permissions, device: &DeviceId) -> Result<(), Sentence> {
     let key: PeerKey = device.0.parse()?;
     permissions
         .revoke_principal(&Principal::peer(key))
         .map(|_| ())
-        .map_err(|e| e.to_string())
+        .map_err(Sentence::quoted)
 }
 
 /// Give the pairing with `device` the sequence its person tapped here; `None` cancels it.
@@ -113,12 +136,14 @@ pub fn answer_pairing(
     permissions: &Permissions,
     device: &DeviceId,
     sequence: Option<Vec<u8>>,
-) -> Result<(), String> {
+) -> Result<(), Sentence> {
     let key: PeerKey = device.0.parse()?;
     permissions
         .answer_pairing(&Principal::peer(key), sequence)
         .then_some(())
-        .ok_or_else(|| "That pairing has ended: pair again from the other device.".to_owned())
+        .ok_or(sentence!(
+            "That pairing has ended: pair again from the other device."
+        ))
 }
 
 /// The network choices kept in `settings`. Ones that cannot be read are shown as none made: turning the host on says what is
@@ -141,13 +166,109 @@ pub fn network_choices(settings: &Settings) -> NetworkChoices {
 }
 
 /// The choices made on screen, checked.
-pub fn chosen_network(choices: &NetworkChoices) -> Result<Choices, String> {
+pub fn chosen_network(choices: &NetworkChoices) -> Result<Choices, Sentence> {
     Choices::parse(
         &choices.reach,
         &choices.relay,
         &choices.listen,
         choices.discoverable,
     )
+}
+
+/// The languages, as the settings show them.
+pub fn language_choices(languages: &Languages) -> LanguageChoices {
+    let state = languages.state();
+    let percent = |translated: u32| match state.sentences {
+        // Nobody said how many there are.
+        0 => 100,
+        all => (u64::from(translated) * 100 / u64::from(all)).min(100) as u8,
+    };
+    LanguageChoices {
+        chosen: state.chosen.map(|language| language.tag().to_owned()),
+        shown: state.shown.tag().to_owned(),
+        rows: state
+            .choices
+            .iter()
+            .map(|choice| LanguageRow {
+                tag: choice.about.language.tag().to_owned(),
+                name: choice.about.name.clone(),
+                percent: percent(choice.about.translated),
+                machine: choice.about.machine,
+                here: choice.here,
+                added: choice.added,
+                coming: choice.coming,
+            })
+            .collect(),
+        fetching: state.fetching,
+        failed: state.failed,
+        share: Languages::share(),
+    }
+}
+
+/// Does `step` for the person. A file is chosen by whoever has a window, and given on its own.
+pub fn language_step(languages: &Languages, step: LanguageStep) -> Result<(), Sentence> {
+    let parse =
+        |tag: &str| Language::parse(tag).map_err(|_| sentence!("{tag} is no language.", tag = tag));
+    match step {
+        LanguageStep::Use(tag) => languages.choose(tag.as_deref().map(parse).transpose()?),
+        LanguageStep::Look => {
+            languages.look();
+            Ok(())
+        }
+        LanguageStep::Pick => Ok(()),
+        LanguageStep::Fetch(tag) => {
+            languages.order(parse(&tag)?);
+            Ok(())
+        }
+        LanguageStep::Remove(tag) => languages.remove(parse(&tag)?),
+    }
+}
+
+/// A newer Athena, as the settings show it.
+pub fn update_choices(updates: &Updates) -> athena_ui::Updates {
+    use athena_app::updates::Stage;
+    let state = updates.state();
+    let name = |build: athena_app::updates::Build| build.to_string();
+    athena_ui::Updates {
+        running: state.running,
+        daily: state.daily,
+        early: state.early,
+        alone: state.alone,
+        stage: match state.stage {
+            Stage::Elsewhere(why) => UpdateStage::Elsewhere(why),
+            Stage::None => UpdateStage::None,
+            Stage::Looking => UpdateStage::Looking,
+            Stage::There {
+                build,
+                page,
+                by_hand,
+            } => UpdateStage::There {
+                name: name(build),
+                page,
+                by_hand,
+            },
+            Stage::Coming(build, percent) => UpdateStage::Coming {
+                name: name(build),
+                percent,
+            },
+            Stage::Given(build) => UpdateStage::Given { name: name(build) },
+            Stage::InPlace(build) => UpdateStage::InPlace { name: name(build) },
+            Stage::Failed(why) => UpdateStage::Failed(why),
+        },
+    }
+}
+
+/// Does `step` for the person. Who shows the window starts it again.
+pub fn update_step(updates: &Updates, step: UpdateStep) -> Result<(), Sentence> {
+    match step {
+        UpdateStep::Look => updates.look(),
+        UpdateStep::Install => updates.install(),
+        UpdateStep::Daily(on) => return updates.set_daily(on),
+        UpdateStep::Early(on) => return updates.set_early(on),
+        UpdateStep::Alone(on) => return updates.set_alone(on),
+        UpdateStep::Restart => {}
+    }
+    Ok(())
 }
 
 /// How a paired device's presence reads.
@@ -170,10 +291,9 @@ pub fn phone_items(desk: &Desk) -> Vec<PhoneItem> {
                 .pixels()
                 .and_then(|pixels| Face::new(PICTURE_SIDE, pixels)),
             target: target.as_deref() == Some(view.phone.key.as_str()),
-            seen: if view.phone.seen == 0 {
-                "never reached".to_owned()
-            } else {
-                format!("reached {}", ago(view.phone.seen))
+            seen: match view.phone.seen {
+                0 => sentence!("never reached"),
+                at => sentence!("reached {when}", when = ago(at)),
             },
             link: match view.state {
                 LinkState::Off => PhoneLink::Off,

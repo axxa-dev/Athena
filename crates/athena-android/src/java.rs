@@ -5,15 +5,17 @@
 //! met it, and nothing of its text is made into a Rust value.
 #![allow(unsafe_code)]
 
+use athena_api::{Sentence, sentence};
 use jni::{
     AttachConfig, EnvUnowned, JValue, JavaVM,
     errors::{Error, ThrowRuntimeExAndDefault},
-    objects::{JByteArray, JClass, JIntArray, JObject, JString},
+    objects::{JByteArray, JClass, JIntArray, JObject, JObjectArray, JString},
     refs::Global,
     signature::RuntimeMethodSignature,
     strings::JNIString,
     sys::jint,
 };
+use std::os::{fd::FromRawFd, unix::net::UnixStream};
 
 /// The local references one call may make.
 const FRAME_CAPACITY: usize = 8;
@@ -32,16 +34,16 @@ impl Activity {
     pub unsafe fn from_raw(
         vm: *mut std::ffi::c_void,
         object: *mut std::ffi::c_void,
-    ) -> Result<Self, String> {
+    ) -> Result<Self, Sentence> {
         if vm.is_null() || object.is_null() {
-            return Err("no activity to keep".to_owned());
+            return Err(sentence!("no activity to keep"));
         }
         let raw = vm.cast();
         // SAFETY: the caller promises that `vm` is the JavaVM of this process; a process has only one, which the `jni`
         // crate keeps from now on.
         let machine = unsafe { JavaVM::from_raw(raw) };
         if machine.get_raw() != raw {
-            return Err("the activity belongs to another virtual machine".to_owned());
+            return Err(sentence!("the activity belongs to another virtual machine"));
         }
         let object: jni::sys::jobject = object.cast();
         attach(|env| {
@@ -54,7 +56,7 @@ impl Activity {
     }
 
     /// Put `text` on the system clipboard.
-    pub fn copy(&self, text: &str) -> Result<(), String> {
+    pub fn copy(&self, text: &str) -> Result<(), Sentence> {
         attach(|env| {
             let text = JString::new(env, text)?;
             let text = JObject::from(text);
@@ -69,32 +71,121 @@ impl Activity {
         })
     }
 
-    pub fn pick_font(&self, reply: athena_ui::FontReply) -> Result<(), String> {
+    /// The language of the phone, as a tag.
+    pub fn language(&self) -> Option<String> {
+        attach(|env| {
+            let own = RuntimeMethodSignature::from_str("()Ljava/util/Locale;")?;
+            let class = env.find_class(JNIString::new("java/util/Locale"))?;
+            let locale = env
+                .call_static_method(
+                    class,
+                    JNIString::new("getDefault"),
+                    own.method_signature(),
+                    &[],
+                )?
+                .l()?;
+            let text = RuntimeMethodSignature::from_str("()Ljava/lang/String;")?;
+            let tag = env
+                .call_method(
+                    &locale,
+                    JNIString::new("toLanguageTag"),
+                    text.method_signature(),
+                    &[],
+                )?
+                .l()?;
+            env.cast_local::<JString>(tag)?.try_to_string(env)
+        })
+        .ok()
+    }
+
+    /// Has the person choose a file of at most `most` bytes; what they chose goes to `reply`, and nothing if they chose none.
+    pub fn pick_file(
+        &self,
+        reply: athena_ui::FontReply,
+        most: usize,
+        title: &str,
+    ) -> Result<(), Sentence> {
         {
-            let mut slot = FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner());
+            let mut slot = FILE_REPLY.lock().unwrap_or_else(|e| e.into_inner());
             if slot.as_ref().is_some_and(|sender| !sender.is_closed()) {
-                return Err("A font picker is already open.".into());
+                return Err(sentence!("Another file is being chosen already."));
             }
             *slot = Some(reply);
         }
         let result = attach(|env| {
-            let signature = RuntimeMethodSignature::from_str("(I)V")?;
+            let title = JObject::from(JString::new(env, title)?);
+            let signature = RuntimeMethodSignature::from_str("(ILjava/lang/String;)V")?;
             env.call_method(
                 &self.object,
-                JNIString::new("pickFont"),
+                JNIString::new("pickFile"),
                 signature.method_signature(),
-                &[JValue::Int(athena_app::terminal_font::LIMIT as i32)],
+                &[
+                    JValue::Int(i32::try_from(most).unwrap_or(i32::MAX)),
+                    JValue::Object(&title),
+                ],
             )?;
             Ok(())
         });
         if result.is_err() {
-            FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take();
+            FILE_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take();
         }
         result
     }
 
+    /// Has the person say where a file is saved, by this name or another. `otherwise` is given why it was not.
+    pub fn save_file(
+        &self,
+        name: &str,
+        bytes: &[u8],
+        otherwise: athena_view::extensions::Unsaved,
+    ) -> Result<(), Sentence> {
+        *UNSAVED.lock().unwrap_or_else(|e| e.into_inner()) = Some(otherwise);
+        attach(|env| {
+            let name = JObject::from(JString::new(env, name)?);
+            let bytes = JObject::from(env.byte_array_from_slice(bytes)?);
+            let signature = RuntimeMethodSignature::from_str("(Ljava/lang/String;[B)V")?;
+            env.call_method(
+                &self.object,
+                JNIString::new("saveFile"),
+                signature.method_signature(),
+                &[JValue::Object(&name), JValue::Object(&bytes)],
+            )?;
+            Ok(())
+        })
+    }
+
+    /// Starts the process of a page of an extension, and gives the way to speak with it.
+    pub fn start_extension(&self, id: i64) -> Result<UnixStream, Sentence> {
+        let line = attach(|env| {
+            let signature = RuntimeMethodSignature::from_str("(J)I")?;
+            env.call_method(
+                &self.object,
+                JNIString::new("startExtension"),
+                signature.method_signature(),
+                &[JValue::Long(id)],
+            )?
+            .i()
+        })?;
+        // SAFETY: Java detached this descriptor for us, and has no other hold on it.
+        Ok(unsafe { UnixStream::from_raw_fd(line) })
+    }
+
+    /// Ends the process of a page of an extension, if it has not ended.
+    pub fn end_extension(&self, id: i64) {
+        let _ = attach(|env| {
+            let signature = RuntimeMethodSignature::from_str("(J)V")?;
+            env.call_method(
+                &self.object,
+                JNIString::new("endExtension"),
+                signature.method_signature(),
+                &[JValue::Long(id)],
+            )?;
+            Ok(())
+        });
+    }
+
     /// Ask the person for a picture with the system's chooser; what they choose arrives at `MainActivity.profilePicture`.
-    pub fn pick_picture(&self) -> Result<(), String> {
+    pub fn pick_picture(&self) -> Result<(), Sentence> {
         attach(|env| {
             let signature = RuntimeMethodSignature::from_str("()V")?;
             env.call_method(
@@ -211,7 +302,7 @@ impl Activity {
     }
 
     /// Start or restart the privileged process; returns at once. False when another start is running.
-    pub fn start_service(&self, method: &str) -> Result<bool, String> {
+    pub fn start_service(&self, method: &str) -> Result<bool, Sentence> {
         attach(|env| {
             let method = JString::new(env, method)?;
             let method = JObject::from(method);
@@ -288,12 +379,12 @@ impl Activity {
         self.text_of("wirelessRestore")?.parse().ok()
     }
 
-    pub fn configure_wireless_restore(&self) -> Result<(), String> {
+    pub fn configure_wireless_restore(&self) -> Result<(), Sentence> {
         self.action("configureWirelessRestore")
     }
 
     /// Open the system's page where the person lets Athena draw over other apps.
-    pub fn open_overlay_settings(&self) -> Result<(), String> {
+    pub fn open_overlay_settings(&self) -> Result<(), Sentence> {
         self.action("openOverlaySettings")
     }
 
@@ -314,16 +405,16 @@ impl Activity {
     }
 
     /// Open Athena's page in the system's settings, where the person chooses how it may use the battery.
-    pub fn open_battery_settings(&self) -> Result<(), String> {
+    pub fn open_battery_settings(&self) -> Result<(), Sentence> {
         self.action("openBatterySettings")
     }
 
     /// Open the system's battery page, where a phone's own battery manager is.
-    pub fn open_battery_manager(&self) -> Result<(), String> {
+    pub fn open_battery_manager(&self) -> Result<(), Sentence> {
         self.action("openBatteryManager")
     }
 
-    fn action(&self, method: &str) -> Result<(), String> {
+    fn action(&self, method: &str) -> Result<(), Sentence> {
         attach(|env| {
             let signature = RuntimeMethodSignature::from_str("()V")?;
             env.call_method(
@@ -337,18 +428,23 @@ impl Activity {
     }
 
     /// Open the pairing flow: the pairing notification and the phone's Wireless debugging page.
-    pub fn begin_pairing(&self) -> Result<(), String> {
+    pub fn begin_pairing(&self) -> Result<(), Sentence> {
         self.action("beginPairing")
     }
 
     /// The person asked the privileged process to end.
-    pub fn stop_service(&self) -> Result<(), String> {
+    pub fn stop_service(&self) -> Result<(), Sentence> {
         self.action("stopService")
     }
 
     /// Other apps' privileged services running now, "pid package name" per line; `None` without Athena's process.
     pub fn service_rivals(&self) -> Option<String> {
         self.text_of("serviceRivals")
+    }
+
+    /// How Android says Athena ended, one time per line (`athena_app::failures::endings` reads them).
+    pub fn endings(&self) -> Option<String> {
+        self.text_of("endings")
     }
 
     /// The Shizuku/Stellar managers installed, by name.
@@ -364,7 +460,7 @@ impl Activity {
     }
 
     /// Ends the other services; how many were told to end.
-    pub fn stop_rivals(&self) -> Result<i32, String> {
+    pub fn stop_rivals(&self) -> Result<i32, Sentence> {
         attach(|env| {
             let signature = RuntimeMethodSignature::from_str("()I")?;
             env.call_method(
@@ -378,7 +474,7 @@ impl Activity {
     }
 
     /// Opens the app `package`, the owner of a service running beside Athena's.
-    pub fn open_manager(&self, package: &str) -> Result<(), String> {
+    pub fn open_manager(&self, package: &str) -> Result<(), Sentence> {
         attach(|env| {
             let package = JString::new(env, package)?;
             let package = JObject::from(package);
@@ -393,8 +489,26 @@ impl Activity {
         })
     }
 
+    /// Gives Android the package at `file`, a newer Athena, which it asks its person about.
+    pub fn install(&self, file: &std::path::Path) -> Result<(), Sentence> {
+        let given = attach(|env| {
+            let file = JString::new(env, file.to_string_lossy())?;
+            let file = JObject::from(file);
+            let signature = RuntimeMethodSignature::from_str("(Ljava/lang/String;)Z")?;
+            env.call_method(
+                &self.object,
+                JNIString::new("installNewer"),
+                signature.method_signature(),
+                &[JValue::Object(&file)],
+            )?
+            .z()
+        })?;
+        let refused = || sentence!("Android does not take it from Athena.");
+        given.then_some(()).ok_or_else(refused)
+    }
+
     /// Opens `url` in the browser.
-    pub fn open_url(&self, url: &str) -> Result<(), String> {
+    pub fn open_url(&self, url: &str) -> Result<(), Sentence> {
         attach(|env| {
             let url = JString::new(env, url)?;
             let url = JObject::from(url);
@@ -411,7 +525,7 @@ impl Activity {
             if opened {
                 Ok(())
             } else {
-                Err("no browser could open it".to_owned())
+                Err(sentence!("no browser could open it"))
             }
         })
     }
@@ -439,7 +553,7 @@ impl Activity {
     }
 
     /// Ask Android to hold the host in the foreground or stop holding it.
-    pub fn host_service(&self, on: bool) -> Result<(), String> {
+    pub fn host_service(&self, on: bool) -> Result<(), Sentence> {
         attach(|env| {
             let signature = RuntimeMethodSignature::from_str("(Z)V")?;
             env.call_method(
@@ -520,6 +634,76 @@ pub extern "system" fn Java_ro_athena_HostService_releaseHost<'local>(
     outcome.resolve::<ThrowRuntimeExAndDefault>();
 }
 
+/// The class of the service that holds the host, kept for the life of the process: it says things in the notifications of
+/// the phone.
+pub struct HostService(Global<JClass<'static>>);
+
+impl HostService {
+    /// Says this title and text there, or takes back what was said.
+    pub fn tell(&self, said: Option<[&str; 2]>) {
+        let told = attach(|env| {
+            let mut java = |at: usize| java_text(env, said.map(|said| said[at].to_owned()));
+            let (title, text) = (java(0)?, java(1)?);
+            let signature =
+                RuntimeMethodSignature::from_str("(Ljava/lang/String;Ljava/lang/String;)V")?;
+            env.call_static_method(
+                &self.0,
+                JNIString::new("tell"),
+                signature.method_signature(),
+                &[JValue::Object(&title), JValue::Object(&text)],
+            )?;
+            Ok(())
+        });
+        if let Err(why) = told {
+            log::error!("notifications: {why}");
+        }
+    }
+}
+
+/// `HostService.follow` (see `HostService.java`): the host runs without a window, and says who asks to pair.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_HostService_follow<'local>(
+    mut env: EnvUnowned<'local>,
+    class: JClass<'local>,
+    files: JString<'local>,
+) {
+    let outcome = env.with_env(|env| -> Result<(), Error> {
+        let files = files.try_to_string(env)?;
+        let host = HostService(env.new_global_ref(class)?);
+        crate::announce::follow(std::path::Path::new(&files), host);
+        Ok(())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>();
+}
+
+/// `HostService.inFront` (see `HostService.java`): the window came before the person, or went.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_HostService_inFront<'local>(
+    _env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    front: bool,
+) {
+    crate::announce::in_front(front);
+}
+
+/// `HostService.pressed` (see `HostService.java`): the person came by the notification of who asks to pair.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_HostService_pressed<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    files: JString<'local>,
+) {
+    let outcome = env.with_env(|env| -> Result<(), Error> {
+        let files = files.try_to_string(env)?;
+        crate::announce::pressed(std::path::Path::new(&files));
+        Ok(())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>();
+}
+
 /// Whether the host resumed after a process restart or application update.
 // SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
 #[unsafe(no_mangle)]
@@ -552,6 +736,40 @@ pub extern "system" fn Java_ro_athena_HostService_asleepChanged<'local>(
     outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
 
+/// `Words.say` (see `Words.java`): a sentence of Java's in the language everything is written in, with its places filled.
+/// `device` is the language of the phone.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_Words_say<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    files: JString<'local>,
+    device: JString<'local>,
+    sentence: JString<'local>,
+    with: JObjectArray<'local, JString<'local>>,
+) -> JString<'local> {
+    let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
+        let files = files.try_to_string(env)?;
+        let device = device.try_to_string(env)?;
+        let sentence = sentence.try_to_string(env)?;
+        let mut places = Vec::new();
+        for at in 0..with.len(env)? {
+            places.push(with.get_element(env, at)?.try_to_string(env)?);
+        }
+        let words = crate::words(std::path::Path::new(&files), Some(&device));
+        let text = words.find(&sentence).unwrap_or(&sentence);
+        let places: Vec<(&str, &dyn std::fmt::Display)> = places
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|[place, part]| (place.as_str(), part as &dyn std::fmt::Display))
+            .collect();
+        let said = athena_api::languages::fill(text, &places);
+        JString::new(env, said)
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
 /// A Java string for `text`, or null.
 fn java_text<'local>(
     env: &mut jni::Env<'local>,
@@ -578,7 +796,9 @@ pub extern "system" fn Java_ro_athena_Starter_pair<'local>(
         let files = files.try_to_string(env)?;
         let host = host.try_to_string(env)?;
         let code = code.try_to_string(env)?;
-        let answer = crate::adb_pair(std::path::Path::new(&files), &host, port, &code).err();
+        let files = std::path::Path::new(&files);
+        let answer = crate::adb_pair(files, &host, port, &code).err();
+        let answer = answer.map(|why| why.said_in(crate::words(files, None)).into_owned());
         java_text(env, answer)
     });
     outcome.resolve::<ThrowRuntimeExAndDefault>()
@@ -599,9 +819,10 @@ pub extern "system" fn Java_ro_athena_Starter_run<'local>(
         let files = files.try_to_string(env)?;
         let host = host.try_to_string(env)?;
         let command = command.try_to_string(env)?;
-        let answer = match crate::adb_run(std::path::Path::new(&files), &host, port, &command) {
+        let files = std::path::Path::new(&files);
+        let answer = match crate::adb_run(files, &host, port, &command) {
             Ok(output) => format!("ok:{output}"),
-            Err(error) => format!("error:{error}"),
+            Err(error) => format!("error:{}", error.said_in(crate::words(files, None))),
         };
         java_text(env, Some(answer))
     });
@@ -907,33 +1128,100 @@ pub extern "system" fn Java_ro_athena_PermissionPanel_colours<'local>(
 
 /// Attach this thread if it is not yet, and run `body` in a local frame of its own. What `body` leaves pending in Java is
 /// cleared inside the frame, so that the `jni` crate never has to make a value of its text.
-fn attach<T>(body: impl FnOnce(&mut jni::Env<'_>) -> Result<T, Error>) -> Result<T, String> {
-    let vm = JavaVM::singleton().map_err(|_| "the Java machine is not available".to_owned())?;
+fn attach<T>(body: impl FnOnce(&mut jni::Env<'_>) -> Result<T, Error>) -> Result<T, Sentence> {
+    let vm = JavaVM::singleton().map_err(|_| sentence!("the Java machine is not available"))?;
     vm.attach_current_thread_with_config(AttachConfig::default, Some(FRAME_CAPACITY), |env| {
         let result = body(&mut *env);
         env.exception_clear();
         result
     })
-    .map_err(|_| "the call into Android failed".to_owned())
+    .map_err(|_| sentence!("the call into Android failed"))
 }
 
-static FONT_REPLY: std::sync::Mutex<Option<athena_ui::FontReply>> = std::sync::Mutex::new(None);
+/// Told why the file that is being saved was not.
+static UNSAVED: std::sync::Mutex<Option<athena_view::extensions::Unsaved>> =
+    std::sync::Mutex::new(None);
+
+// SAFETY: this is the only export corresponding to NewerAthena.refused.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_NewerAthena_refused<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    problem: JString<'local>,
+) {
+    let outcome = env.with_env(|env| -> Result<(), Error> {
+        let why = match problem.is_null() {
+            true => None,
+            false => Some(match problem.try_to_string(env)?.trim() {
+                "" => sentence!("Android did not install it."),
+                why => sentence!("Android did not install it: {reason}", reason = why),
+            }),
+        };
+        crate::updates::refused(why);
+        Ok(())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+// SAFETY: this is the only export corresponding to MainActivity.fileUnsaved.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_MainActivity_fileUnsaved<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    problem: JString<'local>,
+) {
+    let told = UNSAVED.lock().unwrap_or_else(|e| e.into_inner()).take();
+    let outcome = env.with_env(|env| -> Result<(), Error> {
+        let why = match problem.try_to_string(env)?.as_str() {
+            "nobody" => sentence!("No app here can choose where a file is saved."),
+            _ => sentence!("The file could not be written there."),
+        };
+        if let Some(told) = told {
+            told(why);
+        }
+        Ok(())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// `ExtensionService.serve`: runs an extension over `line` until its other side is closed. This is the process Android
+/// isolates: nothing else of Athena runs in it.
+// SAFETY: this is the only export corresponding to ExtensionService.serve.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ExtensionService_serve<'local>(
+    _env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    line: jint,
+) {
+    // SAFETY: Java detached this descriptor for us, and has no other hold on it.
+    let line = unsafe { UnixStream::from_raw_fd(line) };
+    if let Ok(back) = line.try_clone() {
+        // Why it ended was told over the line, or there is nobody left to tell.
+        let _ = athena_plugin_runtime::serve(std::io::BufReader::new(line), back);
+    }
+}
+
+static FILE_REPLY: std::sync::Mutex<Option<athena_ui::FontReply>> = std::sync::Mutex::new(None);
 
 /// A null array means cancellation. Only bytes from the chosen document cross JNI.
-// SAFETY: this is the only export corresponding to MainActivity.fontPicked.
+// SAFETY: this is the only export corresponding to MainActivity.filePicked.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_ro_athena_MainActivity_fontPicked<'local>(
+pub extern "system" fn Java_ro_athena_MainActivity_filePicked<'local>(
     mut env: EnvUnowned<'local>,
     _class: JClass<'local>,
     data: JByteArray<'local>,
     problem: JString<'local>,
 ) {
-    let Some(reply) = FONT_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take() else {
+    let Some(reply) = FILE_REPLY.lock().unwrap_or_else(|e| e.into_inner()).take() else {
         return;
     };
     let outcome = env.with_env(|env| -> Result<(), Error> {
         let result = if !problem.is_null() {
-            Err(problem.try_to_string(env)?)
+            Err(match problem.try_to_string(env)?.as_str() {
+                "nobody" => sentence!("No app here can choose a file."),
+                "large" => sentence!("The file is too large."),
+                _ => sentence!("That file could not be read."),
+            })
         } else if data.is_null() {
             Ok(None)
         } else {
@@ -957,11 +1245,11 @@ pub extern "system" fn Java_ro_athena_MainActivity_profilePicture<'local>(
 ) -> JString<'local> {
     let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
         let files = files.try_to_string(env)?;
+        let files = std::path::Path::new(&files);
         let rgba = env.convert_byte_array(&rgba)?;
-        match crate::profile_picture(std::path::Path::new(&files), &rgba) {
-            Ok(()) => Ok(JString::default()),
-            Err(words) => JString::from_str(env, words),
-        }
+        let problem = crate::profile_picture(files, &rgba).err();
+        let problem = problem.map(|why| why.said_in(crate::words(files, None)).into_owned());
+        java_text(env, problem)
     });
     outcome.resolve::<ThrowRuntimeExAndDefault>()
 }

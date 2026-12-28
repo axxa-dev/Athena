@@ -1,6 +1,7 @@
 //! What the About page says, as data, so that it can be checked: the projects Athena stands on, with what each does for it,
 //! its licence and where to find it, the notices those licences ask for, the project's own notice and the risks of what
 //! Athena does. The page only draws this. Laid out as Peersus's About, with Athena's own facts.
+use athena_api::languages::title;
 
 /// One project Athena stands on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,11 +32,21 @@ pub const PROJECT_NOTICE: &str = include_str!("../../../NOTICE");
 
 /// A risk notice, not a promise of security nor a replacement for the licence.
 pub const DISCLAIMER: &[&str] = &[
-    "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use.",
-    "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use.",
-    "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer or app that you allowed can do what you allowed it to do.",
-    "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices.",
-    "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived.",
+    title!(
+        "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+    ),
+    title!(
+        "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+    ),
+    title!(
+        "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+    ),
+    title!(
+        "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+    ),
+    title!(
+        "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+    ),
 ];
 
 const fn credit(
@@ -56,101 +67,125 @@ const fn credit(
 /// in `Cargo.lock`, and a number kept in two places is wrong in one of them.
 pub const SECTIONS: &[Section] = &[
     Section {
-        title: "INTERFACE",
+        title: title!("Interface"),
         credits: &[credit(
             "xen-ui",
-            "The native window, input, components and scene compositor.",
+            title!("The native window, input, components and scene compositor."),
             "Apache-2.0",
             "https://github.com/axxa-dev/Xen",
         )],
     },
     Section {
-        title: "RENDERING",
+        title: title!("Rendering"),
         credits: &[
             credit(
                 "harfrust",
-                "Shapes the text in the window: which glyph each letter becomes and where it sits.",
+                title!(
+                    "Shapes the text in the window: which glyph each letter becomes and where it sits."
+                ),
                 "MIT",
                 "https://github.com/harfbuzz/harfrust",
             ),
             credit(
                 "read-fonts",
-                "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks.",
+                title!(
+                    "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+                ),
                 "MIT OR Apache-2.0",
                 "https://github.com/googlefonts/fontations",
             ),
             credit(
                 "tiny-skia",
-                "Rasterises vector shapes in the window.",
+                title!("Rasterises vector shapes in the window."),
                 "BSD-3-Clause",
                 "https://github.com/RazrFalcon/tiny-skia",
             ),
         ],
     },
     Section {
-        title: "NETWORK",
+        title: title!("Network"),
         credits: &[
             credit(
                 "iroh",
-                "The encrypted connection between a computer you allowed and this phone, over any network.",
+                title!(
+                    "The encrypted connection between a computer you allowed and this phone, over any network."
+                ),
                 "MIT OR Apache-2.0",
                 "https://github.com/n0-computer/iroh",
             ),
             credit(
                 "netwatch",
-                "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build.",
+                title!(
+                    "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+                ),
                 "MIT OR Apache-2.0",
                 "https://github.com/n0-computer/net-tools",
             ),
             credit(
                 "rustls",
-                "The encryption of those connections.",
+                title!("The encryption of those connections."),
                 "Apache-2.0 OR ISC OR MIT",
                 "https://github.com/rustls/rustls",
             ),
             credit(
                 "ring",
-                "The cryptographic building blocks under rustls.",
+                title!("The cryptographic building blocks under rustls."),
                 "Apache-2.0 AND ISC",
                 "https://github.com/briansmith/ring",
             ),
         ],
     },
     Section {
-        title: "ENGINE",
+        title: title!("Engine"),
         credits: &[
             credit(
+                "wasmi",
+                title!("The interpreter that extensions run in, apart from everything else."),
+                "MIT OR Apache-2.0",
+                "https://github.com/wasmi-labs/wasmi",
+            ),
+            credit(
                 "Tokio",
-                "Runs the connections and the window's waiting without blocking each other.",
+                title!(
+                    "Runs the connections and the window's waiting without blocking each other."
+                ),
                 "MIT",
                 "https://github.com/tokio-rs/tokio",
             ),
             credit(
                 "Serde",
-                "Reads and writes the saved permissions and the messages between the parts of Athena.",
+                title!(
+                    "Reads and writes the saved permissions and the messages between the parts of Athena."
+                ),
                 "MIT OR Apache-2.0",
                 "https://github.com/serde-rs/serde",
             ),
         ],
     },
     Section {
-        title: "COMPATIBILITY",
+        title: title!("Compatibility"),
         credits: &[
             credit(
                 "Shizuku",
-                "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied.",
+                title!(
+                    "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+                ),
                 "Apache-2.0",
                 "https://github.com/RikkaApps/Shizuku",
             ),
             credit(
                 "Shizuku-Next",
-                "The user services and the way they start, studied for their design; no code is copied.",
+                title!(
+                    "The user services and the way they start, studied for their design; no code is copied."
+                ),
                 "Apache-2.0",
                 "https://github.com/rushiranpise/Shizuku-Next",
             ),
             credit(
                 "Stellar",
-                "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied.",
+                title!(
+                    "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+                ),
                 "MPL-2.0",
                 "https://github.com/roro2239/Stellar",
             ),
@@ -160,8 +195,12 @@ pub const SECTIONS: &[Section] = &[
 
 /// What the licences above ask to be said, in Athena's own words. Each is a statement about Athena as it is built.
 pub const NOTICES: &[&str] = &[
-    "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software.",
-    "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1.",
+    title!(
+        "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+    ),
+    title!(
+        "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+    ),
 ];
 
 pub const LICENCES: &[(&str, &str)] = &[
@@ -203,11 +242,19 @@ pub fn paragraphs(text: &str) -> String {
 /// Voluntary support, apart from the credits and from everything Athena does: opening About opens nothing, only a press of
 /// the button does.
 pub mod support {
+    use athena_api::languages::title;
+
     /// The creator's page, the same as Peersus's.
     pub const KO_FI_URL: &str = "https://ko-fi.com/DarkPhilosophy";
-    pub const DESCRIPTION: &str = "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access.";
-    pub const PAYMENT_NOTE: &str = "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details.";
-    pub const TERMS: &str = "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised.";
+    pub const DESCRIPTION: &str = title!(
+        "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+    );
+    pub const PAYMENT_NOTE: &str = title!(
+        "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+    );
+    pub const TERMS: &str = title!(
+        "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+    );
 }
 
 #[cfg(test)]

@@ -1,5 +1,11 @@
 use std::path::{Path, PathBuf};
 
+/// The sockets of the state folder, on every system.
+#[cfg(unix)]
+pub use std::os::unix::net::{UnixListener, UnixStream};
+#[cfg(windows)]
+pub use uds_windows::{UnixListener, UnixStream};
+
 /// Where this computer keeps its key and permissions: `--home`, else `ATHENA_HOME`, else the
 /// platform's data folder.
 pub fn state_dir(explicit: Option<PathBuf>) -> PathBuf {

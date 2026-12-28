@@ -1,14 +1,9 @@
 //! Local desktop framing, shared with the stand-alone XEN viewer.
 use serde::{Serialize, de::DeserializeOwned};
-use std::{
-    io::{self, Read, Write},
-    time::Duration,
-};
+use std::io::{self, Read, Write};
 
 /// The largest frame either side reads: the terminal may hold many commands' output.
 pub const MAX_FRAME: usize = 256 * 1024 * 1024;
-/// How often a watching connection is written to while nothing changes.
-pub const WATCH_BEAT: Duration = Duration::from_secs(20);
 
 /// `value` as one frame's bytes.
 pub fn frame(value: &impl Serialize) -> io::Result<Vec<u8>> {

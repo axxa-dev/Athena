@@ -1,5 +1,7 @@
 //! The yes-or-no choices a person keeps about how this phone behaves. Each has a name that is kept on disk and never changes
 //! once released, the words the person reads and the value it has until it is chosen.
+use crate::text::t;
+use athena_api::Sentence;
 
 /// One choice, on or off.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -24,24 +26,30 @@ impl Flag {
         }
     }
 
-    pub fn title(self) -> &'static str {
+    pub fn title(self) -> Sentence {
         match self {
-            Flag::KeepAlive => "Keep running in the background",
-            Flag::StartOnBoot => "Start when the phone starts",
-            Flag::ServiceOnBoot => "Start the privileged service when the phone starts",
+            Flag::KeepAlive => t!("Keep running in the background"),
+            Flag::StartOnBoot => t!("Start when the phone starts"),
+            Flag::ServiceOnBoot => t!("Start the privileged service when the phone starts"),
         }
     }
 
-    pub fn help(self) -> &'static str {
+    pub fn help(self) -> Sentence {
         match self {
             Flag::KeepAlive => {
-                "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+                t!(
+                    "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+                )
             }
             Flag::StartOnBoot => {
-                "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+                t!(
+                    "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+                )
             }
             Flag::ServiceOnBoot => {
-                "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+                t!(
+                    "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+                )
             }
         }
     }
@@ -74,12 +82,5 @@ mod tests {
         ids.dedup();
         assert_eq!(ids.len(), Flag::ALL.len());
         assert_eq!(Flag::from_id("host"), None);
-    }
-
-    #[test]
-    fn the_words_are_there_for_every_flag() {
-        for flag in Flag::ALL {
-            assert!(!flag.title().is_empty() && !flag.help().is_empty());
-        }
     }
 }

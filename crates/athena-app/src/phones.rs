@@ -3,13 +3,15 @@
 //!
 //! The name and the picture are the device's own: what is kept here is only what it said last, shown while it is away. It
 //! is never edited here. To change them, the device is asked (`Desk::rename_phone`), and what it answers is kept.
-use crate::{parse_connect_code, store};
+use crate::parse_connect_code;
 use athena_api::{Card, card::PICTURE_BYTES};
+use athena_api::{Sentence, sentence};
+use athena_net::store;
 use base64::{Engine, prelude::BASE64_STANDARD};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-const FILE: &str = "phones.json";
+pub const FILE: &str = "phones.json";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Phone {
@@ -96,11 +98,11 @@ impl Phones {
         self.load().unwrap_or_default()
     }
 
-    fn load(&self) -> Result<Vec<Phone>, String> {
+    pub(crate) fn load(&self) -> Result<Vec<Phone>, Sentence> {
         match std::fs::read(&self.path) {
             Ok(bytes) => {
                 let mut phones: Vec<Phone> =
-                    serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+                    serde_json::from_slice(&bytes).map_err(Sentence::quoted)?;
                 for phone in phones.iter_mut().filter(|phone| phone.pictured_here) {
                     phone.picture = phone.remote_picture.take();
                     phone.pictured_here = false;
@@ -120,38 +122,28 @@ impl Phones {
                 Ok(phones)
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
-            Err(e) => Err(e.to_string()),
+            Err(e) => Err(Sentence::quoted(e)),
         }
     }
 
     /// Presence, an answer and the CLI can update the same file concurrently. Lock a stable
     /// sibling, not the file replaced by the atomic save. Never overwrite an unreadable cache.
-    fn for_update(&self) -> Result<(std::fs::File, Vec<Phone>), String> {
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-        }
-        let lock = std::fs::File::options()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(self.path.with_extension("lock"))
-            .map_err(|e| e.to_string())?;
-        lock.lock().map_err(|e| e.to_string())?;
+    fn for_update(&self) -> Result<(std::fs::File, Vec<Phone>), Sentence> {
+        let lock = store::lock(&self.path.with_extension("lock")).map_err(Sentence::quoted)?;
         Ok((lock, self.load()?))
     }
 
-    fn save(&self, phones: &[Phone]) -> Result<(), String> {
-        let bytes = serde_json::to_vec_pretty(phones).map_err(|e| e.to_string())?;
-        store::write(&self.path, &bytes).map_err(|e| e.to_string())
+    fn save(&self, phones: &[Phone]) -> Result<(), Sentence> {
+        let bytes = serde_json::to_vec_pretty(phones).map_err(Sentence::quoted)?;
+        store::write(&self.path, &bytes).map_err(Sentence::quoted)
     }
 
     /// Remember the phone a connect code names, or update the code of one already known. Its key.
-    pub fn add(&self, code: &str) -> Result<String, String> {
+    pub fn add(&self, code: &str) -> Result<String, Sentence> {
         self.keep(code, true)
     }
 
-    fn keep(&self, code: &str, given: bool) -> Result<String, String> {
+    fn keep(&self, code: &str, given: bool) -> Result<String, Sentence> {
         let (key, _) = parse_connect_code(code)?;
         let key = key.to_string();
         let (_lock, mut phones) = self.for_update()?;
@@ -181,7 +173,7 @@ impl Phones {
 
     /// Discovery can refresh numeric addresses, but must never erase a DNS name the
     /// person supplied, even if it was added after the discovery snapshot was taken.
-    pub(crate) fn refresh_local(&self, key: &str, code: &str) -> Result<(), String> {
+    pub(crate) fn refresh_local(&self, key: &str, code: &str) -> Result<(), Sentence> {
         let (_lock, mut phones) = self.for_update()?;
         let Some(phone) = phones.iter_mut().find(|phone| phone.key == key) else {
             return Ok(());
@@ -195,7 +187,7 @@ impl Phones {
 
     /// Remember a phone found on this network, by the code made from its announcement, shown by the name it announced until
     /// it answers. Its key.
-    pub fn add_found(&self, code: &str, name: &str) -> Result<String, String> {
+    pub fn add_found(&self, code: &str, name: &str) -> Result<String, Sentence> {
         let key = self.keep(code, false)?;
         let name = name.trim();
         if !name.is_empty() {
@@ -208,8 +200,17 @@ impl Phones {
         Ok(key)
     }
 
+    /// The device with this key. Nothing is kept of one that is not known, unlike by [`Phones::find`], which takes the words
+    /// of a person.
+    pub fn get(&self, key: &str) -> Result<Phone, Sentence> {
+        let mut phones = self.load()?.into_iter();
+        phones
+            .find(|phone| phone.key == key)
+            .ok_or(sentence!("that device is not known here"))
+    }
+
     /// The phone `what` names: its name (without case), a start of its key, or a connect code (remembered then).
-    pub fn find(&self, what: &str) -> Result<Phone, String> {
+    pub fn find(&self, what: &str) -> Result<Phone, Sentence> {
         let what = what.trim();
         let phones = self.list();
         if let Some(phone) = phones.iter().find(|p| p.name.eq_ignore_ascii_case(what)) {
@@ -222,7 +223,12 @@ impl Phones {
         match by_key.as_slice() {
             [one] => return Ok((*one).clone()),
             [] => {}
-            _ => return Err(format!("`{what}` starts the key of more than one device")),
+            _ => {
+                return Err(sentence!(
+                    "`{what}` starts the key of more than one device",
+                    what = what.to_string()
+                ));
+            }
         }
         if parse_connect_code(what).is_ok() {
             let key = self.add(what)?;
@@ -230,25 +236,26 @@ impl Phones {
                 .list()
                 .into_iter()
                 .find(|p| p.key == key)
-                .ok_or_else(|| "the device was not kept".to_owned());
+                .ok_or(sentence!("the device was not kept"));
         }
-        Err(format!(
-            "no device is called `{what}`: give its name, the start of its key, or its connect code"
+        Err(sentence!(
+            "no device is called `{what}`: give its name, the start of its key, or its connect code",
+            what = what.to_string()
         ))
     }
 
-    fn change(&self, key: &str, edit: impl FnOnce(&mut Phone)) -> Result<(), String> {
+    fn change(&self, key: &str, edit: impl FnOnce(&mut Phone)) -> Result<(), Sentence> {
         let (_lock, mut phones) = self.for_update()?;
         let phone = phones
             .iter_mut()
             .find(|phone| phone.key == key)
-            .ok_or("that device is not known here")?;
+            .ok_or(sentence!("that device is not known here"))?;
         edit(phone);
         self.save(&phones)
     }
 
     /// What the phone said about itself when it answered: its name and picture replace the ones kept.
-    pub fn answered(&self, key: &str, card: Option<&Card>, at: u64) -> Result<(), String> {
+    pub fn answered(&self, key: &str, card: Option<&Card>, at: u64) -> Result<(), Sentence> {
         self.change(key, |phone| {
             phone.seen = at;
             // Presence and invalid cards have no update. A valid card with no photo removes it.
@@ -262,7 +269,7 @@ impl Phones {
 
     /// What the device said it lets this one do, when it was asked (see [`Phone::offers`]). One that offers something
     /// lets this device in, by a pairing or by a grant made there: it is not one still to be paired.
-    pub fn offered(&self, key: &str, offers: &[String]) -> Result<(), String> {
+    pub fn offered(&self, key: &str, offers: &[String]) -> Result<(), Sentence> {
         self.change(key, |phone| {
             phone.offers = offers.to_vec();
             if !offers.is_empty() {
@@ -272,21 +279,26 @@ impl Phones {
     }
 
     /// Whether the phone is paired with this device (see [`Phone::paired`]).
-    pub fn set_paired(&self, key: &str, paired: bool) -> Result<(), String> {
+    pub fn set_paired(&self, key: &str, paired: bool) -> Result<(), Sentence> {
         self.change(key, |phone| phone.paired = paired)
     }
 
     /// Whether the phone is connected by itself when it is reachable (see [`Phone::auto`]).
-    pub fn set_auto(&self, key: &str, auto: bool) -> Result<(), String> {
+    pub fn set_auto(&self, key: &str, auto: bool) -> Result<(), Sentence> {
         self.change(key, |phone| phone.auto = auto)
     }
 
-    pub fn forget(&self, key: &str) -> Result<(), String> {
+    pub fn forget(&self, key: &str) -> Result<(), Sentence> {
         let (_lock, mut phones) = self.for_update()?;
         let before = phones.len();
         phones.retain(|phone| phone.key != key);
         if phones.len() == before {
-            return Err("that device is not known here".into());
+            return Err(sentence!("that device is not known here"));
+        }
+        // What an extension may do there goes first: should the device ever come back, it comes as a new one.
+        if let Some(home) = self.path.parent() {
+            let extensions = crate::extensions::Extensions::open(home);
+            extensions.take_back(crate::extensions::Whose::Device(Some(key)))?;
         }
         self.save(&phones)
     }

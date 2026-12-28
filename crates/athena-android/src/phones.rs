@@ -3,6 +3,7 @@
 //! Other devices card and the Activity page's Terminal tab speak to it through [`DesktopBackend`]; what only a computer's own
 //! pages ask (its profile, its look) is answered from the owner, as the phone's own pages answer it.
 use crate::{java, own_profile, phone_name, refresh_card};
+use athena_api::{Sentence, sentence};
 use athena_app::{
     desk::Desk,
     owner::Owner,
@@ -10,13 +11,13 @@ use athena_app::{
 };
 use athena_ui::{
     Accent, Appearance, Face,
-    desktop::{ConsoleItem, DesktopBackend, NearbyItem, PhoneItem, RunItem},
+    desktop::{Called, ConsoleItem, DesktopBackend, NearbyItem, PhoneItem, RunItem},
 };
 use athena_view as view;
 use std::sync::{Arc, OnceLock};
 
 /// The runtime the desk's work runs on: connecting, the commands, the log. Made once, for the life of the process.
-fn runtime() -> &'static tokio::runtime::Runtime {
+pub(crate) fn runtime() -> &'static tokio::runtime::Runtime {
     static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
     RUNTIME.get_or_init(|| {
         // One worker: a second one is woken for every packet to share work that one does easily, which only costs
@@ -37,11 +38,15 @@ pub(crate) struct PhoneDesk {
 }
 
 impl PhoneDesk {
+    pub(crate) fn desk(&self) -> &Desk {
+        &self.desk
+    }
+
     /// The desk kept beside `owner`, in the same folder.
     pub(crate) fn open(
         owner: Arc<Owner>,
         activity: Arc<java::Activity>,
-    ) -> Result<PhoneDesk, String> {
+    ) -> Result<PhoneDesk, Sentence> {
         let desk = Desk::open_sharing(
             owner.home(),
             runtime().handle().clone(),
@@ -89,8 +94,8 @@ impl DesktopBackend for PhoneDesk {
             .unwrap_or_default()
     }
 
-    fn set_appearance(&self, appearance: Appearance) -> Result<(), String> {
-        self.owner.settings().set("appearance", appearance.id())
+    fn set_appearance(&self, appearance: Appearance) -> Result<(), Sentence> {
+        self.owner.settings().set("appearance", &appearance.id())
     }
 
     fn accent(&self) -> Accent {
@@ -101,7 +106,7 @@ impl DesktopBackend for PhoneDesk {
             .unwrap_or_default()
     }
 
-    fn set_accent(&self, accent: Accent) -> Result<(), String> {
+    fn set_accent(&self, accent: Accent) -> Result<(), Sentence> {
         self.owner.settings().set("accent", &accent.id())
     }
 
@@ -109,16 +114,20 @@ impl DesktopBackend for PhoneDesk {
         self.owner.settings().get(&format!("ui.{name}"))
     }
 
-    fn set_preference(&self, name: &str, value: &str) -> Result<(), String> {
+    fn set_preference(&self, name: &str, value: &str) -> Result<(), Sentence> {
         self.owner.settings().set(&format!("ui.{name}"), value)
     }
 
-    fn open_url(&self, url: &str) -> Result<(), String> {
+    fn open_url(&self, url: &str) -> Result<(), Sentence> {
         self.activity.open_url(url)
     }
 
     fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
         self.desk.changes()
+    }
+
+    fn called(&self) -> Option<Called> {
+        crate::announce::called()
     }
 
     fn profile_name(&self) -> String {
@@ -129,7 +138,7 @@ impl DesktopBackend for PhoneDesk {
         Face::new(profile::SIDE, own_profile(&self.owner).picture?)
     }
 
-    fn set_profile_name(&self, name: &str) -> Result<(), String> {
+    fn set_profile_name(&self, name: &str) -> Result<(), Sentence> {
         Profile::set_name(self.owner.home(), name)?;
         refresh_card(&self.owner);
         Ok(())
@@ -141,23 +150,27 @@ impl DesktopBackend for PhoneDesk {
         }
     }
 
-    fn clear_profile_picture(&self) -> Result<(), String> {
+    fn clear_profile_picture(&self) -> Result<(), Sentence> {
         Profile::clear_picture(self.owner.home())?;
         refresh_card(&self.owner);
         Ok(())
     }
 
-    fn reset_identity(&self) -> Result<(), String> {
-        Err("This phone's identity is made new on its Identity card.".to_owned())
+    fn reset_identity(&self) -> Result<(), Sentence> {
+        Err(sentence!(
+            "This phone's identity is made new on its Identity card."
+        ))
     }
 
     fn phones(&self) -> Vec<PhoneItem> {
         view::phone_items(&self.desk)
     }
 
-    fn add_phone(&self, code: &str) -> Result<(), String> {
+    fn add_phone(&self, code: &str) -> Result<(), Sentence> {
         if code.trim().split('@').next() == Some(self.owner.identity().to_string().as_str()) {
-            return Err("That is this phone's own connect code: add the other phone's.".to_owned());
+            return Err(sentence!(
+                "That is this phone's own connect code: add the other phone's."
+            ));
         }
         self.desk.add_phone(code).map(|_| ())
     }
@@ -178,18 +191,18 @@ impl DesktopBackend for PhoneDesk {
         self.desk.answer_pairing(key, sequence);
     }
 
-    fn forget(&self, key: &str) -> Result<(), String> {
+    fn forget(&self, key: &str) -> Result<(), Sentence> {
         self.desk.forget_phone(key)
     }
 
-    fn rename(&self, key: &str, name: &str) -> Result<(), String> {
+    fn rename(&self, key: &str, name: &str) -> Result<(), Sentence> {
         self.desk.rename_phone(key, name)
     }
 
     /// Pictures of other phones are chosen on a computer; the phone's card does not offer it.
     fn choose_phone_picture(&self, _key: &str) {}
 
-    fn clear_phone_picture(&self, key: &str) -> Result<(), String> {
+    fn clear_phone_picture(&self, key: &str) -> Result<(), Sentence> {
         self.desk.clear_phone_picture(key)
     }
 
@@ -218,7 +231,7 @@ impl DesktopBackend for PhoneDesk {
                         stream, &command, io.size, io.keys, io.output,
                     )
                     .await
-                    .map_err(|err| err.to_string());
+                    .map_err(Sentence::quoted);
                 }
                 let (tx, rx) = link.open_bi().await?;
                 if io.keys.is_closed() {
@@ -250,19 +263,17 @@ impl DesktopBackend for PhoneDesk {
         let adb = self.owner.own_adb();
         runtime().spawn(async move {
             let result = async {
-                let (address, key) = adb.ok_or(
-                    "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service.",
-                )?;
+                let (address, key) = adb.ok_or(sentence!("This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."))?;
                 let (here, there) = tokio::io::duplex(64 * 1024);
                 let command = io.session.unwrap_or_default();
                 tokio::select! {
                     biased;
                     ended = athena_adb::exec::terminal(here, &command, io.size, io.keys, io.output) => {
-                        ended.map_err(|error| error.to_string())
+                        ended.map_err(Sentence::quoted)
                     }
                     ended = athena_adb::speak_for(there, address, key) => Err(match ended {
-                        Ok(()) => "this phone's ADB closed the terminal".to_owned(),
-                        Err(error) => error.to_string(),
+                        Ok(()) => sentence!("this phone's ADB closed the terminal"),
+                        Err(error) => Sentence::quoted(error),
                     }),
                 }
             }
@@ -272,7 +283,7 @@ impl DesktopBackend for PhoneDesk {
         true
     }
 
-    fn run(&self, key: &str, line: &str) -> Result<(), String> {
+    fn run(&self, key: &str, line: &str) -> Result<(), Sentence> {
         self.desk.run(key, line)
     }
 
@@ -300,7 +311,7 @@ impl DesktopBackend for PhoneDesk {
         self.desk.logcat()
     }
 
-    fn set_logcat(&self, key: Option<String>) -> Result<(), String> {
+    fn set_logcat(&self, key: Option<String>) -> Result<(), Sentence> {
         self.desk.set_logcat(key)
     }
 
@@ -316,7 +327,7 @@ impl DesktopBackend for PhoneDesk {
         view::nearby_items(self.desk.nearby())
     }
 
-    fn add_nearby(&self, key: &str) -> Result<(), String> {
+    fn add_nearby(&self, key: &str) -> Result<(), Sentence> {
         self.desk.add_found(key).map(|_| ())
     }
 }

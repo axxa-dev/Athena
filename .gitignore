@@ -76,5 +76,7 @@ Thumbs.db
 /reference/
 
 # This project only
+# The upstream library of the Stellar client: it has no licence that lets this repository carry it.
+/android/client-stellar/libraries/
 /docs/engineering-log.md
 /Peersus-handoff.md

@@ -1,0 +1,14 @@
+[package]
+name = "athena-diag"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Linux only: nothing starts it elsewhere, and there it does nothing.
+[target.'cfg(target_os = "linux")'.dependencies]
+incidents = { workspace = true, features = ["helper"] }
+
+[lints]
+workspace = true

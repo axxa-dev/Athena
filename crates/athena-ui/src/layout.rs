@@ -3,6 +3,9 @@
 //! name (one added in a later version) takes its default place, a name it does not know is skipped, and a line that cannot be
 //! read at all is the default layout.
 
+use crate::text::t;
+use athena_api::Sentence;
+
 /// The pages that hold cards.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Page {
@@ -17,13 +20,6 @@ impl Page {
         match self {
             Page::Connect => "connect",
             Page::Device => "device",
-        }
-    }
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Page::Connect => "Connect",
-            Page::Device => "Device",
         }
     }
 
@@ -56,10 +52,15 @@ pub enum CardId {
     Phones,
     Identity,
     Appearance,
-    Motion,
+    /// The way to the languages; drawn only where there are any.
+    Languages,
     Background,
     /// How far this device reaches, where it listens and whether it is found; drawn only where those are chosen.
     Network,
+    /// A newer Athena; drawn only where it is asked for.
+    Updates,
+    /// The way to the pages others make; drawn only where there can be any.
+    Extensions,
     About,
     Risks,
     Credits,
@@ -67,15 +68,17 @@ pub enum CardId {
 }
 
 impl CardId {
-    pub const ALL: [CardId; 12] = [
+    pub const ALL: [CardId; 14] = [
         CardId::Service,
         CardId::Host,
         CardId::Phones,
         CardId::Identity,
         CardId::Appearance,
-        CardId::Motion,
+        CardId::Languages,
         CardId::Background,
         CardId::Network,
+        CardId::Updates,
+        CardId::Extensions,
         CardId::About,
         CardId::Risks,
         CardId::Credits,
@@ -89,9 +92,11 @@ impl CardId {
             CardId::Phones => "phones",
             CardId::Identity => "identity",
             CardId::Appearance => "appearance",
-            CardId::Motion => "motion",
+            CardId::Languages => "languages",
             CardId::Background => "background",
             CardId::Network => "network",
+            CardId::Updates => "updates",
+            CardId::Extensions => "extensions",
             CardId::About => "about",
             CardId::Risks => "risks",
             CardId::Credits => "credits",
@@ -100,20 +105,22 @@ impl CardId {
     }
 
     /// What the card is called while the person arranges them.
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> Sentence {
         match self {
-            CardId::Service => "Privileged service",
-            CardId::Host => "Host",
-            CardId::Phones => "Other devices",
-            CardId::Identity => "Identity",
-            CardId::Appearance => "Appearance",
-            CardId::Motion => "Motion",
-            CardId::Background => "Background",
-            CardId::Network => "Network",
-            CardId::About => "About",
-            CardId::Risks => "Risks",
-            CardId::Credits => "Built with",
-            CardId::Notices => "Notices",
+            CardId::Service => t!("Privileged service"),
+            CardId::Host => t!("Host"),
+            CardId::Phones => t!("Other devices"),
+            CardId::Identity => t!("Identity"),
+            CardId::Appearance => t!("Appearance"),
+            CardId::Languages => t!("Languages"),
+            CardId::Background => t!("Background"),
+            CardId::Network => t!("Network"),
+            CardId::Updates => t!("Updates"),
+            CardId::Extensions => t!("Extensions"),
+            CardId::About => t!("About"),
+            CardId::Risks => t!("Risks"),
+            CardId::Credits => t!("Built with"),
+            CardId::Notices => t!("Notices"),
         }
     }
 
@@ -285,7 +292,7 @@ mod tests {
     #[test]
     fn a_line_that_cannot_be_read_is_the_default_and_a_missing_card_goes_home() {
         assert_eq!(Layout::from_line("nonsense"), Layout::default());
-        // A layout kept before the Motion card existed: Motion takes its default place on Device.
+        // A layout kept before the Languages card existed: it takes its default place on Device.
         let old = Layout::from_line(
             "connect:service,host;device:identity,appearance,background,about;hidden:",
         );
@@ -294,7 +301,7 @@ mod tests {
             &[
                 CardId::Identity,
                 CardId::Appearance,
-                CardId::Motion,
+                CardId::Languages,
                 CardId::Background
             ]
         );

@@ -2,19 +2,27 @@
 //! [`Answer`] back, in the order they were sent. A frame is a big-endian `u32` length and that much JSON.
 //!
 //! The socket's own calls are answered by the service's loop, not by [`answer`]: [`Call::Hello`] (which
-//! build of the service is running), [`Call::Quit`] (end the service, for a window of a newer build) and [`Call::Watch`]
-//! (from then on, the connection only carries the number of the latest change, at every change and at least every
-//! [`WATCH_BEAT`], so that a connection whose window went away is noticed). [`Call::Shell`] gives the CLI
-//! a new stream on an existing computer connection, without changing the window's selected device.
+//! build of the service is running), [`Call::Quit`] (end the service, for a window of a newer build), [`Call::Front`]
+//! (whether the window on this connection has the keyboard) and [`Call::Watch`]
+//! (from then on, the connection only carries a [`Beat`] at every change). [`Call::Shell`] gives the CLI
+//! a new stream on an existing computer connection, without changing the window's selected device. [`Call::Program`] takes as
+//! long as the program does.
 //!
 //! The socket is in this person's state folder, readable by them alone, and the service answers only a program of the same
 //! user (see `daemon.rs`).
-use crate::Window;
-use athena_ui::{Accent, Appearance, DeviceId, NetworkChoices, desktop::DesktopBackend};
+use crate::{Window, diagnostics};
+use athena_api::{Sentence, sentence};
+use athena_app::languages::Shown;
+use athena_net::store;
+use athena_ui::{
+    Accent, Appearance, DeviceId, LanguageChoices, LanguageStep, NetworkChoices, UpdateStep,
+    Updates, desktop::DesktopBackend,
+};
 use athena_ui::{
     DeviceRequest, DeviceRow, Face,
-    desktop::{ConsoleItem, Feed, NearbyItem, PhoneItem, RunItem},
+    desktop::{Called, ConsoleItem, Feed, Lending, NearbyItem, PhoneItem, RunItem},
 };
+use base64::{Engine, prelude::BASE64_STANDARD};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -23,48 +31,52 @@ use std::{
 };
 
 mod wire;
-pub use wire::{MAX_FRAME, WATCH_BEAT, frame, read_frame, write_frame};
+pub use wire::{MAX_FRAME, frame, read_frame, write_frame};
 
 pub use athena_app::shell_link::socket;
 
 /// Prepare the same per-user state folder on both sides of the desktop connection.
-pub fn prepare_home(home: &Path) -> Result<(), String> {
-    let mut builder = std::fs::DirBuilder::new();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::DirBuilderExt;
-        builder.mode(0o700);
-    }
+pub fn prepare_home(home: &Path) -> Result<(), Sentence> {
     #[cfg(windows)]
     {
         // AF_UNIX uses the pathname's access controls on Windows. Do not bind a
         // desktop control socket in an arbitrary shared working directory.
         let profile = std::env::var_os("APPDATA")
             .map(PathBuf::from)
-            .ok_or("No user profile.")?;
+            .ok_or(sentence!("No user profile."))?;
         if !profile.is_absolute() || home != profile.join("athena") {
-            return Err("The Windows desktop requires its private application data folder.".into());
+            return Err(sentence!(
+                "The Windows desktop requires its private application data folder."
+            ));
         }
     }
-    builder
-        .recursive(true)
-        .create(home)
-        .map_err(|e| format!("Cannot open the application folder: {e}"))
+    let made = || {
+        store::folder(home)?;
+        // One made by an older Athena could be looked into by everybody on this computer.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut rights = std::fs::metadata(home)?.permissions();
+            if rights.mode() & 0o077 != 0 {
+                rights.set_mode(0o700);
+                std::fs::set_permissions(home, rights)?;
+            }
+        }
+        Ok(())
+    };
+    made().map_err(|e: io::Error| {
+        sentence!("Cannot open the application folder: {reason}", reason = e)
+    })
 }
 
 pub fn lease_file(home: &Path) -> io::Result<std::fs::File> {
-    std::fs::File::options()
-        .create(true)
-        .read(true)
-        .write(true)
-        .truncate(false)
-        .open(home.join("windows.lock"))
+    store::held(&home.join("windows.lock"))
 }
 
-pub fn window_lease(home: &Path) -> Result<std::fs::File, String> {
+pub fn window_lease(home: &Path) -> Result<std::fs::File, Sentence> {
     prepare_home(home)?;
-    let file = lease_file(home).map_err(|e| e.to_string())?;
-    file.lock_shared().map_err(|e| e.to_string())?;
+    let file = lease_file(home).map_err(Sentence::quoted)?;
+    file.lock_shared().map_err(Sentence::quoted)?;
     Ok(file)
 }
 
@@ -94,7 +106,10 @@ pub fn stamp(path: &Path) -> Option<u128> {
 pub enum Call {
     Hello,
     Quit,
+    /// Read again what is kept: another program of this person changed it (`athena_app::look`).
+    Look,
     Watch,
+    Front(bool),
     Snapshot(Feed),
     Diagnostics,
     Identity,
@@ -111,6 +126,8 @@ pub enum Call {
     ClearProfilePicture,
     ResetIdentity,
     Phones,
+    /// The same for another program (`athena_app::devices`).
+    Devices,
     AddPhone(String),
     Connect(String),
     Disconnect(String),
@@ -142,8 +159,60 @@ pub enum Call {
     AnswerGuest(DeviceId, Option<Vec<u8>>),
     Network,
     SetNetwork(NetworkChoices),
+    SetLending(bool),
+    ShowLending,
+    SetCapture(bool),
+    Language(LanguageStep),
+    AddLanguage(PathBuf),
+    Update(UpdateStep),
+    /// Run a program on the device with this key, for an extension. Asked on a connection of its own, and ended with it. The
+    /// answer is a [`Ran`].
+    Program(String, Vec<String>),
     #[serde(untagged)]
     Shell(athena_app::shell_link::Request),
+}
+
+/// What a window is told over the connection of its [`Call::Watch`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Beat {
+    /// The number of the latest change.
+    pub change: u64,
+    pub called: Option<Called>,
+}
+
+/// What [`Call::Program`] is answered with: an [`athena_app::program::Ran`], its output in base64.
+#[derive(Serialize, Deserialize)]
+pub struct Ran {
+    code: Option<i32>,
+    output: String,
+    error: String,
+    cut: bool,
+}
+
+impl From<athena_app::program::Ran> for Ran {
+    fn from(ran: athena_app::program::Ran) -> Self {
+        Self {
+            code: ran.code,
+            output: BASE64_STANDARD.encode(ran.output),
+            error: ran.error,
+            cut: ran.cut,
+        }
+    }
+}
+
+impl TryFrom<Ran> for athena_app::program::Ran {
+    type Error = Sentence;
+
+    fn try_from(ran: Ran) -> Result<Self, Sentence> {
+        Ok(Self {
+            code: ran.code,
+            output: BASE64_STANDARD
+                .decode(ran.output)
+                .map_err(Sentence::quoted)?,
+            error: ran.error,
+            cut: ran.cut,
+        })
+    }
 }
 
 /// Decoded presentation data. Render calls never cross the process boundary.
@@ -163,9 +232,17 @@ pub(crate) struct Snapshot {
     pub nearby: Vec<NearbyItem>,
     pub host_on: bool,
     pub endpoints: Vec<String>,
+    pub connect_code: Option<String>,
     pub guests: Vec<DeviceRow>,
     pub guest_requests: Vec<DeviceRequest>,
     pub network: Option<NetworkChoices>,
+    pub lending: Option<Lending>,
+    pub languages: Option<LanguageChoices>,
+    /// The file everything is written from: the window reads it itself.
+    pub shown: Shown,
+    /// Whether Athena's programs are watched for crashes, and how that stands for the service.
+    pub capture: Option<(bool, incidents::Status)>,
+    pub updates: Option<Updates>,
 }
 impl Snapshot {
     fn capture(window: &Window, feed: Feed) -> Self {
@@ -176,6 +253,9 @@ impl Snapshot {
             profile_face: window.profile_face(),
             host_on: window.host_on(),
             guest_requests: window.guest_requests(),
+            shown: window.languages.shown(),
+            capture: Some((window.captures(), diagnostics::captured())),
+            updates: window.updates(),
             ..Default::default()
         };
         if matches!(feed, Feed::Devices | Feed::Terminal | Feed::All) {
@@ -184,11 +264,16 @@ impl Snapshot {
         if matches!(feed, Feed::Devices | Feed::All) {
             data.nearby = window.nearby();
         }
-        if matches!(feed, Feed::Computer | Feed::All) {
+        if matches!(feed, Feed::Devices | Feed::Computer | Feed::All) {
             data.guests = window.guests();
+        }
+        if matches!(feed, Feed::Computer | Feed::All) {
             data.network = window.network();
+            data.lending = window.lending();
+            data.languages = window.languages();
             data.identity = window.identity();
             data.endpoints = window.endpoints();
+            data.connect_code = window.connect_code();
         }
         if matches!(feed, Feed::Terminal | Feed::All) {
             let target = data
@@ -209,13 +294,13 @@ impl Snapshot {
 }
 
 /// What a call is answered with: its value, or the words of what went wrong, as the window shows them.
-pub type Answer = Result<Value, String>;
+pub type Answer = Result<Value, Sentence>;
 
 fn value(value: impl Serialize) -> Answer {
-    serde_json::to_value(value).map_err(|error| error.to_string())
+    serde_json::to_value(value).map_err(Sentence::quoted)
 }
 
-fn done(result: Result<(), String>) -> Answer {
+fn done(result: Result<(), Sentence>) -> Answer {
     result.map(|()| Value::Null)
 }
 
@@ -228,11 +313,15 @@ fn did(call: impl FnOnce()) -> Answer {
 /// Answer `call` from `window`, in the service. The socket's own calls are not answered here.
 pub fn answer(window: &Window, call: Call) -> Answer {
     match call {
-        Call::Hello | Call::Quit | Call::Watch | Call::Shell(_) => {
-            Err("that is the socket's own call".to_owned())
-        }
+        Call::Hello
+        | Call::Quit
+        | Call::Watch
+        | Call::Front(_)
+        | Call::Program(..)
+        | Call::Shell(_) => Err(sentence!("that is the socket's own call")),
+        Call::Look => done(window.look()),
         Call::Snapshot(feed) => value(Snapshot::capture(window, feed)),
-        Call::Diagnostics => value(crate::diagnostics::report()),
+        Call::Diagnostics => value(diagnostics::report()),
         Call::Identity => value(window.identity()),
         Call::Appearance => value(window.appearance()),
         Call::SetAppearance(appearance) => done(window.set_appearance(appearance)),
@@ -247,6 +336,7 @@ pub fn answer(window: &Window, call: Call) -> Answer {
         Call::ClearProfilePicture => done(window.clear_profile_picture()),
         Call::ResetIdentity => done(window.reset_identity()),
         Call::Phones => value(window.phones()),
+        Call::Devices => value(athena_app::devices::Devices::of(window.desk())),
         Call::AddPhone(code) => done(window.add_phone(&code)),
         Call::Connect(key) => did(|| window.connect(&key)),
         Call::Disconnect(key) => did(|| window.disconnect(&key)),
@@ -278,6 +368,12 @@ pub fn answer(window: &Window, call: Call) -> Answer {
         Call::AnswerGuest(device, sequence) => done(window.answer_guest(&device, sequence)),
         Call::Network => value(window.network()),
         Call::SetNetwork(choices) => window.set_network(&choices).and_then(value),
+        Call::SetLending(on) => done(window.set_lending(on)),
+        Call::ShowLending => done(window.show_lending()),
+        Call::SetCapture(on) => done(window.set_capture(on)),
+        Call::Language(step) => done(window.language(step)),
+        Call::AddLanguage(path) => done(window.add_language(&path)),
+        Call::Update(step) => done(window.update(step)),
     }
 }
 
@@ -302,7 +398,7 @@ mod tests {
         let mut wire = Vec::new();
         let call = Call::AnswerGuest(DeviceId("ab".repeat(32)), Some(vec![3, 1, 4, 1, 5]));
         write_frame(&mut wire, &call).unwrap();
-        let answer: Answer = Err("That pairing has ended".to_owned());
+        let answer: Answer = Err(sentence!("That pairing has ended"));
         write_frame(&mut wire, &answer).unwrap();
         let mut reading = wire.as_slice();
         assert_eq!(read_frame::<Call>(&mut reading).unwrap(), call);

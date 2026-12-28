@@ -4,25 +4,37 @@ mod catalog;
 mod controls;
 mod devices;
 mod diagnostics;
+mod extensions;
+#[cfg(target_os = "linux")]
+mod lend;
 mod live;
 mod menu;
 mod mobile;
 mod notices;
+mod permissions;
 mod scale;
+mod seek;
 use notices::{Kind, Notices};
 mod settings;
+#[cfg(not(target_os = "android"))]
+mod shortcuts;
 mod support;
 mod terminal;
 #[cfg(test)]
 mod tests;
+mod updates;
 mod window;
 use crate::{
-    desktop::{DesktopBackend, PhoneLink, PhonePairing},
+    desktop::{Called, DesktopBackend, Matter, PhoneLink, PhonePairing},
     layout::{CardId, Layout},
+    text::{Text, plain, t},
     *,
 };
 use controls::{Assets, Ui};
+#[cfg(target_os = "linux")]
+pub use lend::{Lends, Told, lend, was_called};
 use std::{sync::Arc, time::Duration};
+pub use xen::Handover;
 use xen::{
     DragPhase, Editor, Element, Event as UiEvent, Input, InputKind, Key, Rect, Redraw, Render,
     Scene, Scroll, Touch, TouchPhase,
@@ -30,10 +42,10 @@ use xen::{
 use xen_terminal::Key as TermKey;
 
 /// The identity the desktop knows this window by: the Wayland `app_id` and the X11 class. It names the desktop entry
-/// (`ro.athena.Desktop.desktop`, `StartupWMClass`) and the icon the installer places, so the window shows as Athena with
+/// (`dev.axxa.Athena.desktop`, `StartupWMClass`) and the icon the installer places, so the window shows as Athena with
 /// its icon instead of as an unknown application.
 #[cfg(not(target_os = "android"))]
-pub const DESKTOP_ID: &str = "ro.athena.Desktop";
+pub const DESKTOP_ID: &str = "dev.axxa.Athena";
 #[cfg(not(target_os = "android"))]
 pub fn desktop(backend: Arc<dyn DesktopBackend>) -> Result<(), String> {
     backend.observe(crate::desktop::Feed::Devices);
@@ -44,7 +56,9 @@ pub fn desktop(backend: Arc<dyn DesktopBackend>) -> Result<(), String> {
     xen::run_with_options(
         xen::WindowOptions::new("Athena")
             .app_id(DESKTOP_ID)
-            .renderer(app.renderer),
+            .renderer(app.renderer)
+            // A driver reads what it keeps on the disk, and a busy one takes many seconds for that.
+            .software_first(true),
         app,
     )
 }
@@ -66,6 +80,25 @@ pub enum Preview {
     /// This computer's page, with this dropdown open.
     Computer {
         menu: String,
+    },
+    /// The same while this is looked for.
+    Sought(String),
+    Shortcuts,
+    Diagnostics,
+    Extensions,
+    /// One of them.
+    Extension(String),
+    /// A page of what is read about the one that is offered.
+    Offered(usize),
+    Permissions,
+    Appearance,
+    Languages,
+    /// A page of one, for this computer or for the device with this key, after this was done on it.
+    Opened {
+        id: String,
+        page: String,
+        device: Option<String>,
+        calls: Vec<athena_plugin_api::Call>,
     },
 }
 /// One page of the desktop window, drawn once without a screen: what a test of a backend looks at.
@@ -100,6 +133,24 @@ pub fn preview(
             app.go(Page::Computer);
             app.apply(Action::Expand(menu));
         }
+        Preview::Sought(words) => {
+            app.go(Page::Computer);
+            app.sought = words;
+        }
+        Preview::Shortcuts => app.go(Page::Shortcuts),
+        Preview::Diagnostics => app.go(Page::Diagnostics),
+        Preview::Extensions => app.go(Page::Extensions),
+        Preview::Extension(id) => app.apply(Action::Extend(extensions::Extend::Show(id))),
+        Preview::Offered(page) => app.preview_offered(page),
+        Preview::Permissions => app.preview_permissions(),
+        Preview::Appearance => app.go(Page::Appearance),
+        Preview::Languages => app.go(Page::Languages),
+        Preview::Opened {
+            id,
+            page,
+            device,
+            calls,
+        } => app.preview_opened(id, page, device, calls),
     }
     let mut window = xen::Headless::new(app, width, height);
     window.frame();
@@ -135,21 +186,42 @@ enum Page {
     About,
     Licences,
     Diagnostics,
+    /// What keys do.
+    #[cfg(not(target_os = "android"))]
+    Shortcuts,
+    /// Which extensions there are.
+    Extensions,
+    /// One of them.
+    Extension,
+    /// A page of one, open.
+    Opened,
+    /// What each of them may do, and did.
+    Permissions,
+    /// How everything looks.
+    Appearance,
+    /// What everything is written in.
+    Languages,
 }
 impl Page {
-    fn name(self) -> &'static str {
+    fn name(self) -> Sentence {
         match self {
-            Self::Devices => "Devices",
-            Self::Terminal => "Terminal",
-            Self::Console => "Console",
-            Self::Computer => "Computer",
-            Self::Connect => "Connect",
-            Self::Access => "Access",
-            Self::Activity => "Activity",
-            Self::Device => "Device",
-            Self::About => "About",
-            Self::Licences => "Licences",
-            Self::Diagnostics => "Diagnostics",
+            Self::Devices => t!("Devices"),
+            Self::Terminal => t!("Terminal"),
+            Self::Console => t!("Console"),
+            Self::Computer => t!("Computer"),
+            Self::Connect => t!("Connect"),
+            Self::Access => t!("Access"),
+            Self::Activity => t!("Activity"),
+            Self::Device => t!("Device"),
+            Self::About => t!("About"),
+            Self::Licences => t!("Licences"),
+            Self::Diagnostics => t!("Diagnostics"),
+            #[cfg(not(target_os = "android"))]
+            Self::Shortcuts => t!("Shortcuts"),
+            Self::Extensions | Self::Extension | Self::Opened => t!("Extensions"),
+            Self::Permissions => t!("Permissions"),
+            Self::Appearance => t!("Appearance"),
+            Self::Languages => t!("Languages"),
         }
     }
     fn icon(self) -> &'static str {
@@ -160,9 +232,20 @@ impl Page {
             Self::Computer => "",
             Self::Access => "",
             Self::Activity => "",
+            Self::Extensions | Self::Extension | Self::Opened => "",
+            Self::Permissions => "",
+            Self::Appearance => "",
+            Self::Languages => "",
             _ => "",
         }
     }
+}
+/// Where the page that the person made is kept while another one is chosen.
+const OWN_PAGE: &str = "theme.own";
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Shade {
+    Background,
+    Text,
 }
 #[derive(Clone, PartialEq, Eq)]
 enum Field {
@@ -171,10 +254,18 @@ enum Field {
     Rename(String),
     Relay,
     Search,
+    /// What is looked for among the settings.
+    Settings,
     Command,
     Accent,
+    /// The background of a page of one's own, or its text.
+    Page(Shade),
+    /// A theme that somebody passed on.
+    Theme,
     /// The words the console's log tab shows lines with.
     LogSearch,
+    /// One on the page of an extension, by what that calls it.
+    Extension(String),
 }
 #[derive(Clone, PartialEq, Eq)]
 enum Peer {
@@ -199,6 +290,10 @@ enum Action {
     Renderer(xen::Renderer),
     RefreshDiagnostics,
     CopyDiagnostics,
+    Failure(FailureStep),
+    CopyFailure(String),
+    Update(UpdateStep),
+    Extend(extensions::Extend),
     Scale(scale::Track),
     Scrollbar {
         top: i32,
@@ -219,7 +314,7 @@ enum Action {
     ClearNotice(u64),
     ClearNotices,
     ViewNotice(u64, Page, bool),
-    Confirm(String, Box<Action>),
+    Confirm(Sentence, Box<Action>),
     Accept,
     Cancel,
     Host(bool),
@@ -227,9 +322,24 @@ enum Action {
     Edit(Field, String),
     Submit,
     CloseField,
+    /// Look for nothing among the settings any more.
+    StopSeeking,
+    /// The next key is the new one of this shortcut.
+    #[cfg(not(target_os = "android"))]
+    Rekey(&'static str),
+    /// Its own key again, for one or for all of them.
+    #[cfg(not(target_os = "android"))]
+    OwnKeys(Option<&'static str>),
     Expand(String),
     /// The terminal of the device Athena runs on.
     OwnTerminal,
+    /// Let other applications ask for the terminal (true) or not.
+    Lending(bool),
+    /// Show the window for other applications.
+    Applications,
+    /// What is pressed in that window.
+    #[cfg(target_os = "linux")]
+    Lent(lend::Press),
     Phone(String, Phone),
     Tap(Peer, Vec<u8>, u8),
     Answer(Peer, Option<Vec<u8>>),
@@ -250,6 +360,7 @@ enum Action {
     PauseLog(bool),
     ClearLog,
     Appearance(Appearance),
+    Language(LanguageStep),
     Accent(Accent),
     Motion(Motion),
     Preference(&'static str, &'static str),
@@ -261,7 +372,7 @@ enum Action {
     Reset,
     Startup(bool),
     Network(NetworkChoices),
-    Url(&'static str),
+    Url(String),
     Access(AccessTab),
     Sort(AccessSort),
     Revoke(DeviceId),
@@ -287,8 +398,8 @@ enum Action {
     DoneArranging,
 }
 impl Action {
-    fn confirm(self, prompt: impl Into<String>) -> Self {
-        Self::Confirm(prompt.into(), Box::new(self))
+    fn confirm(self, prompt: Sentence) -> Self {
+        Self::Confirm(prompt, Box::new(self))
     }
 }
 
@@ -393,6 +504,8 @@ impl ThumbDrag {
 }
 struct App {
     backend: Arc<dyn Backend>,
+    /// What everything is written in.
+    words: Words,
     desk: Option<Arc<dyn DesktopBackend>>,
     assets: Assets,
     page: Page,
@@ -404,6 +517,9 @@ struct App {
     renderer_status: Option<xen::RendererStatus>,
     renderer_change: Option<xen::Renderer>,
     diagnostic_summary: String,
+    watchdog: Option<Arc<incidents::Watchdog>>,
+    /// The frame under way.
+    drawing: Option<incidents::Work>,
     compositions: u64,
     longest_composition: Duration,
     frame_start: Option<std::time::Instant>,
@@ -424,7 +540,7 @@ struct App {
     menu_list: std::cell::RefCell<xen::ListState>,
     terminal_devices: Vec<crate::desktop::PhoneItem>,
     marker: xen_kit::motion::Marker,
-    switches: std::cell::RefCell<std::collections::HashMap<&'static str, xen::Transition>>,
+    switches: std::cell::RefCell<std::collections::HashMap<String, xen::Transition>>,
     actions: Actions,
     watch: Option<Watch>,
     notices: Notices,
@@ -437,7 +553,9 @@ struct App {
     /// terminal must not become another one's under the hands of whoever types.
     terminal_choice: Option<TerminalChoice>,
     redraw: Option<Redraw>,
-    confirm: Option<(String, Action)>,
+    /// The window has the keyboard.
+    focused: bool,
+    confirm: Option<(Sentence, Action)>,
     expanded: Option<String>,
     sequence: Option<(Peer, Vec<u8>, Vec<u8>)>,
     field: Option<(Field, Editor)>,
@@ -450,6 +568,15 @@ struct App {
     access: AccessTab,
     sort: AccessSort,
     query: String,
+    /// What is looked for among the settings.
+    sought: String,
+    #[cfg(not(target_os = "android"))]
+    keys: shortcuts::Keys,
+    /// The shortcut that waits for its new key.
+    #[cfg(not(target_os = "android"))]
+    rekeying: Option<&'static str>,
+    #[cfg(not(target_os = "android"))]
+    fullscreen: bool,
     /// The console shows the followed phone's log rather than Athena's events.
     console_log: bool,
     log_level: u8,
@@ -472,9 +599,16 @@ struct App {
     left: bool,
     ligatures: bool,
     font: &'static str,
-    picking: Option<tokio::sync::oneshot::Receiver<Result<Option<Vec<u8>>, String>>>,
+    picking: Option<tokio::sync::oneshot::Receiver<Result<Option<Vec<u8>>, Sentence>>>,
+    /// The page the person made, also while another one is chosen.
+    own: Option<theme::Own>,
     background: bool,
-    startup: Result<bool, String>,
+    /// The person is told on the desktop of what waits for them.
+    announced: bool,
+    startup: Result<bool, Sentence>,
+    extended: extensions::Extended,
+    /// The newer Athena that was told of last, and what of it.
+    told_update: Option<(std::mem::Discriminant<UpdateStage>, String)>,
 }
 fn initial_layout() -> Layout {
     let mut layout = Layout::default();
@@ -482,7 +616,7 @@ fn initial_layout() -> Layout {
     layout
 }
 impl App {
-    fn new(b: Arc<dyn Backend>, desk: Option<Arc<dyn DesktopBackend>>) -> Result<Self, String> {
+    fn new(b: Arc<dyn Backend>, desk: Option<Arc<dyn DesktopBackend>>) -> Result<Self, Sentence> {
         let page = if b.is_computer() {
             Page::Devices
         } else {
@@ -493,45 +627,35 @@ impl App {
             .preference(Layout::PREFERENCE)
             .filter(|line| !line.is_empty())
             .map_or_else(initial_layout, |line| Layout::from_line(&line));
-        let motion = Motion::from_id(&pref(Motion::PREFERENCE)).unwrap_or_default();
         let access = AccessTab::from_id(&pref(AccessTab::PREFERENCE)).unwrap_or_default();
-        let ligatures = pref("terminal.ligatures") != "off";
-        let saved = pref("terminal.font");
-        let font = match saved.as_str() {
-            "fira" => "fira",
-            "custom" => "custom",
-            "system" => "system",
-            s if s.starts_with("family:") => "installed",
-            _ => "jetbrains",
-        };
-        let left = pref("switch_side") == "left";
         let background = b.preference("background").map_or(cfg!(unix), |v| v == "on");
+        let announced = b.preference("announce").is_none_or(|v| v == "on");
         let startup = if b.is_computer() {
             desk.as_ref().unwrap().startup()
         } else {
-            Err("Unavailable".into())
+            Err(t!("Unavailable"))
         };
-        let mut assets = Assets::new(b.as_ref())?;
-        if let Some(name) = saved.strip_prefix("family:") {
-            assets.installed = Some(name.to_owned());
-        }
-        Ok(Self {
+        let assets = Assets::new()?;
+        let mut app = Self {
             renderer: settings::renderer_from_id(&pref("renderer")),
             renderer_status: None,
             renderer_change: None,
             diagnostic_summary: String::new(),
+            watchdog: b.watchdog(),
+            drawing: None,
             compositions: 0,
             longest_composition: Duration::ZERO,
             frame_start: None,
             frames: 0,
             longest_frame: Duration::ZERO,
             events: b.changes(),
-            sizes: scale::Sizes::load(b.as_ref()),
+            sizes: Default::default(),
             max_ui: 200,
             scaling: None,
             thumb_drag: None,
             rail: Default::default(),
             default_shell: !b.is_computer() && pref("terminal.shell") == "default",
+            words: b.words(),
             backend: b,
             desk,
             assets,
@@ -560,6 +684,7 @@ impl App {
             terminal_target: None,
             terminal_choice: None,
             redraw: None,
+            focused: false,
             confirm: None,
             expanded: None,
             sequence: None,
@@ -572,6 +697,13 @@ impl App {
             access,
             sort: AccessSort::Newest,
             query: String::new(),
+            sought: String::new(),
+            #[cfg(not(target_os = "android"))]
+            keys: Default::default(),
+            #[cfg(not(target_os = "android"))]
+            rekeying: None,
+            #[cfg(not(target_os = "android"))]
+            fullscreen: false,
             console_log: false,
             log_level: 0,
             log_query: String::new(),
@@ -582,26 +714,85 @@ impl App {
             card_spans: Default::default(),
             drag_y: (0., 0.),
             picker_slot: Default::default(),
-            motion,
+            motion: Default::default(),
             view: Default::default(),
-            left,
-            ligatures,
-            font,
+            left: false,
+            ligatures: true,
+            font: "jetbrains",
             picking: None,
+            own: None,
             background,
+            announced,
             startup,
-        })
+            extended: Default::default(),
+            told_update: None,
+        };
+        app.recall();
+        Ok(app)
+    }
+    /// Takes up how the person wants things to look, as it is kept now.
+    fn recall(&mut self) {
+        let b = self.backend.clone();
+        let pref = |key| b.preference(key).unwrap_or_default();
+        self.sizes = scale::Sizes::load(b.as_ref());
+        #[cfg(not(target_os = "android"))]
+        {
+            self.keys = shortcuts::Keys::load(b.as_ref());
+        }
+        self.motion = Motion::from_id(&pref(Motion::PREFERENCE)).unwrap_or_default();
+        self.left = pref("switch_side") == "left";
+        self.ligatures = pref("terminal.ligatures") != "off";
+        self.own = match Appearance::from_id(&pref(OWN_PAGE)) {
+            Some(Appearance::Own(own)) => Some(own),
+            _ => None,
+        };
+        let saved = pref("terminal.font");
+        self.font = match saved.as_str() {
+            "fira" => "fira",
+            "custom" => "custom",
+            "system" => "system",
+            s if s.starts_with("family:") => "installed",
+            _ => "jetbrains",
+        };
+        self.assets.installed = saved.strip_prefix("family:").map(str::to_owned);
+        self.assets.custom = (b.fonts())
+            .and_then(FontPicker::saved)
+            .and_then(|bytes| xen::Typeface::new(bytes).ok());
     }
     fn open_field(&mut self, field: Field, editor: Editor) {
         self.field_target = editor_target();
         self.field = Some((field, editor));
     }
-    fn pages(&self) -> [Page; 4] {
-        if self.backend.is_computer() {
-            [Page::Devices, Page::Terminal, Page::Console, Page::Computer]
-        } else {
-            [Page::Connect, Page::Access, Page::Activity, Page::Device]
+    /// The pages that are always in reach. A phone has room for four.
+    fn pages(&self) -> &'static [Page] {
+        const COMPUTER: [Page; 8] = [
+            Page::Devices,
+            Page::Terminal,
+            Page::Console,
+            Page::Extensions,
+            Page::Permissions,
+            Page::Appearance,
+            Page::Languages,
+            Page::Computer,
+        ];
+        const WITHOUT: [Page; 6] = [
+            Page::Devices,
+            Page::Terminal,
+            Page::Console,
+            Page::Appearance,
+            Page::Languages,
+            Page::Computer,
+        ];
+        const PHONE: [Page; 4] = [Page::Connect, Page::Access, Page::Activity, Page::Device];
+        match (self.backend.is_computer(), self.backend.extensions()) {
+            (true, Some(_)) => &COMPUTER,
+            (true, None) => &WITHOUT,
+            (false, _) => &PHONE,
         }
+    }
+    /// Work of the window's thread, which is noticed when it does not end.
+    fn working(&self, what: &'static str) -> Option<incidents::Work> {
+        Some(self.watchdog.as_ref()?.work(what))
     }
     fn reduced_motion(&self) -> bool {
         self.motion.reduced(
@@ -618,17 +809,49 @@ impl App {
             Duration::from_millis(ms)
         }
     }
+    fn hear_the_call(&mut self) {
+        if let Some(called) = self.desk.as_ref().and_then(|desk| desk.called()) {
+            self.come_forward(&called);
+        }
+    }
+    /// Brings the window to the front, with what the person is asked. A phone brings it by itself.
+    fn come_forward(&mut self, called: &Called) {
+        let leave = called.leave.as_deref().and_then(xen::Handover::from_text);
+        if let (Some(leave), Some(redraw)) = (leave, &self.redraw) {
+            redraw.handed(leave);
+        }
+        let computer = self.backend.is_computer();
+        if computer {
+            self.window_command = Some(xen::WindowCommand::Focus);
+        }
+        match called.matter {
+            Matter::Pairing if computer => self.go(Page::Devices),
+            Matter::Pairing => self.go(Page::Connect),
+            Matter::Update => {
+                self.go(Page::Computer);
+                // Among all the settings there, as if it was looked for.
+                self.sought = CardId::Updates.name().said_in(self.words).into_owned();
+            }
+        }
+    }
     fn go(&mut self, page: Page) {
+        self.leave_extension(page);
         self.view = Default::default();
         if let Some(desk) = &self.desk {
             use crate::desktop::Feed;
             desk.observe(match page {
-                Page::Devices => Feed::Devices,
+                Page::Devices | Page::Extension | Page::Opened | Page::Permissions => Feed::Devices,
                 Page::Terminal => Feed::Terminal,
                 Page::Console => Feed::Console,
-                Page::Computer => Feed::Computer,
+                Page::Computer | Page::Appearance | Page::Languages => Feed::Computer,
                 _ => Feed::Profile,
             });
+        }
+        if page == Page::Languages {
+            // Whoever comes here wants to see which there are now.
+            if let Err(why) = self.backend.language(LanguageStep::Look) {
+                self.notices.post(why, notices::Kind::Error);
+            }
         }
         if page == Page::Diagnostics && self.backend.is_computer() {
             self.read_diagnostics();
@@ -650,6 +873,11 @@ impl App {
         self.offset = 0.;
         self.expanded = None;
         self.field = None;
+        self.sought.clear();
+        #[cfg(not(target_os = "android"))]
+        {
+            self.rekeying = None;
+        }
         if page == Page::Terminal
             && self.backend.is_computer()
             && (self.live.is_none() || self.commands)
@@ -681,6 +909,10 @@ impl App {
         {
             return;
         }
+        if !self.sought.is_empty() {
+            self.sought.clear();
+            return;
+        }
         if self.page == Page::Terminal && self.live.as_ref().is_some_and(|l| l.active(TermKey::Pad))
         {
             self.apply(Action::Terminal(TermKey::Pad));
@@ -697,10 +929,15 @@ impl App {
             self.apply(Action::Terminal(TermKey::Keyboard));
             return;
         }
+        if self.back_from_extension().is_some() {
+            return;
+        }
         if self.backend.is_computer() {
             self.go(match self.page {
                 Page::Licences => Page::About,
                 Page::Diagnostics => Page::Computer,
+                #[cfg(not(target_os = "android"))]
+                Page::Shortcuts => Page::Computer,
                 _ => Page::Devices,
             });
         } else if let Some(page) = self.navigation.last().copied() {
@@ -801,6 +1038,13 @@ impl App {
             return self.font_list.get_mut().scroll(by);
         }
         let old = self.offset;
+        let seeks = |(field, _): &(Field, Editor)| {
+            matches!(field, Field::Search | Field::Settings | Field::LogSearch)
+        };
+        if !self.backend.is_computer() && self.field.as_ref().is_some_and(seeks) {
+            // The keyboard goes, and what was found stays.
+            self.field = None;
+        }
         self.offset = match by {
             Scroll::Lines(y) => old + y * 42.,
             Scroll::Pixels(y) => old + y,
@@ -818,6 +1062,7 @@ impl App {
 impl Render for App {
     type Action = u64;
     fn frame_started(&mut self) {
+        self.drawing = self.working("a frame");
         self.frame_start = Some(std::time::Instant::now());
     }
     /// A lifted card follows the finger; letting go keeps where it landed.
@@ -838,6 +1083,7 @@ impl Render for App {
         true
     }
     fn frame_finished(&mut self) {
+        self.drawing = None;
         let Some(start) = self.frame_start.take() else {
             return;
         };
@@ -872,22 +1118,51 @@ impl Render for App {
     fn caption_height(&self) -> Option<f32> {
         self.backend.is_computer().then_some(54.)
     }
+    /// What it is called for is not left for the next frame: a window that is covered or minimized may have none.
+    fn woken(&mut self) -> xen::Changed<u64> {
+        self.hear_the_call();
+        xen::Changed::All
+    }
     fn focus_changed(&mut self, focused: bool) -> bool {
-        !focused && self.exit_until.take().is_some()
+        self.focused = focused;
+        if let Some(desk) = &self.desk {
+            desk.in_front(focused);
+        }
+        // All that a phone says of a window that is put away is that the keys go elsewhere.
+        #[cfg(target_os = "android")]
+        self.notices.seen(focused, std::time::Instant::now());
+        let gone = !focused && self.exit_until.take().is_some();
+        // The cursor of a terminal says where the keys go.
+        gone || self.page == Page::Terminal && self.live.is_some()
+    }
+    #[cfg(not(target_os = "android"))]
+    fn window_changed(&mut self, state: &xen::WindowState) -> bool {
+        self.fullscreen = state.fullscreen;
+        self.notices.seen(state.visible, std::time::Instant::now());
+        false
     }
     fn take_window_command(&mut self) -> Option<xen::WindowCommand> {
-        self.window_command.take()
+        let asked = self.window_command.take();
+        asked.or_else(|| self.live.as_mut()?.asks.take())
     }
     fn mounted(&mut self, redraw: Redraw) {
         self.redraw = Some(redraw.clone());
         self.watch = Some(Watch::new(self.backend.changes(), redraw));
+        // It may have been opened for that.
+        self.hear_the_call();
     }
     fn native_ime(&self) -> bool {
         cfg!(target_os = "android")
     }
     #[cfg(not(target_os = "android"))]
     fn key(&mut self, stroke: &xen::Keystroke<'_>) -> bool {
-        self.live_key(stroke)
+        let _work = self.working("a key");
+        self.shortcut(stroke) || self.live_key(stroke)
+    }
+    #[cfg(not(target_os = "android"))]
+    fn pasted(&mut self, text: &str) -> bool {
+        let _work = self.working("something pasted");
+        self.live_pasted(text)
     }
     fn editor(&mut self) -> Option<(u64, &mut Editor)> {
         if self.targets_open() {
@@ -907,6 +1182,7 @@ impl Render for App {
             .map(|(_, editor)| (self.field_target, editor))
     }
     fn event(&mut self, id: u64, event: UiEvent) -> bool {
+        let _work = self.working("a press or a letter");
         match event {
             UiEvent::Press => {
                 let Some((_, action)) = self
@@ -927,6 +1203,8 @@ impl Render for App {
                 }
             }
             UiEvent::Scroll(by) => return self.scroll(id, by),
+            #[cfg(not(target_os = "android"))]
+            UiEvent::Button(input) => return self.live_button(&input),
             UiEvent::Swipe { dx } => return self.swipe(id, dx),
             UiEvent::Hold { point } => {
                 let Some((_, Action::Lift(card))) = self
@@ -959,18 +1237,22 @@ impl Render for App {
         true
     }
     fn render(&mut self, s: &mut Scene<u64>, r: Rect) -> Option<Duration> {
+        let _work = self.working("what a frame shows");
         self.poll_font();
         if self.events.has_changed().unwrap_or(false) {
             self.events.borrow_and_update();
             self.view = Default::default();
-            self.notices.requests(
-                self.backend.device_requests().len()
-                    + self
-                        .view
-                        .requests
-                        .get_or_init(|| self.backend.app_requests())
-                        .len(),
-            );
+            self.words = self.backend.words();
+            self.look_at_offer();
+            self.look_at_updates();
+            let devices = self.backend.device_requests().into_iter();
+            let mut asking: Vec<_> = devices
+                .map(|one| format!("{} {:?}", one.key, one.numbers))
+                .collect();
+            let applications = || self.backend.app_requests();
+            let applications = self.view.requests.get_or_init(applications).iter();
+            asking.extend(applications.map(|one| one.id.0.clone()));
+            self.notices.requests(asking);
         }
         self.max_ui = scale::Sizes::max_ui(r.w * s.ui_scale, r.h * s.ui_scale);
         s.text_scale = self.sizes.text(s.ui_scale);
@@ -1018,7 +1300,12 @@ impl Render for App {
             // making the keyboard expand/collapse the viewport indefinitely.
             if !self.backend.is_computer()
                 && let Some((
-                    Field::Name | Field::Rename(_) | Field::Search | Field::LogSearch,
+                    Field::Name
+                    | Field::Rename(_)
+                    | Field::Search
+                    | Field::Settings
+                    | Field::LogSearch
+                    | Field::Extension(_),
                     editor,
                 )) = &field
             {

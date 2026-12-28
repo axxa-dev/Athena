@@ -1,0 +1,3940 @@
+# Gathered from the code by `cargo xtask languages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "+   Add a file…"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "+   Add an extension"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/mobile.rs
+msgid "+   Add device"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "+   Add font…"
+msgstr ""
+
+#: a number
+msgid "1,234"
+msgstr ""
+
+#: a number
+msgid "1,234,567.8"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "A command is still running"
+msgstr ""
+
+#: crates/athena-ui/src/native/live/lent.rs
+msgid "A file with such a name cannot be written in a line"
+msgstr ""
+
+#: crates/athena-app/src/profile.rs
+msgid "A name is 1 to {most} characters, on one line."
+msgstr ""
+
+#: crates/athena-view/src/announce.rs
+msgid "A new device asks to pair"
+msgstr ""
+
+#: crates/athena-app/src/network.rs
+msgid "A relay is https:// and its host, nothing more."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "A start is already running."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/CopyAddressActivity.java
+msgid "ADB address"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/CopyAddressActivity.java
+msgid "ADB address copied"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/CopyAddressActivity.java
+msgid "ADB address no longer available"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native.rs crates/athena-ui/src/native/window.rs
+msgid "About"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "About & support"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "About it"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Accent"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Accent · #RRGGBB"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Accept and install"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/mobile.rs
+msgid "Access"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/BreventCommandActivity.java
+msgid "Access denied by the user."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Access granted"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Access refused by you"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/mobile.rs
+msgid "Activity"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Add"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Add a device"
+msgstr ""
+
+#: crates/athena-ui/src/flags.rs
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "All"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Allow"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Allow {label} without an expiry?"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java crates/athena-ui/src/native/mobile.rs
+msgid "Always"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Amber"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "An AppImage does not replace itself."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "Android did not install it."
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "Android did not install it: {reason}"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "Android does not take it from Athena."
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Android ended it"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Android found that it used too much"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Android needed the memory"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Animations, effects"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "Another file is being chosen already."
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "App requests"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native.rs crates/athena-ui/src/native/settings.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Appearance"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Appearance, theme, dark, light, colours"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Appearance…"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Applications…"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Apps"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/RivalNotice.java
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/RivalNotice.java
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Ask"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Ask the system to stop the listed services?"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Ask your root manager to start the service?"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Asked for what Athena does not offer"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Asking for root…"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Asking the device"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Athena"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/BreventCommandActivity.java
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "Athena could not be started again: {reason}"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/HostService.java
+msgid "Athena host is on"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ServiceTile.java
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ServiceTile.java
+msgid "Athena service, running. Tap to stop it."
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Athena {version} is on its way…"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Athena {version} is there"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Athena {version} is there."
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Athena {version} runs from the next start"
+msgstr ""
+
+#: crates/athena-desktop/src/extensions.rs crates/athena-desktop/src/remote.rs
+msgid "Athena's background service did not answer: {reason}"
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "Athena's background service did not start in time"
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "Athena's background service did not start in time: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/devices.rs
+msgid "Athena's background service does not answer: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/devices.rs
+msgid "Athena's background service ended."
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "Athena's background service is not running; it is being started again."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Attached via {api}"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Auto · {renderer}"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Automatic"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Automatic · {language}"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Automatic, as this device"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Availability"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Available"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Back"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Back a page"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native/settings.rs
+msgid "Background"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Background · #RRGGBB"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Battery manager"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Battery settings"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Before you install it"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs
+msgid "Built with"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "By device"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "By extension"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Call blocked: no active permission"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Called a system service"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Can reach this device"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/window.rs
+msgid "Cancel"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Cancel pairing"
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "Cannot inspect login startup: {reason}"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Cannot load the selected family"
+msgstr ""
+
+#: crates/athena-desktop/src/ipc.rs
+msgid "Cannot open the application folder: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/terminal_font.rs
+msgid "Cannot open the font file."
+msgstr ""
+
+#: crates/athena-app/src/terminal_font.rs crates/athena-desktop/src/remote.rs
+msgid "Cannot read the font file."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Changed an app's permission"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr ""
+
+#: crates/athena-app/src/picture.rs
+msgid "Choose a PNG or a JPEG picture."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Choose a connected device above to follow its log."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "Choose a file up to 4 MiB"
+msgstr ""
+
+#: crates/athena-app/src/terminal_font.rs
+msgid "Choose a font file up to 16 MiB."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs crates/athena-desktop/src/remote.rs
+msgid "Choose a language file"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java crates/athena-desktop/src/remote.rs
+msgid "Choose a picture"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs crates/athena-desktop/src/remote.rs
+msgid "Choose a terminal font"
+msgstr ""
+
+#: crates/athena-android/src/extensions.rs crates/athena-desktop/src/extensions.rs
+msgid "Choose an extension"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Choose device"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Choose the device to run it on"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/terminal.rs
+msgid "Clear"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Clear app history"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr ""
+
+#: crates/athena-ui/src/native/notices.rs crates/athena-ui/src/native/terminal.rs
+msgid "Clear history"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Clear the events?"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Clear the phone's log?"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Clear the saved command history?"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Close the window"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Colour, theme"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Command history & ADB"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Commands and their output will appear here."
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Command…"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Compatibility"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Compose"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Compose a line"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Computer"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/mobile.rs
+msgid "Computers"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Confirm"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/devices.rs
+msgid "Connect"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Connect code"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs crates/athena-ui/src/native/devices.rs
+msgid "Connected"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Connecting adb"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Connecting to shell…"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Connecting to {name}"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Connecting…"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Connection blocked: no active grant"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Connections, on and off, address, code"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/shortcuts.rs crates/athena-ui/src/native/terminal.rs
+msgid "Console"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Copied"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs crates/athena-ui/src/native/terminal.rs
+msgid "Copy"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/HostService.java
+msgid "Copy IP:port"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Copy address"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Copy code"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Copy connect code"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Copy identity"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Copy serial"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Copy start command"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Copy summary"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Copy this theme"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Copy what is marked"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Coral"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/CopyAddressActivity.java
+msgid "Could not copy the ADB address"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "Could not read the selected file"
+msgstr ""
+
+#: crates/athena-app/src/terminal_font.rs
+msgid "Could not save this font."
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Crash reports"
+msgstr ""
+
+#: crates/athena-ui/src/native/seek.rs crates/athena-ui/src/native/settings.rs
+msgid "Credits"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Current target"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs crates/athena-ui/src/theme.rs
+msgid "Custom"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Cut off"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Delete every crash report kept on this device?"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Delete reports"
+msgstr ""
+
+#: crates/athena-desktop/src/demo.rs
+msgid "Demo · read-only"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java crates/athena-ui/src/native/mobile.rs
+msgid "Deny"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/mobile.rs
+msgid "Device"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Device added"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Device name"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Device {key} added"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Devices"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/HostService.java
+msgid "Devices that ask to pair"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/mobile.rs
+msgid "Diagnostics"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Diagnostics  ›"
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "Did not run"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Disconnect"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Discoverable nearby"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Display name"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Display over other apps"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Do not run it"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs crates/athena-view/src/extensions.rs
+msgid "Done"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Download"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Early releases too"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Edit relay"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Editor"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "End"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "End-to-end encrypted"
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "Ended"
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "Ended with {code}"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Engine"
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "English is part of Athena and needs no file."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Enter code"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Error"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Events"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Every key as it was"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Exit {code}"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Exited · {code}"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native.rs crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Extensions"
+msgstr ""
+
+#: crates/athena-desktop/src/extensions.rs
+msgid "Extensions of Athena"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Extensions…"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs crates/athena-ui/src/native/devices.rs
+msgid "Failed"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Fetching…"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "File picker unavailable"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "File → stdin"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Fill the screen"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Finish picking first"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "Flatpak keeps this Athena up to date."
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Fold the menu"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Follow the log of {phone}"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Follow {phone} instead"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Following the log of {name}"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Font picker closed"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Font picker unavailable"
+msgstr ""
+
+#: crates/athena-android/src/extensions.rs
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Forest"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Forget"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Forget device"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Forget {name} and remove the saved connection?"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Forward a page"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Full"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Get Athena  ↗"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Get it  ↗"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "GitHub does not want to be asked for a while."
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Give every shortcut its own key again?"
+msgstr ""
+
+#: crates/athena-android/src/updates.rs
+msgid "Google Play keeps Athena up to date."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Graphics card"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Hidden"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Hide"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Hold and drag to reorder"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Home"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/HostService.java crates/athena-ui/src/layout.rs crates/athena-ui/src/native/mobile.rs crates/athena-ui/src/native/settings.rs crates/athena-ui/src/native/window.rs
+msgid "Host"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Host is off"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Host is on"
+msgstr ""
+
+#: crates/athena-app/src/owner.rs
+msgid "Host was turned off"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "How Android ended Athena"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native/settings.rs
+msgid "Identity"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "In a terminal"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Info"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Install it"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Install without asking"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Installed"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "Installed for"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs crates/athena-ui/src/native/scale.rs
+msgid "Interface"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Internet, port, address, connection"
+msgstr ""
+
+#: crates/athena-api/src/shell/managed.rs
+msgid "Invalid file data"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "Invalid file selection"
+msgstr ""
+
+#: crates/athena-api/src/shell/managed.rs
+msgid "Invalid or oversized command"
+msgstr ""
+
+#: crates/athena-ui/src/native/controls.rs
+msgid "Invalid picture"
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "Invalid program path."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/permissions.rs
+msgid "It asks for nothing: it can only show its own pages."
+msgstr ""
+
+#: crates/athena-plugin-api/src/wire.rs
+msgid "It cannot be run: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "It could not be fetched: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/extensions.rs crates/athena-app/src/updates.rs
+msgid "It could not be kept: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/extensions/page.rs
+msgid "It could not be started: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "It could not start"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "It crashed"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "It did not answer, so Android ended it"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "It ended by itself"
+msgstr ""
+
+#: crates/athena-app/src/extensions/page.rs
+msgid "It ended by itself."
+msgstr ""
+
+#: crates/athena-app/src/extensions/page.rs
+msgid "It ended by itself: {reason}"
+msgstr ""
+
+#: crates/athena-plugin-api/src/wire.rs
+msgid "It failed: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "It has no file for this system."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-view/src/extensions.rs
+msgid "It is not installed any more."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "It is not the program you paired."
+msgstr ""
+
+#: crates/athena-app/src/extensions.rs
+msgid "It keeps as much as an extension may already."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "It runs {program}"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "It takes the place of {friend}, which is paired now."
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr ""
+
+#: crates/athena-plugin-api/src/wire.rs
+msgid "It wanted more memory than an extension may have."
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "It was closed or stopped by its person"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "It was frozen when it had to answer"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "It was updated"
+msgstr ""
+
+#: crates/athena-plugin-api/src/wire.rs
+msgid "It worked too long on one thing."
+msgstr ""
+
+#: crates/athena-app/src/extensions/page.rs
+msgid "Its file is another one now. Open the page again."
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Its name among extensions"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Keep a minidump"
+msgstr ""
+
+#: crates/athena-ui/src/flags.rs
+msgid "Keep running in the background"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Keep the host and connections running after the last window closes."
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Keyboard"
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "Language files"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native.rs crates/athena-ui/src/native/settings.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Languages"
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs
+msgid "Languages cannot be chosen here."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Languages…"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Larger"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Lend the terminal"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Licence"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Licence  ↗"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Licence: {name}"
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/settings.rs
+msgid "Licences"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Ligatures"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Light"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Line+"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Listen on"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Local"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Look now"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Look once a day"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Looking for languages…"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/HostService.java
+msgid "Looking for the local ADB listener…"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Looking for the wireless-debugging port…"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Looking…"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Mark the output above"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Mark the output below"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "May it do this?"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Midnight"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Mint"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Mist"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Motion"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "My relay"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Name"
+msgstr ""
+
+#: crates/athena-app/src/network.rs
+msgid "Name your relay first: https:// and its host."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Name, picture, avatar, profile, key"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Nearby"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs crates/athena-ui/src/layout.rs crates/athena-ui/src/native/settings.rs
+msgid "Network"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Network settings unavailable"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Network updated. Restart to apply."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "New connections are paused."
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "New device"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "New devices"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Newest"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Next"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "No"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "No active session"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "No activity yet."
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "No app here can choose a file."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "No app here can choose a picture."
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "No app here can choose where a file is saved."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "No application yet."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/BreventCommandActivity.java
+msgid "No command was given."
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "No device backend"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "No device connection"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "No device it is for is connected."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "No events yet."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "No extension asks for anything here."
+msgstr ""
+
+#: crates/athena-app/src/extensions.rs
+msgid "No extension is called {id}."
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "No font storage"
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "No home folder."
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "No languages are published for this version yet."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "No lines yet."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "No matching apps."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "No matching computers."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "No other device"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "No problems reported."
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "No startup folder."
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "No terminal"
+msgstr ""
+
+#: crates/athena-desktop/src/ipc.rs
+msgid "No user profile."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "None"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "None yet."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Not downloaded"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "Not now: tap outside. It stays under Access."
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs
+msgid "Not on a computer."
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs crates/athena-ui/src/lib.rs
+msgid "Not on this device."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs crates/athena-app/src/failures.rs
+msgid "Not on this system"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Not paired"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Not watched"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Nothing allowed"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Nothing by itself"
+msgstr ""
+
+#: crates/athena-app/src/extensions.rs
+msgid "Nothing can be kept as `{name}`."
+msgstr ""
+
+#: crates/athena-ui/src/native/seek.rs
+msgid "Nothing here says that."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs
+msgid "Nothing is found on the network here."
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs crates/athena-ui/src/desktop.rs
+msgid "Nothing is kept here."
+msgstr ""
+
+#: crates/athena-desktop/src/lib.rs
+msgid "Nothing is lent here."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Nothing matches in the paused log."
+msgstr ""
+
+#: crates/athena-app/src/owner.rs
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Notice"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs
+msgid "Notices"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr ""
+
+#: crates/athena-ui/src/native/notices.rs crates/athena-ui/src/native/settings.rs
+msgid "Notifications"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Now say yes in {name} too."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ServiceTile.java crates/athena-ui/src/native/mobile.rs crates/athena-ui/src/native/permissions.rs
+msgid "Off"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Offline"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "On"
+msgstr ""
+
+#: crates/athena-ui/src/native/seek.rs
+msgid "On other pages"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "On this device"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java crates/athena-ui/src/native/mobile.rs
+msgid "One hour"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "One of its permissions was changed"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Online"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr ""
+
+#: crates/athena-desktop/src/announce.rs
+msgid "Open Athena"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr ""
+
+#: crates/athena-android/src/updates.rs
+msgid "Open Athena to install it."
+msgstr ""
+
+#: crates/athena-desktop/src/announce.rs
+msgid "Open Athena to see what is new."
+msgstr ""
+
+#: crates/athena-view/src/announce.rs
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "Open Developer options and enable Wireless debugging."
+msgstr ""
+
+#: crates/athena-ui/src/native/support.rs
+msgid "Open Ko-fi  ↗"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Open a terminal on this computer"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Open a terminal on this phone"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Open a terminal?"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Open again"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Open folder"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Open now"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Open source · {licence} · {version}"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Or choose a connected device above."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs crates/athena-ui/src/native/settings.rs
+msgid "Other applications"
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs
+msgid "Other applications cannot show the terminal here."
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs
+msgid "Other devices"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/RivalNotice.java
+msgid "Other services"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Output truncated by the device"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Overview"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "Package"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Page {page} of {all}"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Pages"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Pages for your devices that others make."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Pages others make"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Pair"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Pair again"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Pair an application"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Pair this phone"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs crates/athena-ui/src/native/mobile.rs
+msgid "Paired"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Paired devices"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Paired devices can reach this device."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Paired with this phone"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Paired with {name}"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Pairing"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Pairing code wanted"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Pairing progress"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Pairing request"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Pairing with {name} cancelled"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Pairing…"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Paper"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Part of Athena"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Paste"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Paste a theme…"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Paste exceeds 1 MiB"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Pause"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/BreventCommandActivity.java
+msgid "Permission request unavailable."
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/mobile.rs crates/athena-ui/src/native/permissions.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Permissions"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Permissions…"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Phone log"
+msgstr ""
+
+#: crates/athena-adb/src/client.rs
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Phones"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Picker unavailable"
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "Pictures"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Press Back again to exit"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Press a key…"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native/mobile.rs
+msgid "Privileged service"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Public"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Pure Black"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Put every card back where it was?"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Ran a command"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Rasterises vector shapes in the window."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Reach"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs crates/athena-ui/src/native/live.rs
+msgid "Reconnect"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Reduced"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Refresh"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Refused by the system"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Relay URL"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/settings.rs
+msgid "Remove"
+msgstr ""
+
+#: crates/athena-ui/src/native/controls.rs
+msgid "Remove this picture?"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Remove {name}, and everything it kept?"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Remove {name}?"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Renderer"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Rendering"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Requested access"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Requested access via {api}"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Reset"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Reset identity"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Restart"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Restart failed. Check the service status and try again."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Restart not confirmed. Check the running service."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Restart the active service?"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Restarting the privileged service…"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Restore wireless debugging"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Resume"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Retry"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Return to live shell"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Revoke"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Revoke access for {label}?"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/mobile.rs
+msgid "Revoke access for {who}?"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs
+msgid "Risks"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Root"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Root is not available on this phone: {reason}"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Root was refused or is not available (exit {code})."
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Rose"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Run in the background"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Run it"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ServiceTile.java crates/athena-ui/src/native/terminal.rs
+msgid "Running"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java crates/athena-ui/src/lib.rs
+msgid "Running as root"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java crates/athena-ui/src/lib.rs
+msgid "Running as shell"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Running as uid {uid}"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Running with unknown rights"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr ""
+
+#: crates/athena-desktop/src/extensions.rs
+msgid "Save the file"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Say yes only if {name} shows this number now."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr ""
+
+#: crates/athena-ui/src/native/scale.rs
+msgid "Scale"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Search"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Search access"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Search the log"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Search the log…"
+msgstr ""
+
+#: crates/athena-ui/src/native/seek.rs
+msgid "Search the settings…"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Search…"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr ""
+
+#: crates/athena-ui/src/native/scale.rs
+msgid "Separate text size"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Service"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ServiceTile.java
+msgid "Service off"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Service restarted. Apps can reconnect now."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ServiceTile.java
+msgid "Service running"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs crates/athena-ui/src/native/live.rs
+msgid "Session closed"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "Session unavailable. Reconnect this computer."
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Set as target"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Shortcuts"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Shortcuts  ›"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Show"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "Signed by"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Six-digit pairing code"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Size at 100%"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Sky"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Sleeping"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Smaller"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Software"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Something it needs ended"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "Source  ↗"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java
+msgid "Speech recognition unavailable"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Start"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Start Athena again? Open terminals and connections end."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Start at login"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Start it now"
+msgstr ""
+
+#: crates/athena-ui/src/flags.rs
+msgid "Start the privileged service when the phone starts"
+msgstr ""
+
+#: crates/athena-ui/src/flags.rs
+msgid "Start when the phone starts"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Start with root"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Start with the system, boot, battery"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Started its own service"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Started; waiting for it to reach Athena…"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ServiceTile.java crates/athena-app/src/failures.rs crates/athena-ui/src/native/mobile.rs crates/athena-ui/src/native/settings.rs
+msgid "Starting…"
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs
+msgid "Startup cannot be changed in this preview."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs crates/athena-ui/src/native/mobile.rs crates/athena-ui/src/native/terminal.rs
+msgid "Stop"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Stop conflicting services"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Stop following"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/HostService.java
+msgid "Stop host"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/RivalNotice.java
+msgid "Stop it"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Stop the privileged service?"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Stopped"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "Stopped."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Sure?"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Switches on the left"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs crates/athena-ui/src/theme.rs
+msgid "System"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "System Mono"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Take back everything {name} may do?"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "Take everything back"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Tap the numbers in the same order on both devices."
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Tap the same sequence on the other device."
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/lend.rs crates/athena-ui/src/native/mobile.rs crates/athena-ui/src/native/shortcuts.rs
+msgid "Terminal"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Terminal font"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Terminal input busy"
+msgstr ""
+
+#: crates/athena-ui/src/native/scale.rs
+msgid "Terminal text"
+msgstr ""
+
+#: crates/athena-ui/src/native/scale.rs crates/athena-ui/src/native/settings.rs
+msgid "Text"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "Text · #RRGGBB"
+msgstr ""
+
+#: crates/athena-android/src/java.rs crates/athena-app/src/picture.rs
+msgid "That file could not be read."
+msgstr ""
+
+#: crates/athena-app/src/picture.rs
+msgid "That file is too large to be a profile picture."
+msgstr ""
+
+#: crates/athena-android/src/phones.rs
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "That language is not on this device."
+msgstr ""
+
+#: crates/athena-view/src/lib.rs
+msgid "That pairing has ended: pair again from the other device."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/MainActivity.java crates/athena-app/src/picture.rs
+msgid "That picture could not be read."
+msgstr ""
+
+#: crates/athena-app/src/profile.rs
+msgid "That picture is not the size a profile picture is kept at."
+msgstr ""
+
+#: crates/athena-app/src/picture.rs
+msgid "That picture is too large to use."
+msgstr ""
+
+#: crates/athena-desktop/src/ipc.rs
+msgid "The Windows desktop requires its private application data folder."
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "The app was turned off or changed"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "The background service"
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "The background service is missing beside the window."
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "The cards are back where they were."
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs
+msgid "The clipboard did not take the text"
+msgstr ""
+
+#: crates/athena-android/src/start.rs
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "The cryptographic building blocks under rustls."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "The encryption of those connections."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr ""
+
+#: crates/athena-app/src/extensions.rs crates/athena-app/src/languages.rs crates/athena-desktop/src/extensions.rs
+msgid "The file could not be read: {reason}"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "The file could not be written there."
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "The file does not say which language it is."
+msgstr ""
+
+#: crates/athena-android/src/java.rs crates/athena-app/src/languages.rs
+msgid "The file is too large."
+msgstr ""
+
+#: crates/athena-desktop/src/extensions.rs
+msgid "The file was not saved: {reason}"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr ""
+
+#: crates/athena-app/src/network.rs
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr ""
+
+#: crates/athena-app/src/network.rs
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "The language could not be kept: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "The languages can be asked for again in a while."
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "The languages could not be fetched: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/extensions.rs
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr ""
+
+#: crates/athena-android/src/extensions.rs
+msgid "The list of your devices could not be opened."
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "The log could not be followed: {reason}"
+msgstr ""
+
+#: crates/athena-plugin-api/src/manifest.rs
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "The native window, input, components and scene compositor."
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "The new programs could not be put in place: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "The page is closed."
+msgstr ""
+
+#: crates/athena-android/src/start.rs
+msgid "The pairing code has six digits."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "The phone's log ended"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "The profile it is in was stopped"
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "The program path is not UTF-8."
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "The release is not there any more."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "The same number?"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "The service is no longer running. Start it again."
+msgstr ""
+
+#: crates/athena-api/src/shell/managed.rs
+msgid "The session is not ready for a command"
+msgstr ""
+
+#: crates/athena-ui/src/native/live/lent.rs
+msgid "The shell has not begun yet"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "The start failed."
+msgstr ""
+
+#: crates/athena-desktop/src/startup.rs
+msgid "The startup folder is not absolute."
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "The system did not keep the login setting."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "The system does not say which program it is."
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "The system ended it with signal {number}"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "The terminal in other applications"
+msgstr ""
+
+#: crates/athena-desktop/src/lend.rs
+msgid "The terminal is not lent now."
+msgstr ""
+
+#: crates/athena-desktop/src/lend.rs
+msgid "The terminal is not lent."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "The two are not paired."
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "The whole licence  ↗"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "The window"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs crates/athena-ui/src/native/window.rs
+msgid "Theme"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/permissions.rs
+msgid "There are no extensions here."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "There are no languages to choose here."
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "There is no folder {folder} here."
+msgstr ""
+
+#: crates/athena-view/src/extensions/tests.rs
+msgid "There is no room."
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "There is none that is newer, as far as is known."
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "There is nothing to install."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "They did nothing yet."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Third-party notices"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs crates/athena-ui/src/native/window.rs
+msgid "This computer"
+msgstr ""
+
+#: crates/athena-ui/src/desktop.rs
+msgid "This computer cannot host."
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "This computer has a new picture"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "This computer is called “{name}” now"
+msgstr ""
+
+#: crates/athena-desktop/src/lib.rs
+msgid "This computer's host is off"
+msgstr ""
+
+#: crates/athena-desktop/src/lib.rs
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr ""
+
+#: crates/athena-desktop/src/lib.rs
+msgid "This computer's host started again on the network you chose"
+msgstr ""
+
+#: crates/athena-ui/src/native/controls.rs
+msgid "This device"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "This device has a new identity: each device must allow it again"
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "This device is not known any more."
+msgstr ""
+
+#: crates/athena-plugin-api/src/file.rs
+msgid "This extension is damaged: {reason}"
+msgstr ""
+
+#: crates/athena-plugin-api/src/manifest.rs
+msgid "This extension is made for a newer Athena."
+msgstr ""
+
+#: crates/athena-plugin-api/src/file.rs
+msgid "This file is larger than an extension may be."
+msgstr ""
+
+#: crates/athena-plugin-api/src/file.rs
+msgid "This file is not an extension of Athena."
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "This is no language file."
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr ""
+
+#: crates/athena-desktop/src/demo.rs
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "This is your own theme now"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/Starter.java
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "This once"
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "This page is for no device."
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "This page is for other devices."
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/mobile.rs crates/athena-ui/src/native/seek.rs crates/athena-ui/src/native/terminal.rs
+msgid "This phone"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr ""
+
+#: crates/athena-android/src/phones.rs
+msgid "This phone's identity is made new on its Identity card."
+msgstr ""
+
+#: crates/athena-android/src/phones.rs
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "This request has already ended."
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "This session"
+msgstr ""
+
+#: crates/athena-ui/src/about.rs
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr ""
+
+#: crates/athena-desktop/src/lib.rs
+msgid "This window does not host."
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Time left"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "To Connect"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "To Device"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Translate Athena  ↗"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Translation, language"
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "TrueType or OpenType"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Trust & access"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "Tunnel open at {address}"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Turn host on"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Turn the host on or off"
+msgstr ""
+
+#: crates/athena-ui/src/flags.rs
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr ""
+
+#: crates/athena-ui/src/native.rs crates/athena-ui/src/native/mobile.rs
+msgid "Unavailable"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Unpair"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Unpaired"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Until revoked"
+msgstr ""
+
+#: crates/athena-desktop/src/lib.rs
+msgid "Until unpaired"
+msgstr ""
+
+#: crates/athena-ui/src/layout.rs crates/athena-ui/src/native/updates.rs
+msgid "Updates"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Use Athena Shell"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Use Default shell"
+msgstr ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "Use a six-digit RGB colour"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java crates/athena-android/src/lib.rs
+msgid "User {number}"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "Version, release, upgrade, new"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Violet"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs crates/athena-ui/src/native/mobile.rs
+msgid "Waiting for approval"
+msgstr ""
+
+#: crates/athena-android/src/lib.rs
+msgid "Waiting for approval via {api}"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/BreventCommandActivity.java
+msgid "Waiting for approval…"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs
+msgid "Waiting for shell · Reconnect"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Waiting for the other device…"
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "Warn"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "Watched"
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "What came is larger than a release can be."
+msgstr ""
+
+#: crates/athena-app/src/languages.rs
+msgid "What came is no language of this version."
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "What came is no list of releases."
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "What came is not what was published. It was not taken."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "What changes for you"
+msgstr ""
+
+#: crates/athena-ui/src/native/updates.rs
+msgid "What is new  ↗"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/permissions.rs
+msgid "What it may do"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "What it will ask for"
+msgstr ""
+
+#: crates/athena-desktop/src/lend.rs
+msgid "What lends the terminal ended by itself."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "What they did"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "What went wrong for apps"
+msgstr ""
+
+#: crates/athena-ui/src/native/diagnostics.rs
+msgid "When Athena crashes"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "When something goes wrong"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "While both run"
+msgstr ""
+
+#: crates/athena-ui/src/flags.rs
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "Window"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PairingService.java
+msgid "Wireless debugging pairing"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Wireless pairing"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "Wireless restore is unavailable in this build."
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Written in"
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "Yes, the same"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "You have no device it is for."
+msgstr ""
+
+#: crates/athena-view/src/extensions.rs
+msgid "You refused"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "Your file"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Your first device"
+msgstr ""
+
+#: crates/athena-ui/src/theme.rs
+msgid "Your own"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Your sequence: {words}"
+msgstr ""
+
+#: crates/athena-ui/src/native/scale.rs
+msgid "Zoom, size, larger, smaller, letters"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr ""
+
+#: crates/athena-app/src/network.rs
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr ""
+
+#: crates/athena-app/src/network.rs
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr ""
+
+#: crates/athena-app/src/settings.rs
+msgid "`{name}` is not a setting's name"
+msgstr ""
+
+#: crates/athena-app/src/phones.rs
+msgid "`{what}` starts the key of more than one device"
+msgstr ""
+
+#: crates/athena-core/src/principal.rs
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr ""
+
+#: crates/athena-net/src/endpoint.rs
+msgid "a device cannot listen on that address"
+msgstr ""
+
+#: crates/athena-core/src/principal.rs
+msgid "a device key is 64 hexadecimal characters"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "a grant of zero seconds would end before it began"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "a line cannot end with \\"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "a quote is not closed"
+msgstr ""
+
+#: crates/athena-net/src/endpoint.rs
+msgid "a relay is https:// and its host, nothing more"
+msgstr ""
+
+#: crates/athena-net/src/endpoint.rs
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr ""
+
+#: crates/athena-app/src/settings.rs
+msgid "a setting is one line"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "adb could not be started: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "adb could not connect: {said}"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "adb did not answer in time"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "an address needs a port"
+msgstr ""
+
+#: crates/athena-core/src/principal.rs
+msgid "an app is named user:package:certificate"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "athena serve"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "athena-diag did not start"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "athena-diag ended by itself"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "athena-diag is not installed"
+msgstr ""
+
+#: crates/athena-net/src/tunnel.rs
+msgid "cannot open the local port: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/shell_link.rs
+msgid "cannot reach the local service: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "choose --always or --for, not both"
+msgstr ""
+
+#: crates/athena-net/src/discovery.rs
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr ""
+
+#: crates/athena-net/src/discovery.rs
+msgid "could not announce on the network: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/discovery.rs
+msgid "could not look on the network: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/endpoint.rs
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/endpoint.rs
+msgid "could not open the network endpoint: {reason}"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "could not present the frame"
+msgstr ""
+
+#: crates/athena-app/src/settings.rs
+msgid "could not read the settings: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/settings.rs
+msgid "could not save the settings: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/owner.rs
+msgid "could not start the network runtime: {reason}"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "device initialization failed"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "display surface unavailable"
+msgstr ""
+
+#: crates/athena-api/src/frame.rs
+msgid "frame is empty or larger than {most} bytes"
+msgstr ""
+
+#: crates/athena-api/src/frame.rs
+msgid "frame is not valid for this message"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr ""
+
+#: crates/athena-net/src/card_change.rs
+msgid "it could not be reached: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/card_change.rs
+msgid "it did not take the change"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "it does not let this device in"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "it does not let this device in any more"
+msgstr ""
+
+#: crates/athena-net/src/card_change.rs
+msgid "it does not let this device in: pair with it first"
+msgstr ""
+
+#: crates/athena-net/src/card_change.rs
+msgid "it sent something this version does not understand"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "it serves as many devices as it can already"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr ""
+
+#: crates/athena-net/src/card_change.rs
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "just now"
+msgstr ""
+
+#: crates/athena-net/src/endpoint.rs
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "machine translated"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "never"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs crates/athena-view/src/lib.rs
+msgid "never reached"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "no activity to keep"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "no browser could open it"
+msgstr ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "no browser here"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "no compatible adapter"
+msgstr ""
+
+#: crates/athena-app/src/phones.rs
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr ""
+
+#: crates/athena-net/src/pair.rs
+msgid "nobody answered in time"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "not included in this build"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "only a CPU driver available"
+msgstr ""
+
+#: crates/athena-desktop/src/demo.rs crates/athena-view/src/lib.rs
+msgid "reached {when}"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "say how long: --for 2h, or --always"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr ""
+
+#: crates/athena-ui/src/native/settings.rs
+msgid "shader pipeline failed"
+msgstr ""
+
+#: crates/athena-ui/src/native/live.rs crates/athena-ui/src/native/window.rs
+msgid "stdin"
+msgstr ""
+
+#: crates/athena-app/src/program.rs
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "that device is not announced on this network any more"
+msgstr ""
+
+#: crates/athena-app/src/phones.rs
+msgid "that device is not known here"
+msgstr ""
+
+#: crates/athena-net/src/card_change.rs
+msgid "that is not a name or a picture a device can have"
+msgstr ""
+
+#: crates/athena-net/src/lib.rs
+msgid "that is not a valid device key"
+msgstr ""
+
+#: crates/athena-core/src/principal.rs
+msgid "that is not an Android package name"
+msgstr ""
+
+#: crates/athena-desktop/src/ipc.rs
+msgid "that is the socket's own call"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "that is too long"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr ""
+
+#: crates/athena-adb/src/key.rs
+msgid "the ADB key could not be made: {reason}"
+msgstr ""
+
+#: crates/athena-adb/src/key.rs
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/tunnel.rs
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr ""
+
+#: crates/athena-core/src/principal.rs
+msgid "the Android user of an app is a number"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "the Java machine is not available"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "the activity belongs to another virtual machine"
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "the background service's log cannot be opened: {reason}"
+msgstr ""
+
+#: crates/athena-desktop/src/lib.rs crates/athena-desktop/src/remote.rs
+msgid "the browser could not be opened: {reason}"
+msgstr ""
+
+#: crates/athena-android/src/java.rs
+msgid "the call into Android failed"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs crates/athena-app/src/program.rs
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "the command was cut off: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "the computer closed the connection: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "the computer could not run it: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "the computer ended the command midway"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "the computer sent an exit code that is not one"
+msgstr ""
+
+#: crates/athena-net/src/control.rs
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr ""
+
+#: crates/athena-net/src/tunnel.rs
+msgid "the device closed the connection: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/control.rs crates/athena-net/src/presence.rs crates/athena-net/src/tunnel.rs
+msgid "the device could not be reached: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/session.rs
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr ""
+
+#: crates/athena-desktop/src/demo.rs crates/athena-net/src/tunnel.rs
+msgid "the device did not answer in time"
+msgstr ""
+
+#: crates/athena-app/src/session.rs
+msgid "the device does not know this one: pair with it again"
+msgstr ""
+
+#: crates/athena-net/src/presence.rs
+msgid "the device does not let this one see it"
+msgstr ""
+
+#: crates/athena-app/src/session.rs
+msgid "the device offered this one neither ADB nor its commands"
+msgstr ""
+
+#: crates/athena-net/src/control.rs
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr ""
+
+#: crates/athena-net/src/control.rs
+msgid "the device sent something this version does not understand"
+msgstr ""
+
+#: crates/athena-net/src/presence.rs crates/athena-ui/src/native/notices.rs
+msgid "the device sleeps"
+msgstr ""
+
+#: crates/athena-app/src/phones.rs
+msgid "the device was not kept"
+msgstr ""
+
+#: crates/athena-net/src/presence.rs
+msgid "the device went away"
+msgstr ""
+
+#: crates/athena-net/src/identity.rs
+msgid "the identity could not be saved: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "the input could not be read: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/shell.rs
+msgid "the input ended before it was whole"
+msgstr ""
+
+#: crates/athena-app/src/shell_link.rs
+msgid "the local service belongs to another user"
+msgstr ""
+
+#: crates/athena-app/src/shell_link.rs
+msgid "the local service did not answer in time"
+msgstr ""
+
+#: crates/athena-net/src/tunnel.rs
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr ""
+
+#: crates/athena-desktop/src/daemon.rs
+msgid "the lock cannot be opened: {reason}"
+msgstr ""
+
+#: crates/athena-desktop/src/daemon.rs
+msgid "the lock cannot be taken: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/pair.rs
+msgid "the other device could not be reached: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/pair.rs
+msgid "the other device did not keep to the pairing protocol"
+msgstr ""
+
+#: crates/athena-net/src/pair.rs
+msgid "the other device is asked to pair by too many devices right now"
+msgstr ""
+
+#: crates/athena-net/src/pair.rs
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr ""
+
+#: crates/athena-core/src/pairing.rs
+msgid "the other device revealed a number it had not committed to"
+msgstr ""
+
+#: crates/athena-adb/src/pair.rs
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr ""
+
+#: crates/athena-adb/src/pair.rs
+msgid "the pairing service answered something unexpected: {what}"
+msgstr ""
+
+#: crates/athena-net/src/pair.rs
+msgid "the pairing was cancelled"
+msgstr ""
+
+#: crates/athena-net/src/permissions.rs
+msgid "the permissions could not be saved: {reason}"
+msgstr ""
+
+#: crates/athena-adb/src/client.rs
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr ""
+
+#: crates/athena-app/src/adb.rs
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr ""
+
+#: crates/athena-adb/src/client.rs
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr ""
+
+#: crates/athena-adb/src/client.rs
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr ""
+
+#: crates/athena-adb/src/client.rs
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr ""
+
+#: crates/athena-adb/src/client.rs
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr ""
+
+#: crates/athena-adb/src/client.rs
+msgid "the phone's ADB refused to run the command"
+msgstr ""
+
+#: crates/athena-adb/src/pair.rs
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/look.rs
+msgid "the running service did not answer: {reason}"
+msgstr ""
+
+#: crates/athena-adb/src/pair.rs
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr ""
+
+#: crates/athena-desktop/src/daemon.rs
+msgid "the socket cannot be made private: {reason}"
+msgstr ""
+
+#: crates/athena-desktop/src/daemon.rs
+msgid "the socket cannot be opened: {reason}"
+msgstr ""
+
+#: crates/athena-adb/src/key.rs
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr ""
+
+#: crates/athena-core/src/grants.rs
+msgid "the stored grants are not valid: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/identity.rs
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr ""
+
+#: crates/athena-net/src/identity.rs
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr ""
+
+#: crates/athena-core/src/grants.rs
+msgid "the table holds {most} grants; revoke one first"
+msgstr ""
+
+#: crates/athena-net/src/pair.rs
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr ""
+
+#: crates/athena-desktop/src/remote.rs
+msgid "the window cannot follow the service: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/owner.rs
+msgid "this device is stopping"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "this is not a connect code: copy it on the other device"
+msgstr ""
+
+#: crates/athena-android/src/extensions.rs
+msgid "this phone's ADB closed the connection"
+msgstr ""
+
+#: crates/athena-android/src/phones.rs
+msgid "this phone's ADB closed the terminal"
+msgstr ""
+
+#: crates/athena-desktop/src/demo.rs
+msgid "use --demo or --demot alone"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "via {api}"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "wants to use the privileged service"
+msgstr ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "working…"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr ""
+
+#: crates/athena-app/src/lib.rs
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/PermissionPanel.java
+msgid "{app} wants to use the privileged service"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{before} is called “{name}” now"
+msgstr ""
+
+#: crates/athena-core/src/grants.rs
+msgid "{capability} cannot be granted to this kind of party"
+msgstr ""
+
+#: crates/athena-ui/src/native/notices.rs
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-app/src/lib.rs
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-view/src/announce.rs
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/native/extensions.rs
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-app/src/lib.rs
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-view/src/lib.rs
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-app/src/lib.rs
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-view/src/lib.rs
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/lib.rs
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-app/src/lib.rs
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-view/src/lib.rs
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/native/actions.rs
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "{device} is not paired with this computer any more."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "{device}: take back everything the extensions may do here?"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "{device}: {name} is about to run this"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "{given} of {all} allowed"
+msgstr ""
+
+#: crates/athena-android/src/start.rs
+msgid "{host} is not an address"
+msgstr ""
+
+#: crates/athena-ui/src/native/shortcuts.rs
+msgid "{key} already does something: {does}"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/RivalNotice.java
+msgid "{names} and {name}"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/RivalNotice.java
+msgid "{names}'s service is running too"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} added"
+msgstr ""
+
+#: crates/athena-view/src/announce.rs
+msgid "{name} asks to pair"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} closed"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr ""
+
+#: crates/athena-app/src/extensions.rs
+msgid "{name} does not ask for {right}."
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} forgot this device too"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} has a new picture"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} has no picture now"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} is a computer: it has no phone log"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} is not open: connect it first"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} is open"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} is open: adb -s {serial}"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "{name} says: {why}"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name} was not changed: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/desk.rs
+msgid "{name}: {reason}"
+msgstr ""
+
+#: crates/athena-android/src/start.rs
+msgid "{port} is not a port"
+msgstr ""
+
+#: crates/athena-app/src/program.rs crates/athena-desktop/src/lend.rs crates/athena-desktop/src/remote.rs
+msgid "{program} could not be started: {reason}"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs crates/athena-desktop/src/demo.rs
+msgid "{program} crashed"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs crates/athena-desktop/src/demo.rs
+msgid "{program} did not answer"
+msgstr ""
+
+#: crates/athena-app/src/failures.rs
+msgid "{program} had an error of its own"
+msgstr ""
+
+#: crates/athena-view/src/lib.rs
+msgid "{tag} is no language."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr ""
+
+#: crates/athena-ui/src/native/lend.rs
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr ""
+
+#: crates/athena-ui/src/native/terminal.rs
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "‹a name›"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "‹a number›"
+msgstr ""
+
+#: crates/athena-ui/src/native/permissions.rs
+msgid "‹anything›"
+msgstr ""
+
+#: crates/athena-ui/src/native/window.rs
+msgid "›   Enter command…"
+msgstr ""

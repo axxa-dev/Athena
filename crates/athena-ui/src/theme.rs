@@ -1,5 +1,6 @@
-//! Colours. Coral is the default accent. Replace roles on the toolkit's light or dark theme:
-//! an empty theme has no entry for any component, and the first button drawn would panic.
+//! The pages a person chooses from, the accent on them, and the page they make themselves.
+use crate::text::{Text, plain, t};
+use athena_api::Sentence;
 
 pub type Rgb = (u8, u8, u8);
 
@@ -190,53 +191,6 @@ pub const ROSE_PINE: Palette = Palette {
     danger: (0xf0, 0x82, 0x9f),
 };
 
-/// Hue in degrees, saturation, lightness and opacity in percent. Keep the hue even for neutral greys.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Hsla {
-    pub h: u16,
-    pub s: u8,
-    pub l: u8,
-    pub a: u8,
-}
-
-impl Hsla {
-    pub fn rgb(self) -> Rgb {
-        let l = f32::from(self.l) / 100.;
-        let chroma = l.min(1. - l) * f32::from(self.s) / 100.;
-        let channel = |n: f32| {
-            let k = (n + f32::from(self.h) / 30.) % 12.;
-            ((l - chroma * (k - 3.).min(9. - k).clamp(-1., 1.)) * 255.).round() as u8
-        };
-        (channel(0.), channel(8.), channel(4.))
-    }
-
-    pub fn from_rgb((r, g, b): Rgb) -> Self {
-        let [r, g, b] = [r, g, b].map(|v| f32::from(v) / 255.);
-        let high = r.max(g).max(b);
-        let low = r.min(g).min(b);
-        let l = (high + low) / 2.;
-        let delta = high - low;
-        let (h, s) = if delta == 0. {
-            (0., 0.)
-        } else {
-            let sector = if high == r {
-                (g - b) / delta
-            } else if high == g {
-                2. + (b - r) / delta
-            } else {
-                4. + (r - g) / delta
-            };
-            (sector * 60., delta / (1. - (2. * l - 1.).abs()))
-        };
-        Self {
-            h: h.round().rem_euclid(360.) as u16,
-            s: (s * 100.).round() as u8,
-            l: (l * 100.).round() as u8,
-            a: 100,
-        }
-    }
-}
-
 /// The colour of what is active and what is asked for. Each has one tone for a dark page and one for a light page, so that it
 /// is seen on either; the words on it are dark or white, whichever reads better.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -248,7 +202,7 @@ pub enum Accent {
     Violet,
     Rose,
     Coral,
-    Custom(Hsla),
+    Custom(Rgb),
 }
 
 impl Accent {
@@ -270,38 +224,26 @@ impl Accent {
             Accent::Violet => "violet",
             Accent::Rose => "rose",
             Accent::Coral => "coral",
-            Accent::Custom(Hsla { h, s, l, a }) => return format!("hsla:{h}:{s}:{l}:{a}").into(),
+            Accent::Custom(own) => return themes::write_colour(number(own)).into(),
         }
         .into()
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> Sentence {
         match self {
-            Accent::Mint => "Mint",
-            Accent::Sky => "Sky",
-            Accent::Amber => "Amber",
-            Accent::Violet => "Violet",
-            Accent::Rose => "Rose",
-            Accent::Coral => "Coral",
-            Accent::Custom(_) => "Custom",
+            Accent::Mint => t!("Mint"),
+            Accent::Sky => t!("Sky"),
+            Accent::Amber => t!("Amber"),
+            Accent::Violet => t!("Violet"),
+            Accent::Rose => t!("Rose"),
+            Accent::Coral => t!("Coral"),
+            Accent::Custom(_) => t!("Custom"),
         }
     }
 
     pub fn from_id(id: &str) -> Option<Self> {
-        if let Some(fields) = id.strip_prefix("hsla:") {
-            let mut fields = fields.split(':');
-            let value = Hsla {
-                h: fields.next()?.parse().ok()?,
-                s: fields.next()?.parse().ok()?,
-                l: fields.next()?.parse().ok()?,
-                a: fields.next()?.parse().ok()?,
-            };
-            return (fields.next().is_none()
-                && value.h < 360
-                && value.s <= 100
-                && value.l <= 100
-                && value.a <= 100)
-                .then_some(Self::Custom(value));
+        if let Some(own) = themes::read_colour(id).or_else(|| of_circle(id)) {
+            return Some(Self::Custom(parts(own)));
         }
         Self::ALL.into_iter().find(|choice| choice.id() == id)
     }
@@ -321,9 +263,37 @@ impl Accent {
             (Accent::Rose, false) => (0xb0, 0x2e, 0x62),
             (Accent::Coral, true) => (0xf4, 0x8a, 0x72),
             (Accent::Coral, false) => (0xb8, 0x40, 0x28),
-            (Accent::Custom(value), _) => value.rgb(),
+            (Accent::Custom(own), _) => own,
         }
     }
+}
+
+/// An accent as it was kept before: `hsla:` with its hue in degrees, then saturation, lightness and opacity in percent.
+fn of_circle(id: &str) -> Option<u32> {
+    let fields: Option<Vec<u16>> = (id.strip_prefix("hsla:")?.split(':'))
+        .map(|field| field.parse().ok())
+        .collect();
+    let [h, s, l, a] = *fields?.as_slice() else {
+        return None;
+    };
+    if h >= 360 || s.max(l).max(a) > 100 {
+        return None;
+    }
+    let l = f32::from(l) / 100.;
+    let chroma = l.min(1. - l) * f32::from(s) / 100.;
+    let channel = |n: f32| {
+        let k = (n + f32::from(h) / 30.) % 12.;
+        ((l - chroma * (k - 3.).min(9. - k).clamp(-1., 1.)) * 255.).round() as u8
+    };
+    Some(number((channel(0.), channel(8.), channel(4.))))
+}
+
+fn number((r, g, b): Rgb) -> u32 {
+    u32::from_be_bytes([0, r, g, b])
+}
+fn parts(colour: u32) -> Rgb {
+    let [_, r, g, b] = colour.to_be_bytes();
+    (r, g, b)
 }
 
 /// The palette with `accent` in place of its own: the tone for its page, and the words on it.
@@ -332,10 +302,7 @@ pub fn with_accent(palette: Palette, dark: bool, accent: Accent) -> Palette {
     if accent == Accent::Mint {
         return palette;
     }
-    let tone = match accent {
-        Accent::Custom(value) => tint(value.rgb(), palette.surface, f32::from(value.a) / 100.),
-        _ => accent.tone(dark),
-    };
+    let tone = accent.tone(dark);
     Palette {
         accent: tone,
         accent_ink: on_accent(tone),
@@ -370,6 +337,106 @@ pub enum Appearance {
     RosePine,
     #[default]
     Auric,
+    Own(Own),
+}
+
+/// A page that a person made: its background and its text, and those of the other colours that do not follow from the two.
+/// The accent is chosen for every page alike.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Own {
+    pub background: u32,
+    pub text: u32,
+    pub apart: themes::Apart,
+}
+
+impl Own {
+    /// This page, to be changed from there.
+    fn of(page: &Palette) -> Self {
+        let as_named = |name: &str| match name {
+            "dim" => Some(page.muted),
+            "line" => Some(page.border),
+            "hover" => Some(page.surface),
+            "on" => Some(page.raised),
+            "warn" => Some(page.attention),
+            "bad" => Some(page.danger),
+            _ => None,
+        };
+        Self {
+            background: number(page.background),
+            text: number(page.text),
+            apart: themes::FOLLOWING.map(|name| as_named(name).map(number)),
+        }
+    }
+
+    /// Whether the text can be read on the background. One that cannot is shown in black or white.
+    pub fn is_legible(self) -> bool {
+        themes::contrast(self.text, self.background) >= LEGIBLE
+    }
+
+    fn page(self) -> (Palette, bool) {
+        let ground = self.background;
+        let text = if self.is_legible() {
+            self.text
+        } else {
+            let on = |text| themes::contrast(text, ground);
+            if on(0xffffff) > on(0) { 0xffffff } else { 0 }
+        };
+        let all = themes::Palette::new([ground, text, text], &self.apart);
+        // Quiet, but read on all that it stands on.
+        let mut quiet = (0..=10).map(|part| themes::mix(all.dim, text, f64::from(part) / 10.));
+        let read = |ink: &u32| {
+            let grounds = [ground, all.hover, all.on];
+            (grounds.into_iter()).all(|on| themes::contrast(*ink, on) >= LEGIBLE)
+        };
+        let dark = themes::is_dark(ground);
+        let accent = Accent::Mint.tone(dark);
+        let page = Palette {
+            background: parts(ground),
+            surface: parts(all.hover),
+            raised: parts(all.on),
+            border: parts(all.line),
+            text: parts(text),
+            muted: parts(quiet.find(read).unwrap_or(text)),
+            accent,
+            accent_ink: on_accent(accent),
+            attention: parts(all.warn),
+            danger: parts(all.bad),
+        };
+        (page, dark)
+    }
+
+    fn id(self) -> String {
+        let mut id = "own".to_owned();
+        for colour in [self.background, self.text] {
+            id += &format!(" {}", themes::write_colour(colour));
+        }
+        for (name, colour) in themes::FOLLOWING.iter().zip(self.apart) {
+            if let Some(colour) = colour {
+                id += &format!(" {name}={}", themes::write_colour(colour));
+            }
+        }
+        id
+    }
+
+    fn from_id(id: &str) -> Option<Self> {
+        let mut words = id.split(' ');
+        if words.next() != Some("own") {
+            return None;
+        }
+        let mut colour = || themes::read_colour(words.next()?);
+        let (background, text) = (colour()?, colour()?);
+        let mut apart = themes::Apart::default();
+        for word in words {
+            let (name, colour) = word.split_once('=')?;
+            let at = themes::FOLLOWING.iter().position(|one| *one == name)?;
+            apart[at] = Some(themes::read_colour(colour)?);
+        }
+        Some(Self {
+            background,
+            text,
+            apart,
+        })
+    }
 }
 
 impl Appearance {
@@ -390,8 +457,9 @@ impl Appearance {
     ];
 
     /// What is kept on disk; never changes once released.
-    pub fn id(self) -> &'static str {
+    pub fn id(self) -> std::borrow::Cow<'static, str> {
         match self {
+            Appearance::Own(own) => return own.id().into(),
             Appearance::Auric => "auric",
             Appearance::System => "system",
             Appearance::Light => "light",
@@ -406,28 +474,32 @@ impl Appearance {
             Appearance::Gruvbox => "gruvbox",
             Appearance::RosePine => "rose-pine",
         }
+        .into()
     }
 
-    pub fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> Text<'static> {
         match self {
-            Appearance::Auric => "Auric",
-            Appearance::System => "System",
-            Appearance::Light => "Light",
-            Appearance::Paper => "Paper",
-            Appearance::Mist => "Mist",
-            Appearance::Forest => "Forest",
-            Appearance::Black => "Pure Black",
-            Appearance::Midnight => "Midnight",
-            Appearance::Nord => "Nord",
-            Appearance::Mocha => "Mocha",
-            Appearance::Dracula => "Dracula",
-            Appearance::Gruvbox => "Gruvbox",
-            Appearance::RosePine => "Rosé Pine",
+            Appearance::Auric => plain("Auric"),
+            Appearance::System => t!("System").into(),
+            Appearance::Light => t!("Light").into(),
+            Appearance::Paper => t!("Paper").into(),
+            Appearance::Mist => t!("Mist").into(),
+            Appearance::Forest => t!("Forest").into(),
+            Appearance::Black => t!("Pure Black").into(),
+            Appearance::Midnight => t!("Midnight").into(),
+            Appearance::Nord => plain("Nord"),
+            Appearance::Mocha => plain("Mocha"),
+            Appearance::Dracula => plain("Dracula"),
+            Appearance::Gruvbox => plain("Gruvbox"),
+            Appearance::RosePine => plain("Rosé Pine"),
+            Appearance::Own(_) => t!("Your own").into(),
         }
     }
 
     pub fn from_id(id: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|choice| choice.id() == id)
+        let own = || Own::from_id(id).map(Self::Own);
+        let kept = Self::ALL.into_iter().find(|choice| choice.id() == id);
+        kept.or_else(own)
     }
 
     /// The page of a fixed choice, and whether it is a dark one; `None` for the system's own, which depends on the system.
@@ -446,6 +518,7 @@ impl Appearance {
             Appearance::Dracula => Some((DRACULA, true)),
             Appearance::Gruvbox => Some((GRUVBOX, true)),
             Appearance::RosePine => Some((ROSE_PINE, true)),
+            Appearance::Own(own) => Some(own.page()),
         }
     }
 
@@ -459,6 +532,46 @@ impl Appearance {
         });
         (with_accent(page, dark, accent), dark)
     }
+}
+
+/// What is read without effort (WCAG AA).
+const LEGIBLE: f64 = 4.5;
+
+impl Appearance {
+    /// What is seen now, for a page of the person's own that begins there.
+    pub fn own(self, system_dark: bool) -> Own {
+        match self {
+            Self::Own(own) => own,
+            chosen => Own::of(&chosen.resolve(system_dark, Accent::Mint).0),
+        }
+    }
+}
+
+/// What is seen, as a text that every application of the family reads.
+pub fn written(look: Appearance, system_dark: bool, accent: Accent, name: String) -> String {
+    let (page, _) = look.resolve(system_dark, accent);
+    let own = look.own(system_dark);
+    themes::Theme {
+        name,
+        base: [own.background, own.text, number(page.accent)],
+        apart: own.apart,
+    }
+    .write()
+}
+
+/// The page and the accent of such a text. None if it is none.
+pub fn read(text: &str) -> Option<(Own, Accent)> {
+    let theme = themes::Theme::read(text)?;
+    let [background, text, accent] = theme.base;
+    let own = Own {
+        background,
+        text,
+        apart: theme.apart,
+    };
+    let (accent, dark) = (parts(accent), themes::is_dark(background));
+    let known = |one: &Accent| one.tone(dark) == accent;
+    let known = Accent::ALL.into_iter().find(known);
+    Some((own, known.unwrap_or(Accent::Custom(accent))))
 }
 
 /// The colour of what is written on `accent`: dark on a light accent, white on a dark one.
@@ -530,7 +643,7 @@ mod tests {
     #[test]
     fn a_choice_is_stored_under_its_id_and_read_back() {
         for choice in Appearance::ALL {
-            assert_eq!(Appearance::from_id(choice.id()), Some(choice));
+            assert_eq!(Appearance::from_id(&choice.id()), Some(choice));
         }
         assert_eq!(Appearance::from_id("sepia"), None);
         assert_eq!(Appearance::from_id(""), None);
@@ -538,15 +651,14 @@ mod tests {
 
     #[test]
     fn text_is_readable_on_every_surface_it_is_drawn_on_in_every_palette_and_accent() {
-        for (name, page, dark) in Appearance::ALL.into_iter().filter_map(|choice| {
-            choice
-                .page()
-                .map(|(page, dark)| (choice.name(), page, dark))
-        }) {
+        for (name, page, dark) in Appearance::ALL
+            .into_iter()
+            .filter_map(|choice| choice.page().map(|(page, dark)| (choice.id(), page, dark)))
+        {
             for accent in Accent::ALL {
                 let palette = with_accent(page, dark, accent);
                 for ground in [palette.background, palette.surface, palette.raised] {
-                    let what = format!("{name} {}", accent.name());
+                    let what = format!("{name} {}", accent.id());
                     assert!(
                         contrast(palette.text, ground) >= 7.,
                         "{what}: text on {ground:?}"
@@ -572,7 +684,7 @@ mod tests {
                 assert!(
                     contrast(palette.accent_ink, palette.accent) >= 4.5,
                     "{name} {}: text on the accent",
-                    accent.name()
+                    accent.id()
                 );
             }
         }
@@ -587,23 +699,74 @@ mod tests {
     }
 
     #[test]
-    fn custom_accents_preserve_all_channels_and_blend_on_the_current_surface() {
-        let custom = Accent::from_id("hsla:240:100:50:50").unwrap();
-        assert_eq!(custom.tone(true), (0, 0, 255));
-        assert_eq!(Accent::from_id(&custom.id()), Some(custom));
+    fn an_accent_of_ones_own_is_kept_as_it_was_given() {
+        let own = Accent::from_id("#e9b872").unwrap();
+        assert_eq!(own, Accent::Custom((0xe9, 0xb8, 0x72)));
+        assert_eq!(Accent::from_id(&own.id()), Some(own));
         for (page, dark) in [(BLACK, true), (LIGHT, false)] {
-            let result = with_accent(page, dark, custom);
-            assert_eq!(result.accent, tint((0, 0, 255), page.surface, 0.5));
-            assert!(contrast(result.accent_ink, result.accent) >= 4.5);
+            let page = with_accent(page, dark, own);
+            assert_eq!(page.accent, (0xe9, 0xb8, 0x72));
+            assert!(contrast(page.accent_ink, page.accent) >= 4.5);
         }
+        // As an older Athena kept them.
+        let before = |id| Accent::from_id(id);
+        assert_eq!(before("hsla:240:100:50:100"), before("#0000ff"));
         for invalid in [
             "hsla:360:0:0:0",
             "hsla:0:100:0:101",
             "hsla:0:0:0",
             "hsla:0:0:0:0:1",
+            "#12345",
         ] {
             assert_eq!(Accent::from_id(invalid), None);
         }
+    }
+
+    #[test]
+    fn a_page_of_ones_own_begins_as_the_one_that_was_seen() {
+        for begun in Appearance::ALL {
+            let own = Appearance::Own(begun.own(true));
+            assert_eq!(Appearance::from_id(&own.id()), Some(own));
+            for accent in [Accent::Rose, Accent::Custom((1, 2, 3))] {
+                let (was, is) = (begun.resolve(true, accent), own.resolve(true, accent));
+                assert_eq!(was, is, "{}", begun.id());
+            }
+        }
+    }
+
+    #[test]
+    fn whatever_two_colours_somebody_takes_the_words_are_read() {
+        let greys = (0..=255u32).step_by(5).map(|n| n << 16 | n << 8 | n);
+        let grounds: Vec<u32> = greys.chain([0xff0000, 0x00ff00, 0x0000ff]).collect();
+        for &background in &grounds {
+            for text in [0x000000, 0x777777, 0xffffff, background] {
+                let own = Own {
+                    background,
+                    text,
+                    apart: Default::default(),
+                };
+                let (page, _) = own.page();
+                let read = contrast(page.text, page.background);
+                assert!(read >= 4.5, "{text:06x} on {background:06x}: {read}");
+                assert_eq!(own.is_legible(), number(page.text) == text);
+            }
+        }
+    }
+
+    #[test]
+    fn a_theme_is_the_same_after_somebody_passed_it_on() {
+        for look in [Appearance::Auric, Appearance::System, Appearance::Paper] {
+            for accent in [Accent::Amber, Accent::Custom((9, 99, 199))] {
+                let text = written(look, false, accent, "Mine".to_owned());
+                let (own, given) = read(&text).unwrap();
+                let (was, is) = (
+                    look.resolve(false, accent),
+                    Appearance::Own(own).resolve(true, given),
+                );
+                assert_eq!(was, is, "{}", look.id());
+            }
+        }
+        assert_eq!(read("no theme"), None);
     }
 
     #[test]

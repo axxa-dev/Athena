@@ -26,6 +26,24 @@ fn wrapped(line: &str, columns: usize, mut emit: impl FnMut(&str)) {
     }
     emit(&row);
 }
+/// The devices whose terminal can be chosen, but for the one with this key, which is shown already. The nearest to use come
+/// first.
+pub(super) fn choices<'d>(
+    devices: &'d [crate::desktop::PhoneItem],
+    shown: Option<&str>,
+) -> Vec<&'d crate::desktop::PhoneItem> {
+    use crate::desktop::DevicePresence::{Online, Sleeping};
+    let others = devices.iter().filter(|ph| Some(ph.key.as_str()) != shown);
+    let mut choices: Vec<_> = others.filter(|ph| ph.paired).collect();
+    choices.sort_by_key(|ph| match (&ph.link, &ph.presence) {
+        (PhoneLink::Open { .. }, _) => 0,
+        (PhoneLink::Opening(_), _) => 1,
+        (_, Some(Online)) => 2,
+        (_, Some(Sleeping)) => 3,
+        _ => 4,
+    });
+    choices
+}
 impl App {
     pub fn targets_open(&self) -> bool {
         matches!(self.page, Page::Terminal | Page::Console)
@@ -33,8 +51,10 @@ impl App {
     }
 }
 impl Ui<'_> {
-    fn code(&mut self, line: &str, ink: u32) {
+    fn code<'t>(&mut self, line: impl Into<Text<'t>>, ink: u32) {
         let app = self.app;
+        let line = line.into();
+        let line = &*line.said_in(app.words);
         let font = app
             .assets
             .mono(app.font)
@@ -72,7 +92,7 @@ impl Ui<'_> {
                 r.at(0., 8., 115., 32.),
                 25.,
                 self.p.ink,
-                "Console",
+                &self.say(t!("Console")),
             );
         }
         let room = r.w - 112.;
@@ -87,16 +107,23 @@ impl Ui<'_> {
                 .picker_slot
                 .set(Some(r.at(r.w - width - 8. - picker, 0., picker, 42.)));
         }
-        let [events, phone, copy, clear] = r.at(r.w - width, 0., width, 44.).columns(2.);
-        self.button(events, "Events", Action::ConsoleLog(false), !log);
-        self.button(phone, "Phone log", Action::ConsoleLog(true), log);
-        self.button(copy, "Copy", Action::CopyConsole, false);
+        let titles =
+            [t!("Events"), t!("Phone log"), t!("Copy"), t!("Clear")].map(|one| self.say(one));
+        let parts = self.beside(r.at(r.w - width, 0., width, 44.), 0., &titles);
         let clear_action = if log {
-            Action::ClearLog.confirm("Clear the phone's log?")
+            Action::ClearLog.confirm(t!("Clear the phone's log?"))
         } else {
-            Action::ClearConsole.confirm("Clear the events?")
+            Action::ClearConsole.confirm(t!("Clear the events?"))
         };
-        self.button(clear, "Clear", clear_action, false);
+        let actions = [
+            (Action::ConsoleLog(false), !log),
+            (Action::ConsoleLog(true), log),
+            (Action::CopyConsole, false),
+            (clear_action, false),
+        ];
+        for ((r, title), (action, active)) in parts.into_iter().zip(titles).zip(actions) {
+            self.button(r, plain(title), action, active);
+        }
     }
     pub(super) fn target_picker(&mut self, pane: Rect, window: Rect) {
         let app = self.app;
@@ -117,17 +144,18 @@ impl Ui<'_> {
         // This device has a terminal of its own, and no log to follow here.
         let has_own = !console && app.desk.as_ref().is_some_and(|d| d.has_own_terminal());
         let own = has_own && app.terminal_choice == Some(TerminalChoice::Own);
-        let own_name = self.own_name();
+        let own_name = self.say(self.own_name());
         let own_face = has_own.then(|| app.backend.profile_face()).flatten();
         let target = devices.iter().find(|ph| match &app.terminal_choice {
             Some(TerminalChoice::Device(key)) if !console => ph.key == *key,
             _ => ph.target && !own,
         });
-        let name = if own {
-            own_name
-        } else {
-            target.map_or("Choose device", |ph| ph.name.as_str())
+        let name = match target {
+            _ if own => own_name,
+            Some(ph) => ph.name.clone(),
+            None => self.say(t!("Choose device")),
         };
+        let name = name.as_str();
         let right = pane.w - 130.;
         let width = match slot {
             Some(slot) => slot.w,
@@ -188,20 +216,12 @@ impl Ui<'_> {
         if !open {
             return;
         }
-        // Every other one that can be chosen: the one shown on the button needs no row. The nearest to use come first.
         let shown = target.map(|ph| ph.key.as_str());
-        let mut choices = devices
-            .iter()
-            .filter(|ph| ph.paired && !(console && ph.computer) && Some(ph.key.as_str()) != shown)
-            .filter(|ph| !console || matches!(ph.link, PhoneLink::Open { .. }))
-            .collect::<Vec<_>>();
-        choices.sort_by_key(|ph| match (&ph.link, &ph.presence) {
-            (PhoneLink::Open { .. }, _) => 0,
-            (PhoneLink::Opening(_), _) => 1,
-            (_, Some(crate::desktop::DevicePresence::Online)) => 2,
-            (_, Some(crate::desktop::DevicePresence::Sleeping)) => 3,
-            _ => 4,
-        });
+        let mut choices = choices(devices, shown);
+        if console {
+            // Only a phone that is open has a log to follow.
+            choices.retain(|ph| !ph.computer && matches!(ph.link, PhoneLink::Open { .. }));
+        }
         let own_row = has_own && !own;
         let count = choices.len() + usize::from(own_row);
         let footer = if console || app.backend.is_computer() && (own || app.live.is_none()) {
@@ -227,61 +247,18 @@ impl Ui<'_> {
         self.panel(popup);
         let rows = popup.at(6., 6., width - 12., height - footer - 12.);
         if count == 0 {
-            self.label(rows.inset(8., 0.), "No other device", 13., self.p.muted);
+            self.label(rows.inset(8., 0.), t!("No other device"), 13., self.p.muted);
         }
-        let ids = &mut *self.ids;
-        let p = self.p;
-        app.menu_list
-            .borrow_mut()
-            .paint(self.s, rows, count, 46., 2, |s, index, row| {
-                let ph = if own_row {
-                    index.checked_sub(1).map(|index| choices[index])
-                } else {
-                    Some(choices[index])
-                };
-                let (name, face, action) = match ph {
-                    Some(ph) => (
-                        ph.name.as_str(),
-                        ph.face.as_ref(),
-                        Action::Phone(ph.key.clone(), Phone::Target),
-                    ),
-                    None => (own_name, own_face.as_ref(), Action::OwnTerminal),
-                };
-                let mut u = Ui {
-                    s,
-                    ids,
-                    app,
-                    p,
-                    area: row,
-                    y: 0.,
-                    inline: None,
-                    font_anchor: None,
-                    menu: None,
-                };
-                u.surface(row.inset(0., 1.), action, p.card);
-                let (state, ink) = ph.map_or(("", p.ok), |ph| u.state_of(ph));
-                u.s.quad(row.at(8., 19., 8., 8.), 4., ink);
-                u.avatar(
-                    row.at(24., 8., 30., 30.),
-                    face,
-                    ph.map_or("", |ph| device_icon(ph)),
-                );
-                let label = xen::Label::new(state, 12., ink);
-                let said = label.measure_in(u.s).width.min(row.w * 0.4);
-                label.paint(u.s, row.at(row.w - said - 10., 0., said, row.h));
-                xen::Label::new(name, 14., p.ink)
-                    .shrink_to_fit(10.)
-                    .paint(u.s, row.at(62., 0., row.w - 62. - said - 20., row.h));
-            });
+        self.target_rows(rows, own_row, &choices, &mut app.menu_list.borrow_mut());
         if footer > 0. && !app.backend.is_computer() {
             let (label, value) = if app.default_shell {
-                ("Use Athena Shell", "athena")
+                (t!("Use Athena Shell"), "athena")
             } else {
-                ("Use Default shell", "default")
+                (t!("Use Default shell"), "default")
             };
             let action = Action::Preference("terminal.shell", value);
             let action = if app.live.is_some() {
-                action.confirm("End the current session and switch shells? The running program and unsent draft will be lost.")
+                action.confirm(t!("End the current session and switch shells? The running program and unsent draft will be lost."))
             } else {
                 action
             };
@@ -295,20 +272,79 @@ impl Ui<'_> {
             self.button(
                 popup.band(height - footer - 6., footer),
                 if app.commands {
-                    "Return to live shell"
+                    t!("Return to live shell")
                 } else {
-                    "Command history & ADB"
+                    t!("Command history & ADB")
                 },
                 Action::CommandMode(!app.commands),
                 false,
             );
         }
     }
-    fn own_name(&self) -> &'static str {
+    /// A row for each of these devices, after one for the device Athena runs on if that can be chosen too.
+    pub(super) fn target_rows(
+        &mut self,
+        rows: Rect,
+        own: bool,
+        choices: &[&crate::desktop::PhoneItem],
+        list: &mut xen::ListState,
+    ) {
+        let app = self.app;
+        let own_name = self.say(self.own_name());
+        let own_face = own.then(|| app.backend.profile_face()).flatten();
+        let ids = &mut *self.ids;
+        let p = self.p;
+        let count = choices.len() + usize::from(own);
+        list.paint(self.s, rows, count, 46., 2, |s, index, row| {
+            let ph = if own {
+                index.checked_sub(1).map(|index| choices[index])
+            } else {
+                Some(choices[index])
+            };
+            let (name, face, action) = match ph {
+                Some(ph) => (
+                    ph.name.as_str(),
+                    ph.face.as_ref(),
+                    Action::Phone(ph.key.clone(), Phone::Target),
+                ),
+                None => (own_name.as_str(), own_face.as_ref(), Action::OwnTerminal),
+            };
+            let mut u = Ui {
+                s,
+                ids,
+                app,
+                p,
+                area: row,
+                y: 0.,
+                inline: None,
+                heard: None,
+                font_anchor: None,
+                menu: None,
+            };
+            u.surface(row.inset(0., 1.), action, p.card);
+            let (state, ink) = match ph.map(|ph| u.state_of(ph)) {
+                Some((state, ink)) => (u.say(state), ink),
+                None => (String::new(), p.ok),
+            };
+            u.s.quad(row.at(8., 19., 8., 8.), 4., ink);
+            u.avatar(
+                row.at(24., 8., 30., 30.),
+                face,
+                ph.map_or("", |ph| device_icon(ph)),
+            );
+            let label = xen::Label::new(&state, 12., ink);
+            let said = label.measure_in(u.s).width.min(row.w * 0.4);
+            label.paint(u.s, row.at(row.w - said - 10., 0., said, row.h));
+            xen::Label::new(name, 14., p.ink)
+                .shrink_to_fit(10.)
+                .paint(u.s, row.at(62., 0., row.w - 62. - said - 20., row.h));
+        });
+    }
+    pub(super) fn own_name(&self) -> Sentence {
         if self.app.backend.is_computer() {
-            "This computer"
+            t!("This computer")
         } else {
-            "This phone"
+            t!("This phone")
         }
     }
     /// Why the chosen device has no terminal yet.
@@ -319,14 +355,18 @@ impl Ui<'_> {
             && !matches!(ph.link, PhoneLink::Open { .. })
         {
             let (state, ink) = self.state_of(ph);
-            self.paragraph(&format!("{}: {state}", ph.name), ink);
+            self.paragraph(plain(format!("{}: {}", ph.name, self.say(state))), ink);
         }
     }
     fn open_own_terminal(&mut self) {
         let desk = self.app.desk.as_ref();
         if desk.is_some_and(|desk| desk.has_own_terminal()) {
-            let title = format!("Open a terminal on {}", self.own_name().to_lowercase());
-            self.group([(title.as_str(), Action::OwnTerminal, false)]);
+            let title = if self.app.backend.is_computer() {
+                t!("Open a terminal on this computer")
+            } else {
+                t!("Open a terminal on this phone")
+            };
+            self.group([(title, Action::OwnTerminal, false)]);
         }
     }
     pub fn terminal(&mut self) {
@@ -334,7 +374,7 @@ impl Ui<'_> {
         if !self.app.backend.is_computer() {
             self.chosen_state();
             self.open_own_terminal();
-            self.text("Or choose a connected device above.");
+            self.text(t!("Or choose a connected device above."));
             return;
         }
         let p = self.p;
@@ -346,57 +386,59 @@ impl Ui<'_> {
         if runs.is_empty() {
             self.y += 12.;
             self.open_own_terminal();
-            self.text("Commands and their output will appear here.");
+            self.text(t!("Commands and their output will appear here."));
             return;
         }
         let history = self.row(28.);
         self.button(
             history.at(history.w - 100., 0., 100., 28.),
-            "Clear history",
-            Action::ClearRuns.confirm("Clear the saved command history?"),
+            t!("Clear history"),
+            Action::ClearRuns.confirm(t!("Clear the saved command history?")),
             false,
         );
         for run in runs.iter().rev() {
             let r = self.row(30.);
-            let state = if run.running {
-                "Running".into()
-            } else {
-                run.code.map_or("Stopped".into(), |c| format!("Exit {c}"))
+            let state = match run.code {
+                _ if run.running => t!("Running"),
+                Some(code) => t!("Exit {code}", code = code),
+                None => t!("Stopped"),
             };
+            let output = run.output.said_in(self.app.words);
             self.label(
                 r.at(6., 0., (r.w - 144.).max(40.), r.h),
-                &format!("{}  ·  {state}", run.phone),
+                plain(format!("{}  ·  {}", run.phone, self.say(state))),
                 13.,
                 p.muted,
             );
             let command = self.area.band(self.y, 22.);
             self.s
                 .hit(command, self.ids.bind(Action::Suggest(run.line.clone())));
-            self.code(&format!("› {}", run.line), p.gold);
-            let lines = run.output.lines().count();
-            let skip = lines.saturating_sub(400);
+            self.code(plain(format!("› {}", run.line)), p.gold);
+            let skip = output.lines().count().saturating_sub(400);
             if skip > 0 {
-                self.code(
-                    &format!("… {skip} earlier lines · Copy includes all"),
-                    p.muted,
+                let earlier = t!(
+                    "… {count} earlier line · Copy includes all",
+                    "… {count} earlier lines · Copy includes all",
+                    count = skip
                 );
+                self.code(earlier, p.muted);
             }
-            for line in run.output.lines().skip(skip) {
-                self.code(line, p.ink);
+            for line in output.lines().skip(skip) {
+                self.code(plain(line), p.ink);
             }
             if run.cut {
-                self.code("Output truncated by the device", p.danger);
+                self.code(t!("Output truncated by the device"), p.danger);
             }
             self.button(
                 r.at(r.w - 64., 0., 64., r.h),
-                "Copy",
-                Action::Copy(run.output.clone()),
+                t!("Copy"),
+                Action::Copy(output.clone().into_owned()),
                 false,
             );
             if run.running {
                 self.button(
                     r.at(r.w - 132., 0., 64., r.h),
-                    "Stop",
+                    t!("Stop"),
                     Action::Stop(run.id),
                     false,
                 );
@@ -421,12 +463,13 @@ impl Ui<'_> {
         }
         let lines = desk.console();
         if lines.is_empty() {
-            self.text("No events yet.");
+            self.text(t!("No events yet."));
             return;
         }
         for line in lines.iter().take(300).rev() {
             let c = self.tone_color(line.tone);
-            self.code(&format!("{}  {}", line.when, line.text), c);
+            let line = format!("{}  {}", self.say(&line.when), self.say(&line.text));
+            self.code(plain(line), c);
         }
     }
     /// One phone's log, apart from Athena's events: which phone, how much matters, what to look for, and a pause.
@@ -439,37 +482,35 @@ impl Ui<'_> {
         });
         match (&followed, &target) {
             (None, None) => {
-                self.text("Choose a connected device above to follow its log.");
+                self.text(t!("Choose a connected device above to follow its log."));
                 return;
             }
             (None, Some(phone)) => {
-                let label = format!("Follow the log of {}", phone.name);
                 self.group([(
-                    label.as_str(),
+                    t!("Follow the log of {phone}", phone = &phone.name),
                     Action::FollowLog(Some(phone.key.clone())),
                     true,
                 )]);
                 return;
             }
             (Some(key), Some(phone)) if *key != phone.key => {
-                let label = format!("Follow {} instead", phone.name);
                 self.group([
                     (
-                        label.as_str(),
+                        t!("Follow {phone} instead", phone = &phone.name),
                         Action::FollowLog(Some(phone.key.clone())),
                         true,
                     ),
-                    ("Stop", Action::FollowLog(None), false),
+                    (t!("Stop"), Action::FollowLog(None), false),
                 ]);
             }
-            _ => self.group([("Stop following", Action::FollowLog(None), false)]),
+            _ => self.group([(t!("Stop following"), Action::FollowLog(None), false)]),
         }
         let level = app.log_level;
         self.group([
-            ("All", Action::LogLevel(0), level == 0),
-            ("Info", Action::LogLevel(1), level == 1),
-            ("Warn", Action::LogLevel(2), level == 2),
-            ("Error", Action::LogLevel(3), level == 3),
+            (t!("All"), Action::LogLevel(0), level == 0),
+            (t!("Info"), Action::LogLevel(1), level == 1),
+            (t!("Warn"), Action::LogLevel(2), level == 2),
+            (t!("Error"), Action::LogLevel(3), level == 3),
         ]);
         let r = self.row(48.).inset(0., 4.);
         let pause_w = 104.;
@@ -488,9 +529,9 @@ impl Ui<'_> {
             );
         } else {
             let label = if app.log_query.is_empty() {
-                "Search the log…"
+                t!("Search the log…").into()
             } else {
-                app.log_query.as_str()
+                plain(&app.log_query)
             };
             self.button(
                 search,
@@ -502,16 +543,16 @@ impl Ui<'_> {
         let paused = app.log_paused.is_some();
         self.button(
             pause,
-            if paused { "Resume" } else { "Pause" },
+            if paused { t!("Resume") } else { t!("Pause") },
             Action::PauseLog(!paused),
             paused,
         );
         let lines = app.shown_log();
         if lines.is_empty() {
             self.text(if paused {
-                "Nothing matches in the paused log."
+                t!("Nothing matches in the paused log.")
             } else {
-                "No lines yet."
+                t!("No lines yet.")
             });
             return;
         }

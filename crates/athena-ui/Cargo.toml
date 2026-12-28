@@ -12,14 +12,26 @@ xen.workspace = true
 xen-kit.workspace = true
 xen-terminal.workspace = true
 athena-api.workspace = true
-vtcore = { path = "../../vendor/vtcore" }
-fontdb = "0.24"
+# What stands on a page of an extension, and what a person does there: data, as athena-api is.
+athena-plugin-api = { workspace = true, features = ["host"] }
+incidents.workspace = true
+themes.workspace = true
+vtcore.workspace = true
+fontdb.workspace = true
+icu_normalizer.workspace = true
 image = { workspace = true, features = ["webp"] }
 tokio.workspace = true
 bytes.workspace = true
 png.workspace = true
 serde.workspace = true
 unicode-width.workspace = true
+
+# The terminal in other applications' windows (src/native/lend.rs); the engine has a way between two applications there.
+[target.'cfg(target_os = "linux")'.dependencies]
+xen-lend.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

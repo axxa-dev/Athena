@@ -7,12 +7,16 @@
 mod about;
 mod completion;
 pub mod desktop;
+pub mod extensions;
 mod flags;
 mod layout;
+mod text;
 mod theme;
 
+use athena_api::{Said, Sentence, Words};
 pub use flags::Flag;
 use std::sync::Arc;
+use text::t;
 mod fonts;
 pub use fonts::{FontPicker, FontReply};
 pub mod native;
@@ -68,7 +72,7 @@ pub struct DeviceRow {
     /// The picture the computer's person chose, if any.
     pub face: Option<Face>,
     /// "until revoked" or the time left.
-    pub left: String,
+    pub left: Sentence,
     /// The grant never runs out.
     pub always: bool,
     /// Seconds left, `None` until revoked: what "Time left" sorts by.
@@ -84,9 +88,9 @@ pub struct AppRow {
     /// The name the app shows, or its package when the system gave none.
     pub label: String,
     pub package: String,
-    /// Where it is installed when that is not the phone's owner ("Work profile", "User 10"); empty for the owner.
-    pub place: String,
-    pub left: String,
+    /// Where it is installed when that is not the phone's owner ("Work profile", "User 10").
+    pub place: Option<Sentence>,
+    pub left: Sentence,
     pub always: bool,
     pub seconds_left: Option<u64>,
     pub since: u64,
@@ -134,6 +138,189 @@ impl NetworkChoices {
     pub const REACHES: [&'static str; 3] = [Self::LAN, Self::PUBLIC, Self::RELAY];
 }
 
+/// A language everything can be written in, beside English.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct LanguageRow {
+    /// What it is chosen by.
+    pub tag: String,
+    /// The name it has for itself.
+    pub name: String,
+    /// How much of Athena it says, in hundredths.
+    pub percent: u8,
+    /// A machine translated it, and nobody went over all of it.
+    pub machine: bool,
+    /// Its file is on this device.
+    pub here: bool,
+    /// The person added its file.
+    pub added: bool,
+    /// Its file is on its way.
+    pub coming: bool,
+}
+
+/// How it stands with the languages.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct LanguageChoices {
+    /// The tag of the one the person chose; `None` follows the device.
+    pub chosen: Option<String>,
+    /// The tag of what everything is written in now: English until the file of another one is here.
+    pub shown: String,
+    pub rows: Vec<LanguageRow>,
+    /// What is missing is being fetched.
+    pub fetching: bool,
+    /// Why it did not come.
+    pub failed: Option<Sentence>,
+    /// Where somebody can offer a translation.
+    pub share: String,
+}
+
+impl LanguageChoices {
+    /// The name the language with this tag has for itself.
+    pub fn name_of(&self, tag: &str) -> &str {
+        let row = self.rows.iter().find(|row| row.tag == tag);
+        row.map_or("English", |row| &row.name)
+    }
+}
+
+/// How new Athena is here, and what is newer.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Updates {
+    /// What runs: `0.1.0-dev.42`, or only the version of one that was built by hand.
+    pub running: String,
+    /// It is looked for a newer one once a day.
+    pub daily: bool,
+    /// Also for those that are not for everybody yet.
+    pub early: bool,
+    /// One that is there is put in place without asking. `None` where that is not to be chosen.
+    pub alone: Option<bool>,
+    pub stage: UpdateStage,
+}
+
+/// How it stands with a newer one.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum UpdateStage {
+    /// Nothing is looked for here, and why.
+    Elsewhere(Sentence),
+    /// None is known.
+    None,
+    Looking,
+    /// It is there. With a reason it cannot be put in place from here.
+    There {
+        name: String,
+        page: String,
+        by_hand: Option<Sentence>,
+    },
+    Coming {
+        name: String,
+        percent: u8,
+    },
+    /// The system has it, and asks the person.
+    Given {
+        name: String,
+    },
+    /// It runs from the next start.
+    InPlace {
+        name: String,
+    },
+    Failed(Sentence),
+}
+
+impl UpdateStage {
+    /// What a newer one is called, if there is one that its person can do something about, and what is said of it.
+    pub fn news(&self) -> Option<(&str, Sentence)> {
+        match self {
+            Self::There { name, .. } => {
+                Some((name, t!("Athena {version} is there", version = name)))
+            }
+            Self::InPlace { name } => Some((
+                name,
+                t!("Athena {version} runs from the next start", version = name),
+            )),
+            _ => None,
+        }
+    }
+}
+
+/// What a person does about it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum UpdateStep {
+    Look,
+    Install,
+    Daily(bool),
+    Early(bool),
+    Alone(bool),
+    /// Start Athena again, as the one that is in place.
+    Restart,
+}
+
+/// One time Athena failed on this device, as it was kept.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FailureRow {
+    /// What it is called where it is kept.
+    pub name: String,
+    /// "The window did not answer".
+    pub what: Sentence,
+    /// "2 min ago".
+    pub when: Sentence,
+    /// "12 KiB".
+    pub size: String,
+    /// It has a text, which can be copied.
+    pub text: bool,
+}
+
+/// How the system says Athena ended.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EndingRow {
+    pub what: Sentence,
+    pub when: Sentence,
+    /// What the system adds, in its own words.
+    pub detail: Option<String>,
+}
+
+/// Whether more is kept of a program that crashes than that it did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CrashCapture {
+    pub on: bool,
+    /// Each program, and how it stands with it.
+    pub programs: Vec<(Sentence, Sentence)>,
+}
+
+/// What was kept of the times Athena failed here, and what is kept of the next one.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Failures {
+    /// Newest first.
+    pub rows: Vec<FailureRow>,
+    /// The folder they are in, where a person can open one.
+    pub folder: Option<String>,
+    /// `None` where no program can be watched for crashes.
+    pub capture: Option<CrashCapture>,
+    /// Newest first. Only Android remembers them.
+    pub endings: Vec<EndingRow>,
+}
+
+/// What the person does about the failures.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FailureStep {
+    /// Have the programs watched for crashes, or not.
+    Capture(bool),
+    /// Let go of everything that was kept.
+    Forget,
+}
+
+/// What the person does about the languages.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum LanguageStep {
+    /// Write everything in this one, or with `None` in that of the device.
+    Use(Option<String>),
+    /// See which there are now.
+    Look,
+    /// Choose a file of one's own.
+    Pick,
+    /// Have the file of this one on this device.
+    Fetch(String),
+    /// Let go of the file of this one.
+    Remove(String),
+}
+
 /// How the system treats Athena when its window is not there: Android's three choices under App info, Battery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BatteryUse {
@@ -158,35 +345,36 @@ impl BatteryUse {
     }
 
     /// What the person reads, wherever the choice is shown.
-    pub fn words(self) -> &'static str {
+    pub fn sentence(self) -> Sentence {
         match self {
             BatteryUse::Unrestricted => {
-                "Unrestricted: Android leaves the host running while the phone is idle."
+                t!("Unrestricted: Android leaves the host running while the phone is idle.")
             }
-            BatteryUse::Optimised => {
+            BatteryUse::Optimised => t!(
                 "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open \
                  Athena. Choose Unrestricted to keep it reachable."
-            }
-            BatteryUse::Restricted => {
+            ),
+            BatteryUse::Restricted => t!(
                 "Restricted: the phone allows nothing in the background, so the host runs only while this window is \
                  open. Choose Unrestricted to keep it reachable."
-            }
+            ),
         }
     }
 }
 
 /// What the person reads when the phone stopped Athena behind its back for `longest` (see `athena_app::still`): what
 /// happened, that Android's own choice did not prevent it, and where the choice that does is.
-pub fn held_words(longest: std::time::Duration) -> String {
+pub fn held_still(longest: std::time::Duration) -> Sentence {
     let seconds = longest.as_secs();
     let time = if seconds >= 120 {
-        format!("{} min", seconds / 60)
+        t!("{count} min", "{count} min", count = seconds / 60)
     } else {
-        format!("{seconds} s")
+        t!("{count} s", "{count} s", count = seconds)
     };
-    format!(
+    t!(
         "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's \
-         battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+         battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there.",
+        time = time
     )
 }
 
@@ -224,7 +412,8 @@ pub struct AppRequest {
     pub id: AppId,
     pub label: String,
     pub package: String,
-    pub place: String,
+    /// As in [`AppRow::place`].
+    pub place: Option<Sentence>,
     /// The first part of the certificate the app is signed with, for telling two apps of one name apart.
     pub signed_by: String,
     /// As in [`AppRow::apis`].
@@ -257,7 +446,31 @@ impl AccessTab {
     }
 }
 
-/// Whether a row of the Access page answers the search `query`. Every word of the query must be found, without case, in one
+/// `text` as it is compared with what somebody looks for: small letters without their accents, as many people write them.
+pub(crate) fn fold(text: &str) -> String {
+    if text.is_ascii() {
+        return text.to_ascii_lowercase();
+    }
+    let letters = icu_normalizer::DecomposingNormalizerBorrowed::new_nfkd();
+    letters
+        .normalize_iter(text.chars())
+        .filter(|sign| !('\u{300}'..='\u{36f}').contains(sign))
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+#[test]
+fn what_is_looked_for_needs_no_accents_and_no_capitals() {
+    assert_eq!(fold("Înștiințări ȘI Țară"), "instiintari si tara");
+    assert_eq!(fold("Ελληνικά"), "ελληνικα");
+    assert_eq!(fold("한국어"), fold("한국어"), "either way it was typed");
+    let words = ["Telefonul lui Ștefan"];
+    assert!(matches_search("stefan", &words, false, None));
+    assert!(matches_search("ȘTEFAN tele", &words, false, None));
+    assert!(!matches_search("stefana", &words, false, None));
+}
+
+/// Whether a row of the Access page answers the search `query`. Every word of the query must be found, [folded](fold), in one
 /// of the row's `words` (its name, package, key, the APIs it is reached through); "always" matches access until revoked,
 /// "expiring" access that ends within the hour, and "via" is only read as a word that joins ("via Stellar").
 pub(crate) fn matches_search(
@@ -268,11 +481,11 @@ pub(crate) fn matches_search(
 ) -> bool {
     let words: Vec<String> = words
         .iter()
-        .map(|word| word.to_lowercase().replace(' ', ""))
+        .map(|word| fold(word).replace(' ', ""))
         .collect();
     query
         .split_whitespace()
-        .map(str::to_lowercase)
+        .map(fold)
         .filter(|term| term != "via")
         .all(|term| match term.as_str() {
             "always" => always,
@@ -303,11 +516,11 @@ impl Motion {
         }
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> Sentence {
         match self {
-            Motion::System => "System",
-            Motion::Reduced => "Reduced",
-            Motion::Full => "Full",
+            Motion::System => t!("System"),
+            Motion::Reduced => t!("Reduced"),
+            Motion::Full => t!("Full"),
         }
     }
 
@@ -340,11 +553,11 @@ pub enum AccessSort {
 impl AccessSort {
     pub const ALL: [AccessSort; 3] = [AccessSort::Newest, AccessSort::Name, AccessSort::TimeLeft];
 
-    pub fn name(self) -> &'static str {
+    pub fn name(self) -> Sentence {
         match self {
-            AccessSort::Name => "Name",
-            AccessSort::TimeLeft => "Time left",
-            AccessSort::Newest => "Newest",
+            AccessSort::Name => t!("Name"),
+            AccessSort::TimeLeft => t!("Time left"),
+            AccessSort::Newest => t!("Newest"),
         }
     }
 
@@ -383,13 +596,13 @@ pub enum Tone {
 pub struct ActivityRow {
     pub tone: Tone,
     /// "Connected", "Refused", "Cut off".
-    pub what: String,
-    /// Which device.
-    pub who: String,
-    /// What it was about: the command, the service called, the method that is not offered; empty when nothing more to say.
-    pub detail: String,
+    pub what: Sentence,
+    /// Which device or app.
+    pub who: Said,
+    /// What it was about: the command, the service called, the method that is not offered.
+    pub detail: Option<Said>,
     /// "2 min ago".
-    pub when: String,
+    pub when: Sentence,
     /// How many identical events in a row this stands for, the newest one being `when`.
     pub count: u32,
 }
@@ -417,8 +630,8 @@ pub struct ServiceClient {
 /// The privileged process, as the window shows it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ServiceInfo {
-    /// Whose rights it has: "Shell" (ADB), "Root", or "uid N".
-    pub runs_as: String,
+    /// Whose rights it has: those of the shell (ADB), of root, or of another uid.
+    pub runs_as: Sentence,
     /// The APIs it speaks, each with its version, for example "Shizuku 13".
     pub apis: Vec<String>,
     /// Apps attached now.
@@ -429,16 +642,16 @@ impl ServiceInfo {
     /// What the Android side reports: `state` is one fact per line ("uid 2000", "shizuku-api 13.6", "stellar-api 103"), and
     /// `clients` one app per line ("uid pid package api"). Lines that are not understood are left out rather than guessed at.
     pub fn parse(state: &str, clients: &str) -> Self {
-        let mut runs_as = String::from("an unknown uid");
+        let mut runs_as = t!("Running with unknown rights");
         let mut apis = Vec::new();
         for line in state.lines() {
             let (key, value) = line.split_once(' ').unwrap_or((line, ""));
             match key {
                 "uid" => {
                     runs_as = match value.trim() {
-                        "0" => "root".to_owned(),
-                        "2000" => "shell".to_owned(),
-                        other => format!("uid {other}"),
+                        "0" => t!("Running as root"),
+                        "2000" => t!("Running as shell"),
+                        other => t!("Running as uid {uid}", uid = other),
                     }
                 }
                 "athena-api" => apis.push(format!("Athena {}", value.trim())),
@@ -497,6 +710,10 @@ impl ServiceInfo {
 
 /// Everything the screen shows and asks for.
 pub trait Backend: Send + Sync + 'static {
+    /// The extensions of this device; `None` where there are none.
+    fn extensions(&self) -> Option<&dyn extensions::Extensions> {
+        None
+    }
     fn fonts(&self) -> Option<&dyn FontPicker> {
         None
     }
@@ -504,26 +721,26 @@ pub trait Backend: Send + Sync + 'static {
     fn identity(&self) -> String;
     fn host_on(&self) -> bool;
     /// Switch the host on or off. The error is shown to the person as it is.
-    fn set_host(&self, on: bool) -> Result<(), String>;
+    fn set_host(&self, on: bool) -> Result<(), Sentence>;
     /// What another device is given to reach this one, while the host runs.
     fn connect_code(&self) -> Option<String>;
     /// Where the running host can be dialled on this network, as `ip:port`.
     fn endpoints(&self) -> Vec<String>;
     /// The computers allowed to reach this phone's ADB.
     fn devices(&self) -> Vec<DeviceRow>;
-    fn revoke_device(&self, device: &DeviceId) -> Result<(), String>;
+    fn revoke_device(&self, device: &DeviceId) -> Result<(), Sentence>;
     fn device_requests(&self) -> Vec<DeviceRequest>;
     /// The person tapped `sequence` for the pairing with `device` (none: they cancelled).
-    fn answer_pairing(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), String>;
+    fn answer_pairing(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), Sentence>;
     /// This device is a computer: a paired device runs commands here, rather than reaching an ADB.
     fn is_computer(&self) -> bool {
         false
     }
     /// The apps on this phone allowed to call its privileged service.
     fn apps(&self) -> Vec<AppRow>;
-    fn revoke_app(&self, app: &AppId) -> Result<(), String>;
+    fn revoke_app(&self, app: &AppId) -> Result<(), Sentence>;
     fn app_requests(&self) -> Vec<AppRequest>;
-    fn allow_app(&self, app: &AppId, how: Allow) -> Result<(), String>;
+    fn allow_app(&self, app: &AppId, how: Allow) -> Result<(), Sentence>;
     fn dismiss_app(&self, app: &AppId);
     /// The newest events first.
     fn activity(&self) -> Vec<ActivityRow>;
@@ -534,45 +751,78 @@ pub trait Backend: Send + Sync + 'static {
     /// Forget what the apps did.
     fn clear_activity(&self) {}
     /// Put text on the system clipboard.
-    fn copy(&self, text: &str) -> Result<(), String>;
+    fn copy(&self, text: &str) -> Result<(), Sentence>;
+    /// What everything is written in now.
+    fn words(&self) -> Words {
+        Words::ENGLISH
+    }
+    /// The languages there are; `None` on a backend that has none.
+    fn languages(&self) -> Option<LanguageChoices> {
+        None
+    }
+    fn language(&self, _step: LanguageStep) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
+    }
+    /// What was kept of the times Athena failed here; `None` on a backend that keeps nothing.
+    fn failures(&self) -> Option<Failures> {
+        None
+    }
+    fn failure(&self, _step: FailureStep) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
+    }
+    /// How it stands with a newer Athena; `None` where nobody asks.
+    fn updates(&self) -> Option<Updates> {
+        None
+    }
+    fn update(&self, _step: UpdateStep) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
+    }
+    /// The text of the failure that was kept as `name`.
+    fn failure_text(&self, _name: &str) -> Result<String, Sentence> {
+        Err(t!("Not on this device."))
+    }
+    /// What notices that the thread the interface is on does not get on with its work.
+    fn watchdog(&self) -> Option<std::sync::Arc<incidents::Watchdog>> {
+        None
+    }
     /// Whether the person asked the system for less motion.
     fn reduced_motion(&self) -> bool;
     /// What the person chose to look at: the system's mode, or one palette.
     fn appearance(&self) -> Appearance;
-    fn set_appearance(&self, appearance: Appearance) -> Result<(), String>;
+    fn set_appearance(&self, appearance: Appearance) -> Result<(), Sentence>;
     /// The accent colour the person chose.
     fn accent(&self) -> Accent;
-    fn set_accent(&self, accent: Accent) -> Result<(), String>;
+    fn set_accent(&self, accent: Accent) -> Result<(), Sentence>;
     /// The privileged process that serves the apps' Shizuku and Stellar APIs, when one is running and has reached this app.
     fn service(&self) -> Option<ServiceInfo>;
     /// Ask the privileged process to end.
-    fn stop_service(&self) -> Result<(), String>;
+    fn stop_service(&self) -> Result<(), Sentence>;
     /// Start the privileged process from the phone itself; returns at once, and `start_progress` follows it.
-    fn start_service(&self, method: StartMethod) -> Result<(), String>;
+    fn start_service(&self, method: StartMethod) -> Result<(), Sentence>;
     /// The phone is bringing up the service or waiting for its replacement.
     fn service_starting(&self) -> bool {
         false
     }
     /// Where the last start is, in words, or `None` when none was tried.
-    fn start_progress(&self) -> Option<String>;
+    fn start_progress(&self) -> Option<Sentence>;
     /// Whether this app has paired with the phone's own wireless debugging.
     fn adb_paired(&self) -> bool;
     /// Whether `su` is on this phone.
     fn root_available(&self) -> bool;
     /// Begin pairing with the phone's own wireless debugging (its notification and Settings page).
-    fn begin_pairing(&self) -> Result<(), String>;
+    fn begin_pairing(&self) -> Result<(), Sentence>;
     /// The line to run from a computer, over ADB, to start the privileged process.
     fn service_command(&self) -> String;
     /// A yes-or-no choice about how this phone behaves.
     fn flag(&self, flag: Flag) -> bool;
-    fn set_flag(&self, flag: Flag, on: bool) -> Result<(), String>;
+    fn set_flag(&self, flag: Flag, on: bool) -> Result<(), Sentence>;
     /// A choice about how the window looks that is kept between runs (which tab a switch shows, the side its slime rests on),
     /// by its name; `None` until it is chosen, or where nothing is kept.
     fn preference(&self, name: &str) -> Option<String> {
         let _ = name;
         None
     }
-    fn set_preference(&self, name: &str, value: &str) -> Result<(), String> {
+    fn set_preference(&self, name: &str, value: &str) -> Result<(), Sentence> {
         let _ = (name, value);
         Ok(())
     }
@@ -583,9 +833,9 @@ pub trait Backend: Send + Sync + 'static {
         None
     }
     /// Open an address in the browser, at the person's press (the About page's support button).
-    fn open_url(&self, url: &str) -> Result<(), String> {
+    fn open_url(&self, url: &str) -> Result<(), Sentence> {
         let _ = url;
-        Err("no browser here".to_owned())
+        Err(t!("no browser here"))
     }
     /// Wakes when anything the screen shows may have changed from outside it (a device asked for access).
     fn changes(&self) -> tokio::sync::watch::Receiver<u64>;
@@ -598,20 +848,20 @@ pub trait Backend: Send + Sync + 'static {
     fn profile_face(&self) -> Option<Face> {
         None
     }
-    fn set_profile_name(&self, name: &str) -> Result<(), String> {
+    fn set_profile_name(&self, name: &str) -> Result<(), Sentence> {
         let _ = name;
-        Err("Not on this device.".to_owned())
+        Err(t!("Not on this device."))
     }
     /// Ask the person for a picture; it becomes the profile's when they choose one, and [`Backend::changes`] says so.
-    fn choose_profile_picture(&self) -> Result<(), String> {
-        Err("Not on this device.".to_owned())
+    fn choose_profile_picture(&self) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
     }
-    fn clear_profile_picture(&self) -> Result<(), String> {
-        Err("Not on this device.".to_owned())
+    fn clear_profile_picture(&self) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
     }
     /// Make this device a new one: a new key, which every other side must allow again.
-    fn reset_identity(&self) -> Result<(), String> {
-        Err("Not on this device.".to_owned())
+    fn reset_identity(&self) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
     }
     /// Whether the system is in its dark mode, when this backend can ask it directly; `None` leaves it to the window.
     fn system_dark(&self) -> Option<bool> {
@@ -627,8 +877,8 @@ pub trait Backend: Send + Sync + 'static {
     fn wireless_restore(&self) -> Option<bool> {
         None
     }
-    fn configure_wireless_restore(&self) -> Result<(), String> {
-        Err("Wireless restore is unavailable in this build.".to_owned())
+    fn configure_wireless_restore(&self) -> Result<(), Sentence> {
+        Err(t!("Wireless restore is unavailable in this build."))
     }
     /// Whether an app's request may be drawn over the screen the moment it is made; `None` where there is no such thing (a
     /// computer, where the window itself asks).
@@ -636,16 +886,16 @@ pub trait Backend: Send + Sync + 'static {
         None
     }
     /// Open the system's page where the person lets Athena draw requests over other apps.
-    fn open_overlay_settings(&self) -> Result<(), String> {
-        Err("Not on this device.".to_owned())
+    fn open_overlay_settings(&self) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
     }
     /// How the system treats Athena when its window is not there; `None` where the system has no such choice (a computer).
     fn battery_use(&self) -> Option<BatteryUse> {
         None
     }
     /// Open the system's page where the person chooses how Athena may use the battery.
-    fn open_battery_settings(&self) -> Result<(), String> {
-        Err("Not on this device.".to_owned())
+    fn open_battery_settings(&self) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
     }
     /// The longest the system held Athena still while its host ran, since Athena started, when it did (see
     /// `athena_app::still`): the host was not reachable then, whatever this window showed.
@@ -653,8 +903,8 @@ pub trait Backend: Send + Sync + 'static {
         None
     }
     /// Open the system's battery page, where a phone's own battery manager is.
-    fn open_battery_manager(&self) -> Result<(), String> {
-        Err("Not on this device.".to_owned())
+    fn open_battery_manager(&self) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
     }
     /// Other apps' privileged services (Shizuku, Stellar or any other) running beside Athena's, as its process sees them;
     /// empty without it.
@@ -666,12 +916,12 @@ pub trait Backend: Send + Sync + 'static {
         Vec::new()
     }
     /// End the other services, as the person asked; how many were told to end.
-    fn stop_rivals(&self) -> Result<u32, String> {
-        Err("Not on this device.".to_owned())
+    fn stop_rivals(&self) -> Result<u32, Sentence> {
+        Err(t!("Not on this device."))
     }
     /// Open the app `package`, the owner of a service running beside Athena's.
-    fn open_manager(&self, _package: &str) -> Result<(), String> {
-        Err("Not on this device.".to_owned())
+    fn open_manager(&self, _package: &str) -> Result<(), Sentence> {
+        Err(t!("Not on this device."))
     }
     /// The other phones this device reaches, when it reaches any (a phone controlling another): the Connect page's Other
     /// phones card and the Activity page's Terminal speak to it.
@@ -684,8 +934,8 @@ pub trait Backend: Send + Sync + 'static {
     }
     /// Keep the network as chosen and make the host match it. Whether a running host was started again for that (its
     /// open sessions ended); being found or not never needs it.
-    fn set_network(&self, _choices: &NetworkChoices) -> Result<bool, String> {
-        Err("Not on this device.".to_owned())
+    fn set_network(&self, _choices: &NetworkChoices) -> Result<bool, Sentence> {
+        Err(t!("Not on this device."))
     }
 }
 

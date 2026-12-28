@@ -3,21 +3,26 @@
 //! Empty on every other target, so building the whole workspace on a desktop needs no Android toolchain.
 #![cfg(target_os = "android")]
 
+mod announce;
 mod crash;
+mod extensions;
 mod java;
 mod phones;
 mod start;
+mod updates;
 
-use athena_api::Capability;
+use athena_api::{Capability, Said, Sentence, Words, languages::Language, sentence};
 use athena_app::{
+    languages::Languages,
     owner::{Owner, app_standing},
     profile::{self, Profile},
 };
-use athena_core::{Lifetime, Outcome, Principal};
+use athena_core::{Lifetime, Outcome, PeerKey, Principal};
 use athena_net::permissions::{Standing, now};
 use athena_ui::{
     Accent, ActivityRow, Allow, AppId, AppRequest, AppRow, Appearance, Backend, DeviceId,
-    DeviceRequest, DeviceRow, Face, Flag, NetworkChoices, ServiceInfo, StartMethod, Tone,
+    DeviceRequest, DeviceRow, Face, FailureStep, Failures, Flag, LanguageChoices, LanguageStep,
+    NetworkChoices, ServiceInfo, StartMethod, Tone, UpdateStep, Updates,
 };
 use athena_view as view;
 use std::{
@@ -29,7 +34,7 @@ use xen::AndroidApp;
 
 /// The one owner of this process. A knock at the broker service can start the process with no window at all, and the window
 /// can come later into the same process: both must judge by the same permissions, so whoever asks first opens it.
-fn shared_owner(directory: &Path) -> Result<Arc<Owner>, String> {
+fn shared_owner(directory: &Path) -> Result<Arc<Owner>, Sentence> {
     static OWNER: OnceLock<Arc<Owner>> = OnceLock::new();
     static OPENING: Mutex<()> = Mutex::new(());
     let _opening = OPENING.lock().unwrap_or_else(|e| e.into_inner());
@@ -41,6 +46,36 @@ fn shared_owner(directory: &Path) -> Result<Arc<Owner>, String> {
     owner.accept_card_changes(|words| log::info!("{words}"));
     let _ = OWNER.set(owner.clone());
     Ok(owner)
+}
+
+/// The languages of this process, kept beside the owner's settings. What is missing is fetched from here on.
+fn shared_languages(directory: &Path) -> Result<Arc<Languages>, Sentence> {
+    static LANGUAGES: OnceLock<Arc<Languages>> = OnceLock::new();
+    let owner = shared_owner(directory)?;
+    let open = || {
+        let (home, settings) = (owner.home().to_owned(), owner.shared_settings());
+        let changed = move || owner.permissions().touch();
+        let languages = Arc::new(Languages::open(&home, settings, None, changed));
+        match athena_net::web::Https::new() {
+            Ok(web) => {
+                phones::runtime().spawn(languages.clone().follow(web));
+            }
+            Err(error) => log::error!("web: {error}"),
+        }
+        languages
+    };
+    Ok(LANGUAGES.get_or_init(open).clone())
+}
+
+/// What everything is written in, for the texts Java shows. `device` is the language of the phone, where it was asked.
+pub(crate) fn words(directory: &Path, device: Option<&str>) -> Words {
+    let Ok(languages) = shared_languages(directory) else {
+        return Words::ENGLISH;
+    };
+    if let Some(device) = device {
+        languages.set_device(Language::from_locale(device));
+    }
+    languages.words()
 }
 
 /// Whether the app that knocked may call the privileged service; see [`Owner::admit_app`]. A phone where the owner cannot
@@ -175,7 +210,12 @@ pub(crate) fn touch(directory: &Path) {
 }
 
 /// See [`start::pair`].
-pub(crate) fn adb_pair(directory: &Path, host: &str, port: i32, code: &str) -> Result<(), String> {
+pub(crate) fn adb_pair(
+    directory: &Path,
+    host: &str,
+    port: i32,
+    code: &str,
+) -> Result<(), Sentence> {
     let owner = shared_owner(directory)?;
     start::pair(&owner, directory, host, port, code)
 }
@@ -186,7 +226,7 @@ pub(crate) fn adb_run(
     host: &str,
     port: i32,
     command: &str,
-) -> Result<String, String> {
+) -> Result<String, Sentence> {
     start::run(directory, host, port, command)
 }
 
@@ -232,6 +272,11 @@ struct Bridge {
     icons: std::sync::Mutex<std::collections::HashMap<String, bytes::Bytes>>,
     /// The other phones this phone reaches; `None` when their list could not be opened.
     desk: Option<Arc<phones::PhoneDesk>>,
+    languages: Arc<Languages>,
+    updates: Arc<athena_app::updates::Updates>,
+    extensions: extensions::Shelf,
+    /// What was kept of the times Athena failed here.
+    kept: incidents::Folder,
 }
 
 /// Only Android's ADB manager or the local TLS property may select the tunnel destination.
@@ -279,7 +324,7 @@ fn flag_value(owner: &Owner, flag: Flag) -> bool {
 }
 
 /// Switch the host on: the ADB port is looked for again and the endpoint opened. Whether a port was found.
-fn start_host(owner: &Owner) -> Result<bool, String> {
+fn start_host(owner: &Owner) -> Result<bool, Sentence> {
     let port = adb_port();
     owner.set_adb_port(port);
     start::speak_for_callers(owner);
@@ -307,7 +352,7 @@ fn refresh_card(owner: &Owner) {
 }
 
 /// The picture the person chose for this phone, made square by the system (`MainActivity.profilePicture`).
-pub(crate) fn profile_picture(directory: &Path, rgba: &[u8]) -> Result<(), String> {
+pub(crate) fn profile_picture(directory: &Path, rgba: &[u8]) -> Result<(), Sentence> {
     let owner = shared_owner(directory)?;
     Profile::set_picture(owner.home(), rgba)?;
     refresh_card(&owner);
@@ -408,30 +453,19 @@ fn lifetime(how: Allow) -> Lifetime {
 }
 
 /// Where an app is installed, when that is not the owner's own space.
-fn place(user: u32) -> String {
-    match user {
-        0 => String::new(),
-        n => format!("User {n}"),
-    }
+fn place(user: u32) -> Option<Sentence> {
+    (user != 0).then(|| sentence!("User {number}", number = user))
 }
 
-fn who(principal: &Principal) -> String {
-    match principal {
-        Principal::Peer { key } => key.to_string()[..8].to_owned(),
-        Principal::App { user, package, .. } => {
-            if *user == 0 {
-                format!("App {package}")
-            } else {
-                format!("App {package} (user {user})")
-            }
-        }
-    }
+/// A computer that gave no name.
+fn unnamed(key: &PeerKey) -> String {
+    key.to_string()[..8].to_owned()
 }
 
 impl Bridge {
     /// Switch the host on, have the other phones reached from its endpoint, and, when the person chose to keep it running,
     /// start the service that holds it with the window closed. Whether an ADB port was found.
-    fn host_up(&self) -> Result<bool, String> {
+    fn host_up(&self) -> Result<bool, Sentence> {
         let found = start_host(&self.owner)?;
         if let Some(desk) = &self.desk {
             desk.endpoint_changed();
@@ -455,61 +489,42 @@ impl Bridge {
     /// One thing an app did, as the Activity page lists it.
     fn event_row(&self, event: &athena_app::events::Event, waiting: bool) -> ActivityRow {
         use athena_app::events::Kind;
-        let api = |detail: &str| match detail {
-            "shizuku" => "Shizuku".to_owned(),
-            "stellar" => "Stellar".to_owned(),
-            "athena" => "Athena".to_owned(),
-            other => other.to_owned(),
+        let api = match event.detail.as_str() {
+            "shizuku" => "Shizuku",
+            "stellar" => "Stellar",
+            "athena" => "Athena",
+            other => other,
         };
-        let (tone, what, detail) = match event.kind {
-            Kind::Attach => (
-                Tone::Good,
-                format!("Attached via {}", api(&event.detail)),
-                String::new(),
-            ),
-            Kind::Ask => {
-                let state = if waiting {
-                    "Waiting for approval"
-                } else {
-                    "Requested access"
-                };
-                let label = if event.detail.is_empty() {
-                    state.to_owned()
-                } else {
-                    format!("{state} via {}", api(&event.detail))
-                };
-                (Tone::Warn, label, String::new())
-            }
-            Kind::Granted => (Tone::Good, "Access granted".into(), String::new()),
-            Kind::DeniedByUser => (Tone::Bad, "Access refused by you".into(), String::new()),
-            Kind::Run => (Tone::Good, "Ran a command".to_owned(), event.detail.clone()),
-            Kind::Call => (
-                Tone::Good,
-                "Called a system service".to_owned(),
-                event.detail.clone(),
-            ),
-            Kind::Service => (
-                Tone::Good,
-                "Started its own service".to_owned(),
-                event.detail.clone(),
-            ),
-            Kind::Permission => (
+        let (tone, what) = match event.kind {
+            Kind::Attach => (Tone::Good, sentence!("Attached via {api}", api = api)),
+            Kind::Ask => (
                 Tone::Warn,
-                "Changed an app's permission".to_owned(),
-                event.detail.clone(),
+                match (waiting, api.is_empty()) {
+                    (true, true) => sentence!("Waiting for approval"),
+                    (true, false) => sentence!("Waiting for approval via {api}", api = api),
+                    (false, true) => sentence!("Requested access"),
+                    (false, false) => sentence!("Requested access via {api}", api = api),
+                },
             ),
-            Kind::Blocked => (
-                Tone::Warn,
-                "Call blocked: no active permission".into(),
-                event.detail.clone(),
-            ),
+            Kind::Granted => (Tone::Good, sentence!("Access granted")),
+            Kind::DeniedByUser => (Tone::Bad, sentence!("Access refused by you")),
+            Kind::Run => (Tone::Good, sentence!("Ran a command")),
+            Kind::Call => (Tone::Good, sentence!("Called a system service")),
+            Kind::Service => (Tone::Good, sentence!("Started its own service")),
+            Kind::Permission => (Tone::Warn, sentence!("Changed an app's permission")),
+            Kind::Blocked => (Tone::Warn, sentence!("Call blocked: no active permission")),
             Kind::Unsupported => (
                 Tone::Warn,
-                "Asked for what Athena does not offer".to_owned(),
-                event.detail.clone(),
+                sentence!("Asked for what Athena does not offer"),
             ),
-            Kind::Error => (Tone::Bad, "Failed".to_owned(), event.detail.clone()),
+            Kind::Error => (Tone::Bad, sentence!("Failed")),
         };
+        // That of the first ones is said already.
+        let said = matches!(
+            event.kind,
+            Kind::Attach | Kind::Ask | Kind::Granted | Kind::DeniedByUser
+        );
+        let detail = (!said && !event.detail.is_empty()).then(|| Said::from(&event.detail));
         let who = match Principal::from_app_id(&event.who) {
             Ok(Principal::App { user, package, .. }) => self.app_label(user, &package),
             _ => event.who.clone(),
@@ -517,7 +532,7 @@ impl Bridge {
         ActivityRow {
             tone,
             what,
-            who,
+            who: who.into(),
             detail,
             when: view::ago(event.at),
             count: event.count,
@@ -549,20 +564,25 @@ impl Bridge {
 }
 
 impl athena_ui::FontPicker for Bridge {
-    fn pick(&self, reply: athena_ui::FontReply) -> Result<(), String> {
-        self.activity.pick_font(reply)
+    fn pick(&self, reply: athena_ui::FontReply) -> Result<(), Sentence> {
+        let title = sentence!("Choose a terminal font");
+        let title = title.said_in(self.languages.words());
+        (self.activity).pick_file(reply, athena_app::terminal_font::LIMIT, &title)
     }
 
     fn saved(&self) -> Option<Vec<u8>> {
         athena_app::terminal_font::saved(self.owner.home())
     }
 
-    fn save(&self, bytes: &[u8]) -> Result<(), String> {
+    fn save(&self, bytes: &[u8]) -> Result<(), Sentence> {
         athena_app::terminal_font::save(self.owner.home(), bytes)
     }
 }
 
 impl Backend for Bridge {
+    fn extensions(&self) -> Option<&dyn athena_ui::extensions::Extensions> {
+        Some(&self.extensions)
+    }
     fn fonts(&self) -> Option<&dyn athena_ui::FontPicker> {
         Some(self)
     }
@@ -574,7 +594,7 @@ impl Backend for Bridge {
         self.owner.is_running()
     }
 
-    fn set_host(&self, on: bool) -> Result<(), String> {
+    fn set_host(&self, on: bool) -> Result<(), Sentence> {
         // Kept first: a host turned off in an emergency stays off, also when Athena starts again, until turned on here.
         self.owner.set_turned_off(!on)?;
         if !on {
@@ -605,7 +625,7 @@ impl Backend for Bridge {
         Some(view::network_choices(self.owner.settings()))
     }
 
-    fn set_network(&self, choices: &NetworkChoices) -> Result<bool, String> {
+    fn set_network(&self, choices: &NetworkChoices) -> Result<bool, Sentence> {
         let choices = view::chosen_network(choices)?;
         // The other phones are reached from the host's endpoint: they let go of the old one, and take the new one.
         self.owner.set_network(&choices, || {
@@ -616,12 +636,11 @@ impl Backend for Bridge {
     }
 
     fn devices(&self) -> Vec<DeviceRow> {
-        view::device_rows(self.owner.permissions(), "Until revoked", |key| {
-            who(&Principal::peer(*key))
-        })
+        let always = sentence!("Until revoked");
+        view::device_rows(self.owner.permissions(), &always, unnamed)
     }
 
-    fn revoke_device(&self, device: &DeviceId) -> Result<(), String> {
+    fn revoke_device(&self, device: &DeviceId) -> Result<(), Sentence> {
         view::revoke_device(self.owner.permissions(), device)
     }
 
@@ -629,13 +648,14 @@ impl Backend for Bridge {
         view::device_requests(self.owner.permissions())
     }
 
-    fn answer_pairing(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), String> {
+    fn answer_pairing(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), Sentence> {
         view::answer_pairing(self.owner.permissions(), device, sequence)
     }
 
     fn apps(&self) -> Vec<AppRow> {
         let permissions = self.owner.permissions();
         let now = now();
+        let always = sentence!("Until revoked");
         let mut live = None;
         permissions
             .list()
@@ -659,7 +679,7 @@ impl Backend for Bridge {
                     label: self.app_label(*user, package),
                     package: package.clone(),
                     place: place(*user),
-                    left: view::left(seconds, "Until revoked"),
+                    left: view::left(seconds, &always),
                     always: seconds.is_none(),
                     seconds_left: seconds,
                     since: grant.granted_at,
@@ -668,13 +688,13 @@ impl Backend for Bridge {
             .collect()
     }
 
-    fn revoke_app(&self, app: &AppId) -> Result<(), String> {
+    fn revoke_app(&self, app: &AppId) -> Result<(), Sentence> {
         let principal = Principal::from_app_id(&app.0)?;
         self.owner
             .permissions()
             .revoke_principal(&principal)
             .map(|_| ())
-            .map_err(|e| e.to_string())
+            .map_err(Sentence::quoted)
     }
 
     fn app_requests(&self) -> Vec<AppRequest> {
@@ -710,12 +730,12 @@ impl Backend for Bridge {
             .collect()
     }
 
-    fn allow_app(&self, app: &AppId, how: Allow) -> Result<(), String> {
+    fn allow_app(&self, app: &AppId, how: Allow) -> Result<(), Sentence> {
         let principal = Principal::from_app_id(&app.0)?;
         if self.owner.answer_app(&principal, Some(lifetime(how)))? {
             Ok(())
         } else {
-            Err("This request has already ended.".into())
+            Err(sentence!("This request has already ended."))
         }
     }
 
@@ -734,21 +754,23 @@ impl Backend for Bridge {
         for entry in audit {
             // Local calls have their own request/decision timeline. An audit
             // check alone neither establishes a connection nor refuses a user.
-            if !matches!(&entry.principal, Principal::Peer { .. }) {
+            let Principal::Peer { key } = &entry.principal else {
                 continue;
-            }
-            let (tone, what) = match entry.outcome {
-                Outcome::Allowed => (Tone::Good, "Connected"),
-                Outcome::Denied(_) => (Tone::Warn, "Connection blocked: no active grant"),
-                Outcome::Waiting => continue,
-                Outcome::Cut => (Tone::Bad, "Cut off"),
             };
+            let (tone, what) = match entry.outcome {
+                Outcome::Allowed => (Tone::Good, sentence!("Connected")),
+                Outcome::Denied(_) => {
+                    (Tone::Warn, sentence!("Connection blocked: no active grant"))
+                }
+                Outcome::Waiting => continue,
+                Outcome::Cut => (Tone::Bad, sentence!("Cut off")),
+            };
+            let name = view::card_name(permissions, &entry.principal);
             let row = ActivityRow {
                 tone,
-                what: what.to_owned(),
-                who: view::card_name(permissions, &entry.principal)
-                    .unwrap_or_else(|| who(&entry.principal)),
-                detail: String::new(),
+                what,
+                who: name.unwrap_or_else(|| unnamed(key)).into(),
+                detail: None,
                 when: view::ago(entry.at),
                 count: 1,
             };
@@ -793,7 +815,7 @@ impl Backend for Bridge {
         self.owner.permissions().touch();
     }
 
-    fn copy(&self, text: &str) -> Result<(), String> {
+    fn copy(&self, text: &str) -> Result<(), Sentence> {
         self.activity.copy(text)
     }
 
@@ -812,8 +834,8 @@ impl Backend for Bridge {
             .unwrap_or_default()
     }
 
-    fn set_appearance(&self, appearance: Appearance) -> Result<(), String> {
-        self.owner.settings().set("appearance", appearance.id())
+    fn set_appearance(&self, appearance: Appearance) -> Result<(), Sentence> {
+        self.owner.settings().set("appearance", &appearance.id())
     }
 
     fn accent(&self) -> Accent {
@@ -824,7 +846,7 @@ impl Backend for Bridge {
             .unwrap_or_default()
     }
 
-    fn set_accent(&self, accent: Accent) -> Result<(), String> {
+    fn set_accent(&self, accent: Accent) -> Result<(), Sentence> {
         self.owner.settings().set("accent", &accent.id())
     }
 
@@ -832,7 +854,7 @@ impl Backend for Bridge {
         flag_value(&self.owner, flag)
     }
 
-    fn set_flag(&self, flag: Flag, on: bool) -> Result<(), String> {
+    fn set_flag(&self, flag: Flag, on: bool) -> Result<(), Sentence> {
         // Keeping the host alive is the service that holds the process: while the host runs it follows the choice, and the
         // choice is only kept once the service has been asked, so that a refusal leaves both as they were.
         let service = flag == Flag::KeepAlive && self.owner.is_running();
@@ -852,12 +874,76 @@ impl Backend for Bridge {
         self.owner.settings().get(&format!("ui.{name}"))
     }
 
-    fn set_preference(&self, name: &str, value: &str) -> Result<(), String> {
+    fn set_preference(&self, name: &str, value: &str) -> Result<(), Sentence> {
         self.owner.settings().set(&format!("ui.{name}"), value)
     }
 
-    fn open_url(&self, url: &str) -> Result<(), String> {
+    fn open_url(&self, url: &str) -> Result<(), Sentence> {
         self.activity.open_url(url)
+    }
+
+    /// The phone may have been given another language since this was asked last.
+    fn words(&self) -> Words {
+        if let Some(device) = self.activity.language() {
+            self.languages.set_device(Language::from_locale(&device));
+        }
+        self.languages.words()
+    }
+
+    fn failures(&self) -> Option<Failures> {
+        let endings = self.activity.endings().unwrap_or_default();
+        Some(Failures {
+            rows: view::failure_rows(&self.kept),
+            endings: view::ending_rows(&endings),
+            ..Default::default()
+        })
+    }
+
+    fn failure(&self, step: FailureStep) -> Result<(), Sentence> {
+        match step {
+            FailureStep::Forget => self.kept.delete().map(drop).map_err(Sentence::quoted),
+            FailureStep::Capture(_) => Err(sentence!("Not on this system")),
+        }
+    }
+
+    fn failure_text(&self, name: &str) -> Result<String, Sentence> {
+        self.kept.read(name).map_err(Sentence::quoted)
+    }
+
+    fn watchdog(&self) -> Option<Arc<incidents::Watchdog>> {
+        Some(crash::watchdog(self.kept.clone()))
+    }
+
+    fn updates(&self) -> Option<Updates> {
+        Some(view::update_choices(&self.updates))
+    }
+
+    fn update(&self, step: UpdateStep) -> Result<(), Sentence> {
+        view::update_step(&self.updates, step)
+    }
+
+    fn languages(&self) -> Option<LanguageChoices> {
+        Some(view::language_choices(&self.languages))
+    }
+
+    fn language(&self, step: LanguageStep) -> Result<(), Sentence> {
+        if step != LanguageStep::Pick {
+            return view::language_step(&self.languages, step);
+        }
+        let (reply, chosen) = tokio::sync::oneshot::channel();
+        let title = sentence!("Choose a language file");
+        let title = title.said_in(self.languages.words());
+        (self.activity).pick_file(reply, athena_api::languages::MAX_FILE_BYTES, &title)?;
+        let languages = self.languages.clone();
+        phones::runtime().spawn(async move {
+            // What is wrong with it is said where languages are chosen.
+            let _ = match chosen.await {
+                Ok(Ok(Some(file))) => languages.add(&file),
+                Ok(Err(why)) => languages.refuse(why),
+                _ => Ok(()),
+            };
+        });
+        Ok(())
     }
 
     fn profile_name(&self) -> Option<String> {
@@ -868,23 +954,23 @@ impl Backend for Bridge {
         Face::new(profile::SIDE, own_profile(&self.owner).picture?)
     }
 
-    fn set_profile_name(&self, name: &str) -> Result<(), String> {
+    fn set_profile_name(&self, name: &str) -> Result<(), Sentence> {
         Profile::set_name(self.owner.home(), name)?;
         refresh_card(&self.owner);
         Ok(())
     }
 
-    fn choose_profile_picture(&self) -> Result<(), String> {
+    fn choose_profile_picture(&self) -> Result<(), Sentence> {
         self.activity.pick_picture()
     }
 
-    fn clear_profile_picture(&self) -> Result<(), String> {
+    fn clear_profile_picture(&self) -> Result<(), Sentence> {
         Profile::clear_picture(self.owner.home())?;
         refresh_card(&self.owner);
         Ok(())
     }
 
-    fn reset_identity(&self) -> Result<(), String> {
+    fn reset_identity(&self) -> Result<(), Sentence> {
         if self.owner.reset_identity()? {
             // The host was on: it comes back with the new key, and its notification with the new line.
             self.set_host(true)?;
@@ -912,11 +998,11 @@ impl Backend for Bridge {
         Some(ServiceInfo::parse(&state, &clients))
     }
 
-    fn stop_service(&self) -> Result<(), String> {
+    fn stop_service(&self) -> Result<(), Sentence> {
         self.activity.stop_service()
     }
 
-    fn start_service(&self, method: StartMethod) -> Result<(), String> {
+    fn start_service(&self, method: StartMethod) -> Result<(), Sentence> {
         let name = match method {
             StartMethod::Wireless => "wireless",
             StartMethod::Root => "root",
@@ -925,7 +1011,7 @@ impl Backend for Bridge {
         if self.activity.start_service(name)? {
             Ok(())
         } else {
-            Err("A start is already running.".to_owned())
+            Err(sentence!("A start is already running."))
         }
     }
 
@@ -933,8 +1019,8 @@ impl Backend for Bridge {
         self.activity.service_starting()
     }
 
-    fn start_progress(&self) -> Option<String> {
-        self.activity.start_progress()
+    fn start_progress(&self) -> Option<Sentence> {
+        self.activity.start_progress().map(Sentence::quoted)
     }
 
     fn adb_paired(&self) -> bool {
@@ -945,7 +1031,7 @@ impl Backend for Bridge {
         self.activity.root_available()
     }
 
-    fn begin_pairing(&self) -> Result<(), String> {
+    fn begin_pairing(&self) -> Result<(), Sentence> {
         self.activity.begin_pairing()
     }
 
@@ -960,7 +1046,7 @@ impl Backend for Bridge {
         self.activity.wireless_restore()
     }
 
-    fn configure_wireless_restore(&self) -> Result<(), String> {
+    fn configure_wireless_restore(&self) -> Result<(), Sentence> {
         self.activity.configure_wireless_restore()
     }
 
@@ -968,7 +1054,7 @@ impl Backend for Bridge {
         Some(self.activity.overlay_allowed())
     }
 
-    fn open_overlay_settings(&self) -> Result<(), String> {
+    fn open_overlay_settings(&self) -> Result<(), Sentence> {
         self.activity.open_overlay_settings()
     }
 
@@ -982,7 +1068,7 @@ impl Backend for Bridge {
         }
     }
 
-    fn open_battery_settings(&self) -> Result<(), String> {
+    fn open_battery_settings(&self) -> Result<(), Sentence> {
         self.activity.open_battery_settings()
     }
 
@@ -990,7 +1076,7 @@ impl Backend for Bridge {
         self.owner.held_still().map(|held| held.longest)
     }
 
-    fn open_battery_manager(&self) -> Result<(), String> {
+    fn open_battery_manager(&self) -> Result<(), Sentence> {
         self.activity.open_battery_manager()
     }
 
@@ -1005,13 +1091,13 @@ impl Backend for Bridge {
         self.activity.installed_managers()
     }
 
-    fn stop_rivals(&self) -> Result<u32, String> {
+    fn stop_rivals(&self) -> Result<u32, Sentence> {
         self.activity
             .stop_rivals()
             .map(|count| u32::try_from(count).unwrap_or(0))
     }
 
-    fn open_manager(&self, package: &str) -> Result<(), String> {
+    fn open_manager(&self, package: &str) -> Result<(), Sentence> {
         self.activity.open_manager(package)
     }
 
@@ -1059,8 +1145,7 @@ pub fn android_main(app: AndroidApp) {
         log::error!("no private data folder");
         return;
     };
-    // The system's log is not readable on every phone, so every panic is also kept in the private folder (see crash.rs).
-    crash::install(&directory);
+    let kept = crash::install(&directory);
     let owner = match shared_owner(&directory) {
         Ok(owner) => owner,
         Err(error) => {
@@ -1085,11 +1170,24 @@ pub fn android_main(app: AndroidApp) {
             None
         }
     };
+    let languages = match shared_languages(&directory) {
+        Ok(languages) => languages,
+        Err(error) => {
+            log::error!("languages: {error}");
+            return;
+        }
+    };
+    let extensions = extensions::shelf(&owner, &languages, &activity, desk.as_ref());
+    let updates = updates::shared(&owner, &activity);
     let bridge = Arc::new(Bridge {
         owner,
+        languages,
+        updates,
+        extensions,
         activity,
         icons: Default::default(),
         desk,
+        kept,
     });
     // The host is on whenever Athena runs, unless its person turned it off (the emergency switch under Background).
     if !bridge.owner.turned_off()

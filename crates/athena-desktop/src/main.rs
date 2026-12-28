@@ -2,7 +2,9 @@
 //! console, and the name and picture a phone is shown. What it shows is held by the background service
 //! (`athena-daemon`), which it starts when it is not running and which stays when the window is closed.
 //!
-//! Use --demo or --demot for an isolated preview of the same window.
+//! Use --demo or --demot for an isolated preview of the same window. The service starts it with --lend to have the
+//! terminal in other applications (`athena_desktop::lend`), and one of those with a word of its own when it asks for that
+//! and nobody answers.
 //! Any other argument is refused, so a flag meant for something else is never silently taken along.
 use athena_app::state_dir;
 use std::{process::ExitCode, sync::Arc};
@@ -35,7 +37,18 @@ fn main() -> ExitCode {
         demo.follow_theme(theme, &handle);
         return window(demo);
     }
-    if let Some(first) = args.first() {
+    #[cfg(target_os = "linux")]
+    if athena_ui::native::was_called() {
+        return match athena_desktop::lend::called(&state_dir(None)) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(why) => {
+                eprintln!("athena-desktop: {why}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    let lends = cfg!(target_os = "linux") && args == ["--lend"];
+    if let Some(first) = args.first().filter(|_| !lends) {
         eprintln!("athena-desktop: unknown argument {first}; expected --demo or --demot");
         return ExitCode::FAILURE;
     }
@@ -51,6 +64,23 @@ fn main() -> ExitCode {
         }
     };
     let home = state_dir(None);
+    let name = if lends {
+        "athena-lend"
+    } else {
+        "athena-desktop"
+    };
+    athena_desktop::diagnostics::install(&home, name);
+    #[cfg(target_os = "linux")]
+    if lends {
+        return match athena_desktop::lend::run(&home, &runtime) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(why) => {
+                // The service hears it, and says it where the person turned it on.
+                athena_desktop::lend::cannot(&why);
+                ExitCode::FAILURE
+            }
+        };
+    }
     let theme = athena_desktop::desktop_theme(&runtime);
     // Every open window holds a shared lock, released by the OS even on a crash.
     let _lease = match athena_desktop::ipc::window_lease(&home) {
@@ -60,7 +90,6 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let _log = athena_desktop::diagnostics::install(&home, "window");
     let remote = athena_desktop::remote::attach(&home, theme, runtime.handle().clone());
     let remote = match remote {
         Ok(remote) => Arc::new(remote),

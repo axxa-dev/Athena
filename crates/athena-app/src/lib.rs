@@ -5,7 +5,15 @@
 pub mod adb;
 #[cfg(feature = "desk")]
 pub mod desk;
+#[cfg(feature = "desktop")]
+pub mod devices;
 pub mod events;
+#[cfg(feature = "desk")]
+pub mod extensions;
+pub mod failures;
+pub mod languages;
+#[cfg(feature = "desktop")]
+pub mod look;
 pub mod network;
 pub mod owner;
 #[cfg(feature = "desk")]
@@ -13,6 +21,8 @@ pub mod phones;
 #[cfg(feature = "desktop")]
 pub mod picture;
 pub mod profile;
+#[cfg(feature = "desk")]
+pub mod program;
 #[cfg(feature = "desktop")]
 pub mod service;
 #[cfg(feature = "desk")]
@@ -21,16 +31,17 @@ pub mod settings;
 #[cfg(feature = "desktop")]
 pub mod shell_link;
 pub mod still;
-mod store;
 pub mod terminal_font;
+pub mod updates;
 
+use athena_api::{Sentence, sentence};
 use athena_core::{Lifetime, PeerKey};
 use athena_net::{EndpointAddr, endpoint_id};
 pub mod paths;
 pub use paths::state_dir;
 
 /// `90s`, `15m`, `2h` or `7d`, in seconds. A bare number is refused: a unit is never guessed.
-pub fn parse_duration(text: &str) -> Result<u64, String> {
+pub fn parse_duration(text: &str) -> Result<u64, Sentence> {
     let text = text.trim();
     let split = text.len().saturating_sub(1);
     let (number, unit) = text.split_at(split);
@@ -39,26 +50,45 @@ pub fn parse_duration(text: &str) -> Result<u64, String> {
         "m" => 60,
         "h" => 3600,
         "d" => 86_400,
-        _ => return Err("write a number and a unit: 90s, 15m, 2h or 7d".into()),
+        _ => return Err(sentence!("write a number and a unit: 90s, 15m, 2h or 7d")),
     };
     let number: u64 = number
         .parse()
-        .map_err(|_| "write a whole number and a unit: 90s, 15m, 2h or 7d".to_owned())?;
+        .map_err(|_| sentence!("write a whole number and a unit: 90s, 15m, 2h or 7d"))?;
     if number == 0 {
-        return Err("a grant of zero seconds would end before it began".into());
+        return Err(sentence!(
+            "a grant of zero seconds would end before it began"
+        ));
     }
     number
         .checked_mul(scale)
-        .ok_or_else(|| "that is too long".to_owned())
+        .ok_or(sentence!("that is too long"))
+}
+
+/// A moment, in seconds since the epoch, as "2 min ago".
+pub fn ago(at: u64) -> Sentence {
+    let seconds = athena_net::permissions::now().saturating_sub(at);
+    match seconds {
+        _ if at == 0 => sentence!("never"),
+        0..=4 => sentence!("just now"),
+        5..=59 => sentence!("{count} s ago", "{count} s ago", count = seconds),
+        60..=3599 => sentence!("{count} min ago", "{count} min ago", count = seconds / 60),
+        3600..=86_399 => sentence!("{count} h ago", "{count} h ago", count = seconds / 3600),
+        _ => sentence!(
+            "{count} day ago",
+            "{count} days ago",
+            count = seconds / 86_400
+        ),
+    }
 }
 
 /// How long a grant lasts, from the two flags that can name it.
-pub fn lifetime(always: bool, duration: Option<&str>, now: u64) -> Result<Lifetime, String> {
+pub fn lifetime(always: bool, duration: Option<&str>, now: u64) -> Result<Lifetime, Sentence> {
     match (always, duration) {
         (true, None) => Ok(Lifetime::Always),
         (false, Some(text)) => Ok(Lifetime::from_now(now, parse_duration(text)?)),
-        (true, Some(_)) => Err("choose --always or --for, not both".into()),
-        (false, None) => Err("say how long: --for 2h, or --always".into()),
+        (true, Some(_)) => Err(sentence!("choose --always or --for, not both")),
+        (false, None) => Err(sentence!("say how long: --for 2h, or --always")),
     }
 }
 
@@ -76,13 +106,21 @@ pub fn connect_code(key: &PeerKey, addrs: &[std::net::SocketAddr]) -> String {
 /// the relay and lookup resolve. An address is `ip:port` or `name:port`; a name is looked up now, each time the code is
 /// read, so that a device behind a name that moves is found where it is today. A name that does not answer is passed
 /// over (the key may still be found by the relay); anything else wrong in the text is an error, and nothing is guessed.
-pub fn parse_connect_code(text: &str) -> Result<(PeerKey, EndpointAddr), String> {
+pub fn parse_connect_code(text: &str) -> Result<(PeerKey, EndpointAddr), Sentence> {
     let text = text.trim();
     let (key_text, addrs_text) = match text.split_once('@') {
         Some((key, addrs)) => (key, Some(addrs)),
         None => (text, None),
     };
-    let key: PeerKey = key_text.parse()?;
+    let key: PeerKey = key_text.parse().map_err(|_| {
+        if addrs_text.is_none() && text.contains(['.', ':']) {
+            sentence!(
+                "an address alone does not say which device it is: copy the connect code there"
+            )
+        } else {
+            sentence!("this is not a connect code: copy it on the other device")
+        }
+    })?;
     let mut address = EndpointAddr::from(endpoint_id(&key)?);
     if let Some(list) = addrs_text {
         for part in list.split(',') {
@@ -99,19 +137,23 @@ const NAME_LOOKUP: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// The addresses one part of a connect code stands for: itself when it is `ip:port`, what the name resolves to when it
 /// is `name:port` (none when it does not answer in [`NAME_LOOKUP`]).
-fn connect_addresses(part: &str) -> Result<Vec<std::net::SocketAddr>, String> {
-    let wrong =
-        || format!("`{part}` is not an address like 192.168.1.5:4000 or phone.example.org:4000");
+fn connect_addresses(part: &str) -> Result<Vec<std::net::SocketAddr>, Sentence> {
+    let wrong = || {
+        sentence!(
+            "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000",
+            address = part
+        )
+    };
     if let Ok(socket) = part.parse::<std::net::SocketAddr>() {
         if socket.port() == 0 {
-            return Err("an address needs a port".into());
+            return Err(sentence!("an address needs a port"));
         }
         return Ok(vec![socket]);
     }
     let (name, port) = part.rsplit_once(':').ok_or_else(wrong)?;
     let port: u16 = port.parse().map_err(|_| wrong())?;
     if port == 0 {
-        return Err("an address needs a port".into());
+        return Err(sentence!("an address needs a port"));
     }
     if !host_name(name) {
         return Err(wrong());

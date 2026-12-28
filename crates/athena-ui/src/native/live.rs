@@ -3,13 +3,67 @@ use athena_api::shell::{
     Keys,
     managed::{Phase, Session},
 };
-use std::sync::Mutex;
+use std::sync::{
+    Mutex, OnceLock,
+    atomic::{AtomicBool, Ordering},
+};
 use tokio::sync::mpsc;
 
-// Some prompts wait for the terminal's cursor position before their first paint.
-// A weak sender must not keep the transport alive after the view is dropped.
-struct Replies(mpsc::WeakSender<Keys>);
+#[cfg(target_os = "linux")]
+mod lent;
+#[cfg(all(test, target_os = "linux"))]
+pub(super) use lent::JUST;
+#[cfg(target_os = "linux")]
+pub(super) use lent::{Way, fits};
+#[cfg(not(target_os = "android"))]
+mod mark;
+
+/// How the line stands that the person writes for the shell.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Line {
+    /// Nothing is in it.
+    Empty,
+    /// It was sent off. What the shell reads next is a new one, or the rest of that.
+    Sent,
+    /// Something may be in it.
+    Begun,
+}
+/// What the shell says beside its text.
+#[cfg_attr(
+    not(target_os = "linux"),
+    allow(dead_code, reason = "only lent terminals are asked for all of it")
+)]
+struct Replies {
+    // Some prompts wait for the terminal's cursor position before their first paint.
+    // A weak sender must not keep the transport alive after the view is dropped.
+    input: mpsc::WeakSender<Keys>,
+    /// What it calls its window, until that is asked for.
+    title: Option<String>,
+    line: Line,
+    /// Whether it reads a line, by its own word (OSC 133). Not every shell says so.
+    reads: Option<bool>,
+    /// How often something came.
+    heard: u64,
+}
 impl vtcore::Callbacks for Replies {
+    fn set_window_title(&mut self, _: &mut vtcore::Screen, title: &[u8]) {
+        let title = String::from_utf8_lossy(title);
+        let seen = title.chars().filter(|c| !c.is_control());
+        self.title = Some(seen.take(200).collect());
+    }
+    fn unhandled_osc(&mut self, _: &mut vtcore::Screen, params: &[&[u8]]) {
+        match params {
+            // A prompt. After something ran it is that of a new line, and otherwise of the one that was there.
+            [b"133", b"A", ..] => {
+                if self.reads.replace(true) == Some(false) && self.line == Line::Sent {
+                    self.line = Line::Empty;
+                }
+            }
+            // What was sent runs from here on.
+            [b"133", b"C", ..] => self.reads = Some(false),
+            _ => {}
+        }
+    }
     fn unhandled_csi(
         &mut self,
         screen: &mut vtcore::Screen,
@@ -36,7 +90,7 @@ impl vtcore::Callbacks for Replies {
             (None, 'c', [] | [[0]]) => b"\x1b[?1;2c".to_vec(),
             _ => return,
         };
-        if let Some(input) = self.0.upgrade() {
+        if let Some(input) = self.input.upgrade() {
             let _ = input.try_send(Keys::Typed(reply));
         }
     }
@@ -69,11 +123,32 @@ impl Grid {
 struct Display {
     vt: vtcore::Parser<Replies>,
     ready: bool,
-    end: Option<Result<Option<i32>, String>>,
+    end: Option<Result<Option<i32>, Sentence>>,
     completed: Option<i32>,
+    #[cfg(not(target_os = "android"))]
+    marked: Option<mark::Marked>,
+    #[cfg(not(target_os = "android"))]
+    held: Option<mark::Held>,
+}
+/// Where the screen was painted last, and its cells.
+#[derive(Clone, Copy)]
+#[cfg_attr(
+    target_os = "android",
+    allow(dead_code, reason = "only a mouse asks for all of it")
+)]
+struct Place {
+    area: Rect,
+    w: f32,
+    h: f32,
+    /// The rows that went up for what is composed below them.
+    shift: u16,
 }
 pub(super) struct Live {
     screen: Arc<Mutex<Display>>,
+    /// Something came, or happened, since that was asked last.
+    stirred: Arc<AtomicBool>,
+    /// The shell that runs, if it is this computer's own.
+    own: Arc<OnceLock<Arc<dyn crate::desktop::Shell>>>,
     input: mpsc::Sender<Keys>,
     // The session has no editor or screen. Commands, stdin and output can be
     // driven independently; VT is just the current consumer of output bytes.
@@ -85,15 +160,25 @@ pub(super) struct Live {
     picker: Option<String>,
     attachment: Option<String>,
     pub(super) recent: std::collections::VecDeque<String>,
-    selection: Option<(u16, u16)>,
+    /// What is asked of whoever shows the window, until the host takes it.
+    pub(super) asks: Option<xen::WindowCommand>,
+    /// When something was typed for the shell last.
+    #[cfg_attr(
+        not(target_os = "linux"),
+        allow(dead_code, reason = "only lent terminals are asked")
+    )]
+    typed: Option<std::time::Instant>,
     started: std::time::Instant,
     pad_anchor: std::cell::Cell<Rect>,
     pad_opened: Option<std::time::Instant>,
     editor_targets: [u64; 2],
     composer: std::cell::RefCell<xen_terminal::TerminalInput>,
-    row_height: std::cell::Cell<f32>,
+    place: std::cell::Cell<Place>,
     partial_rows: f32,
 }
+/// What is done with the pointer on the screen itself comes here, as its scrolling does.
+#[cfg(not(target_os = "android"))]
+const SCREEN: u64 = 0;
 fn dimensions((rows, cols): (u16, u16)) -> (u16, u16) {
     (rows.clamp(2, 180), cols.clamp(2, 400))
 }
@@ -121,10 +206,25 @@ impl Live {
         let (input, keys) = mpsc::channel(128);
         let (r, c) = dimensions(size);
         let screen = Arc::new(Mutex::new(Display {
-            vt: vtcore::Parser::new_with_callbacks(r, c, 1000, Replies(input.downgrade())),
+            vt: vtcore::Parser::new_with_callbacks(
+                r,
+                c,
+                1000,
+                Replies {
+                    input: input.downgrade(),
+                    title: None,
+                    line: Line::Empty,
+                    reads: None,
+                    heard: 0,
+                },
+            ),
             completed: None,
             ready: false,
             end: None,
+            #[cfg(not(target_os = "android"))]
+            marked: None,
+            #[cfg(not(target_os = "android"))]
+            held: None,
         }));
         let mut composer = xen_terminal::TerminalInput::default();
         if mobile {
@@ -136,6 +236,8 @@ impl Live {
             plain_input: false,
             show_recent: false,
             screen: screen.clone(),
+            stirred: Default::default(),
+            own: Default::default(),
             input,
             mobile,
             pad_anchor: Default::default(),
@@ -144,18 +246,35 @@ impl Live {
             picker: None,
             attachment: None,
             recent: Default::default(),
-            selection: None,
+            asks: None,
+            typed: None,
             composer: std::cell::RefCell::new(composer),
-            row_height: std::cell::Cell::new(21.),
+            place: std::cell::Cell::new(Place {
+                area: Default::default(),
+                w: 9.,
+                h: 21.,
+                shift: 0,
+            }),
             partial_rows: 0.,
             started: std::time::Instant::now(),
         };
         let out = screen.clone();
         let closing = shell.clone();
         let ended = screen;
-        let wake = redraw.clone();
+        let wake = {
+            let stirred = live.stirred.clone();
+            move || {
+                stirred.store(true, Ordering::Release);
+                if let Some(redraw) = &redraw {
+                    redraw.request();
+                }
+            }
+        };
+        let finished = wake.clone();
+        let (own, begins) = (live.own.clone(), wake.clone());
         let io = crate::desktop::TerminalIo {
             session: start,
+            folder: None,
             size: (r, c),
             keys,
             output: Box::new(move |bytes| {
@@ -166,6 +285,7 @@ impl Live {
                     ready,
                     ..
                 } = &mut *d;
+                vt.callbacks_mut().heard += 1;
                 if let Some(shell) = &shell {
                     let mut session = shell.lock().unwrap_or_else(|e| e.into_inner());
                     if let Some(status) = session.receive(bytes, |output| vt.process(output)) {
@@ -178,9 +298,14 @@ impl Live {
                         *ready = !vt.screen().contents().trim().is_empty();
                     }
                 }
+                #[cfg(not(target_os = "android"))]
+                d.keep_mark();
                 drop(d);
-                if let Some(w) = &wake {
-                    w.request();
+                wake();
+            }),
+            begun: Box::new(move |shell| {
+                if own.set(shell).is_ok() {
+                    begins();
                 }
             }),
             finish: Box::new(move |result| {
@@ -191,9 +316,7 @@ impl Live {
                 }
                 d.end = Some(result);
                 drop(d);
-                if let Some(w) = &redraw {
-                    w.request();
-                }
+                finished();
             }),
         };
         (live, io)
@@ -201,35 +324,57 @@ impl Live {
     fn display(&self) -> std::sync::MutexGuard<'_, Display> {
         self.screen.lock().unwrap_or_else(|e| e.into_inner())
     }
-    fn enqueue(input: &mpsc::Sender<Keys>, bytes: Vec<u8>) -> Result<(), String> {
-        input.try_send(Keys::Typed(bytes)).map_err(|e| {
-            match e {
-                mpsc::error::TrySendError::Closed(_) => "Session closed",
-                mpsc::error::TrySendError::Full(_) => "Terminal input busy",
-            }
-            .to_owned()
+    fn enqueue(input: &mpsc::Sender<Keys>, bytes: Vec<u8>) -> Result<(), Sentence> {
+        input.try_send(Keys::Typed(bytes)).map_err(|e| match e {
+            mpsc::error::TrySendError::Closed(_) => t!("Session closed"),
+            mpsc::error::TrySendError::Full(_) => t!("Terminal input busy"),
         })
     }
-    fn send(&mut self, bytes: Vec<u8>) -> Result<(), String> {
-        Self::enqueue(&self.input, bytes)?;
-        self.selection = None;
+    /// Hands on what the person wrote, and notes how their line stands then.
+    fn write(
+        input: &mpsc::Sender<Keys>,
+        screen: &Mutex<Display>,
+        bytes: Vec<u8>,
+    ) -> Result<(), Sentence> {
+        let line = match bytes[..] {
+            // Enter, and Ctrl+C, which gives the line up.
+            [.., b'\r' | 3] => Some(Line::Sent),
+            // Ctrl+L, which paints the screen anew.
+            [12] => None,
+            _ => Some(Line::Begun),
+        };
+        Self::enqueue(input, bytes)?;
+        if let Some(line) = line {
+            let mut d = screen.lock().unwrap_or_else(|e| e.into_inner());
+            d.vt.callbacks_mut().line = line;
+        }
+        Ok(())
+    }
+    fn send(&mut self, bytes: Vec<u8>) -> Result<(), Sentence> {
+        Self::write(&self.input, &self.screen, bytes)?;
+        self.typed = Some(std::time::Instant::now());
+        self.unmark();
         self.display().vt.screen_mut().set_scrollback(0);
         Ok(())
     }
     pub fn picking(&self) -> bool {
         self.picker.is_some()
     }
-    pub fn pick(&mut self, backend: &dyn Backend, voice: bool) -> Result<(), String> {
+    pub fn pick(&mut self, backend: &dyn Backend, voice: bool) -> Result<(), Sentence> {
         if self.picking() || !self.active(TermKey::Compose) {
             return Ok(());
         }
         if !voice && self.attachment.take().is_some() {
             return Ok(());
         }
-        self.picker = Some(backend.terminal_picker(voice).ok_or("Picker unavailable")?);
+        self.picker = Some(
+            backend
+                .terminal_picker(voice)
+                .ok_or(t!("Picker unavailable"))?,
+        );
         Ok(())
     }
-    pub fn picked(&mut self, result: &str) -> Result<(), String> {
+    pub fn picked(&mut self, result: &str) -> Result<(), Sentence> {
         let Some((id, value)) = result.split_once(':') else {
             return Ok(());
         };
@@ -241,7 +386,7 @@ impl Live {
             return Ok(());
         }
         if let Some(error) = value.strip_prefix('!') {
-            return Err(error.to_owned());
+            return Err(Sentence::quoted(error));
         }
         if let Some(words) = value.strip_prefix('=') {
             self.composer.get_mut().editor().insert(words);
@@ -254,9 +399,9 @@ impl Live {
         }
         Ok(())
     }
-    fn run_program(&mut self) -> Result<(), String> {
+    fn run_program(&mut self) -> Result<(), Sentence> {
         if self.picking() {
-            return Err("Finish picking first".into());
+            return Err(t!("Finish picking first"));
         }
         let text = self.composer.get_mut().text();
         if text.trim().is_empty() {
@@ -283,7 +428,7 @@ impl Live {
         composer.editor().set("");
         Ok(())
     }
-    fn finish_program(&mut self) -> Option<String> {
+    fn finish_program(&mut self) -> Option<Sentence> {
         if !self.mobile {
             return None;
         }
@@ -294,14 +439,14 @@ impl Live {
             composer.editor().set("");
             composer.toggle();
         }
-        (status != 0).then(|| format!("Exited · {status}"))
+        (status != 0).then(|| t!("Exited · {code}", code = status))
     }
     pub fn running(&self) -> bool {
         self.shell
             .as_ref()
             .is_some_and(|s| s.lock().unwrap_or_else(|e| e.into_inner()).phase() == Phase::Running)
     }
-    pub fn plain_input(&mut self) -> Result<(), String> {
+    pub fn plain_input(&mut self) -> Result<(), Sentence> {
         if !self.active(TermKey::Keyboard) {
             self.press(TermKey::Keyboard)?;
         }
@@ -338,11 +483,11 @@ impl Live {
         }
         Some(self.composer.get_mut().editor())
     }
-    pub fn press(&mut self, key: TermKey) -> Result<(), String> {
+    pub fn press(&mut self, key: TermKey) -> Result<(), Sentence> {
         let modes = {
             let mut d = self.display();
             if d.end.is_some() {
-                return Err("Session closed".into());
+                return Err(t!("Session closed"));
             }
             let s = d.vt.screen_mut();
             if !self.mobile {
@@ -353,7 +498,8 @@ impl Live {
                 application_cursor: s.application_cursor(),
             }
         };
-        self.selection = None;
+        self.unmark();
+        self.typed = Some(std::time::Instant::now());
         if key == TermKey::Pad {
             self.pad_opened = (!self.active(TermKey::Pad)).then(std::time::Instant::now);
         }
@@ -376,11 +522,18 @@ impl Live {
                 _ => {}
             }
         }
-        self.composer
-            .get_mut()
-            .press(key, modes, |bytes| Self::enqueue(&self.input, bytes))
+        // The engine hands on a text; what did not take the line said it as a sentence.
+        let mut refused = None;
+        let pressed = self.composer.get_mut().press(key, modes, |bytes| {
+            Self::write(&self.input, &self.screen, bytes).map_err(|why| {
+                let said = why.to_string();
+                refused = Some(why);
+                said
+            })
+        });
+        pressed.map_err(|why| refused.unwrap_or_else(|| Sentence::quoted(why)))
     }
-    pub fn edited(&mut self, edit: Input) -> Result<(), String> {
+    pub fn edited(&mut self, edit: Input) -> Result<(), Sentence> {
         if self.mobile && !self.active(TermKey::Keyboard) {
             return Ok(());
         }
@@ -413,8 +566,14 @@ impl Live {
             Input::Blur | Input::Dismiss => Ok(()),
         }
     }
+    /// Nothing is marked any more.
+    fn unmark(&self) {
+        #[cfg(not(target_os = "android"))]
+        {
+            self.display().marked = None;
+        }
+    }
     pub fn scroll(&mut self, by: Scroll) -> bool {
-        self.selection = None;
         let mut d = self.display();
         let screen = d.vt.screen_mut();
         let old = screen.scrollback();
@@ -423,7 +582,7 @@ impl Live {
             Scroll::Home => -1e6,
             Scroll::End => 1e6,
             Scroll::Lines(y) => y,
-            Scroll::Pixels(y) => y / self.row_height.get() + self.partial_rows,
+            Scroll::Pixels(y) => y / self.place.get().h + self.partial_rows,
             Scroll::Pages(y) => y * f32::from(rows),
         };
         let whole = delta.trunc();
@@ -482,10 +641,34 @@ impl Live {
             && self.input.try_send(Keys::Resized { rows, columns }).is_ok()
         {
             d.vt.screen_mut().set_size(rows, columns);
+            #[cfg(not(target_os = "android"))]
+            d.keep_mark();
         }
     }
+    /// A stroke for the shell, or for the line that is composed over it. Returns whether it was taken: what is left is
+    /// the editor's.
     #[cfg(not(target_os = "android"))]
-    fn key(&mut self, event: &xen::Keystroke<'_>, backend: &dyn Backend) -> Result<bool, String> {
+    pub fn stroke(
+        &mut self,
+        event: &xen::Keystroke<'_>,
+        backend: &dyn Backend,
+    ) -> Result<bool, Sentence> {
+        if event.modifiers.control()
+            && event.modifiers.shift()
+            && matches!(event.key, xen::KeyValue::Character(c) if c.eq_ignore_ascii_case("e"))
+        {
+            if !event.repeat {
+                self.press(TermKey::Compose)?;
+            }
+            return Ok(true);
+        }
+        if self.active(TermKey::Compose) && self.display().end.is_none() {
+            return Ok(false);
+        }
+        self.key(event, backend)
+    }
+    #[cfg(not(target_os = "android"))]
+    fn key(&mut self, event: &xen::Keystroke<'_>, backend: &dyn Backend) -> Result<bool, Sentence> {
         use xen::{KeyValue::*, NamedKey::*};
         let mods = event.modifiers;
         let ctrl = mods.control();
@@ -497,71 +680,41 @@ impl Live {
                 return Ok(true);
             }
             Named(ArrowUp | ArrowDown) if ctrl && shift => {
-                let rows = self.display().vt.screen().size().0;
-                let (anchor, at) = self.selection.unwrap_or_else(|| {
-                    let row = self.display().vt.screen().cursor_position().0;
-                    (row, row)
-                });
-                self.selection = Some((
-                    anchor,
-                    if key == Named(ArrowUp) {
-                        at.saturating_sub(1)
-                    } else {
-                        (at + 1).min(rows - 1)
-                    },
-                ));
+                self.display().mark_row(key == Named(ArrowUp));
                 return Ok(true);
             }
             Character(c) if ctrl && shift && c.eq_ignore_ascii_case("c") => {
                 let text = {
                     let d = self.display();
-                    let s = d.vt.screen();
-                    match self.selection {
-                        Some((a, b)) => s.contents_between(a.min(b), 0, a.max(b), s.size().1),
-                        None => s.contents(),
-                    }
+                    let marked = d.marked().map(str::to_owned);
+                    marked.unwrap_or_else(|| d.vt.screen().contents())
                 };
                 backend.copy(&text)?;
                 return Ok(true);
             }
             Character(c) if ctrl && shift && c.eq_ignore_ascii_case("v") => {
-                let mut text = xen::clipboard::read().ok_or("The clipboard holds no text")?;
-                if text.len() > 1024 * 1024 {
-                    return Err("Paste exceeds 1 MiB".into());
-                }
-                text.retain(|c| c != '\x1b');
-                if self.display().vt.screen().bracketed_paste() {
-                    text = format!("\x1b[200~{text}\x1b[201~");
-                }
-                text.into_bytes()
+                // The clipboard is that of whoever shows the window, and its text comes later: `pasted`.
+                self.asks = Some(xen::WindowCommand::Paste);
+                return Ok(true);
             }
-            Character(s) if ctrl && s.len() == 1 => vec![s.as_bytes()[0] & 31],
+            Character(s) if ctrl => match s.as_bytes() {
+                [sign] => vec![control(*sign).unwrap_or(*sign)],
+                _ => return Ok(false),
+            },
             Named(Enter) => vec![13],
-            Named(Backspace) => vec![127],
+            Named(Backspace) => vec![if ctrl { 8 } else { 127 }],
+            Named(Tab) if shift => b"\x1b[Z".to_vec(),
             Named(Tab) => vec![9],
             Named(Escape) => vec![27],
-            Named(ArrowUp | ArrowDown | ArrowLeft | ArrowRight | Home | End) => {
-                let last = match key {
-                    Named(ArrowUp) => b'A',
-                    Named(ArrowDown) => b'B',
-                    Named(ArrowRight) => b'C',
-                    Named(ArrowLeft) => b'D',
-                    Named(Home) => b'H',
-                    _ => b'F',
+            Named(name) => {
+                let of_an_application = self.display().vt.screen().application_cursor();
+                let Some(bytes) = named(name, mods, of_an_application) else {
+                    return Ok(false);
                 };
-                vec![
-                    27,
-                    if self.display().vt.screen().application_cursor() {
-                        b'O'
-                    } else {
-                        b'['
-                    },
-                    last,
-                ]
+                // What is held beside it is in there already.
+                self.send(bytes)?;
+                return Ok(true);
             }
-            Named(Delete) => b"\x1b[3~".to_vec(),
-            Named(PageUp) => b"\x1b[5~".to_vec(),
-            Named(PageDown) => b"\x1b[6~".to_vec(),
             Character(c) => event.text.unwrap_or(c).as_bytes().to_vec(),
             _ => return Ok(false),
         };
@@ -571,6 +724,112 @@ impl Live {
         self.send(bytes)?;
         Ok(true)
     }
+    /// The text that was pasted goes in as one piece, and cannot end that piece itself.
+    #[cfg(not(target_os = "android"))]
+    pub fn pasted(&mut self, text: &str) -> Result<(), Sentence> {
+        if text.len() > 1024 * 1024 {
+            return Err(t!("Paste exceeds 1 MiB"));
+        }
+        let mut text = text.replace('\x1b', "");
+        if self.display().vt.screen().bracketed_paste() {
+            text = format!("\x1b[200~{text}\x1b[201~");
+        }
+        self.send(text.into_bytes())
+    }
+}
+/// What a sign says with Ctrl, as every terminal has it. Not every sign says something: `-` and `=` are only themselves.
+#[cfg(not(target_os = "android"))]
+fn control(sign: u8) -> Option<u8> {
+    Some(match sign {
+        b'a'..=b'z' | b'A'..=b'Z' | b'@' | b'['..=b'_' | b' ' | b'`' => sign & 31,
+        b'2' => 0,
+        b'3'..=b'7' => sign - 24,
+        b'8' | b'?' => 127,
+        b'/' => 31,
+        _ => return None,
+    })
+}
+/// What a key that writes nothing says, with what is held beside it, as xterm says it.
+#[cfg(not(target_os = "android"))]
+fn named(key: xen::NamedKey, mods: xen::Modifiers, of_an_application: bool) -> Option<Vec<u8>> {
+    use xen::NamedKey::*;
+    let held = 1 + u8::from(mods.shift()) + 2 * u8::from(mods.alt()) + 4 * u8::from(mods.control());
+    let letter = match key {
+        ArrowUp => Some('A'),
+        ArrowDown => Some('B'),
+        ArrowRight => Some('C'),
+        ArrowLeft => Some('D'),
+        Home => Some('H'),
+        End => Some('F'),
+        F1 => Some('P'),
+        F2 => Some('Q'),
+        F3 => Some('R'),
+        F4 => Some('S'),
+        _ => None,
+    };
+    if let Some(letter) = letter {
+        let start = if of_an_application || letter >= 'P' {
+            'O'
+        } else {
+            '['
+        };
+        return Some(
+            match held {
+                1 => format!("\x1b{start}{letter}"),
+                _ => format!("\x1b[1;{held}{letter}"),
+            }
+            .into_bytes(),
+        );
+    }
+    let number = match key {
+        Insert => 2,
+        Delete => 3,
+        PageUp => 5,
+        PageDown => 6,
+        F5 => 15,
+        F6 => 17,
+        F7 => 18,
+        F8 => 19,
+        F9 => 20,
+        F10 => 21,
+        F11 => 23,
+        F12 => 24,
+        _ => return None,
+    };
+    Some(
+        match held {
+            1 => format!("\x1b[{number}~"),
+            _ => format!("\x1b[{number};{held}~"),
+        }
+        .into_bytes(),
+    )
+}
+#[test]
+#[cfg(not(target_os = "android"))]
+fn a_key_says_to_the_shell_what_it_says_in_every_terminal() {
+    use xen::{Modifiers as Mods, NamedKey::*};
+    let none = Mods::default();
+    let said =
+        |key, mods, application| String::from_utf8(named(key, mods, application).unwrap()).unwrap();
+    assert_eq!(said(ArrowUp, none, false), "\x1b[A");
+    assert_eq!(said(ArrowUp, none, true), "\x1bOA");
+    assert_eq!(said(ArrowRight, Mods::CONTROL, true), "\x1b[1;5C");
+    assert_eq!(said(F1, none, false), "\x1bOP");
+    assert_eq!(said(F10, none, false), "\x1b[21~");
+    assert_eq!(said(F5, Mods::SHIFT, false), "\x1b[15;2~");
+    assert_eq!(said(Delete, Mods::ALT, false), "\x1b[3;3~");
+    assert_eq!(named(PrintScreen, none, false), None);
+    let with_ctrl = |sign: char| control(sign as u8);
+    assert_eq!(
+        (with_ctrl('c'), with_ctrl('W'), with_ctrl('[')),
+        (Some(3), Some(23), Some(27))
+    );
+    assert_eq!((with_ctrl(' '), with_ctrl('/')), (Some(0), Some(31)));
+    // Not Enter, and not the last command again: they say nothing with Ctrl.
+    assert_eq!(
+        (with_ctrl('-'), with_ctrl('0'), with_ctrl('=')),
+        (None, None, None)
+    );
 }
 /// What the terminal of `choice` is opened with: the device's key and serial while it is open, nothing for this one's own.
 fn terminal_link(
@@ -593,7 +852,7 @@ fn a_terminal_never_moves_to_another_device_by_itself() {
         name: key.to_owned(),
         face: None,
         link,
-        seen: String::new(),
+        seen: t!("never reached"),
         target,
         paired: true,
         presence: None,
@@ -669,37 +928,45 @@ impl App {
     }
     #[cfg(not(target_os = "android"))]
     pub fn live_key(&mut self, event: &xen::Keystroke<'_>) -> bool {
-        if self.page != Page::Terminal
-            || self.commands
-            || self.overlay
-            || self.confirm.is_some()
-            || self.expanded.is_some()
-            || self.field.is_some()
-        {
+        let backend = self.backend.clone();
+        self.with_live(|live| live.stroke(event, backend.as_ref()))
+    }
+    #[cfg(not(target_os = "android"))]
+    pub fn live_pasted(&mut self, text: &str) -> bool {
+        self.with_live(|live| live.pasted(text).map(|()| true))
+    }
+    #[cfg(not(target_os = "android"))]
+    pub fn live_button(&mut self, input: &xen::ButtonInput) -> bool {
+        if input.phase == xen::ButtonPhase::Down {
+            return self.with_live(|live| Ok(live.button(input)));
+        }
+        // What was begun there ends there, whatever lies over it by now.
+        self.live.as_mut().is_some_and(|live| live.button(input))
+    }
+    /// Whether what a person types goes to a terminal: one is shown, and nothing lies over it.
+    #[cfg(not(target_os = "android"))]
+    pub fn live_hears(&self) -> bool {
+        self.page == Page::Terminal
+            && self.live.is_some()
+            && !self.commands
+            && !self.overlay
+            && self.confirm.is_none()
+            && self.expanded.is_none()
+            && self.field.is_none()
+    }
+    /// Gives the terminal what the person did, if it hears it.
+    #[cfg(not(target_os = "android"))]
+    fn with_live(&mut self, give: impl FnOnce(&mut Live) -> Result<bool, Sentence>) -> bool {
+        if !self.live_hears() {
             return false;
         }
         let Some(live) = &mut self.live else {
             return false;
         };
-        if event.modifiers.control()
-            && event.modifiers.shift()
-            && matches!(event.key,xen::KeyValue::Character(c) if c.eq_ignore_ascii_case("e"))
-        {
-            if !event.repeat {
-                self.apply(Action::Terminal(TermKey::Compose));
-            }
-            return true;
-        }
-        if live.active(TermKey::Compose) && live.display().end.is_none() {
-            return false;
-        }
-        match live.key(event, self.backend.as_ref()) {
-            Ok(used) => used,
-            Err(e) => {
-                self.notices.post(e, Kind::Error);
-                true
-            }
-        }
+        give(live).unwrap_or_else(|why| {
+            self.notices.post(why, Kind::Error);
+            true
+        })
     }
 }
 fn color(c: vtcore::Color, default: u32) -> u32 {
@@ -767,13 +1034,15 @@ impl Ui<'_> {
         use TermKey::*;
         let local = live.active(Compose);
         let opened = live.active(Keyboard);
+        let write = self.say(if local { t!("Command…") } else { t!("stdin") });
+        let line = self.say(t!("Line+"));
         let keys: &[(TermKey, &str)] = if !opened {
             &[
                 (Control, "Ctrl"),
                 (Escape, "Esc"),
                 (Tab, "Tab"),
                 (Pad, ""),
-                (Keyboard, if local { "Command..." } else { "stdin..." }),
+                (Keyboard, &write),
             ]
         } else if !local {
             &[
@@ -787,7 +1056,7 @@ impl Ui<'_> {
             ]
         } else {
             &[
-                (Newline, "Line+"),
+                (Newline, &line),
                 (Escape, "Esc"),
                 (Tab, "Tab"),
                 (Pad, ""),
@@ -832,7 +1101,7 @@ impl Ui<'_> {
             if live.attachment.is_some() {
                 self.label(
                     row.at(139., 0., (right - 190.).max(0.), row.h),
-                    "File → stdin",
+                    t!("File → stdin"),
                     11.,
                     self.p.gold,
                 );
@@ -890,7 +1159,8 @@ impl Ui<'_> {
             } else {
                 self.p.ink
             };
-            if title.is_ascii() {
+            // An icon is one letter.
+            if title.chars().nth(1).is_some() {
                 xen::Label::new(title, 12., ink)
                     .align(xen::Align::Center)
                     .shrink_to_fit(9.)
@@ -930,7 +1200,7 @@ impl Ui<'_> {
             .quad(panel.band(panel.h * 0.5, panel.h * 0.5), 0., self.p.card);
         if input.composing() {
             if input.text().is_empty() {
-                self.label(bounds.inset(4., 0.), "Command…", 14., self.p.muted);
+                self.label(bounds.inset(4., 0.), t!("Command…"), 14., self.p.muted);
             }
             input.paint(
                 self.s,
@@ -944,7 +1214,7 @@ impl Ui<'_> {
                 },
             );
         } else {
-            self.label(bounds, "stdin", 13., self.p.muted);
+            self.label(bounds, t!("stdin"), 13., self.p.muted);
         }
         // Suggestions are controls of the app editor, never program stdin.
         if input.composing()
@@ -961,18 +1231,28 @@ impl Ui<'_> {
             if !suggestions.is_empty() {
                 let strip = slot.band(slot.h - height - 42., 38.);
                 for (rect, line) in strip.columns::<2>(6.).into_iter().zip(suggestions) {
-                    self.button(rect, &line, Action::Suggest(line.clone()), false);
+                    self.button(rect, plain(&line), Action::Suggest(line.clone()), false);
                 }
                 return height + 42.;
             }
         }
         height
     }
-    pub fn live_screen(&mut self, live: &Live, area: Rect) {
+    /// `keyed` says whether the keys go there: its cursor is hollow otherwise.
+    pub fn live_screen(&mut self, live: &Live, area: Rect, keyed: bool) {
         let grid = Grid::new(self.app, self.s.ui_scale);
-        live.row_height.set(grid.h.max(1.));
+        let mut place = Place {
+            area,
+            w: grid.w,
+            h: grid.h.max(1.),
+            shift: 0,
+        };
         let mut d = live.display();
         live.resize(&mut d, grid.size(area));
+        #[cfg(not(target_os = "android"))]
+        if let Some(next) = d.pull(place, self.s.now()) {
+            self.s.request_frame_in(next);
+        }
         // Only the desktop has an inline editing mode. The phone's output
         // renderer never lays out input or paints a second cursor.
         let mut desktop = (!live.mobile).then(|| live.composer.borrow_mut());
@@ -987,12 +1267,12 @@ impl Ui<'_> {
             let row = area.band(0., 36.);
             if elapsed < timeout {
                 self.s.request_frame_in(timeout - elapsed);
-                self.label(row, "Connecting to shell…", 14., self.p.muted);
+                self.label(row, t!("Connecting to shell…"), 14., self.p.muted);
             } else {
                 self.surface(row, Action::Reconnect, self.p.card);
                 self.label(
                     row.inset(8., 0.),
-                    "Waiting for shell · Reconnect",
+                    t!("Waiting for shell · Reconnect"),
                     14.,
                     self.p.gold,
                 );
@@ -1016,13 +1296,26 @@ impl Ui<'_> {
         } else {
             0
         };
+        place.shift = shift;
+        live.place.set(place);
+        // While a line is composed, the pointer is its editor's.
+        #[cfg(not(target_os = "android"))]
+        if desktop.as_ref().is_some_and(|c| !c.composing()) {
+            let foot = if d.end.is_some() { 36. } else { 0. };
+            let screen = area.band(0., (area.h - foot).max(0.));
+            self.s.on_buttons(screen, SCREEN);
+            self.s.cursor(screen, xen::Cursor::Text);
+        }
         for row in shift..rows {
             let bounds = area.band(f32::from(row - shift) * h, h);
-            let selected = live
-                .selection
-                .is_some_and(|(a, b)| (a.min(b)..=a.max(b)).contains(&row));
-            if selected {
-                self.s.quad(bounds, 0., self.p.selected);
+            #[cfg(not(target_os = "android"))]
+            let marked = d.marked_in(row);
+            #[cfg(target_os = "android")]
+            let marked = 0..0;
+            if !marked.is_empty() {
+                let (from, to) = (f32::from(marked.start) * w, f32::from(marked.end) * w);
+                let cells = bounds.at(from, 0., to - from, h);
+                self.s.quad(cells, 0., self.p.selected);
             }
             let mut start = 0;
             let mut ink = self.p.ink;
@@ -1040,7 +1333,7 @@ impl Ui<'_> {
                 }
                 let x = f32::from(col) * w;
                 let span = if cell.is_wide() { 2. * w } else { w };
-                if bg != self.p.bg && !selected {
+                if bg != self.p.bg && !marked.contains(&col) {
                     self.s.quad(bounds.at(x, 0., span, h), 0., bg);
                 }
                 if cell.underline() {
@@ -1075,13 +1368,20 @@ impl Ui<'_> {
         }
         if let Some(result) = &d.end {
             let end = match result {
-                Ok(Some(code)) => format!("Exited · {code}"),
-                Ok(None) => "Session closed".into(),
-                Err(e) => e.clone(),
+                Ok(Some(code)) => self.say(t!("Exited · {code}", code = code)),
+                Ok(None) => self.say(t!("Session closed")),
+                Err(e) => self.say(e),
             };
+            let again = self.say(t!("Reconnect"));
             let r = area.band(area.h - 36., 36.);
             self.surface(r, Action::Reconnect, self.p.card);
-            self.label(r, &format!("{end} · Reconnect"), 13., self.p.gold);
+            // What can be done stays in sight, however long the reason is.
+            let again = xen::Label::new(&again, 13., self.p.gold);
+            let wide = again.measure_in(self.s).width;
+            again.paint(self.s, r.at(r.w - wide - 8., 0., wide, r.h));
+            xen::Label::new(&end, 13., self.p.ink)
+                .shrink_to_fit(10.)
+                .paint(self.s, r.at(8., 0., (r.w - wide - 28.).max(0.), r.h));
         } else if let Some(composer) = desktop.filter(|_| inline) {
             composer.paint(
                 self.s,
@@ -1096,11 +1396,17 @@ impl Ui<'_> {
             );
         } else if !live.mobile && !s.hide_cursor() && s.scrollback() == 0 {
             let (row, col) = s.cursor_position();
-            self.s.quad(
-                area.at(f32::from(col) * w, f32::from(row) * h, 2., h),
-                0.,
-                self.p.gold,
-            );
+            let cell = area.at(f32::from(col) * w, f32::from(row) * h, w, h);
+            let hollow = [
+                cell.band(0., 1.),
+                cell.band(h - 1., 1.),
+                cell.at(0., 0., 1., h),
+                cell.at(w - 1., 0., 1., h),
+            ];
+            let bar = [cell.at(0., 0., 2., h)];
+            for part in if keyed { &bar[..] } else { &hollow } {
+                self.s.quad(*part, 0., self.p.gold);
+            }
         }
     }
 }
@@ -1138,6 +1444,25 @@ fn keyboard_shrink_uses_blank_space_below_short_output_first() {
     assert_eq!(d.vt.screen().history_len(), 0);
     assert_eq!(d.vt.screen().cursor_position(), (1, 0));
     assert_eq!(d.vt.screen().rows(0, 40).next().unwrap(), "short");
+}
+
+/// The keyboard of a phone comes and goes, a window is made lower: what was one line is copied as one, and is joined again
+/// where there is room for it.
+#[test]
+fn a_long_line_stays_one_line_when_only_the_height_changes() {
+    let (live, io) = Live::new(None, (10, 20));
+    (io.output)(b"abcdefghijklmnopqrstuvwxyz\r\n$");
+    let mut d = live.display();
+    for size in [(6, 20), (12, 20), (12, 40)] {
+        live.resize(&mut d, size);
+        assert_eq!(
+            d.vt.screen().contents(),
+            "abcdefghijklmnopqrstuvwxyz\n$",
+            "{size:?}"
+        );
+    }
+    let first = d.vt.screen().rows(0, 40).next();
+    assert_eq!(first.unwrap(), "abcdefghijklmnopqrstuvwxyz");
 }
 
 #[test]

@@ -20,8 +20,10 @@ pub use unix::{attach, lend, reach, serve};
 #[cfg(unix)]
 mod unix {
     use super::{Path, Request, serve_socket, socket};
+    use crate::look::{Look, Looked};
     use crate::{phones::Phones, profile::Profile};
     use athena_api::frame;
+    use athena_api::{Sentence, sentence};
     use athena_net::tunnel::Direct;
     use athena_net::{Endpoint, control, permissions::now};
     use std::{io::ErrorKind, time::Duration};
@@ -32,7 +34,7 @@ mod unix {
 
     /// None means no service, a pre-stream service, or one that cannot give this device's shell. Never
     /// replay an operation: only a key is exchanged before the handoff is acknowledged.
-    pub async fn attach(home: &Path, key: &str) -> Result<Option<UnixStream>, String> {
+    pub async fn attach(home: &Path, key: &str) -> Result<Option<UnixStream>, Sentence> {
         for path in [socket(home), serve_socket(home)] {
             if let Some(stream) = attach_at(&path, key).await? {
                 return Ok(Some(stream));
@@ -41,7 +43,7 @@ mod unix {
         Ok(None)
     }
 
-    async fn attach_at(path: &Path, key: &str) -> Result<Option<UnixStream>, String> {
+    async fn attach_at(path: &Path, key: &str) -> Result<Option<UnixStream>, Sentence> {
         // As long as the service may take to greet a device and then connect to its shell.
         tokio::time::timeout(Duration::from_secs(70), async {
             let mut socket = match UnixStream::connect(path).await {
@@ -51,24 +53,29 @@ mod unix {
                 {
                     return Ok(None);
                 }
-                Err(e) => return Err(format!("cannot reach the local service: {e}")),
+                Err(e) => {
+                    return Err(sentence!(
+                        "cannot reach the local service: {reason}",
+                        reason = e
+                    ));
+                }
             };
-            if socket.peer_cred().map_err(|e| e.to_string())?.uid()
+            if socket.peer_cred().map_err(Sentence::quoted)?.uid()
                 != rustix::process::geteuid().as_raw()
             {
-                return Err("the local service belongs to another user".into());
+                return Err(sentence!("the local service belongs to another user"));
             }
             let request = Request {
                 shell_stream: key.to_owned(),
             };
-            let bytes = frame::encode(&request).map_err(|e| e.to_string())?;
-            socket.write_all(&bytes).await.map_err(|e| e.to_string())?;
+            let bytes = frame::encode(&request)?;
+            socket.write_all(&bytes).await.map_err(Sentence::quoted)?;
             let mut head = [0; 4];
             // Old services close on an unknown call, before writing any part of an answer.
             if socket
                 .read(&mut head[..1])
                 .await
-                .map_err(|e| e.to_string())?
+                .map_err(Sentence::quoted)?
                 == 0
             {
                 return Ok(None);
@@ -76,18 +83,17 @@ mod unix {
             socket
                 .read_exact(&mut head[1..])
                 .await
-                .map_err(|e| e.to_string())?;
-            let mut body = vec![0; frame::body_len(head).map_err(|e| e.to_string())?];
+                .map_err(Sentence::quoted)?;
+            let mut body = vec![0; frame::body_len(head)?];
             socket
                 .read_exact(&mut body)
                 .await
-                .map_err(|e| e.to_string())?;
-            let ready =
-                frame::decode::<Result<bool, String>>(&body).map_err(|e| e.to_string())??;
+                .map_err(Sentence::quoted)?;
+            let ready = frame::decode::<Result<bool, String>>(&body)?.map_err(Sentence::quoted)?;
             Ok(ready.then_some(socket))
         })
         .await
-        .map_err(|_| "the local service did not answer in time".to_owned())?
+        .map_err(|_| sentence!("the local service did not answer in time"))?
     }
 
     /// The shell of the kept device `key` from `endpoint`; `None` when it has none to give (a phone).
@@ -95,26 +101,39 @@ mod unix {
         home: &Path,
         endpoint: &Endpoint,
         key: &str,
-    ) -> Result<Option<Direct>, String> {
+    ) -> Result<Option<Direct>, Sentence> {
         let phones = Phones::new(home);
-        let phone = phones.find(key)?;
+        let phone = phones.get(key)?;
         let (_, address) = crate::parse_connect_code(&phone.code)?;
         if !phone.is_computer() {
             // Not asked yet, or a phone when it last was.
             let welcome = control::hello(endpoint, address.clone(), Profile::load(home).card())
                 .await
-                .map_err(|e| e.to_string())?;
+                .map_err(Sentence::quoted)?;
             phones.answered(&phone.key, welcome.card.as_ref(), now())?;
             phones.offered(&phone.key, &welcome.offered)?;
-            if !phones.find(&phone.key)?.is_computer() {
+            if !phones.get(&phone.key)?.is_computer() {
                 return Ok(None);
             }
         }
         Ok(Some(Direct::shell(endpoint.clone(), address)))
     }
 
-    /// Lend `endpoint`, a host's with no window, to the commands this person runs beside it, until dropped.
-    pub async fn lend(home: std::path::PathBuf, endpoint: Endpoint) -> std::io::Result<()> {
+    /// What is asked over the socket of a host with no window.
+    #[derive(serde::Deserialize)]
+    #[serde(untagged)]
+    enum Asked {
+        Look(Look),
+        Shell(Request),
+    }
+
+    /// Lend `endpoint`, a host's with no window, to the commands this person runs beside it, and `look` again at what is kept
+    /// when one of them changed it, until dropped.
+    pub async fn lend(
+        home: std::path::PathBuf,
+        endpoint: Endpoint,
+        look: impl Fn() -> Looked + Send + Sync + 'static,
+    ) -> std::io::Result<()> {
         use std::os::unix::fs::PermissionsExt;
         let path = serve_socket(&home);
         if UnixStream::connect(&path).await.is_ok() {
@@ -124,36 +143,51 @@ mod unix {
         let listener = tokio::net::UnixListener::bind(&path)?;
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600))?;
         let mine = rustix::process::geteuid().as_raw();
+        // What was changed before anybody could ask.
+        let _ = look();
+        let look = std::sync::Arc::new(look);
         loop {
             let (mut socket, _) = listener.accept().await?;
             if !socket.peer_cred().is_ok_and(|peer| peer.uid() == mine) {
                 continue;
             }
-            let (home, endpoint) = (home.clone(), endpoint.clone());
+            let (home, endpoint, look) = (home.clone(), endpoint.clone(), look.clone());
             tokio::spawn(async move {
                 let asked = tokio::time::timeout(Duration::from_secs(5), async {
                     let mut head = [0; 4];
                     socket.read_exact(&mut head).await.ok()?;
                     let mut body = vec![0; frame::body_len(head).ok()?];
                     socket.read_exact(&mut body).await.ok()?;
-                    frame::decode::<Request>(&body).ok()
+                    frame::decode::<Asked>(&body).ok()
                 });
-                if let Ok(Some(request)) = asked.await {
-                    let shell = reach(&home, &endpoint, &request.shell_stream).await;
-                    serve(socket, shell).await;
+                match asked.await {
+                    Ok(Some(Asked::Shell(request))) => {
+                        let shell = reach(&home, &endpoint, &request.shell_stream).await;
+                        serve(socket, shell).await;
+                    }
+                    Ok(Some(Asked::Look(Look::Look))) => {
+                        if let Ok(answer) = frame::encode(&look()) {
+                            let _ = socket.write_all(&answer).await;
+                        }
+                    }
+                    _ => {}
                 }
             });
         }
     }
 
     /// Called only after the daemon has checked the local caller's credentials.
-    pub async fn serve(mut socket: UnixStream, shell: Result<Option<Direct>, String>) {
+    pub async fn serve(mut socket: UnixStream, shell: Result<Option<Direct>, Sentence>) {
         let streams = match shell {
             Ok(Some(shell)) => shell.open_bi().await.map(Some),
             Ok(None) => Ok(None),
             Err(words) => Err(words),
         };
-        let reply = streams.as_ref().map(Option::is_some);
+        // A command of another version may ask: it hears the English words.
+        let reply = streams
+            .as_ref()
+            .map(Option::is_some)
+            .map_err(Sentence::to_string);
         let Ok(bytes) = frame::encode(&reply) else {
             return;
         };
@@ -189,10 +223,23 @@ mod tests {
         let phones = crate::phones::Phones::new(home.path());
         let key = phones.add(&code).unwrap();
         let _host = Host::start_shell(there, permissions.clone());
-        let lending = tokio::spawn(lend(home.path().to_owned(), mine));
+        let looks = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let look = {
+            let looks = looks.clone();
+            move || {
+                looks.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                Ok(())
+            }
+        };
+        let lending = tokio::spawn(lend(home.path().to_owned(), mine, look));
         while !serve_socket(home.path()).exists() {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
+        // Once by itself, for what was changed before it could be asked, and then whenever a command says so.
+        let folder = home.path().to_owned();
+        let told = tokio::task::spawn_blocking(move || crate::look::again(&folder));
+        assert_eq!(told.await.unwrap(), Ok(()));
+        assert_eq!(looks.load(std::sync::atomic::Ordering::Relaxed), 2);
         for _ in 0..2 {
             let socket = attach(home.path(), &key).await.unwrap().unwrap();
             let (read, write) = tokio::io::split(socket);

@@ -1,8 +1,9 @@
 //! The computer's own `adb`, driven for the person: connecting it to a tunnel, running a command on the phone, following
 //! its log. `adb` is the program named by `ATHENA_ADB`, else the one on the PATH; Athena never replaces it, it only
 //! gives it a port that leads to the phone.
+use athena_api::{Sentence, sentence};
 use std::{ffi::OsString, process::Stdio, time::Duration};
-use tokio::{io::AsyncReadExt, process::Command};
+use tokio::process::Command;
 
 /// How long `adb connect` and the checks after it may take.
 const CONNECT_TIME: Duration = Duration::from_secs(20);
@@ -31,30 +32,30 @@ pub struct Output {
     pub cut: bool,
 }
 
-async fn quick(args: &[&str]) -> Result<String, String> {
+async fn quick(args: &[&str]) -> Result<String, Sentence> {
     let run = adb().args(args).output();
     let output = tokio::time::timeout(CONNECT_TIME, run)
         .await
-        .map_err(|_| "adb did not answer in time".to_owned())?
+        .map_err(|_| sentence!("adb did not answer in time"))?
         .map_err(|e| not_found(&e))?;
     let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
     text.push_str(&String::from_utf8_lossy(&output.stderr));
     Ok(text.trim().to_owned())
 }
 
-fn not_found(error: &std::io::Error) -> String {
+pub(crate) fn not_found(error: &std::io::Error) -> Sentence {
     if error.kind() == std::io::ErrorKind::NotFound {
-        "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)".to_owned()
+        sentence!("adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)")
     } else {
-        format!("adb could not be started: {error}")
+        sentence!("adb could not be started: {reason}", reason = error)
     }
 }
 
 /// Connect `adb` to the tunnel at `serial` (`127.0.0.1:port`) and wait until the phone's adbd trusts this computer.
-pub async fn connect(serial: &str) -> Result<(), String> {
+pub async fn connect(serial: &str) -> Result<(), Sentence> {
     let said = quick(&["connect", serial]).await?;
     if !(said.contains("connected to") || said.contains("already connected")) {
-        return Err(format!("adb could not connect: {said}"));
+        return Err(sentence!("adb could not connect: {said}", said = &said));
     }
     let deadline = tokio::time::Instant::now() + READY_TIME;
     loop {
@@ -67,10 +68,14 @@ pub async fn connect(serial: &str) -> Result<(), String> {
         if tokio::time::Instant::now() >= deadline {
             let _ = quick(&["disconnect", serial]).await;
             return Err(if state.contains("unauthorized") {
-                "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
-                    .to_owned()
+                sentence!(
+                    "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+                )
             } else {
-                format!("adb reached the phone but it is not ready ({state})")
+                sentence!(
+                    "adb reached the phone but it is not ready ({state})",
+                    state = &state
+                )
             });
         }
         tokio::time::sleep(Duration::from_millis(400)).await;
@@ -83,20 +88,24 @@ pub async fn disconnect(serial: &str) {
 
 /// `line` as `adb` arguments for the phone at `serial`: a line that starts with `adb` is an adb command of its own
 /// (`adb install app.apk`), any other is run by the phone's shell as it is written.
-pub fn arguments(serial: &str, line: &str) -> Result<Vec<String>, String> {
+pub fn arguments(serial: &str, line: &str) -> Result<Vec<String>, Sentence> {
     let line = line.trim();
     let mut args = vec!["-s".to_owned(), serial.to_owned()];
     match line.strip_prefix("adb") {
         Some(rest) if rest.is_empty() || rest.starts_with(char::is_whitespace) => {
             let words = split(rest)?;
             if words.is_empty() {
-                return Err("say what adb should do: adb devices, adb install app.apk…".into());
+                return Err(sentence!(
+                    "say what adb should do: adb devices, adb install app.apk…"
+                ));
             }
             if words
                 .iter()
                 .any(|w| w == "-s" || w == "-t" || w == "-d" || w == "-e")
             {
-                return Err("the phone is chosen already: leave out -s, -t, -d and -e".into());
+                return Err(sentence!(
+                    "the phone is chosen already: leave out -s, -t, -d and -e"
+                ));
             }
             args.extend(words);
         }
@@ -108,9 +117,9 @@ pub fn arguments(serial: &str, line: &str) -> Result<Vec<String>, String> {
     Ok(args)
 }
 
-/// Words as a shell splits them: spaces separate, single and double quotes hold spaces, a backslash keeps the next
+/// Sentence as a shell splits them: spaces separate, single and double quotes hold spaces, a backslash keeps the next
 /// character.
-pub fn split(text: &str) -> Result<Vec<String>, String> {
+pub fn split(text: &str) -> Result<Vec<String>, Sentence> {
     let mut words = Vec::new();
     let mut word = String::new();
     let mut in_word = false;
@@ -120,7 +129,7 @@ pub fn split(text: &str) -> Result<Vec<String>, String> {
         match (quote, c) {
             (Some(q), c) if c == q => quote = None,
             (Some('"'), '\\') | (None, '\\') => {
-                word.push(chars.next().ok_or("a line cannot end with \\")?);
+                word.push(chars.next().ok_or(sentence!("a line cannot end with \\"))?);
                 in_word = true;
             }
             (Some(_), c) => word.push(c),
@@ -141,7 +150,7 @@ pub fn split(text: &str) -> Result<Vec<String>, String> {
         }
     }
     if quote.is_some() {
-        return Err("a quote is not closed".into());
+        return Err(sentence!("a quote is not closed"));
     }
     if in_word {
         words.push(word);
@@ -155,59 +164,23 @@ pub async fn run(
     limit: usize,
     time: Duration,
     stop: tokio::sync::oneshot::Receiver<()>,
-) -> Result<Output, String> {
-    let mut child = adb()
-        .args(args)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| not_found(&e))?;
-    let (mut out, mut err) = (child.stdout.take(), child.stderr.take());
+) -> Result<Output, Sentence> {
     let mut kept: Vec<u8> = Vec::new();
     let mut cut = false;
-    let mut buffer = [0u8; 8192];
-    let mut error_buffer = [0u8; 8192];
-    let deadline = tokio::time::sleep(time);
-    tokio::pin!(deadline, stop);
-    let mut ended_by_us = false;
-    while out.is_some() || err.is_some() {
-        let (from_out, read) = tokio::select! {
-            n = async { out.as_mut().unwrap().read(&mut buffer).await }, if out.is_some() => (true, n),
-            n = async { err.as_mut().unwrap().read(&mut error_buffer).await }, if err.is_some() => (false, n),
-            _ = &mut deadline => { ended_by_us = true; break }
-            _ = &mut stop => { ended_by_us = true; break }
-        };
-        let n = match read {
-            Ok(0) | Err(_) => {
-                if from_out {
-                    out = None;
-                } else {
-                    err = None;
-                }
-                continue;
-            }
-            Ok(n) => n,
-        };
-        let bytes = if from_out {
-            &buffer[..n]
-        } else {
-            &error_buffer[..n]
-        };
-        let room = limit.saturating_sub(kept.len());
-        if bytes.len() > room {
-            kept.extend_from_slice(&bytes[..room]);
-            cut = true;
-            ended_by_us = true;
-            break;
+    let end = async {
+        tokio::select! {
+            () = tokio::time::sleep(time) => {}
+            _ = stop => {}
         }
-        kept.extend_from_slice(bytes);
-    }
-    let code = if ended_by_us {
-        let _ = child.kill().await;
-        None
-    } else {
-        child.wait().await.ok().and_then(|status| status.code())
     };
+    let code = crate::program::child(adb().args(args), end, |_, bytes| {
+        let room = limit.saturating_sub(kept.len());
+        kept.extend_from_slice(&bytes[..bytes.len().min(room)]);
+        cut = bytes.len() > room;
+        !cut
+    })
+    .await
+    .map_err(|e| not_found(&e))?;
     Ok(Output {
         text: String::from_utf8_lossy(&kept).replace('\r', ""),
         code,

@@ -1,18 +1,102 @@
 use super::*;
+use athena_api::Sentence;
 use std::sync::Mutex;
 
 // A deterministic phone, with no network, system services or real permissions.
 // Unexpected writes fail instead of silently turning into successful operations.
 #[derive(Default)]
-struct PhoneFixture {
+pub(super) struct PhoneFixture {
+    /// The extensions it has, if any.
+    extended: Option<Box<dyn crate::extensions::Extensions>>,
     answers: Mutex<Vec<(DeviceId, Option<Vec<u8>>)>>,
+    /// It knows no other device.
+    alone: bool,
+    look: Mutex<(Appearance, Accent)>,
     requests: Mutex<Vec<DeviceRequest>>,
     sample_app: bool,
     // Plausible, fictional names for the Play screenshots instead of the tests' markers.
     store: bool,
     icon_reads: std::sync::atomic::AtomicUsize,
+    /// What its person reads, and what they did about that.
+    words: Mutex<Words>,
+    steps: Mutex<Vec<LanguageStep>>,
+    /// The one text that may go to the clipboard, and whether what failed was let go.
+    copied: Mutex<String>,
+    forgotten: Mutex<bool>,
+    /// The newer Athena there is, and what was done about it.
+    pub(super) updates: Mutex<Option<Updates>>,
+    pub(super) update_steps: Mutex<Vec<UpdateStep>>,
+    /// What took too long.
+    late: Arc<Mutex<Vec<&'static str>>>,
+    pub(super) changed: tokio::sync::watch::Sender<u64>,
 }
 impl Backend for PhoneFixture {
+    fn extensions(&self) -> Option<&dyn crate::extensions::Extensions> {
+        self.extended.as_deref()
+    }
+    fn words(&self) -> Words {
+        *self.words.lock().unwrap()
+    }
+    fn updates(&self) -> Option<Updates> {
+        self.updates.lock().unwrap().clone()
+    }
+    fn update(&self, step: UpdateStep) -> Result<(), Sentence> {
+        self.update_steps.lock().unwrap().push(step);
+        Ok(())
+    }
+    fn languages(&self) -> Option<LanguageChoices> {
+        Some(LanguageChoices {
+            shown: self.words().language().tag().to_owned(),
+            rows: vec![LanguageRow {
+                tag: "ro".into(),
+                name: "Română".into(),
+                percent: 60,
+                machine: true,
+                here: false,
+                coming: false,
+                added: false,
+            }],
+            ..Default::default()
+        })
+    }
+    fn language(&self, step: LanguageStep) -> Result<(), Sentence> {
+        self.steps.lock().unwrap().push(step);
+        Ok(())
+    }
+    fn failures(&self) -> Option<Failures> {
+        let row = FailureRow {
+            name: "panic-athena-phone-1".into(),
+            what: t!("{program} had an error of its own", program = "Athena"),
+            when: t!("just now"),
+            size: "12 KiB".into(),
+            text: true,
+        };
+        let ending = EndingRow {
+            what: t!("Android needed the memory"),
+            when: t!("just now"),
+            detail: None,
+        };
+        let gone = *self.forgotten.lock().unwrap();
+        Some(Failures {
+            rows: Vec::from_iter((!gone).then_some(row)),
+            endings: vec![ending],
+            ..Default::default()
+        })
+    }
+    fn failure(&self, step: FailureStep) -> Result<(), Sentence> {
+        *self.forgotten.lock().unwrap() = step == FailureStep::Forget;
+        Ok(())
+    }
+    fn failure_text(&self, name: &str) -> Result<String, Sentence> {
+        Ok(format!("text of {name}"))
+    }
+    fn watchdog(&self) -> Option<Arc<incidents::Watchdog>> {
+        let late = self.late.clone();
+        let limit = Duration::from_millis(50);
+        Some(Arc::new(incidents::Watchdog::new(limit, move |what, _| {
+            late.lock().unwrap().push(what);
+        })))
+    }
     fn terminal_picker(&self, voice: bool) -> Option<String> {
         Some(if voice { "voice" } else { "file" }.to_owned())
     }
@@ -31,7 +115,7 @@ impl Backend for PhoneFixture {
     fn host_on(&self) -> bool {
         true
     }
-    fn set_host(&self, _: bool) -> Result<(), String> {
+    fn set_host(&self, _: bool) -> Result<(), Sentence> {
         panic!("unexpected host change")
     }
     fn connect_code(&self) -> Option<String> {
@@ -41,25 +125,28 @@ impl Backend for PhoneFixture {
         Vec::new()
     }
     fn devices(&self) -> Vec<DeviceRow> {
+        if self.alone {
+            return Vec::new();
+        }
         ["Studio", "Notebook"]
             .map(|name| DeviceRow {
                 id: DeviceId(name.into()),
                 who: name.into(),
                 face: None,
-                left: "Always".into(),
+                left: t!("Always"),
                 always: true,
                 seconds_left: None,
                 since: 0,
             })
             .into()
     }
-    fn revoke_device(&self, _: &DeviceId) -> Result<(), String> {
+    fn revoke_device(&self, _: &DeviceId) -> Result<(), Sentence> {
         panic!("unexpected revocation")
     }
     fn device_requests(&self) -> Vec<DeviceRequest> {
         self.requests.lock().unwrap().clone()
     }
-    fn answer_pairing(&self, id: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), String> {
+    fn answer_pairing(&self, id: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), Sentence> {
         self.answers.lock().unwrap().push((id.clone(), sequence));
         Ok(())
     }
@@ -72,15 +159,15 @@ impl Backend for PhoneFixture {
             id: AppId("fixture".into()),
             label,
             package,
-            place: String::new(),
-            left: "Always".into(),
+            place: None,
+            left: t!("Always"),
             always: true,
             seconds_left: None,
             since: 0,
             apis: vec![],
         }]
     }
-    fn revoke_app(&self, _: &AppId) -> Result<(), String> {
+    fn revoke_app(&self, _: &AppId) -> Result<(), Sentence> {
         panic!("unexpected revocation")
     }
     fn app_requests(&self) -> Vec<AppRequest> {
@@ -97,7 +184,7 @@ impl Backend for PhoneFixture {
             },
             label,
             package,
-            place: String::new(),
+            place: None,
             apis: vec![],
         }]
     }
@@ -109,7 +196,7 @@ impl Backend for PhoneFixture {
         (!self.store)
             .then(|| bytes::Bytes::from_static(include_bytes!("../../../../assets/app/mark.png")))
     }
-    fn allow_app(&self, _: &AppId, _: Allow) -> Result<(), String> {
+    fn allow_app(&self, _: &AppId, _: Allow) -> Result<(), Sentence> {
         panic!("unexpected grant")
     }
     fn dismiss_app(&self, _: &AppId) {
@@ -118,45 +205,49 @@ impl Backend for PhoneFixture {
     fn activity(&self) -> Vec<ActivityRow> {
         vec![ActivityRow {
             tone: Tone::Good,
-            what: "Connected".into(),
+            what: t!("Connected"),
             who: "Studio".into(),
-            detail: "Session started".into(),
-            when: "Now".into(),
+            detail: Some(t!("Session started").into()),
+            when: t!("Now"),
             count: 1,
         }]
     }
-    fn copy(&self, _: &str) -> Result<(), String> {
-        panic!("unexpected copy")
+    fn copy(&self, text: &str) -> Result<(), Sentence> {
+        assert!(text.starts_with("text of "), "unexpected copy");
+        text.clone_into(&mut self.copied.lock().unwrap());
+        Ok(())
     }
     fn reduced_motion(&self) -> bool {
         true
     }
     fn appearance(&self) -> Appearance {
-        Appearance::Auric
+        self.look.lock().unwrap().0
     }
-    fn set_appearance(&self, _: Appearance) -> Result<(), String> {
-        panic!("unexpected theme change")
+    fn set_appearance(&self, page: Appearance) -> Result<(), Sentence> {
+        self.look.lock().unwrap().0 = page;
+        Ok(())
     }
     fn accent(&self) -> Accent {
-        Accent::Amber
+        self.look.lock().unwrap().1
     }
-    fn set_accent(&self, _: Accent) -> Result<(), String> {
-        panic!("unexpected accent change")
+    fn set_accent(&self, accent: Accent) -> Result<(), Sentence> {
+        self.look.lock().unwrap().1 = accent;
+        Ok(())
     }
     fn service(&self) -> Option<ServiceInfo> {
         Some(ServiceInfo {
-            runs_as: "Shell".into(),
+            runs_as: t!("Running as shell"),
             apis: vec!["Local".into()],
             clients: vec![],
         })
     }
-    fn stop_service(&self) -> Result<(), String> {
+    fn stop_service(&self) -> Result<(), Sentence> {
         panic!("unexpected service change")
     }
-    fn start_service(&self, _: StartMethod) -> Result<(), String> {
+    fn start_service(&self, _: StartMethod) -> Result<(), Sentence> {
         panic!("unexpected service change")
     }
-    fn start_progress(&self) -> Option<String> {
+    fn start_progress(&self) -> Option<Sentence> {
         None
     }
     fn adb_paired(&self) -> bool {
@@ -165,7 +256,7 @@ impl Backend for PhoneFixture {
     fn root_available(&self) -> bool {
         false
     }
-    fn begin_pairing(&self) -> Result<(), String> {
+    fn begin_pairing(&self) -> Result<(), Sentence> {
         panic!("unexpected service pairing")
     }
     fn service_command(&self) -> String {
@@ -174,14 +265,20 @@ impl Backend for PhoneFixture {
     fn flag(&self, flag: Flag) -> bool {
         flag.default()
     }
-    fn set_flag(&self, _: Flag, _: bool) -> Result<(), String> {
+    fn set_flag(&self, _: Flag, _: bool) -> Result<(), Sentence> {
         panic!("unexpected flag change")
     }
     fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
-        tokio::sync::watch::channel(0).1
+        self.changed.subscribe()
     }
 }
 impl PhoneFixture {
+    pub(super) fn with(extensions: impl crate::extensions::Extensions + 'static) -> Self {
+        Self {
+            extended: Some(Box::new(extensions)),
+            ..Default::default()
+        }
+    }
     fn sample(&self) -> (String, String) {
         let (label, package) = if self.store {
             ("Shell Tools", "app.shelltools")
@@ -267,10 +364,90 @@ fn listen_options_are_collapsed_until_requested_and_never_duplicated() {
     app.event(scene.key_target(Key::Back).unwrap(), UiEvent::Press);
     assert!(!frame(&mut app, 6000.).text.contains("fixture-local"));
 }
+/// What failed is listed with its words, its text goes to the clipboard, and all of it goes only once that is confirmed.
+#[test]
+fn a_failure_is_copied_and_let_go() {
+    let phone = Arc::new(PhoneFixture::default());
+    let mut app = App::new(phone.clone(), None).unwrap();
+    app.go(Page::Diagnostics);
+    let shown = frame(&mut app, 6000.).text;
+    assert!(shown.contains("Athena had an error of its own") && shown.contains("12 KiB"));
+    assert!(shown.contains("How Android ended Athena") && shown.contains("memory"));
+    assert!(!shown.contains("minidump"), "there are none on a phone");
+    app.apply(Action::CopyFailure("panic-athena-phone-1".into()));
+    assert_eq!(
+        *phone.copied.lock().unwrap(),
+        "text of panic-athena-phone-1"
+    );
+    let forget = Action::Failure(FailureStep::Forget);
+    app.apply(forget.clone().confirm(t!("Sure?")));
+    assert!(!*phone.forgotten.lock().unwrap());
+    app.apply(forget);
+    assert!(*phone.forgotten.lock().unwrap());
+    assert!(!frame(&mut app, 6000.).text.contains("12 KiB"));
+}
+/// The window's thread is watched while it works and at no other time.
+#[test]
+fn a_frame_that_does_not_end_is_noticed_and_a_window_at_rest_is_not() {
+    use xen::Render;
+    let phone = Arc::new(PhoneFixture::default());
+    let mut app = App::new(phone.clone(), None).unwrap();
+    let late = Duration::from_millis(150);
+    app.frame_started();
+    frame(&mut app, 6000.);
+    app.frame_finished();
+    std::thread::sleep(late);
+    assert_eq!(*phone.late.lock().unwrap(), Vec::<&str>::new());
+    app.frame_started();
+    std::thread::sleep(late);
+    app.frame_finished();
+    assert_eq!(*phone.late.lock().unwrap(), ["a frame"]);
+}
+/// A page is in English until the file is there, and then in that language without being opened again.
+#[test]
+fn a_page_turns_to_the_language_of_its_person_and_the_choice_of_one_is_handed_on() {
+    let phone = Arc::new(PhoneFixture::default());
+    let mut app = App::new(phone.clone(), None).unwrap();
+    app.go(Page::Device);
+    let shown = frame(&mut app, 6000.).text;
+    assert!(shown.contains("Automatic · English") && shown.contains("T H I S   P H O N E"));
+    let file = r#"msgid ""
+msgstr ""
+"Language: ro\n"
+
+msgid "Automatic · {language}"
+msgstr "Automat · {language}"
+
+msgid "This phone"
+msgstr "Acest telefon"
+
+msgid "machine translated"
+msgstr "tradusă automat"
+"#;
+    *phone.words.lock().unwrap() = Words::read(file).unwrap();
+    assert!(frame(&mut app, 6000.).text.contains("Automatic · English"));
+    phone.changed.send_modify(|n| *n += 1);
+    let shown = frame(&mut app, 6000.).text;
+    assert!(shown.contains("Automat · Română") && shown.contains("A C E S T   T E L E F O N"));
+    // What nobody translated stays as it is.
+    assert!(shown.contains("Appearance"));
+
+    // Whoever opens the page wants to see what there is now, and may have one without using it.
+    app.go(Page::Languages);
+    let shown = frame(&mut app, 6000.).text;
+    assert!(shown.contains("Not downloaded · 60%") && shown.contains("automat"));
+    let english = LanguageStep::Use(Some("en".into()));
+    let action = Action::Language(english.clone());
+    assert!(app.actions.current.iter().any(|(_, a)| *a == action));
+    app.apply(action);
+    assert_eq!(*phone.steps.lock().unwrap(), [LanguageStep::Look, english]);
+    let fetch = Action::Language(LanguageStep::Fetch("ro".into()));
+    assert!(app.actions.current.iter().any(|(_, a)| *a == fetch));
+}
 #[test]
 fn a_menu_covers_the_page_without_moving_it_and_closes_on_a_choice_outside_or_back() {
     let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
-    app.go(Page::Device);
+    app.go(Page::Appearance);
     let motion = || Action::Expand("motion".into());
     let id = |app: &App, action: &Action| {
         let found = app.actions.current.iter().find(|(_, a)| a == action);
@@ -294,16 +471,67 @@ fn a_menu_covers_the_page_without_moving_it_and_closes_on_a_choice_outside_or_ba
         assert!(app.expanded.is_none(), "{close}");
         frame(&mut app, 6000.);
         assert!(id(&app, &Action::Motion(other)).is_none());
-        assert_eq!(app.page, Page::Device);
+        assert_eq!(app.page, Page::Appearance);
     }
     assert_eq!(app.motion, other);
 }
-fn frame(app: &mut App, h: f32) -> Scene<u64> {
+pub(super) fn frame(app: &mut App, h: f32) -> Scene<u64> {
     let mut scene = Scene::default();
     let bounds = Rect::new(0., 0., 390., h);
     scene.reset(bounds);
     app.render(&mut scene, bounds);
     scene
+}
+#[test]
+fn a_page_of_ones_own_is_typed_or_pasted_and_waits_while_another_is_chosen() {
+    let phone = Arc::new(PhoneFixture::default());
+    let mut app = App::new(phone.clone(), None).unwrap();
+    app.go(Page::Device);
+    let enter = |app: &mut App, field: Field, text: &str| {
+        app.apply(Action::Edit(field, text.to_owned()));
+        app.apply(Action::Submit);
+        let refused = app.field.take().is_some();
+        frame(app, 6000.);
+        (phone.look.lock().unwrap().0, refused)
+    };
+    enter(&mut app, Field::Page(Shade::Background), "#fffbf0");
+    let own = app.own.unwrap();
+    assert_eq!(phone.appearance(), Appearance::Own(own));
+    assert_eq!(own.background, 0xfffbf0);
+    // The text of the dark page that was there cannot be read on it.
+    assert!(!own.is_legible());
+    let (page, _) = enter(&mut app, Field::Page(Shade::Text), "201a10");
+    let Appearance::Own(both) = page else {
+        panic!("{page:?}")
+    };
+    assert_eq!((both.background, both.text), (0xfffbf0, 0x201a10));
+    for (field, wrong) in [(Field::Page(Shade::Text), "blue"), (Field::Theme, "{}")] {
+        assert_eq!(enter(&mut app, field, wrong), (page, true));
+    }
+
+    let given = r##"{"name":"Purple","bg":"#1a1025","fg":"#eee6ff","accent":"#b48cff"}"##;
+    let (page, refused) = enter(&mut app, Field::Theme, given);
+    assert!(!refused);
+    assert_eq!(phone.accent(), Accent::Custom((0xb4, 0x8c, 0xff)));
+    assert_eq!(app.own.map(|own| own.background), Some(0x1a1025));
+    app.apply(Action::Appearance(Appearance::Paper));
+    assert_eq!(phone.appearance(), Appearance::Paper);
+    assert_eq!(app.own.map(Appearance::Own), Some(page));
+}
+#[test]
+fn whoever_has_no_device_is_told_how_one_is_added() {
+    let told = |alone| {
+        let phone = PhoneFixture {
+            alone,
+            ..Default::default()
+        };
+        let mut app = App::new(Arc::new(phone), None).unwrap();
+        frame(&mut app, 6000.);
+        let site = Action::Url("https://athena.axxa.dev/".to_owned());
+        app.actions.current.iter().any(|(_, one)| *one == site)
+    };
+    assert!(told(true));
+    assert!(!told(false));
 }
 #[test]
 fn input_identity_survives_frames_but_rejects_replaced_fields_and_sessions() {
@@ -404,7 +632,7 @@ fn keyboard_shortcut_repeat_does_not_toggle_or_leak_into_the_session() {
     assert!(io.keys.try_recv().is_err());
 }
 
-fn press(app: &mut App, a: Action) {
+pub(super) fn press(app: &mut App, a: Action) {
     let scene = frame(app, 810.);
     let id = app
         .actions
@@ -432,7 +660,7 @@ fn system_back_unwinds_dialog_editor_and_route_before_arming_exit() {
     app.go(Page::About);
     app.go(Page::Licences);
     app.apply(Action::Confirm(
-        "Cancel me?".into(),
+        t!("Cancel me?"),
         Box::new(Action::Host(false)),
     ));
     back(&mut app);
@@ -498,7 +726,7 @@ fn cancelled_switch_keeps_the_session_and_default_shell_forwards_direct_input() 
     app.live = Some(live);
     app.apply(Action::Terminal(TermKey::Keyboard));
     app.editor().unwrap().1.insert("keep this");
-    app.apply(Action::Preference("terminal.shell", "default").confirm("Switch?"));
+    app.apply(Action::Preference("terminal.shell", "default").confirm(t!("Switch?")));
     app.apply(Action::Cancel);
     assert_eq!(app.editor().unwrap().1.text(), "keep this");
     assert!(!io.keys.is_closed());
@@ -915,7 +1143,7 @@ fn offscreen_mobile_editor_is_revealed_once_and_keeps_its_selection() {
 #[test]
 fn phone_navigation_search_and_cancel_survive_a_keyboard_resize() {
     let mut app = App::new(Arc::new(PhoneFixture::default()), None).unwrap();
-    for (i, page) in app.pages().into_iter().enumerate() {
+    for (i, &page) in app.pages().iter().enumerate() {
         let scene = frame(&mut app, 810.);
         app.event(
             scene.control_at(48. + 97.5 * i as f32, 780.).unwrap(),

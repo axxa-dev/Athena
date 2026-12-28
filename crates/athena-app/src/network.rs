@@ -6,6 +6,7 @@
 //! listened on while only this network is reached. A choice that cannot be kept (a relay that is no address, a listening
 //! address that cannot be read) opens nothing; it is never replaced by a wider one.
 use crate::settings::Settings;
+use athena_api::{Sentence, sentence};
 use athena_net::{Network, Reach, valid_relay_url};
 use std::net::IpAddr;
 
@@ -71,17 +72,20 @@ impl Default for Choices {
 
 impl Choices {
     /// What is kept in `settings`. A value that cannot be read is an error, not the default: the default reaches further.
-    pub fn read(settings: &Settings) -> Result<Choices, String> {
+    pub fn read(settings: &Settings) -> Result<Choices, Sentence> {
         let mode = match settings.get(MODE) {
-            Some(id) => Mode::from_id(&id)
-                .ok_or("The kept network choice cannot be read. Choose it again under Network.")?,
+            Some(id) => Mode::from_id(&id).ok_or(sentence!(
+                "The kept network choice cannot be read. Choose it again under Network."
+            ))?,
             None if settings.flag(BEFORE, true) => Mode::Public,
             None => Mode::Lan,
         };
         let listen = match settings.get(LISTEN) {
-            Some(text) => Some(text.parse().map_err(
-                |_| "The kept listening address cannot be read. Choose it again under Network.",
-            )?),
+            Some(text) => Some(text.parse().map_err(|_| {
+                sentence!(
+                    "The kept listening address cannot be read. Choose it again under Network."
+                )
+            })?),
             None => None,
         };
         Ok(Choices {
@@ -99,9 +103,13 @@ impl Choices {
         relay: &str,
         listen: &str,
         discoverable: bool,
-    ) -> Result<Choices, String> {
-        let mode = Mode::from_id(mode)
-            .ok_or_else(|| format!("`{mode}` is not a reach: lan, public or relay"))?;
+    ) -> Result<Choices, Sentence> {
+        let mode = Mode::from_id(mode).ok_or_else(|| {
+            sentence!(
+                "`{mode}` is not a reach: lan, public or relay",
+                mode = mode.to_string()
+            )
+        })?;
         let relay = relay.trim();
         let listen = listen.trim();
         Ok(Choices {
@@ -110,18 +118,19 @@ impl Choices {
             listen: if listen.is_empty() {
                 None
             } else {
-                Some(
-                    listen
-                        .parse()
-                        .map_err(|_| format!("`{listen}` is not an address like 192.168.1.5"))?,
-                )
+                Some(listen.parse().map_err(|_| {
+                    sentence!(
+                        "`{listen}` is not an address like 192.168.1.5",
+                        listen = listen.to_string()
+                    )
+                })?)
             },
             discoverable,
         })
     }
 
     /// The endpoint these choices ask for, or why they cannot be had.
-    pub fn network(&self) -> Result<Network, String> {
+    pub fn network(&self) -> Result<Network, Sentence> {
         let network = match self.mode {
             Mode::Lan => Network {
                 listen: self.listen,
@@ -132,31 +141,25 @@ impl Choices {
                 relay: Some(
                     self.relay
                         .clone()
-                        .ok_or("Name your relay first: https:// and its host.")?,
+                        .ok_or(sentence!("Name your relay first: https:// and its host."))?,
                 ),
                 ..Network::from(Reach::Internet)
             },
         };
-        network.check().map_err(|error| {
-            let mut words = error.to_string();
-            if let Some(first) = words.get_mut(..1) {
-                first.make_ascii_uppercase();
-            }
-            words + "."
-        })?;
+        network.check()?;
         Ok(network)
     }
 
     /// Keep these choices, all in one write. Refused whole when they cannot be had, or when the remembered relay is no
     /// address (it would be kept for later, and found broken then).
-    pub fn save(&self, settings: &Settings) -> Result<(), String> {
+    pub fn save(&self, settings: &Settings) -> Result<(), Sentence> {
         self.network()?;
         if self
             .relay
             .as_deref()
             .is_some_and(|url| !valid_relay_url(url))
         {
-            return Err("A relay is https:// and its host, nothing more.".to_owned());
+            return Err(sentence!("A relay is https:// and its host, nothing more."));
         }
         let listen = self.listen.map(|address| address.to_string());
         settings.set_all(&[

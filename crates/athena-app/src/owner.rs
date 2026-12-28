@@ -11,9 +11,10 @@ use crate::{
     still::{Held, Still},
 };
 use athena_api::Capability;
+use athena_api::{Sentence, sentence};
 use athena_core::{Lifetime, PeerKey, Principal};
 use athena_net::{
-    Host, Permissions, SecretKey, bind_on,
+    Host, Permissions, SecretKey, Watcher, bind_on,
     discovery::Announcement,
     identity, listening_port, peer_key,
     permissions::{Standing, now},
@@ -40,7 +41,6 @@ pub const HOST_OFF: &str = "host.off";
 struct Running {
     runtime: tokio::runtime::Runtime,
     host: Host,
-    addrs: Vec<std::net::SocketAddr>,
     port: Option<u16>,
     /// The one address the endpoint listens on, when its person chose one; what is announced is then that address alone.
     listen: Option<IpAddr>,
@@ -50,6 +50,14 @@ struct Running {
 }
 
 impl Running {
+    /// Where it can be dialled on the networks this device is on now: at none of the addresses that only the internet has.
+    fn addrs(&self) -> Vec<std::net::SocketAddr> {
+        let here = athena_net::local_addresses();
+        let mut addrs: Vec<_> = self.host.endpoint().addr().ip_addrs().copied().collect();
+        addrs.retain(|address| here.contains(&address.ip()));
+        addrs
+    }
+
     /// See [`Owner::rest`].
     fn rest(&self, resting: bool) {
         let endpoint = self.host.endpoint().clone();
@@ -81,9 +89,10 @@ pub struct Owner {
 
 impl Owner {
     /// The owner kept in `directory`: its key (made once) and its permissions.
-    pub fn open(directory: &Path) -> Result<Self, String> {
-        let key = identity::load(directory).map_err(|e| e.to_string())?;
-        let permissions = Permissions::open(directory).map_err(|e| e.to_string())?;
+    pub fn open(directory: &Path) -> Result<Self, Sentence> {
+        athena_net::store::sweep(directory);
+        let key = identity::load(directory).map_err(Sentence::quoted)?;
+        let permissions = Permissions::open(directory).map_err(Sentence::quoted)?;
         let settings = Arc::new(Settings::open(directory)?);
         let events = Events::open(directory);
         Ok(Self {
@@ -105,7 +114,7 @@ impl Owner {
     /// The owner of a computer kept in `directory`: its host lets a paired device run commands as the person signed in here
     /// ([`Host::start_shell`]), as `ssh` does.
     #[cfg(feature = "desktop")]
-    pub fn open_computer(directory: &Path) -> Result<Self, String> {
+    pub fn open_computer(directory: &Path) -> Result<Self, Sentence> {
         let mut owner = Owner::open(directory)?;
         owner.computer = true;
         Ok(owner)
@@ -133,10 +142,19 @@ impl Owner {
     /// Make this device a new one, because its person asked: the host is stopped, a new key replaces the old (kept once
     /// beside it), and every computer must allow this device again. Whether the host was running, for the caller to start
     /// it again with the new key.
-    pub fn reset_identity(&self) -> Result<bool, String> {
+    pub fn reset_identity(&self) -> Result<bool, Sentence> {
         let was_running = self.is_running();
         self.stop();
-        let key = identity::reset(&self.home).map_err(|e| e.to_string())?;
+        identity::reset(&self.home).map_err(Sentence::quoted)?;
+        self.identity_replaced()?;
+        Ok(was_running)
+    }
+
+    /// The key kept now is another one: it is this device's from here on. Whether the host was running, and is not any more.
+    pub fn identity_replaced(&self) -> Result<bool, Sentence> {
+        let was_running = self.is_running();
+        self.stop();
+        let key = identity::load(&self.home).map_err(Sentence::quoted)?;
         *self.key.lock().unwrap_or_else(|e| e.into_inner()) = key;
         Ok(was_running)
     }
@@ -165,14 +183,14 @@ impl Owner {
         &self,
         principal: &Principal,
         grant: Option<Lifetime>,
-    ) -> Result<bool, String> {
+    ) -> Result<bool, Sentence> {
         let Some(who) = principal.app_id() else {
             return Ok(false);
         };
         if !self
             .permissions
             .answer_app(principal, grant)
-            .map_err(|e| e.to_string())?
+            .map_err(Sentence::quoted)?
         {
             return Ok(false);
         }
@@ -231,7 +249,7 @@ impl Owner {
     }
 
     /// Keep that the person turned the host off (`true`) or on again.
-    pub fn set_turned_off(&self, off: bool) -> Result<(), String> {
+    pub fn set_turned_off(&self, off: bool) -> Result<(), Sentence> {
         self.settings.set_flag(HOST_OFF, off)
     }
 
@@ -273,13 +291,13 @@ impl Owner {
     pub fn endpoints(&self) -> Vec<std::net::SocketAddr> {
         self.running()
             .as_ref()
-            .map(|r| r.addrs.clone())
+            .map(Running::addrs)
             .unwrap_or_default()
     }
 
     /// What another device is given to reach this one (see [`crate::connect_code`]), while the host runs.
     pub fn connect_code(&self) -> Option<String> {
-        let addrs = self.running().as_ref().map(|r| r.addrs.clone())?;
+        let addrs = self.running().as_ref().map(Running::addrs)?;
         Some(crate::connect_code(&self.identity(), &addrs))
     }
 
@@ -305,12 +323,12 @@ impl Owner {
 
     /// Open the endpoint as this device's person chose (see [`Choices`]) and start serving. Already running is not an
     /// error. A choice that cannot be kept opens nothing.
-    pub fn start(&self) -> Result<(), String> {
+    pub fn start(&self) -> Result<(), Sentence> {
         let mut running = self.running();
         // A service worker may have checked this before a concurrent manual stop.
         // Stop records the choice before taking this same lock to close the host.
         if self.turned_off() {
-            return Err("Host was turned off".into());
+            return Err(sentence!("Host was turned off"));
         }
         if running.is_some() {
             return Ok(());
@@ -325,7 +343,7 @@ impl Owner {
             .enable_all()
             .thread_name("athena-net")
             .build()
-            .map_err(|e| format!("could not start the network runtime: {e}"))?;
+            .map_err(|e| sentence!("could not start the network runtime: {reason}", reason = e))?;
         // The port of the last start, so that a connect code a computer kept still reaches this device.
         let kept = self
             .settings
@@ -335,11 +353,9 @@ impl Owner {
         let endpoint = runtime
             .block_on(bind_on(self.key(), network, kept))
             .map_err(|error| match listen {
-                Some(address) => format!(
-                    "Nothing was opened: this device cannot listen on {address} now ({error}). Choose where it listens \
-                     under Network."
-                ),
-                None => error.to_string(),
+                Some(address) => sentence!("Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens \
+                     under Network.", address = address, reason = error),
+                None => error.into(),
             })?;
         let port = listening_port(&endpoint);
         if let Some(port) = port
@@ -348,13 +364,13 @@ impl Owner {
             // Not kept, the next start takes another free port: computers then need the new connect code once.
             let _ = self.settings.set(PORT_SETTING, &port.to_string());
         }
-        // Where it can be dialled on this network: no loopback (only this device can use it) and no wildcard.
-        let addrs: Vec<std::net::SocketAddr> = endpoint
-            .addr()
-            .ip_addrs()
-            .copied()
-            .filter(|a| !a.ip().is_loopback() && !a.ip().is_unspecified())
-            .collect();
+        // Its addresses are others on another network: whoever shows them reads them again.
+        let (mut addresses, shown) = (endpoint.watch_addr(), self.permissions.clone());
+        runtime.spawn(async move {
+            while addresses.updated().await.is_ok() {
+                shown.touch();
+            }
+        });
         let _inside = runtime.enter();
         let target: Arc<dyn AdbTarget> = self.adb.clone();
         #[cfg(feature = "desktop")]
@@ -366,15 +382,16 @@ impl Owner {
         #[cfg(not(feature = "desktop"))]
         let host = Host::start(endpoint, self.permissions.clone(), Some(target));
         drop(_inside);
-        // Dropped with the runtime, when the host stops.
-        runtime.spawn(crate::still::watch(self.still.clone()));
+        // Only a phone's system does that. Dropped with the runtime, when the host stops.
+        if cfg!(target_os = "android") {
+            runtime.spawn(crate::still::watch(self.still.clone()));
+        }
         host.set_asleep(*self.asleep.borrow());
         // Paired from where it is reached: anywhere, or on its own network only.
         host.pair_from_anywhere(anywhere);
         let running = running.insert(Running {
             runtime,
             host,
-            addrs,
             port,
             listen,
             announcement: port.and_then(|port| self.announce(port, listen)),
@@ -395,7 +412,7 @@ impl Owner {
     ///
     /// A host that cannot be started as chosen (an address this device no longer has) is put back as it was, with the
     /// choices before, and the error says why; `moved` is called for the endpoint put back as for any other.
-    pub fn set_network(&self, choices: &Choices, moved: impl Fn()) -> Result<bool, String> {
+    pub fn set_network(&self, choices: &Choices, moved: impl Fn()) -> Result<bool, Sentence> {
         let before = Choices::read(&self.settings).ok();
         choices.save(&self.settings)?;
         let network = choices.network().ok();
@@ -476,7 +493,9 @@ impl Owner {
         let owner = Arc::downgrade(self);
         self.permissions
             .keep_changes_with(move |permissions, who, change| {
-                let owner = owner.upgrade().ok_or("this device is stopping")?;
+                let owner = owner
+                    .upgrade()
+                    .ok_or(sentence!("this device is stopping"))?;
                 let kept = crate::profile::keep_change(&owner.home, permissions, who, change)?;
                 if kept.renamed {
                     owner.announce_again();
@@ -701,7 +720,7 @@ mod tests {
             ..here.clone()
         };
         let refused = owner.set_network(&elsewhere, count).unwrap_err();
-        assert!(refused.contains("192.0.2.1"), "{refused}");
+        assert!(refused.to_string().contains("192.0.2.1"), "{refused}");
         assert!(owner.is_running(), "the host is back as it was");
         assert_eq!(Choices::read(owner.settings()).unwrap(), here);
         assert_eq!(port(&owner), kept);

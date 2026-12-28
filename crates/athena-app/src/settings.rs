@@ -4,10 +4,11 @@
 //! on one line. A line that is not of this form is ignored when reading and is not written back. A change is written to a
 //! temporary file in the same folder, made durable and renamed over the old one, so a stopped process leaves the old file or the new one and
 //! never half of either; a write that fails changes nothing, in the file or in memory.
+use athena_api::{Sentence, sentence};
+use athena_net::store;
 use std::{
     collections::BTreeMap,
-    fs,
-    io::{self, Write},
+    fs, io,
     path::{Path, PathBuf},
     sync::{Mutex, MutexGuard},
 };
@@ -44,20 +45,32 @@ fn render(values: &BTreeMap<String, String>) -> String {
         .collect()
 }
 
+/// What the file at `path` holds; nothing when there is none.
+fn stored(path: &Path) -> Result<BTreeMap<String, String>, Sentence> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(parse(&text)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(BTreeMap::new()),
+        Err(error) => Err(sentence!(
+            "could not read the settings: {reason}",
+            reason = error
+        )),
+    }
+}
+
 impl Settings {
     /// The settings kept in `directory`. A missing file is no settings; a file that cannot be read is an error, so that what
     /// could not be read is never written over.
-    pub fn open(directory: &Path) -> Result<Self, String> {
+    pub fn open(directory: &Path) -> Result<Self, Sentence> {
         let path = directory.join(FILE);
-        let values = match fs::read_to_string(&path) {
-            Ok(text) => parse(&text),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => BTreeMap::new(),
-            Err(error) => return Err(format!("could not read the settings: {error}")),
-        };
-        Ok(Self {
-            path,
-            values: Mutex::new(values),
-        })
+        let values = Mutex::new(stored(&path)?);
+        Ok(Self { path, values })
+    }
+
+    /// Reads again what another program of this person has changed.
+    pub fn look(&self) -> Result<(), Sentence> {
+        let mut values = self.values();
+        *values = stored(&self.path)?;
+        Ok(())
     }
 
     fn values(&self) -> MutexGuard<'_, BTreeMap<String, String>> {
@@ -78,48 +91,41 @@ impl Settings {
     }
 
     /// Keep `value` under `name`. Nothing changes if it cannot be written.
-    pub fn set(&self, name: &str, value: &str) -> Result<(), String> {
+    pub fn set(&self, name: &str, value: &str) -> Result<(), Sentence> {
         self.set_all(&[(name, Some(value))])
     }
 
     /// Keep several settings in one write, each as its value or (`None`) not at all: choices that belong together are
     /// all kept or none is. Nothing changes if one of them is not a setting or the file cannot be written.
-    pub fn set_all(&self, changes: &[(&str, Option<&str>)]) -> Result<(), String> {
+    pub fn set_all(&self, changes: &[(&str, Option<&str>)]) -> Result<(), Sentence> {
+        let unsaved = |error| sentence!("could not save the settings: {reason}", reason = error);
         let mut values = self.values();
-        let mut next = values.clone();
+        // From what is stored, not from what this program last read: the command line may have changed another one since.
+        let _lock = store::lock(&self.path.with_extension("lock")).map_err(unsaved)?;
+        let mut next = stored(&self.path)?;
         for &(name, value) in changes {
             if !valid_name(name) {
-                return Err(format!("`{name}` is not a setting's name"));
+                return Err(sentence!(
+                    "`{name}` is not a setting's name",
+                    name = name.to_string()
+                ));
             }
             match value {
                 Some(value) if value.contains(['\n', '\r']) => {
-                    return Err("a setting is one line".to_owned());
+                    return Err(sentence!("a setting is one line"));
                 }
                 Some(value) => next.insert(name.to_owned(), value.to_owned()),
                 None => next.remove(name),
             };
         }
-        write_atomically(&self.path, &render(&next))
-            .map_err(|error| format!("could not save the settings: {error}"))?;
+        store::write(&self.path, render(&next).as_bytes()).map_err(unsaved)?;
         *values = next;
         Ok(())
     }
 
-    pub fn set_flag(&self, name: &str, on: bool) -> Result<(), String> {
+    pub fn set_flag(&self, name: &str, on: bool) -> Result<(), Sentence> {
         self.set(name, if on { "on" } else { "off" })
     }
-}
-
-/// Write `text` to a new file beside `path`, make sure it is on disk, and move it over `path`: the same way the permissions are
-/// saved. A failure leaves `path` as it was and no new file behind.
-fn write_atomically(path: &Path, text: &str) -> io::Result<()> {
-    let directory = path.parent().unwrap_or_else(|| Path::new("."));
-    fs::create_dir_all(directory)?;
-    let mut file = tempfile::NamedTempFile::new_in(directory)?;
-    file.write_all(text.as_bytes())?;
-    file.as_file().sync_all()?;
-    file.persist(path).map_err(|e| e.error)?;
-    Ok(())
 }
 
 #[cfg(test)]
@@ -197,7 +203,23 @@ mod tests {
             .filter_map(Result::ok)
             .map(|e| e.file_name().to_string_lossy().into_owned())
             .collect();
-        assert_eq!(names, [FILE], "a temporary file was left behind");
+        let left = names.iter().any(|name| name.starts_with(".tmp"));
+        assert!(!left, "a temporary file was left behind");
+    }
+
+    #[test]
+    fn what_another_program_changed_stays_and_is_seen_when_looked_for() {
+        let dir = folder();
+        let open = || Settings::open(dir.path()).unwrap();
+        let (service, command) = (open(), open());
+        command.set("reports.capture", "on").unwrap();
+        assert_eq!(service.get("reports.capture"), None);
+        // Not told yet, a change made here must not take away what was chosen there.
+        service.set("accent", "sky").unwrap();
+        assert_eq!(open().get("reports.capture").as_deref(), Some("on"));
+        command.set("accent", "mint").unwrap();
+        service.look().unwrap();
+        assert_eq!(service.get("accent").as_deref(), Some("mint"));
     }
 
     #[test]

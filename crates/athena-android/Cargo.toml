@@ -20,6 +20,8 @@ athena-api.workspace = true
 athena-app = { workspace = true, features = ["desk"] }
 athena-adb.workspace = true
 athena-core.workspace = true
+athena-plugin-api.workspace = true
+athena-plugin-runtime.workspace = true
 athena-net.workspace = true
 athena-ui.workspace = true
 athena-view.workspace = true
@@ -27,11 +29,10 @@ tokio.workspace = true
 bytes.workspace = true
 jni.workspace = true
 xen.workspace = true
-log = "0.4"
+log.workspace = true
 # A panic's frames as library and offset, for a crash nobody can reproduce (crash.rs).
-backtrace = "0.3.77"
-libc = "0.2.191"
-android_logger = "0.15"
+incidents.workspace = true
+android_logger.workspace = true
 
 # Android platform crates are the only place `unsafe` is permitted, and only for the symbols the system looks up by name.
 [lints.rust]

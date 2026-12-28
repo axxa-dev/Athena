@@ -30,7 +30,10 @@ athena-ui.workspace = true
 athena-view.workspace = true
 athena-api.workspace = true
 athena-core.workspace = true
+athena-plugin-api.workspace = true
 athena-net.workspace = true
+base64.workspace = true
+incidents.workspace = true
 tokio.workspace = true
 tracing-subscriber.workspace = true
 tracing.workspace = true
@@ -40,18 +43,21 @@ serde_json.workspace = true
 tempfile.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-uds_windows = "1.2.1"
-windows-registry = "0.101.0"
+windows-registry.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 pty-process.workspace = true
 # Who is at the other end of the service's socket, so that only this person's own programs are answered.
-rustix = { workspace = true, features = ["net", "process", "time"] }
+rustix = { workspace = true, features = ["net", "process", "termios", "time"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The desktop's dark or light preference from the freedesktop portal (src/system_theme.rs), as Peersus reads it.
-zbus = { version = "6.6.0", default-features = false, features = ["tokio", "proxy"] }
-futures-lite = "2.7.0"
+zbus.workspace = true
+futures-lite.workspace = true
+
+[dev-dependencies]
+athena-plugin-runtime.workspace = true
+png.workspace = true
 
 [lints]
 workspace = true

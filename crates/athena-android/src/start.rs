@@ -3,6 +3,7 @@
 //! finds the ports (the system's network-service discovery) and asks the person for the pairing code; what is done with them is
 //! here.
 use athena_adb::{AdbConnection, AdbKey, PairError, offers_tls};
+use athena_api::{Sentence, sentence};
 use athena_app::owner::Owner;
 use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr},
@@ -16,11 +17,11 @@ const KEY_NAME: &str = "Athena";
 /// The setting that remembers a pairing: the phone's GUID.
 const PAIRED: &str = "adb_paired";
 
-fn address(host: &str, port: i32) -> Result<SocketAddr, String> {
+fn address(host: &str, port: i32) -> Result<SocketAddr, Sentence> {
     let ip: IpAddr = host
         .parse()
-        .map_err(|_| format!("{host} is not an address"))?;
-    let port = u16::try_from(port).map_err(|_| format!("{port} is not a port"))?;
+        .map_err(|_| sentence!("{host} is not an address", host = host))?;
+    let port = u16::try_from(port).map_err(|_| sentence!("{port} is not a port", port = &port))?;
     Ok(SocketAddr::new(ip, port))
 }
 
@@ -66,8 +67,8 @@ pub(crate) fn local_port() -> Option<u16> {
     Some(found.into_inner()).filter(|port| *port != 0)
 }
 
-fn key(directory: &Path) -> Result<AdbKey, String> {
-    AdbKey::load_or_create(directory, KEY_NAME).map_err(|error| error.to_string())
+fn key(directory: &Path) -> Result<AdbKey, Sentence> {
+    AdbKey::load_or_create(directory, KEY_NAME).map_err(Sentence::quoted)
 }
 
 /// Pair with the pairing dialog at `host:port` using `code`. Remembered on success.
@@ -77,15 +78,19 @@ pub(crate) fn pair(
     host: &str,
     port: i32,
     code: &str,
-) -> Result<(), String> {
+) -> Result<(), Sentence> {
     let digits: String = code.chars().filter(char::is_ascii_digit).collect();
     if digits.len() != 6 {
-        return Err("The pairing code has six digits.".to_owned());
+        return Err(sentence!("The pairing code has six digits."));
     }
-    let guid = athena_adb::pair(address(host, port)?, &digits, &key(directory)?).map_err(|error| match error {
-        PairError::WrongCode => "The code was wrong, or the pairing dialog closed. Open it again and type the new code.".to_owned(),
-        other => other.to_string(),
-    })?;
+    let guid = athena_adb::pair(address(host, port)?, &digits, &key(directory)?).map_err(
+        |error| match error {
+            PairError::WrongCode => sentence!(
+                "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+            ),
+            other => Sentence::quoted(other),
+        },
+    )?;
     owner
         .settings()
         .set(PAIRED, if guid.is_empty() { "yes" } else { &guid })?;
@@ -117,7 +122,7 @@ pub(crate) fn paired(owner: &Owner) -> bool {
 /// The privileged service started over wireless debugging attached to this app (`Starter.java`, after `ManagerLink` checked its
 /// uid): the phone's `adbd` admitted this app's key, so it is paired whatever this app remembered. A listener's answer alone is
 /// not that proof: whatever listens on this phone may speak TLS.
-pub(crate) fn mark_paired(owner: &Owner) -> Result<(), String> {
+pub(crate) fn mark_paired(owner: &Owner) -> Result<(), Sentence> {
     if paired(owner) {
         return Ok(());
     }
@@ -134,13 +139,11 @@ pub(crate) fn run(
     host: &str,
     port: i32,
     command: &str,
-) -> Result<String, String> {
+) -> Result<String, Sentence> {
     let key = key(directory)?;
     let mut connection =
         AdbConnection::connect(address(host, port)?, &key, Duration::from_secs(60))
-            .map_err(|error| error.to_string())?;
-    let output = connection
-        .shell(command)
-        .map_err(|error| error.to_string())?;
+            .map_err(Sentence::quoted)?;
+    let output = connection.shell(command).map_err(Sentence::quoted)?;
     Ok(String::from_utf8_lossy(&output).into_owned())
 }

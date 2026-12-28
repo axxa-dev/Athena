@@ -19,12 +19,14 @@ required-features = ["desktop"]
 default = ["desktop"]
 # A device that reaches other phones: the phones it knows, opening their ADB, the terminal and the console. A phone that
 # controls another has it too; it needs no `adb` program (it speaks ADB itself, see `athena_adb::exec`).
-desk = ["dep:base64"]
+desk = ["dep:base64", "dep:athena-plugin-api", "dep:blake3"]
 # What a computer needs and a phone does not: the pictures a person chooses (decoded here), the command line, and driving
 # the computer's own `adb`. The Android build leaves it out.
 desktop = [
     "desk",
     "athena-net/shell",
+    "athena-plugin-api/pack",
+    "updates/programs",
     "dep:image",
     "dep:clap",
     "dep:rustix",
@@ -37,10 +39,15 @@ desktop = [
 athena-adb.workspace = true
 athena-api.workspace = true
 athena-core.workspace = true
+athena-plugin-api = { workspace = true, optional = true, features = ["host"] }
 athena-net.workspace = true
+blake3 = { workspace = true, optional = true }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+languages = { workspace = true, features = ["kept"] }
+incidents.workspace = true
+updates.workspace = true
 tracing.workspace = true
 tracing-subscriber = { workspace = true, optional = true }
 tempfile.workspace = true
@@ -53,7 +60,13 @@ rustix = { workspace = true, optional = true, features = ["termios", "process"] 
 [target.'cfg(unix)'.dependencies]
 vt100 = { workspace = true, optional = true }
 
+[target.'cfg(windows)'.dependencies]
+uds_windows.workspace = true
+
 [dev-dependencies]
+athena-plugin-runtime.workspace = true
+wat.workspace = true
+updates = { workspace = true, features = ["publish"] }
 tokio = { workspace = true, features = ["test-util"] }
 
 [lints]
