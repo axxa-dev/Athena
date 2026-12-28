@@ -1,0 +1,28 @@
+[package]
+name = "athena-plugin-api"
+description = "What Athena and an extension of it agree on: the file, the manifest, what stands on a page and what may be asked for. Plain data; no I/O but for putting a file together."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["host"]
+# Athena's side: reading the file of an extension. The extension itself does without.
+host = ["dep:toml"]
+# Putting the file together, from what its author has in a folder.
+pack = ["host", "dep:png"]
+
+[dependencies]
+athena-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml = { workspace = true, optional = true }
+png = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

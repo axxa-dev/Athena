@@ -1,0 +1,30 @@
+[package]
+name = "athena-plugin-runtime"
+description = "Runs one extension of Athena, in a process that reaches nothing but the two pipes to the window."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "athena-wasm-host"
+path = "src/main.rs"
+
+[dependencies]
+athena-plugin-api.workspace = true
+serde_json.workspace = true
+wasmi.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+seccompiler.workspace = true
+
+[dev-dependencies]
+wat.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+rustix = { workspace = true, features = ["process"] }
+
+[lints]
+workspace = true

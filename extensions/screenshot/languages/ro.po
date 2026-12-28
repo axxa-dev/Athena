@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Language: ro\n"
+"X-Language-Name: Română\n"
+"X-Translation: ai\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+
+msgid "1,234"
+msgstr "1234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Oricine o poate folosi, schimba și da mai departe, pentru orice, cât timp rămân cu ea licența aceasta și numele celui care a făcut-o."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "O primești așa cum este: cine a făcut-o nu răspunde pentru ce se pierde folosind-o."
+
+msgid "It takes a picture of what is on a phone's screen at that moment, whatever it is, and shows it here. The picture is gone when you leave the page, unless you save it. It sends nothing anywhere."
+msgstr "Face o poză cu ce este pe ecranul unui telefon în acel moment, orice ar fi, și o arată aici. Poza dispare când pleci de pe pagină, dacă nu o salvezi. Nu trimite nimic nicăieri."
+
+msgid "Nothing, until you allow it something for a phone. Then it can see that phone's screen while its page is open."
+msgstr "Nimic, până nu îi permiți ceva pentru un telefon. Apoi poate vedea ecranul acelui telefon cât timp pagina ei este deschisă."
+
+msgid "Save"
+msgstr "Salvează"
+
+msgid "Screenshot"
+msgstr "Captură de ecran"
+
+msgid "Take another"
+msgstr "Fă încă una"
+
+msgid "Takes a picture of a phone's screen, to look at and to save."
+msgstr "Face o poză a ecranului unui telefon, ca să o vezi și să o salvezi."
+
+msgid "The phone says: {reason}"
+msgstr "Telefonul spune: {reason}"
+
+msgid "The phone took no picture. An app can forbid it."
+msgstr "Telefonul nu a făcut nicio poză. O aplicație poate să interzică asta."
+
+msgid "The picture is larger than Athena carries."
+msgstr "Poza este mai mare decât poate duce Athena."
+
+msgid "The screen of the phone"
+msgstr "Ecranul telefonului"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Extensia aceasta nu a cerut dreptul pentru asta."
+
+msgid "This needs a newer Athena."
+msgstr "Pentru asta este nevoie de o Athena mai nouă."
+
+msgid "To take the picture. This changes nothing on the phone."
+msgstr "Ca să facă poza. Nu schimbă nimic pe telefon."
+
+msgid "What the phone gave is no picture: {reason}"
+msgstr "Ce a dat telefonul nu este o poză: {reason}"
+
+msgid "You have not allowed this."
+msgstr "Nu ai permis asta."

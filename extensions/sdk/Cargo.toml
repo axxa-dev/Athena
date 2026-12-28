@@ -1,0 +1,23 @@
+[package]
+name = "athena-plugin-sdk"
+description = "What an extension of Athena in Rust is written with."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "athena"
+
+[dependencies]
+athena-plugin-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+# A trial reads the manifest, as Athena does.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+athena-plugin-api = { workspace = true, features = ["host"] }
+
+[lints]
+workspace = true

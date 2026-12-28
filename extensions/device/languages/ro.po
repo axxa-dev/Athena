@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Language: ro\n"
+"X-Language-Name: Română\n"
+"X-Translation: ai\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+
+msgid "1,234"
+msgstr "1234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Oricine o poate folosi, schimba și da mai departe, pentru orice, cât timp rămân cu ea licența aceasta și numele celui care a făcut-o."
+
+msgid "Battery"
+msgstr "Baterie"
+
+msgid "Charge"
+msgstr "Încărcare"
+
+msgid "Charging"
+msgstr "Se încarcă"
+
+msgid "Chip"
+msgstr "Procesor"
+
+msgid "Copy it all"
+msgstr "Copiază tot"
+
+msgid "Full"
+msgstr "Plină"
+
+msgid "Good"
+msgstr "Bună"
+
+msgid "Health"
+msgstr "Stare de sănătate"
+
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr "Cum stă un telefon sau un calculator: baterie, spațiu, memorie și ce rulează."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "O primești așa cum este: cine a făcut-o nu răspunde pentru ce se pierde folosind-o."
+
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr "Citește ce spune un dispozitiv despre el: cine l-a făcut, modelul și versiunea, de cât timp este pornit, bateria, spațiul și memoria. Nu păstrează nimic și nu trimite nimic nicăieri."
+
+msgid "Its voltage is too high"
+msgstr "Are tensiunea prea mare"
+
+msgid "Kernel"
+msgstr "Nucleu"
+
+msgid "Look again"
+msgstr "Mai citește o dată"
+
+msgid "Memory"
+msgstr "Memorie"
+
+msgid "Model"
+msgstr "Model"
+
+msgid "Not charging"
+msgstr "Nu se încarcă"
+
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr "Nimic, până nu îi permiți ceva pentru un dispozitiv. Ce rulează acolo doar citește."
+
+msgid "On for"
+msgstr "Pornit de"
+
+msgid "Overview"
+msgstr "Privire generală"
+
+msgid "Security update"
+msgstr "Actualizare de securitate"
+
+msgid "State"
+msgstr "Stare"
+
+msgid "Storage"
+msgstr "Spațiu"
+
+msgid "Storage and memory"
+msgstr "Spațiu și memorie"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Temperature"
+msgstr "Temperatură"
+
+msgid "This device does not say anything of itself this way."
+msgstr "Dispozitivul acesta nu spune nimic despre sine în felul acesta."
+
+msgid "This extension did not ask for the right to this."
+msgstr "Extensia aceasta nu a cerut dreptul pentru asta."
+
+msgid "This needs a newer Athena."
+msgstr "Pentru asta este nevoie de o Athena mai nouă."
+
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr "Ca să citească de pe un calculator cu Linux ce se vede pe pagină. Nu schimbă nimic."
+
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr "Ca să citească de pe un telefon ce se vede pe pagină. Nu schimbă nimic."
+
+msgid "Too cold"
+msgstr "Prea rece"
+
+msgid "Too hot"
+msgstr "Prea caldă"
+
+msgid "Worn out"
+msgstr "Uzată"
+
+msgid "You have not allowed this."
+msgstr "Nu ai permis asta."
+
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} zi"
+msgstr[1] "{count} zile"
+msgstr[2] "{count} de zile"
+
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] "{count} oră"
+msgstr[1] "{count} ore"
+msgstr[2] "{count} de ore"
+
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minut"
+msgstr[1] "{count} minute"
+msgstr[2] "{count} de minute"
+
+msgid "{used} of {all}"
+msgstr "{used} din {all}"
+
+msgid "{version}, API {level}"
+msgstr "{version}, API {level}"

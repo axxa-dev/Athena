@@ -1,0 +1,36 @@
+extension = 1
+id = "ro.athena.overview"
+name = "Overview"
+version = "0.1.0"
+summary = "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+author = "Athena"
+source = "https://github.com/axxa-dev/Athena"
+
+[licence]
+name = "Apache-2.0"
+link = "https://www.apache.org/licenses/LICENSE-2.0"
+explains = "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+changes = "It comes as it is: whoever made it does not answer for what is lost by using it."
+
+[notice]
+explains = "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+changes = "Nothing, until you allow it something for a device. What it runs there only reads."
+
+[[page]]
+id = "overview"
+title = "Overview"
+for = ["phone", "computer"]
+
+[[right]]
+id = "phone"
+name = "device.run"
+for = ["phone"]
+commands = ["getprop", "dumpsys battery", "df -k /data", "cat /proc/uptime", "cat /proc/meminfo"]
+why = "To read what is on the page from a phone. This changes nothing."
+
+[[right]]
+id = "computer"
+name = "device.run"
+for = ["computer"]
+commands = ["uname", "uname -sr", "cat /etc/os-release", "df -Pk .", "cat /proc/uptime", "cat /proc/meminfo"]
+why = "To read what is on the page from a computer with Linux. This changes nothing."

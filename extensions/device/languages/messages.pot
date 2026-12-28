@@ -1,0 +1,186 @@
+# Gathered from the code by `cargo xtask languages`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: a number
+msgid "1,234"
+msgstr ""
+
+#: a number
+msgid "1,234,567.8"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Android"
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Battery"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Charge"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Charging"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Chip"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Copy it all"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Full"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Good"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Health"
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "How a phone or a computer is doing: battery, storage, memory, and what it runs."
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "It reads what a device says of itself: its maker, model and version, how long it is on, its battery, storage and memory. It keeps none of it and sends nothing anywhere."
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Its voltage is too high"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Kernel"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Look again"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Memory"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Model"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Not charging"
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "Nothing, until you allow it something for a device. What it runs there only reads."
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "On for"
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "Overview"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Security update"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "State"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Storage"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Storage and memory"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "System"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Temperature"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "This device does not say anything of itself this way."
+msgstr ""
+
+#: extensions/sdk/src/lib.rs
+msgid "This extension did not ask for the right to this."
+msgstr ""
+
+#: extensions/sdk/src/lib.rs
+msgid "This needs a newer Athena."
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "To read what is on the page from a computer with Linux. This changes nothing."
+msgstr ""
+
+#: extensions/device/extension.toml
+msgid "To read what is on the page from a phone. This changes nothing."
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Too cold"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Too hot"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "Worn out"
+msgstr ""
+
+#: extensions/sdk/src/lib.rs
+msgid "You have not allowed this."
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/device/src/lib.rs
+msgid "{count} hour"
+msgid_plural "{count} hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/device/src/lib.rs
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: extensions/device/src/lib.rs
+msgid "{used} of {all}"
+msgstr ""
+
+#: extensions/device/src/lib.rs
+msgid "{version}, API {level}"
+msgstr ""

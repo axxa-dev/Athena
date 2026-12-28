@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Language: ro\n"
+"X-Language-Name: Română\n"
+"X-Translation: ai\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+
+msgid "1,234"
+msgstr "1234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "A frozen app keeps everything it has, but does not run and is not shown on the phone."
+msgstr "O aplicație înghețată păstrează tot ce are, dar nu rulează și nu apare pe telefon."
+
+msgid "Anybody may use it, change it and share it, for anything, as long as this licence and who made it stay with it."
+msgstr "Oricine o poate folosi, schimba și da mai departe, pentru orice, cât timp rămân cu ea licența aceasta și numele celui care a făcut-o."
+
+msgid "Apps"
+msgstr "Aplicații"
+
+msgid "Copy the name"
+msgstr "Copiază numele"
+
+msgid "Delete its data"
+msgstr "Șterge-i datele"
+
+msgid "Find an app"
+msgstr "Caută o aplicație"
+
+msgid "Frozen"
+msgstr "Înghețate"
+
+msgid "Installed"
+msgstr "Instalate"
+
+msgid "Installed on"
+msgstr "Instalată la"
+
+msgid "It came with the phone, which may not work well without it."
+msgstr "A venit odată cu telefonul, care s-ar putea să nu meargă bine fără ea."
+
+msgid "It comes as it is: whoever made it does not answer for what is lost by using it."
+msgstr "O primești așa cum este: cine a făcut-o nu răspunde pentru ce se pierde folosind-o."
+
+msgid "It shows the apps of a phone by their names in the system, how much room each takes, and since when it is there. When you say so it stops one, freezes it, deletes its data or uninstalls it. It keeps nothing about them and sends nothing anywhere."
+msgstr "Arată aplicațiile unui telefon, cu numele lor din sistem, cât loc ocupă fiecare și de când este acolo. Când îi spui, oprește una, o îngheață, îi șterge datele sau o dezinstalează. Nu păstrează nimic despre ele și nu trimite nimic nicăieri."
+
+msgid "Largest first"
+msgstr "Întâi cele mai mari"
+
+msgid "Made for Android API"
+msgstr "Făcută pentru Android API"
+
+msgid "Nothing, until you allow it something for a phone. What it deletes or uninstalls then is gone from that phone for good, with the accounts, settings and files the app kept."
+msgstr "Nimic, până nu îi permiți ceva pentru un telefon. Ce șterge sau dezinstalează apoi dispare definitiv de pe acel telefon, cu tot cu conturile, setările și fișierele aplicației."
+
+msgid "Part of the system"
+msgstr "Parte din sistem"
+
+msgid "Room it takes"
+msgstr "Cât loc ocupă"
+
+msgid "Stop"
+msgstr "Oprește"
+
+msgid "The app itself"
+msgstr "Aplicația însăși"
+
+msgid "The phone did not do it, and does not say why."
+msgstr "Telefonul nu a făcut-o și nu spune de ce."
+
+msgid "The phone says: {reason}"
+msgstr "Telefonul spune: {reason}"
+
+msgid "This app is frozen"
+msgstr "Aplicația este înghețată"
+
+msgid "This extension did not ask for the right to this."
+msgstr "Extensia aceasta nu a cerut dreptul pentru asta."
+
+msgid "This needs a newer Athena."
+msgstr "Pentru asta este nevoie de o Athena mai nouă."
+
+msgid "To delete the data of the app you chose, or to uninstall it."
+msgstr "Ca să șteargă datele aplicației alese de tine sau să o dezinstaleze."
+
+msgid "To show the apps of the phone, how large they are and since when they are there. This changes nothing."
+msgstr "Ca să arate aplicațiile telefonului, cât sunt de mari și de când sunt acolo. Nu schimbă nimic."
+
+msgid "To stop the app you chose, to freeze it, and to let it run again. It keeps everything it has."
+msgstr "Ca să oprească aplicația aleasă de tine, să o înghețe și să o lase din nou să ruleze. Aplicația păstrează tot ce are."
+
+msgid "Uninstall"
+msgstr "Dezinstalează"
+
+msgid "Updated on"
+msgstr "Actualizată la"
+
+msgid "Version"
+msgstr "Versiune"
+
+msgid "What is installed on a phone and how much room it takes. Stop, freeze or uninstall any of it."
+msgstr "Ce este instalat pe un telefon și cât loc ocupă. Poți opri, îngheța sau dezinstala orice aplicație."
+
+msgid "What it can fetch again"
+msgstr "Ce poate descărca din nou"
+
+msgid "What it keeps"
+msgstr "Ce păstrează"
+
+msgid "With its data go its accounts, its settings and the files in it. Uninstalling takes them too."
+msgstr "Odată cu datele se șterg conturile, setările și fișierele din ea. La fel și la dezinstalare."
+
+msgid "You have not allowed this."
+msgstr "Nu ai permis asta."
+
+msgid "frozen"
+msgstr "înghețată"
+
+msgid "{app} can be used again."
+msgstr "{app} se poate folosi din nou."
+
+msgid "{app} is as if it was just installed."
+msgstr "{app} este ca abia instalată."
+
+msgid "{app} is frozen."
+msgstr "{app} este înghețată."
+
+msgid "{app} is not on the phone any more."
+msgstr "{app} nu mai este pe telefon."
+
+msgid "{app} is stopped."
+msgstr "{app} este oprită."
+
+msgid "{app} is uninstalled."
+msgstr "{app} a fost dezinstalată."
+
+msgid "{count} app"
+msgid_plural "{count} apps"
+msgstr[0] "{count} aplicație"
+msgstr[1] "{count} aplicații"
+msgstr[2] "{count} de aplicații"
+
+msgid "{size}, frozen"
+msgstr "{size}, înghețată"
