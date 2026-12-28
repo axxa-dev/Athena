@@ -1,0 +1,2983 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Čeština\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "+   Add a file…"
+msgstr "+   Přidat soubor…"
+
+msgid "+   Add an extension"
+msgstr "+   Přidat rozšíření"
+
+msgid "+   Add device"
+msgstr "+   Přidat zařízení"
+
+msgid "+   Add font…"
+msgstr "+   Přidat písmo…"
+
+msgid "1,234"
+msgstr "1 234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "A command is still running"
+msgstr "Příkaz ještě běží"
+
+msgid "A file with such a name cannot be written in a line"
+msgstr "Soubor s takovým názvem nejde zapsat na řádek"
+
+msgid "A name is 1 to {most} characters, on one line."
+msgstr "Název musí mít 1 až {most} znaků a být na jednom řádku."
+
+msgid "A new device asks to pair"
+msgstr "Nové zařízení se chce spárovat"
+
+msgid "A relay is https:// and its host, nothing more."
+msgstr "Adresa relay serveru je https:// a název serveru, nic víc."
+
+msgid "A start is already running."
+msgstr "Spouštění už probíhá."
+
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr "Za příspěvek nezískáš žádný produkt, službu, přístup ani odměnu. Zpracovatel platby si může účtovat poplatky. Neslibujeme, že si ho půjde odečíst z daní jako dar."
+
+msgid "ADB address"
+msgstr "Adresa ADB"
+
+msgid "ADB address copied"
+msgstr "Adresa ADB zkopírována"
+
+msgid "ADB address no longer available"
+msgstr "Adresa ADB už není dostupná"
+
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr "ADB, root, Shizuku, Stellar, bezdrátové ladění"
+
+msgid "About"
+msgstr "O aplikaci"
+
+msgid "About & support"
+msgstr "O aplikaci a podpora"
+
+msgid "About it"
+msgstr "Podrobnosti"
+
+msgid "Accent"
+msgstr "Barva zvýraznění"
+
+msgid "Accent · #RRGGBB"
+msgstr "Barva zvýraznění · #RRGGBB"
+
+msgid "Accept and install"
+msgstr "Přijmout a nainstalovat"
+
+msgid "Access"
+msgstr "Přístup"
+
+msgid "Access denied by the user."
+msgstr "Uživatel přístup zamítl."
+
+msgid "Access granted"
+msgstr "Přístup povolen"
+
+msgid "Access refused by you"
+msgstr "Přístup jsi odmítl(a)"
+
+msgid "Activity"
+msgstr "Aktivita"
+
+msgid "Add"
+msgstr "Přidat"
+
+msgid "Add a device"
+msgstr "Přidat zařízení"
+
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr "Po restartu se pokusí spustit privilegovanou službu, pokud je telefon spárovaný, připojený k Wi-Fi a bezdrátové ladění už je zapnuté. Athena ladění sama nezapne."
+
+msgid "All"
+msgstr "Vše"
+
+msgid "Allow"
+msgstr "Povolit"
+
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr "Povol aplikaci Athena zobrazení přes ostatní aplikace, aby se po spárování sama otevřela."
+
+msgid "Allow {label} without an expiry?"
+msgstr "Povolit {label} bez časového omezení?"
+
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr "Když to povolíš, bude moct v tomto telefonu totéž co ADB: spouštět příkazy, měnit nastavení a oprávnění jiných aplikací."
+
+msgid "Always"
+msgstr "Vždy"
+
+msgid "Amber"
+msgstr "Jantarová"
+
+msgid "An AppImage does not replace itself."
+msgstr "AppImage se neumí sám aktualizovat."
+
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr "Rozšíření přidává stránky pro tvá zařízení. Běží odděleně od aplikace Athena a dělá jen to, co povolíš."
+
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr "Rozšíření nesmí nic dělat, dokud mu to nepovolíš, a to pro každé zařízení zvlášť. Když zvolíš Ptát se, uvidíš každý příkaz, než se spustí. Co vypneš, bude od dalšího příkazu odmítnuto."
+
+msgid "Android did not install it."
+msgstr "Android to nenainstaloval."
+
+msgid "Android did not install it: {reason}"
+msgstr "Android to nenainstaloval: {reason}"
+
+msgid "Android does not take it from Athena."
+msgstr "Android to od aplikace Athena nepřijímá."
+
+msgid "Android ended it"
+msgstr "Ukončil to Android"
+
+msgid "Android found that it used too much"
+msgstr "Android zjistil příliš vysokou spotřebu"
+
+msgid "Android needed the memory"
+msgstr "Android potřeboval paměť"
+
+msgid "Animations, effects"
+msgstr "Animace, efekty"
+
+msgid "Another file is being chosen already."
+msgstr "Už se vybírá jiný soubor."
+
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr "Tento název už používá jiná položka přihlášení. Zůstala beze změny."
+
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr "Tento název už používá jiná položka po spuštění. Zůstala beze změny."
+
+msgid "App requests"
+msgstr "Žádosti aplikací"
+
+msgid "Appearance"
+msgstr "Vzhled"
+
+msgid "Appearance, theme, dark, light, colours"
+msgstr "Vzhled, motiv, tmavý, světlý, barvy"
+
+msgid "Appearance…"
+msgstr "Vzhled…"
+
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr "Aplikace, které spáruješ s Athenou, můžou ve vlastním okně zobrazit terminál tohoto počítače. Pokaždé dostaneš dotaz."
+
+msgid "Applications…"
+msgstr "Aplikace…"
+
+msgid "Apps"
+msgstr "Aplikace"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr "Aplikace použijí službu, která se jim ozve první, takže některé Athenu neuvidí. Když Athena běží, zastav ji."
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr "Aplikace použijí službu, která se jim ozve první, takže některé Athenu neuvidí. Když Athena běží, zastav službu {names}. Později ji můžeš v {names} znovu spustit."
+
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr "Aplikace napsané pro Shizuku se k privilegované službě Atheny dostanou přes stejné rozhraní. Sloužilo jako předloha návrhu, žádný kód není převzatý."
+
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr "Aplikace napsané pro Stellar se ke stejné službě dostanou přes jeho rozhraní. Sloužilo jako předloha návrhu, žádný kód není převzatý."
+
+msgid "Ask"
+msgstr "Ptát se"
+
+msgid "Ask the system to stop the listed services?"
+msgstr "Požádat systém o zastavení uvedených služeb?"
+
+msgid "Ask your root manager to start the service?"
+msgstr "Požádat správce rootu o spuštění služby?"
+
+msgid "Asked for what Athena does not offer"
+msgstr "Žádost o něco, co Athena nenabízí"
+
+msgid "Asking for root…"
+msgstr "Žádám o root…"
+
+msgid "Asking the device"
+msgstr "Dotazuji se zařízení"
+
+msgid "Athena"
+msgstr "Athena"
+
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr "Athena nepozná, která aplikace o to žádá, takže nic nespustí."
+
+msgid "Athena could not be started again: {reason}"
+msgstr "Athenu se nepodařilo znovu spustit: {reason}"
+
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr "Athena dává tomu, co povolíš, nad tímto telefonem stejnou moc, jakou má shell: schválený počítač získá ADB tohoto telefonu a povolená aplikace privilegovanou službu, která může instalovat a odebírat aplikace, měnit oprávnění a nastavení a číst vše, co může číst shell. Povoluj jen počítače a aplikace, kterým věříš, a co už nepoužíváš, tomu přístup odeber."
+
+msgid "Athena host is on"
+msgstr "Hostitel Athena je zapnutý"
+
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr "Athena je v systémové složce, kde ji může nahradit jen systém."
+
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr "Athena využívá knihovny třetích stran, operační systém a při použití sítě i síť mezi tvými zařízeními. Součásti třetích stran mají vlastní licence, podmínky a oznámení."
+
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr "Služba Athena, vypnutá. Klepnutím ji spustíš přes bezdrátové ladění."
+
+msgid "Athena service, running. Tap to stop it."
+msgstr "Služba Athena, běží. Klepnutím ji zastavíš."
+
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr "Athena {version} je připravená. Poběží od příštího spuštění."
+
+msgid "Athena {version} is on its way…"
+msgstr "Athena {version} je na cestě…"
+
+msgid "Athena {version} is there"
+msgstr "Athena {version} je tu"
+
+msgid "Athena {version} is there."
+msgstr "Athena {version} je tu."
+
+msgid "Athena {version} runs from the next start"
+msgstr "Athena {version} poběží od příštího spuštění"
+
+msgid "Athena's background service did not answer: {reason}"
+msgstr "Služba Atheny na pozadí neodpověděla: {reason}"
+
+msgid "Athena's background service did not start in time"
+msgstr "Služba Atheny na pozadí se nespustila včas"
+
+msgid "Athena's background service did not start in time: {reason}"
+msgstr "Služba Atheny na pozadí se nespustila včas: {reason}"
+
+msgid "Athena's background service does not answer: {reason}"
+msgstr "Služba Atheny na pozadí neodpovídá: {reason}"
+
+msgid "Athena's background service ended."
+msgstr "Služba Atheny na pozadí skončila."
+
+msgid "Athena's background service is not running; it is being started again."
+msgstr "Služba Atheny na pozadí neběží, znovu se spouští."
+
+msgid "Attached via {api}"
+msgstr "Připojeno přes {api}"
+
+msgid "Auto · {renderer}"
+msgstr "Auto · {renderer}"
+
+msgid "Automatic"
+msgstr "Automaticky"
+
+msgid "Automatic · {language}"
+msgstr "Automaticky · {language}"
+
+msgid "Automatic, as this device"
+msgstr "Automaticky podle zařízení"
+
+msgid "Availability"
+msgstr "Dostupnost"
+
+msgid "Available"
+msgstr "Dostupné"
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "Back a page"
+msgstr "O stránku zpět"
+
+msgid "Background"
+msgstr "Pozadí"
+
+msgid "Background · #RRGGBB"
+msgstr "Pozadí · #RRGGBB"
+
+msgid "Battery manager"
+msgstr "Správce baterie"
+
+msgid "Battery settings"
+msgstr "Nastavení baterie"
+
+msgid "Before you install it"
+msgstr "Než to nainstaluješ"
+
+msgid "Built with"
+msgstr "Vytvořeno pomocí"
+
+msgid "By device"
+msgstr "Podle zařízení"
+
+msgid "By extension"
+msgstr "Podle rozšíření"
+
+msgid "Call blocked: no active permission"
+msgstr "Volání zablokováno: chybí aktivní oprávnění"
+
+msgid "Called a system service"
+msgstr "Volání systémové služby"
+
+msgid "Can reach this device"
+msgstr "Má přístup k tomuto zařízení"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Cancel pairing"
+msgstr "Zrušit párování"
+
+msgid "Cannot inspect login startup: {reason}"
+msgstr "Nelze zjistit stav spouštění po přihlášení: {reason}"
+
+msgid "Cannot load the selected family"
+msgstr "Vybranou rodinu písma nelze načíst"
+
+msgid "Cannot open the application folder: {reason}"
+msgstr "Složku aplikace nelze otevřít: {reason}"
+
+msgid "Cannot open the font file."
+msgstr "Soubor písma nelze otevřít."
+
+msgid "Cannot read the font file."
+msgstr "Soubor písma nelze přečíst."
+
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr "Platby kartou jdou přes propojený účet Stripe autora, pokud to Ko-fi nabízí; platební metody se liší. Athena nikdy nepracuje s údaji o tvé kartě."
+
+msgid "Changed an app's permission"
+msgstr "Změna oprávnění aplikace"
+
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr "Teď v druhé aplikaci vyber Athena. Obě pak ukážou stejné číslo."
+
+msgid "Choose a PNG or a JPEG picture."
+msgstr "Vyber obrázek PNG nebo JPEG."
+
+msgid "Choose a connected device above to follow its log."
+msgstr "Nahoře vyber připojené zařízení a sleduj jeho log."
+
+msgid "Choose a file up to 4 MiB"
+msgstr "Vyber soubor do 4 MiB"
+
+msgid "Choose a font file up to 16 MiB."
+msgstr "Vyber soubor písma do 16 MiB."
+
+msgid "Choose a language file"
+msgstr "Vyber jazykový soubor"
+
+msgid "Choose a picture"
+msgstr "Vyber obrázek"
+
+msgid "Choose a terminal font"
+msgstr "Vyber písmo terminálu"
+
+msgid "Choose an extension"
+msgstr "Vyber rozšíření"
+
+msgid "Choose device"
+msgstr "Vybrat zařízení"
+
+msgid "Choose the device to run it on"
+msgstr "Vyber zařízení, na kterém se to spustí"
+
+msgid "Clear"
+msgstr "Vymazat"
+
+msgid "Clear app history"
+msgstr "Vymazat historii aplikací"
+
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr "Vymazat historii aplikací? Čekající žádosti a síťová aktivita zůstanou."
+
+msgid "Clear history"
+msgstr "Vymazat historii"
+
+msgid "Clear the events?"
+msgstr "Vymazat události?"
+
+msgid "Clear the phone's log?"
+msgstr "Vymazat log telefonu?"
+
+msgid "Clear the saved command history?"
+msgstr "Vymazat uloženou historii příkazů?"
+
+msgid "Close the window"
+msgstr "Zavřít okno"
+
+msgid "Colour, theme"
+msgstr "Barva, motiv"
+
+msgid "Command history & ADB"
+msgstr "Historie příkazů a ADB"
+
+msgid "Commands and their output will appear here."
+msgstr "Tady se zobrazí příkazy a jejich výstup."
+
+msgid "Command…"
+msgstr "Příkaz…"
+
+msgid "Compatibility"
+msgstr "Kompatibilita"
+
+msgid "Compose"
+msgstr "Napsat"
+
+msgid "Compose a line"
+msgstr "Napsat řádek"
+
+msgid "Computer"
+msgstr "Počítač"
+
+msgid "Computers"
+msgstr "Počítače"
+
+msgid "Confirm"
+msgstr "Potvrdit"
+
+msgid "Connect"
+msgstr "Připojit"
+
+msgid "Connect code"
+msgstr "Kód pro připojení"
+
+msgid "Connected"
+msgstr "Připojeno"
+
+msgid "Connecting adb"
+msgstr "Připojování adb"
+
+msgid "Connecting to shell…"
+msgstr "Připojování k shellu…"
+
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr "Připojování k ADB tohoto telefonu na portu {port}…"
+
+msgid "Connecting to {name}"
+msgstr "Připojování k {name}"
+
+msgid "Connecting…"
+msgstr "Připojování…"
+
+msgid "Connection blocked: no active grant"
+msgstr "Připojení zablokováno: chybí platné oprávnění"
+
+msgid "Connections, on and off, address, code"
+msgstr "Připojení, zapnutí a vypnutí, adresa, kód"
+
+msgid "Console"
+msgstr "Konzole"
+
+msgid "Copied"
+msgstr "Zkopírováno"
+
+msgid "Copy"
+msgstr "Kopírovat"
+
+msgid "Copy IP:port"
+msgstr "Kopírovat IP:port"
+
+msgid "Copy address"
+msgstr "Kopírovat adresu"
+
+msgid "Copy code"
+msgstr "Kopírovat kód"
+
+msgid "Copy connect code"
+msgstr "Kopírovat kód pro připojení"
+
+msgid "Copy identity"
+msgstr "Kopírovat identitu"
+
+msgid "Copy serial"
+msgstr "Kopírovat sériové číslo"
+
+msgid "Copy start command"
+msgstr "Kopírovat spouštěcí příkaz"
+
+msgid "Copy summary"
+msgstr "Kopírovat souhrn"
+
+msgid "Copy this theme"
+msgstr "Kopírovat tento motiv"
+
+msgid "Copy what is marked"
+msgstr "Kopírovat označené"
+
+msgid "Coral"
+msgstr "Korálová"
+
+msgid "Could not copy the ADB address"
+msgstr "Adresu ADB se nepodařilo zkopírovat"
+
+msgid "Could not read the selected file"
+msgstr "Vybraný soubor se nepodařilo přečíst"
+
+msgid "Could not save this font."
+msgstr "Toto písmo se nepodařilo uložit."
+
+msgid "Crash reports"
+msgstr "Hlášení o pádech"
+
+msgid "Credits"
+msgstr "Poděkování"
+
+msgid "Current target"
+msgstr "Aktuální cíl"
+
+msgid "Custom"
+msgstr "Vlastní"
+
+msgid "Cut off"
+msgstr "Odpojit"
+
+msgid "Delete every crash report kept on this device?"
+msgstr "Smazat všechna hlášení o pádech uložená v tomto zařízení?"
+
+msgid "Delete reports"
+msgstr "Smazat hlášení"
+
+msgid "Demo · read-only"
+msgstr "Demo · jen pro čtení"
+
+msgid "Deny"
+msgstr "Zamítnout"
+
+msgid "Device"
+msgstr "Zařízení"
+
+msgid "Device added"
+msgstr "Zařízení přidáno"
+
+msgid "Device name"
+msgstr "Název zařízení"
+
+msgid "Device {key} added"
+msgstr "Zařízení {key} přidáno"
+
+msgid "Devices"
+msgstr "Zařízení"
+
+msgid "Devices that ask to pair"
+msgstr "Zařízení, která žádají o spárování"
+
+msgid "Diagnostics"
+msgstr "Diagnostika"
+
+msgid "Diagnostics  ›"
+msgstr "Diagnostika  ›"
+
+msgid "Did not run"
+msgstr "Nespustilo se"
+
+msgid "Disconnect"
+msgstr "Odpojit"
+
+msgid "Discoverable nearby"
+msgstr "Viditelné v okolí"
+
+msgid "Display name"
+msgstr "Zobrazované jméno"
+
+msgid "Display over other apps"
+msgstr "Zobrazení přes ostatní aplikace"
+
+msgid "Do not run it"
+msgstr "Nespouštět"
+
+msgid "Done"
+msgstr "Hotovo"
+
+msgid "Download"
+msgstr "Stáhnout"
+
+msgid "Early releases too"
+msgstr "I předběžné verze"
+
+msgid "Edit relay"
+msgstr "Upravit relay"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "End"
+msgstr "Ukončit"
+
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr "Ukončit aktuální relaci a přepnout shell? Běžící program a neodeslaný koncept se ztratí."
+
+msgid "End-to-end encrypted"
+msgstr "Koncově šifrováno"
+
+msgid "Ended"
+msgstr "Ukončeno"
+
+msgid "Ended with {code}"
+msgstr "Ukončeno s kódem {code}"
+
+msgid "Engine"
+msgstr "Jádro"
+
+msgid "English is part of Athena and needs no file."
+msgstr "Angličtina je součástí aplikace Athena a nepotřebuje žádný soubor."
+
+msgid "Enter code"
+msgstr "Zadat kód"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Events"
+msgstr "Události"
+
+msgid "Every key as it was"
+msgstr "Všechny klávesy jako dřív"
+
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr "Vše ostatní v seznamu je pod licencemi MIT, Apache-2.0, BSD nebo ISC, které vyžadují, aby se jejich texty šířily spolu se softwarem."
+
+msgid "Exit {code}"
+msgstr "Kód ukončení {code}"
+
+msgid "Exited · {code}"
+msgstr "Ukončeno · {code}"
+
+msgid "Extensions"
+msgstr "Rozšíření"
+
+msgid "Extensions of Athena"
+msgstr "Rozšíření aplikace Athena"
+
+msgid "Extensions…"
+msgstr "Rozšíření…"
+
+msgid "Failed"
+msgstr "Selhalo"
+
+msgid "Fetching…"
+msgstr "Načítání…"
+
+msgid "File picker unavailable"
+msgstr "Výběr souborů není dostupný"
+
+msgid "File → stdin"
+msgstr "Soubor → stdin"
+
+msgid "Fill the screen"
+msgstr "Vyplnit obrazovku"
+
+msgid "Finish picking first"
+msgstr "Nejdřív dokonči výběr"
+
+msgid "Flatpak keeps this Athena up to date."
+msgstr "Tuto instalaci aplikace Athena aktualizuje Flatpak."
+
+msgid "Fold the menu"
+msgstr "Sbalit nabídku"
+
+msgid "Follow the log of {phone}"
+msgstr "Sledovat log zařízení {phone}"
+
+msgid "Follow {phone} instead"
+msgstr "Sledovat místo toho {phone}"
+
+msgid "Following the log of {name}"
+msgstr "Sleduje se log zařízení {name}"
+
+msgid "Font picker closed"
+msgstr "Výběr písma zavřen"
+
+msgid "Font picker unavailable"
+msgstr "Výběr písma není dostupný"
+
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Pro přístup k tomuto telefonu potřebuje Athena zapnuté bezdrátové ladění a jedno spárování: Připojit, Privilegovaná služba."
+
+msgid "Forest"
+msgstr "Les"
+
+msgid "Forget"
+msgstr "Zapomenout"
+
+msgid "Forget device"
+msgstr "Zapomenout zařízení"
+
+msgid "Forget {name} and remove the saved connection?"
+msgstr "Zapomenout {name} a odebrat uložené připojení?"
+
+msgid "Forward a page"
+msgstr "O stránku vpřed"
+
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr "Dialog párování nalezen. Klepni na Zadat kód a napiš šest číslic, které ukazuje."
+
+msgid "Full"
+msgstr "Plný"
+
+msgid "Get Athena  ↗"
+msgstr "Získat Athena  ↗"
+
+msgid "Get it  ↗"
+msgstr "Získat  ↗"
+
+msgid "GitHub does not want to be asked for a while."
+msgstr "GitHub teď chvíli nepřijímá další dotazy."
+
+msgid "Give every shortcut its own key again?"
+msgstr "Vrátit všem zkratkám jejich původní klávesy?"
+
+msgid "Google Play keeps Athena up to date."
+msgstr "Aplikaci Athena aktualizuje Google Play."
+
+msgid "Graphics card"
+msgstr "Grafická karta"
+
+msgid "Hidden"
+msgstr "Skryto"
+
+msgid "Hide"
+msgstr "Skrýt"
+
+msgid "Hold and drag to reorder"
+msgstr "Podrž a přetáhni pro změnu pořadí"
+
+msgid "Home"
+msgstr "Domů"
+
+msgid "Host"
+msgstr "Hostitel"
+
+msgid "Host is off"
+msgstr "Hostitel je vypnutý"
+
+msgid "Host is on"
+msgstr "Hostitel je zapnutý"
+
+msgid "Host was turned off"
+msgstr "Hostitel byl vypnut"
+
+msgid "How Android ended Athena"
+msgstr "Jak Android ukončil Athenu"
+
+msgid "Identity"
+msgstr "Identita"
+
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr "Pokud je ti Athena užitečná, můžeš nechat dobrovolné spropitné. Vše, co Athena umí, zůstává zdarma, bez reklam, placených funkcí a přednostního přístupu."
+
+msgid "In a terminal"
+msgstr "V terminálu"
+
+msgid "Info"
+msgstr "Informace"
+
+msgid "Install it"
+msgstr "Nainstalovat"
+
+msgid "Install without asking"
+msgstr "Instalovat bez ptaní"
+
+msgid "Installed"
+msgstr "Nainstalováno"
+
+msgid "Installed for"
+msgstr "Nainstalováno pro"
+
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr "Samotnou instalací nic z toho nepovolíš. Povolíš to až později, vždy pro jedno zařízení."
+
+msgid "Interface"
+msgstr "Rozhraní"
+
+msgid "Internet, port, address, connection"
+msgstr "Internet, port, adresa, připojení"
+
+msgid "Invalid file data"
+msgstr "Neplatná data souboru"
+
+msgid "Invalid file selection"
+msgstr "Neplatný výběr souborů"
+
+msgid "Invalid or oversized command"
+msgstr "Neplatný nebo příliš dlouhý příkaz"
+
+msgid "Invalid picture"
+msgstr "Neplatný obrázek"
+
+msgid "Invalid program path."
+msgstr "Neplatná cesta k programu."
+
+msgid "It asks for nothing: it can only show its own pages."
+msgstr "Nic nežádá: může zobrazovat jen vlastní stránky."
+
+msgid "It cannot be run: {reason}"
+msgstr "Nejde spustit: {reason}"
+
+msgid "It could not be fetched: {reason}"
+msgstr "Nepodařilo se stáhnout: {reason}"
+
+msgid "It could not be kept: {reason}"
+msgstr "Nepodařilo se uložit: {reason}"
+
+msgid "It could not be started: {reason}"
+msgstr "Nepodařilo se spustit: {reason}"
+
+msgid "It could not start"
+msgstr "Nepodařilo se spustit"
+
+msgid "It crashed"
+msgstr "Aplikace spadla"
+
+msgid "It did not answer, so Android ended it"
+msgstr "Aplikace neodpovídala, proto ji Android ukončil"
+
+msgid "It ended by itself"
+msgstr "Aplikace se sama ukončila"
+
+msgid "It ended by itself."
+msgstr "Samo se ukončilo."
+
+msgid "It ended by itself: {reason}"
+msgstr "Samo se ukončilo: {reason}"
+
+msgid "It failed: {reason}"
+msgstr "Selhalo: {reason}"
+
+msgid "It has no file for this system."
+msgstr "Nemá soubor pro tento systém."
+
+msgid "It is not installed any more."
+msgstr "Už není nainstalováno."
+
+msgid "It is not the program you paired."
+msgstr "Není to program, který jsi spároval(a)."
+
+msgid "It keeps as much as an extension may already."
+msgstr "Už má uloženo tolik, kolik rozšíření smí."
+
+msgid "It runs {program}"
+msgstr "Spouští {program}"
+
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr "Nahradí verzi {version} a převezme její uložená data. Oprávnění předchozí verze se zruší."
+
+msgid "It takes the place of {friend}, which is paired now."
+msgstr "Nahradí zařízení {friend}, které je teď spárované."
+
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr "Tomu, kdo Athenu opravuje, ukáže, co která její část zrovna dělala. Co jsi psal(a) a co bylo zobrazeno, se vynechá, pokud to jde. Dávej ho jen někomu, komu věříš."
+
+msgid "It wanted more memory than an extension may have."
+msgstr "Chtělo víc paměti, než rozšíření smí mít."
+
+msgid "It was closed or stopped by its person"
+msgstr "Aplikaci zavřel nebo zastavil uživatel"
+
+msgid "It was frozen when it had to answer"
+msgstr "Aplikace byla zmrazená, když měla odpovědět"
+
+msgid "It was updated"
+msgstr "Aplikace byla aktualizována"
+
+msgid "It worked too long on one thing."
+msgstr "Pracovalo příliš dlouho na jedné věci."
+
+msgid "Its file is another one now. Open the page again."
+msgstr "Soubor se mezitím změnil. Otevři stránku znovu."
+
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr "Soubory zatím nejsou podepsané, proto je Athena sama nestahuje."
+
+msgid "Its name among extensions"
+msgstr "Název mezi rozšířeními"
+
+msgid "Keep a minidump"
+msgstr "Uložit minidump"
+
+msgid "Keep running in the background"
+msgstr "Nechat běžet na pozadí"
+
+msgid "Keep the host and connections running after the last window closes."
+msgstr "Nechat hostitele a připojení běžet i po zavření posledního okna."
+
+msgid "Keyboard"
+msgstr "Klávesnice"
+
+msgid "Language files"
+msgstr "Jazykové soubory"
+
+msgid "Languages"
+msgstr "Jazyky"
+
+msgid "Languages cannot be chosen here."
+msgstr "Jazyky tu nejde vybrat."
+
+msgid "Languages…"
+msgstr "Jazyky…"
+
+msgid "Larger"
+msgstr "Větší"
+
+msgid "Lend the terminal"
+msgstr "Půjčit terminál"
+
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr "Povol Atheně zobrazení přes ostatní aplikace, ať můžeš odpovídat v panelu."
+
+msgid "Licence"
+msgstr "Licence"
+
+msgid "Licence  ↗"
+msgstr "Licence  ↗"
+
+msgid "Licence: {name}"
+msgstr "Licence: {name}"
+
+msgid "Licences"
+msgstr "Licence"
+
+msgid "Ligatures"
+msgstr "Ligatury"
+
+msgid "Light"
+msgstr "Světlý"
+
+msgid "Line+"
+msgstr "Řádek+"
+
+msgid "Listen on"
+msgstr "Naslouchat na"
+
+msgid "Local"
+msgstr "Místní"
+
+msgid "Look now"
+msgstr "Zkontrolovat"
+
+msgid "Look once a day"
+msgstr "Kontrolovat jednou denně"
+
+msgid "Looking for languages…"
+msgstr "Hledám jazyky…"
+
+msgid "Looking for the local ADB listener…"
+msgstr "Hledám místní službu ADB…"
+
+msgid "Looking for the wireless-debugging port…"
+msgstr "Hledám port bezdrátového ladění…"
+
+msgid "Looking…"
+msgstr "Hledám…"
+
+msgid "Mark the output above"
+msgstr "Označit výstup výše"
+
+msgid "Mark the output below"
+msgstr "Označit výstup níže"
+
+msgid "May it do this?"
+msgstr "Povolit tuto akci?"
+
+msgid "Midnight"
+msgstr "Půlnoc"
+
+msgid "Mint"
+msgstr "Máta"
+
+msgid "Mist"
+msgstr "Mlha"
+
+msgid "Motion"
+msgstr "Animace"
+
+msgid "My relay"
+msgstr "Vlastní relay"
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Name your relay first: https:// and its host."
+msgstr "Nejdřív zadej svůj relay: https:// a adresu serveru."
+
+msgid "Name, picture, avatar, profile, key"
+msgstr "Jméno, obrázek, avatar, profil, klíč"
+
+msgid "Nearby"
+msgstr "V okolí"
+
+msgid "Network"
+msgstr "Síť"
+
+msgid "Network settings unavailable"
+msgstr "Nastavení sítě není dostupné"
+
+msgid "Network updated. Restart to apply."
+msgstr "Síť je změněná. Projeví se po restartu."
+
+msgid "New connections are paused."
+msgstr "Nová připojení jsou pozastavená."
+
+msgid "New device"
+msgstr "Nové zařízení"
+
+msgid "New devices"
+msgstr "Nová zařízení"
+
+msgid "Newest"
+msgstr "Nejnovější"
+
+msgid "Next"
+msgstr "Další"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "No active session"
+msgstr "Žádná aktivní relace"
+
+msgid "No activity yet."
+msgstr "Zatím žádná aktivita."
+
+msgid "No app here can choose a file."
+msgstr "Není tu aplikace pro výběr souboru."
+
+msgid "No app here can choose a picture."
+msgstr "Není tu aplikace pro výběr obrázku."
+
+msgid "No app here can choose where a file is saved."
+msgstr "Není tu aplikace pro výběr místa k uložení souboru."
+
+msgid "No application yet."
+msgstr "Zatím žádná aplikace."
+
+msgid "No command was given."
+msgstr "Nebyl zadán žádný příkaz."
+
+msgid "No device backend"
+msgstr "Chybí backend zařízení"
+
+msgid "No device connection"
+msgstr "Žádné spojení se zařízením"
+
+msgid "No device it is for is connected."
+msgstr "Není připojené žádné zařízení, pro které je určeno."
+
+msgid "No events yet."
+msgstr "Zatím žádné události."
+
+msgid "No extension asks for anything here."
+msgstr "Žádné rozšíření tu o nic nežádá."
+
+msgid "No extension is called {id}."
+msgstr "Žádné rozšíření se nejmenuje {id}."
+
+msgid "No font storage"
+msgstr "Chybí úložiště písem"
+
+msgid "No home folder."
+msgstr "Chybí domovská složka."
+
+msgid "No languages are published for this version yet."
+msgstr "Pro tuto verzi zatím nejsou vydané žádné jazyky."
+
+msgid "No lines yet."
+msgstr "Zatím žádné řádky."
+
+msgid "No matching apps."
+msgstr "Žádné odpovídající aplikace."
+
+msgid "No matching computers."
+msgstr "Žádné odpovídající počítače."
+
+msgid "No other device"
+msgstr "Žádné další zařízení"
+
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr "Okno pro párování se nenašlo. Otevři Bezdrátové ladění → Párovat zařízení pomocí párovacího kódu a zkus to znovu."
+
+msgid "No problems reported."
+msgstr "Žádné nahlášené problémy."
+
+msgid "No startup folder."
+msgstr "Chybí složka po spuštění."
+
+msgid "No terminal"
+msgstr "Žádný terminál"
+
+msgid "No user profile."
+msgstr "Chybí uživatelský profil."
+
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr "Služba bezdrátového ladění se nenašla. Připoj se k Wi-Fi, zapni Bezdrátové ladění v Pro vývojáře a zkus to znovu."
+
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr "Ručí za něj jen ten, kdo ho vytvořil. Nainstaluj ho, pokud víš, odkud soubor pochází."
+
+msgid "None"
+msgstr "Žádné"
+
+msgid "None yet."
+msgstr "Zatím žádné."
+
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr "Zatím žádné. Rozšíření je soubor s příponou .wasm."
+
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr "Žádná. Hlášení zůstávají v tomto zařízení a stará se mažou sama."
+
+msgid "Not downloaded"
+msgstr "Nestaženo"
+
+msgid "Not now: tap outside. It stays under Access."
+msgstr "Teď ne: klepni mimo. Najdeš to pod Přístupem."
+
+msgid "Not on a computer."
+msgstr "Na počítači není k dispozici."
+
+msgid "Not on this device."
+msgstr "Na tomto zařízení není k dispozici."
+
+msgid "Not on this system"
+msgstr "V tomto systému není k dispozici"
+
+msgid "Not paired"
+msgstr "Nespárováno"
+
+msgid "Not watched"
+msgstr "Nesleduje se"
+
+msgid "Nothing allowed"
+msgstr "Nic není povoleno"
+
+msgid "Nothing by itself"
+msgstr "Nic samo od sebe"
+
+msgid "Nothing can be kept as `{name}`."
+msgstr "Pod názvem `{name}` nejde nic uložit."
+
+msgid "Nothing here says that."
+msgstr "Nic takového tu není."
+
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr "Nic v tomto oznámení nevylučuje odpovědnost, kterou platné právo vyloučit nedovoluje, ani neomezuje práva, kterých se podle zákona nelze vzdát."
+
+msgid "Nothing is found on the network here."
+msgstr "Tady se v síti nic nevyhledává."
+
+msgid "Nothing is kept here."
+msgstr "Nic se tu neukládá."
+
+msgid "Nothing is lent here."
+msgstr "Nic tu není zapůjčeno."
+
+msgid "Nothing matches in the paused log."
+msgstr "V pozastaveném logu nic neodpovídá."
+
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr "Nic se neotevřelo: toto zařízení teď nemůže naslouchat na {address} ({reason}). V části Síť vyber, kde má naslouchat."
+
+msgid "Notice"
+msgstr "Oznámení"
+
+msgid "Notices"
+msgstr "Oznámení"
+
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr "Pozná, když se změní sítě telefonu. Díky místní kopii se do sestavení nedostane neudržované chrono."
+
+msgid "Notifications"
+msgstr "Upozornění"
+
+msgid "Now say yes in {name} too."
+msgstr "Teď to potvrď i v {name}."
+
+msgid "Off"
+msgstr "Vypnuto"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "On"
+msgstr "Zapnuto"
+
+msgid "On other pages"
+msgstr "Na jiných stránkách"
+
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr "Ve stejné síti se tu objeví samo. Odjinud ho přidej kódem pro připojení, který zkopíruješ tam."
+
+msgid "On this device"
+msgstr "Na tomto zařízení"
+
+msgid "One hour"
+msgstr "Jedna hodina"
+
+msgid "One of its permissions was changed"
+msgstr "Jedno z jeho oprávnění se změnilo"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr "Nové jsou jen některé programy. Nainstaluj Athena znovu: {reason}"
+
+msgid "Open Athena"
+msgstr "Otevřít Athena"
+
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr "Otevři Athena i na druhém zařízení: v telefonu aplikaci, v počítači tento program."
+
+msgid "Open Athena to install it."
+msgstr "Otevři Athena a nainstaluj to."
+
+msgid "Open Athena to see what is new."
+msgstr "Otevři Athena a podívej se, co je nového."
+
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr "Otevři Athena a klepni na čísla, která zařízení ukazuje."
+
+msgid "Open Developer options and enable Wireless debugging."
+msgstr "Otevři Pro vývojáře a zapni Bezdrátové ladění."
+
+msgid "Open Ko-fi  ↗"
+msgstr "Otevřít Ko-fi  ↗"
+
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr "Otevři Nastavení → Pro vývojáře → Bezdrátové ladění → Párovat zařízení pomocí párovacího kódu. Athena ho hledá."
+
+msgid "Open a terminal on this computer"
+msgstr "Otevřít terminál na tomto počítači"
+
+msgid "Open a terminal on this phone"
+msgstr "Otevřít terminál na tomto telefonu"
+
+msgid "Open a terminal?"
+msgstr "Otevřít terminál?"
+
+msgid "Open again"
+msgstr "Otevřít znovu"
+
+msgid "Open folder"
+msgstr "Otevřít složku"
+
+msgid "Open now"
+msgstr "Otevřít teď"
+
+msgid "Open source · {licence} · {version}"
+msgstr "Otevřený zdrojový kód · {licence} · {version}"
+
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr "Optimalizováno: telefon může při nečinnosti hostitele zastavit a spárovaná zařízení se k němu nepřipojí, dokud neotevřeš Athena. Aby zůstal dostupný, vyber Neomezeno."
+
+msgid "Or choose a connected device above."
+msgstr "Nebo vyber připojené zařízení výše."
+
+msgid "Other applications"
+msgstr "Jiné aplikace"
+
+msgid "Other applications cannot show the terminal here."
+msgstr "Jiné aplikace tu terminál zobrazit nemůžou."
+
+msgid "Other devices"
+msgstr "Jiná zařízení"
+
+msgid "Other services"
+msgstr "Jiné služby"
+
+msgid "Output truncated by the device"
+msgstr "Zařízení výstup zkrátilo"
+
+msgid "Overview"
+msgstr "Přehled"
+
+msgid "Package"
+msgstr "Balíček"
+
+msgid "Page {page} of {all}"
+msgstr "Stránka {page} z {all}"
+
+msgid "Pages"
+msgstr "Stránky"
+
+msgid "Pages for your devices that others make."
+msgstr "Stránky pro tvá zařízení, které tvoří ostatní."
+
+msgid "Pages others make"
+msgstr "Stránky od ostatních"
+
+msgid "Pair"
+msgstr "Spárovat"
+
+msgid "Pair again"
+msgstr "Spárovat znovu"
+
+msgid "Pair an application"
+msgstr "Spárovat aplikaci"
+
+msgid "Pair this phone"
+msgstr "Spárovat tento telefon"
+
+msgid "Paired"
+msgstr "Spárováno"
+
+msgid "Paired devices"
+msgstr "Spárovaná zařízení"
+
+msgid "Paired devices can reach this device."
+msgstr "Spárovaná zařízení se můžou připojit k tomuto zařízení."
+
+msgid "Paired with this phone"
+msgstr "Spárováno s tímto telefonem"
+
+msgid "Paired with {name}"
+msgstr "Spárováno s {name}"
+
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr "Spárováno. Athena teď může spustit svou službu z tohoto telefonu: klepni v Athena na Spustit."
+
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr "Spárováno. Athena spouští svou službu: klepnutím můžeš sledovat průběh."
+
+msgid "Pairing"
+msgstr "Párování"
+
+msgid "Pairing code wanted"
+msgstr "Je potřeba párovací kód"
+
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr "Párování potřebuje oznámení od Athena: zapni je a pak stiskni Spárovat znovu."
+
+msgid "Pairing progress"
+msgstr "Průběh párování"
+
+msgid "Pairing request"
+msgstr "Žádost o spárování"
+
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr "Čas na párování vypršel. Až bude dialog párování otevřený, spusť ho z Atheny znovu."
+
+msgid "Pairing with {name} cancelled"
+msgstr "Párování s {name} zrušeno"
+
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr "Párování s {name}: klepni na obou obrazovkách na stejnou sekvenci"
+
+msgid "Pairing…"
+msgstr "Párování…"
+
+msgid "Paper"
+msgstr "Papír"
+
+msgid "Part of Athena"
+msgstr "Součást Atheny"
+
+msgid "Paste"
+msgstr "Vložit"
+
+msgid "Paste a theme…"
+msgstr "Vložit motiv…"
+
+msgid "Paste exceeds 1 MiB"
+msgstr "Vkládaný obsah přesahuje 1 MiB"
+
+msgid "Pause"
+msgstr "Pozastavit"
+
+msgid "Permission request unavailable."
+msgstr "Žádost o oprávnění není dostupná."
+
+msgid "Permissions"
+msgstr "Oprávnění"
+
+msgid "Permissions…"
+msgstr "Oprávnění…"
+
+msgid "Phone log"
+msgstr "Protokol telefonu"
+
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr "Telefon je dostupný, ale ADB neodpovědělo. Zkontroluj na něm Bezdrátové ladění."
+
+msgid "Phones"
+msgstr "Telefony"
+
+msgid "Picker unavailable"
+msgstr "Výběr není dostupný"
+
+msgid "Pictures"
+msgstr "Obrázky"
+
+msgid "Press Back again to exit"
+msgstr "Aplikaci ukončíš dalším stisknutím Zpět"
+
+msgid "Press a key…"
+msgstr "Stiskni klávesu…"
+
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr "Klepni na řádek a pak stiskni klávesu, kterou má mít. Backspace ji odebere, Escape nechá vše při starém."
+
+msgid "Privileged service"
+msgstr "Privilegovaná služba"
+
+msgid "Public"
+msgstr "Veřejné"
+
+msgid "Pure Black"
+msgstr "Čistě černá"
+
+msgid "Put every card back where it was?"
+msgstr "Vrátit všechny karty na původní místo?"
+
+msgid "Ran a command"
+msgstr "Spuštěn příkaz"
+
+msgid "Rasterises vector shapes in the window."
+msgstr "Rastruje vektorové tvary v okně."
+
+msgid "Reach"
+msgstr "Dosah"
+
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr "Čte a zapisuje uložená oprávnění a zprávy mezi částmi Atheny."
+
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr "Čte soubory písem: vlastní písmo aplikace a písma nainstalovaná v zařízení pro znaky, které v něm chybí."
+
+msgid "Reconnect"
+msgstr "Znovu připojit"
+
+msgid "Reduced"
+msgstr "Omezené"
+
+msgid "Refresh"
+msgstr "Obnovit"
+
+msgid "Refused by the system"
+msgstr "Odmítnuto systémem"
+
+msgid "Relay URL"
+msgstr "URL relay serveru"
+
+msgid "Remove"
+msgstr "Odebrat"
+
+msgid "Remove this picture?"
+msgstr "Odebrat tento obrázek?"
+
+msgid "Remove {name}, and everything it kept?"
+msgstr "Odebrat {name} i se všemi uloženými daty?"
+
+msgid "Remove {name}?"
+msgstr "Odebrat {name}?"
+
+msgid "Renderer"
+msgstr "Vykreslovač"
+
+msgid "Rendering"
+msgstr "Vykreslování"
+
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr "Nahradit tuto identitu? Stávající párování přestanou fungovat a bude nutné je vytvořit znovu."
+
+msgid "Requested access"
+msgstr "Vyžádán přístup"
+
+msgid "Requested access via {api}"
+msgstr "Vyžádán přístup přes {api}"
+
+msgid "Reset"
+msgstr "Resetovat"
+
+msgid "Reset identity"
+msgstr "Resetovat identitu"
+
+msgid "Restart"
+msgstr "Restartovat"
+
+msgid "Restart failed. Check the service status and try again."
+msgstr "Restart se nezdařil. Zkontroluj stav služby a zkus to znovu."
+
+msgid "Restart not confirmed. Check the running service."
+msgstr "Restart nepotvrzen. Zkontroluj běžící službu."
+
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr "Restart nepotvrzen. Nová služba se do 15 sekund nepřipojila."
+
+msgid "Restart the active service?"
+msgstr "Restartovat aktivní službu?"
+
+msgid "Restarting the privileged service…"
+msgstr "Restartuje se privilegovaná služba…"
+
+msgid "Restore wireless debugging"
+msgstr "Obnovit bezdrátové ladění"
+
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr "Omezeno: telefon nepovoluje nic na pozadí, takže hostitel běží, jen dokud je toto okno otevřené. Aby zůstal dostupný, vyber Neomezeno."
+
+msgid "Resume"
+msgstr "Pokračovat"
+
+msgid "Retry"
+msgstr "Zkusit znovu"
+
+msgid "Return to live shell"
+msgstr "Zpět do živého shellu"
+
+msgid "Revoke"
+msgstr "Odebrat"
+
+msgid "Revoke access for {label}?"
+msgstr "Odebrat přístup pro {label}?"
+
+msgid "Revoke access for {who}?"
+msgstr "Odebrat přístup pro {who}?"
+
+msgid "Risks"
+msgstr "Rizika"
+
+msgid "Root"
+msgstr "Root"
+
+msgid "Root is not available on this phone: {reason}"
+msgstr "Root není na tomto telefonu dostupný: {reason}"
+
+msgid "Root was refused or is not available (exit {code})."
+msgstr "Root byl odmítnut nebo není dostupný (kód ukončení {code})."
+
+msgid "Rose"
+msgstr "Růžová"
+
+msgid "Run in the background"
+msgstr "Běh na pozadí"
+
+msgid "Run it"
+msgstr "Spustit"
+
+msgid "Running"
+msgstr "Běží"
+
+msgid "Running as root"
+msgstr "Běží jako root"
+
+msgid "Running as shell"
+msgstr "Běží jako shell"
+
+msgid "Running as uid {uid}"
+msgstr "Běží jako uid {uid}"
+
+msgid "Running with unknown rights"
+msgstr "Běží s neznámými právy"
+
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr "Obsluhuje připojení i čekání okna, aby se navzájem neblokovaly."
+
+msgid "Save the file"
+msgstr "Uložit soubor"
+
+msgid "Say yes only if {name} shows this number now."
+msgstr "Potvrď, jen pokud {name} právě teď ukazuje toto číslo."
+
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr "Když není žádné okno Atheny v popředí, oznámí na ploše, že se chce spárovat nějaké zařízení nebo že je k dispozici novější Athena."
+
+msgid "Scale"
+msgstr "Měřítko"
+
+msgid "Search"
+msgstr "Hledat"
+
+msgid "Search access"
+msgstr "Hledat v přístupech"
+
+msgid "Search the log"
+msgstr "Hledat v protokolu"
+
+msgid "Search the log…"
+msgstr "Hledat v protokolu…"
+
+msgid "Search the settings…"
+msgstr "Hledat v nastavení…"
+
+msgid "Search…"
+msgstr "Hledat…"
+
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr "Bezpečnostní opatření snižují riziko, ale nemohou zaručit, že nikdy nedojde ke zneužití zranitelnosti, neoprávněnému přístupu nebo úniku dat. Napadený počítač, aplikace nebo rozšíření, kterým jsi dal(a) přístup, mohou dělat vše, co jim povolíš."
+
+msgid "Separate text size"
+msgstr "Samostatná velikost textu"
+
+msgid "Service"
+msgstr "Služba"
+
+msgid "Service off"
+msgstr "Služba vypnutá"
+
+msgid "Service restarted. Apps can reconnect now."
+msgstr "Služba restartována. Aplikace se teď mohou znovu připojit."
+
+msgid "Service running"
+msgstr "Služba běží"
+
+msgid "Session closed"
+msgstr "Relace ukončena"
+
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr "Jen časy relací a typy událostí. Nic se neodesílá automaticky."
+
+msgid "Session unavailable. Reconnect this computer."
+msgstr "Relace není dostupná. Připoj tento počítač znovu."
+
+msgid "Set as target"
+msgstr "Nastavit jako cíl"
+
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr "Tvaruje text v okně: určuje, jakým glyfem se které písmeno zobrazí a kde bude."
+
+msgid "Shortcuts"
+msgstr "Zkratky"
+
+msgid "Shortcuts  ›"
+msgstr "Zkratky  ›"
+
+msgid "Show"
+msgstr "Zobrazit"
+
+msgid "Signed by"
+msgstr "Podepsáno:"
+
+msgid "Six-digit pairing code"
+msgstr "Šestimístný párovací kód"
+
+msgid "Size at 100%"
+msgstr "Velikost při 100 %"
+
+msgid "Sky"
+msgstr "Obloha"
+
+msgid "Sleeping"
+msgstr "Spí"
+
+msgid "Smaller"
+msgstr "Menší"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Something it needs ended"
+msgstr "Skončilo něco, co potřebuje"
+
+msgid "Source  ↗"
+msgstr "Zdrojový kód  ↗"
+
+msgid "Speech recognition unavailable"
+msgstr "Rozpoznávání řeči není dostupné"
+
+msgid "Start"
+msgstr "Spustit"
+
+msgid "Start Athena again? Open terminals and connections end."
+msgstr "Spustit Athena znovu? Otevřené terminály a připojení se ukončí."
+
+msgid "Start at login"
+msgstr "Spouštět po přihlášení"
+
+msgid "Start it now"
+msgstr "Spustit hned"
+
+msgid "Start the privileged service when the phone starts"
+msgstr "Spouštět privilegovanou službu při zapnutí telefonu"
+
+msgid "Start when the phone starts"
+msgstr "Spouštět při zapnutí telefonu"
+
+msgid "Start with root"
+msgstr "Spustit pomocí roota"
+
+msgid "Start with the system, boot, battery"
+msgstr "Spouštění se systémem, start, baterie"
+
+msgid "Started its own service"
+msgstr "Spustila se vlastní služba"
+
+msgid "Started; waiting for it to reach Athena…"
+msgstr "Spuštěno, čeká se na spojení s aplikací Athena…"
+
+msgid "Starting…"
+msgstr "Spouštění…"
+
+msgid "Startup cannot be changed in this preview."
+msgstr "V této ukázce nejde spouštění změnit."
+
+msgid "Stop"
+msgstr "Zastavit"
+
+msgid "Stop conflicting services"
+msgstr "Zastavit kolidující služby"
+
+msgid "Stop following"
+msgstr "Přestat sledovat"
+
+msgid "Stop host"
+msgstr "Zastavit hostitele"
+
+msgid "Stop it"
+msgstr "Zastavit"
+
+msgid "Stop the privileged service?"
+msgstr "Zastavit privilegovanou službu?"
+
+msgid "Stopped"
+msgstr "Zastaveno"
+
+msgid "Stopped."
+msgstr "Zastaveno."
+
+msgid "Sure?"
+msgstr "Opravdu?"
+
+msgid "Switches on the left"
+msgstr "Přepínače vlevo"
+
+msgid "System"
+msgstr "Systém"
+
+msgid "System Mono"
+msgstr "Systémové neproporcionální"
+
+msgid "Take back everything {name} may do?"
+msgstr "Odebrat všechna oprávnění pro {name}?"
+
+msgid "Take everything back"
+msgstr "Odebrat vše"
+
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr "Klepni na obou zařízeních na pět čísel ve stejném pořadí. Od té chvíle se budou znát."
+
+msgid "Tap the numbers in the same order on both devices."
+msgstr "Klepni na čísla ve stejném pořadí na obou zařízeních."
+
+msgid "Tap the same sequence on the other device."
+msgstr "Naklepej stejné pořadí na druhém zařízení."
+
+msgid "Terminal"
+msgstr "Terminál"
+
+msgid "Terminal font"
+msgstr "Písmo terminálu"
+
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr "Písma terminálu: JetBrains Mono a Fira Code, upravená projektem Nerd Fonts v3.5.1. Obě používají licenci SIL Open Font License 1.1."
+
+msgid "Terminal input busy"
+msgstr "Vstup terminálu je zaneprázdněný"
+
+msgid "Terminal text"
+msgstr "Text terminálu"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Text · #RRGGBB"
+msgstr "Text · #RRGGBB"
+
+msgid "That file could not be read."
+msgstr "Soubor se nepodařilo přečíst."
+
+msgid "That file is too large to be a profile picture."
+msgstr "Soubor je na profilový obrázek moc velký."
+
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr "Tohle je připojovací kód tohoto telefonu. Přidej kód toho druhého."
+
+msgid "That language is not on this device."
+msgstr "Tento jazyk v zařízení není."
+
+msgid "That pairing has ended: pair again from the other device."
+msgstr "Párování skončilo. Spáruj zařízení znovu z toho druhého."
+
+msgid "That picture could not be read."
+msgstr "Obrázek se nepodařilo načíst."
+
+msgid "That picture is not the size a profile picture is kept at."
+msgstr "Obrázek nemá velikost, v jaké se profilové obrázky ukládají."
+
+msgid "That picture is too large to use."
+msgstr "Obrázek je příliš velký."
+
+msgid "The Windows desktop requires its private application data folder."
+msgstr "Aplikace pro Windows potřebuje svou soukromou složku s daty."
+
+msgid "The app was turned off or changed"
+msgstr "Aplikace byla vypnuta nebo změněna"
+
+msgid "The background service"
+msgstr "Služba na pozadí"
+
+msgid "The background service is missing beside the window."
+msgstr "Vedle okna chybí služba na pozadí."
+
+msgid "The cards are back where they were."
+msgstr "Karty jsou zpátky na svém místě."
+
+msgid "The clipboard did not take the text"
+msgstr "Text se nepodařilo zkopírovat do schránky"
+
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr "Kód byl špatný, nebo se zavřelo okno párování. Otevři ho znovu a zadej nový kód."
+
+msgid "The cryptographic building blocks under rustls."
+msgstr "Kryptografické základy, na kterých stojí rustls."
+
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr "Šifrované spojení mezi počítačem, který máš povolený, a tímto telefonem přes jakoukoli síť."
+
+msgid "The encryption of those connections."
+msgstr "Šifrování těchto spojení."
+
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr "Co se stane, určuje samo rozšíření. Může se dostat ke všemu v zařízení: k souborům, účtům i dalším aplikacím."
+
+msgid "The file could not be read: {reason}"
+msgstr "Soubor se nepodařilo přečíst: {reason}"
+
+msgid "The file could not be written there."
+msgstr "Soubor tam nešlo zapsat."
+
+msgid "The file does not say which language it is."
+msgstr "V souboru není uvedeno, o jaký jazyk jde."
+
+msgid "The file is too large."
+msgstr "Soubor je příliš velký."
+
+msgid "The file was not saved: {reason}"
+msgstr "Soubor se neuložil: {reason}"
+
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr "Interpret, ve kterém běží rozšíření, oddělený od všeho ostatního."
+
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr "Uloženou adresu pro naslouchání nelze přečíst. Vyber ji znovu v části Síť."
+
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr "Uloženou volbu sítě nelze přečíst. Vyber ji znovu v části Síť."
+
+msgid "The language could not be kept: {reason}"
+msgstr "Jazyk se nepodařilo uložit: {reason}"
+
+msgid "The languages can be asked for again in a while."
+msgstr "O jazyky půjde znovu požádat za chvíli."
+
+msgid "The languages could not be fetched: {reason}"
+msgstr "Jazyky se nepodařilo stáhnout: {reason}"
+
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr "Chybí souhlas s licencí a oznámením právě k tomuto souboru. Přečti si je a zkus to znovu."
+
+msgid "The list of your devices could not be opened."
+msgstr "Seznam tvých zařízení se nepodařilo otevřít."
+
+msgid "The log could not be followed: {reason}"
+msgstr "Protokol se nepodařilo sledovat: {reason}"
+
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr "Manifest tohoto rozšíření je chybný: {reason}"
+
+msgid "The native window, input, components and scene compositor."
+msgstr "Nativní okno, vstup, komponenty a skládání scény."
+
+msgid "The new programs could not be put in place: {reason}"
+msgstr "Nové programy se nepodařilo nainstalovat: {reason}"
+
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr "Nové vydání není podepsané tvůrcem Atheny. Nebylo přijato."
+
+msgid "The page is closed."
+msgstr "Stránka je zavřená."
+
+msgid "The pairing code has six digits."
+msgstr "Párovací kód má šest číslic."
+
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr "Telefon provedl spouštěcí příkaz, ale proces se neudržel. Jeho protokol je {file}."
+
+msgid "The phone's log ended"
+msgstr "Protokol telefonu skončil"
+
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr "Proces se spustil, ale nespojil se s aplikací Athena. Jeho protokol je {file}."
+
+msgid "The profile it is in was stopped"
+msgstr "Profil, ve kterém je, byl zastaven"
+
+msgid "The program path is not UTF-8."
+msgstr "Cesta k programu není v UTF-8."
+
+msgid "The release is not there any more."
+msgstr "Vydání už tam není."
+
+msgid "The same number?"
+msgstr "Je číslo stejné?"
+
+msgid "The service is no longer running. Start it again."
+msgstr "Služba už neběží. Spusť ji znovu."
+
+msgid "The session is not ready for a command"
+msgstr "Relace není připravená na příkaz"
+
+msgid "The shell has not begun yet"
+msgstr "Shell se ještě nespustil"
+
+msgid "The start failed."
+msgstr "Spuštění se nezdařilo."
+
+msgid "The startup folder is not absolute."
+msgstr "Cesta ke složce po spuštění není absolutní."
+
+msgid "The system did not keep the login setting."
+msgstr "Systém neuložil nastavení spouštění po přihlášení."
+
+msgid "The system does not say which program it is."
+msgstr "Systém neuvádí, o který program jde."
+
+msgid "The system ended it with signal {number}"
+msgstr "Systém to ukončil signálem {number}"
+
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr "Systém má připravenou aplikaci Athena {version} a ptá se tě, jestli ji nainstalovat."
+
+msgid "The terminal in other applications"
+msgstr "Terminál v jiných aplikacích"
+
+msgid "The terminal is not lent now."
+msgstr "Terminál teď není půjčený."
+
+msgid "The terminal is not lent."
+msgstr "Terminál není půjčený."
+
+msgid "The two are not paired."
+msgstr "Tato dvě zařízení nejsou spárovaná."
+
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr "Uživatelské služby a způsob jejich spouštění, prostudované kvůli návrhu; žádný kód není převzatý."
+
+msgid "The whole licence  ↗"
+msgstr "Celá licence  ↗"
+
+msgid "The window"
+msgstr "Okno"
+
+msgid "Theme"
+msgstr "Motiv"
+
+msgid "There are no extensions here."
+msgstr "Nejsou tu žádná rozšíření."
+
+msgid "There are no languages to choose here."
+msgstr "Nejsou tu žádné jazyky na výběr."
+
+msgid "There is no folder {folder} here."
+msgstr "Složka {folder} tu není."
+
+msgid "There is no room."
+msgstr "Není tu místo."
+
+msgid "There is none that is newer, as far as is known."
+msgstr "Pokud je známo, novější verze není."
+
+msgid "There is nothing to install."
+msgstr "Není co instalovat."
+
+msgid "They did nothing yet."
+msgstr "Zatím nic neudělala."
+
+msgid "Third-party notices"
+msgstr "Oznámení třetích stran"
+
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr "Tato Athena byla sestavena ručně a odsud se neaktualizuje."
+
+msgid "This computer"
+msgstr "Tento počítač"
+
+msgid "This computer cannot host."
+msgstr "Tento počítač nemůže být hostitelem."
+
+msgid "This computer has a new picture"
+msgstr "Tento počítač má nový obrázek"
+
+msgid "This computer is called “{name}” now"
+msgstr "Tento počítač se teď jmenuje „{name}“"
+
+msgid "This computer's host is off"
+msgstr "Hostitel na tomto počítači je vypnutý"
+
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr "Hostitel na tomto počítači je zapnutý: zařízení poblízku se můžou spárovat, spárovaná tu spouštějí příkazy"
+
+msgid "This computer's host started again on the network you chose"
+msgstr "Hostitel na tomto počítači se znovu spustil v síti, kterou máš vybranou"
+
+msgid "This device"
+msgstr "Toto zařízení"
+
+msgid "This device has a new identity: each device must allow it again"
+msgstr "Toto zařízení má novou identitu: každé zařízení ho musí znovu povolit"
+
+msgid "This device is not known any more."
+msgstr "Toto zařízení už není známé."
+
+msgid "This extension is damaged: {reason}"
+msgstr "Toto rozšíření je poškozené: {reason}"
+
+msgid "This extension is made for a newer Athena."
+msgstr "Toto rozšíření je pro novější Athenu."
+
+msgid "This file is larger than an extension may be."
+msgstr "Tento soubor je větší, než rozšíření smí být."
+
+msgid "This file is not an extension of Athena."
+msgstr "Tento soubor není rozšíření pro Athenu."
+
+msgid "This is no language file."
+msgstr "Tohle není jazykový soubor."
+
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr "Tohle není motiv. Motiv určuje aspoň tři barvy: bg, fg a accent."
+
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr "Tohle je ukázka: nic se nemění. Pokud chceš používat své telefony, spusť athena-desktop bez --demo."
+
+msgid "This is your own theme now"
+msgstr "Teď je to tvůj vlastní motiv"
+
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr "Tato starší služba potřebuje jednu ruční aktualizaci. Klepni na Zastavit a pak ji znovu spusť, aby šlo použít Restartovat."
+
+msgid "This once"
+msgstr "Jen jednou"
+
+msgid "This page is for no device."
+msgstr "Tato stránka nepatří k žádnému zařízení."
+
+msgid "This page is for other devices."
+msgstr "Tato stránka je pro jiná zařízení."
+
+msgid "This phone"
+msgstr "Tento telefon"
+
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr "Tento telefon při nečinnosti zastavil Athenu nejméně na {time} a nic se k ní během té doby nedostalo. Dělá to správce baterie od výrobce, ať je v Androidu nastaveno cokoli. Povol v něm Atheně běh na pozadí."
+
+msgid "This phone's identity is made new on its Identity card."
+msgstr "Novou identitu tohoto telefonu vytvoříš na jeho kartě Identita."
+
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Vlastní terminál tohoto telefonu potřebuje zapnuté bezdrátové ladění a jedno spárování: Připojení, Privilegovaná služba."
+
+msgid "This request has already ended."
+msgstr "Tato žádost už skončila."
+
+msgid "This session"
+msgstr "Tato relace"
+
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr "Tento software je poskytován TAK, JAK JE, bez záruk a podmínek jakéhokoli druhu, jak je popsáno v oddílech 7 a 8 licence Apache License 2.0. V rozsahu povoleném platnými právními předpisy autoři a přispěvatelé neodpovídají za ztráty vzniklé jeho používáním."
+
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr "Tento text se na tomto pozadí nedá přečíst, proto se zobrazuje černě nebo bíle."
+
+msgid "This window does not host."
+msgstr "Toto okno není hostitelem."
+
+msgid "Time left"
+msgstr "Zbývající čas"
+
+msgid "To Connect"
+msgstr "Na Připojení"
+
+msgid "To Device"
+msgstr "Do zařízení"
+
+msgid "Translate Athena  ↗"
+msgstr "Přeložit Athena  ↗"
+
+msgid "Translation, language"
+msgstr "Překlad, jazyk"
+
+msgid "TrueType or OpenType"
+msgstr "TrueType nebo OpenType"
+
+msgid "Trust & access"
+msgstr "Důvěra a přístup"
+
+msgid "Tunnel open at {address}"
+msgstr "Tunel otevřený na {address}"
+
+msgid "Turn host on"
+msgstr "Zapnout hostitele"
+
+msgid "Turn the host on or off"
+msgstr "Zapnout nebo vypnout hostitele"
+
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr "Po restartu zapne hostitele, aby se povolené počítače dostaly k telefonu i bez otevření aplikace Athena. Vyžaduje volbu výše."
+
+msgid "Unavailable"
+msgstr "Nedostupné"
+
+msgid "Unpair"
+msgstr "Zrušit párování"
+
+msgid "Unpaired"
+msgstr "Párování zrušeno"
+
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr "Bez omezení: Android nechá hostitele běžet, i když je telefon nečinný."
+
+msgid "Until revoked"
+msgstr "Do odvolání"
+
+msgid "Until unpaired"
+msgstr "Do zrušení párování"
+
+msgid "Updates"
+msgstr "Aktualizace"
+
+msgid "Use Athena Shell"
+msgstr "Použít Athena Shell"
+
+msgid "Use Default shell"
+msgstr "Použít výchozí shell"
+
+msgid "Use a six-digit RGB colour"
+msgstr "Zadej šestimístnou barvu RGB"
+
+msgid "User {number}"
+msgstr "Uživatel {number}"
+
+msgid "Version, release, upgrade, new"
+msgstr "Verze, vydání, aktualizace, nové"
+
+msgid "Violet"
+msgstr "Fialová"
+
+msgid "Waiting for approval"
+msgstr "Čeká na schválení"
+
+msgid "Waiting for approval via {api}"
+msgstr "Čeká na schválení přes {api}"
+
+msgid "Waiting for approval…"
+msgstr "Čeká na schválení…"
+
+msgid "Waiting for shell · Reconnect"
+msgstr "Čeká na shell · Znovu připojit"
+
+msgid "Waiting for the other device…"
+msgstr "Čeká se na druhé zařízení…"
+
+msgid "Warn"
+msgstr "Varovat"
+
+msgid "Watched"
+msgstr "Sledováno"
+
+msgid "What came is larger than a release can be."
+msgstr "Stažená data jsou větší, než vydání může být."
+
+msgid "What came is no language of this version."
+msgstr "Stažená data nejsou jazyk pro tuto verzi."
+
+msgid "What came is no list of releases."
+msgstr "Stažená data nejsou seznam vydání."
+
+msgid "What came is not what was published. It was not taken."
+msgstr "Stažená data se neshodují s tím, co bylo zveřejněno. Nebyla použita."
+
+msgid "What changes for you"
+msgstr "Co se pro tebe změní"
+
+msgid "What is new  ↗"
+msgstr "Co je nového  ↗"
+
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr "Co se tam napíše, spustí se pod tvým účtem, se vším, co smíš tady i na zařízeních spárovaných s tímto počítačem."
+
+msgid "What it may do"
+msgstr "Co smí dělat"
+
+msgid "What it will ask for"
+msgstr "O co požádá"
+
+msgid "What lends the terminal ended by itself."
+msgstr "Proces, který zpřístupňuje terminál, se sám ukončil."
+
+msgid "What they did"
+msgstr "Co udělali"
+
+msgid "What went wrong for apps"
+msgstr "Co se nepovedlo aplikacím"
+
+msgid "When Athena crashes"
+msgstr "Když Athena spadne"
+
+msgid "When something goes wrong"
+msgstr "Když se něco pokazí"
+
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr "Když píšeš v terminálu, jdou do něj klávesy, kterým shell rozumí, třeba Ctrl s písmenem."
+
+msgid "While both run"
+msgstr "Když běží obě"
+
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr "Když je hostitel zapnutý, telefon ho nechá běžet i po zavření okna a zobrazí k němu oznámení. Pokud jsou oznámení blokovaná, systém ho skryje a hostitel běží dál."
+
+msgid "Window"
+msgstr "Okno"
+
+msgid "Wireless debugging pairing"
+msgstr "Párování bezdrátového ladění"
+
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr "Bezdrátové ladění · Spáruj pomocí kódu v systémovém oznámení a pak ho spusť, když jsi na Wi-Fi."
+
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr "Bezdrátové ladění · Spárováno. Spusť, když je bezdrátové ladění zapnuté."
+
+msgid "Wireless pairing"
+msgstr "Bezdrátové párování"
+
+msgid "Wireless restore is unavailable in this build."
+msgstr "Bezdrátové obnovení není v tomto sestavení dostupné."
+
+msgid "Written in"
+msgstr "Napsáno v"
+
+msgid "Yes, the same"
+msgstr "Ano, stejné"
+
+msgid "You have no device it is for."
+msgstr "Nemáš zařízení, pro které to je."
+
+msgid "You refused"
+msgstr "Odmítnuto tebou"
+
+msgid "Your file"
+msgstr "Tvůj soubor"
+
+msgid "Your first device"
+msgstr "Tvoje první zařízení"
+
+msgid "Your own"
+msgstr "Vlastní"
+
+msgid "Your sequence: {words}"
+msgstr "Tvoje sekvence: {words}"
+
+msgid "Zoom, size, larger, smaller, letters"
+msgstr "Přiblížení, velikost, větší, menší, písmena"
+
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr "`{address}` není adresa jako 192.168.1.5:4000 nebo phone.example.org:4000"
+
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr "`{listen}` není adresa jako 192.168.1.5"
+
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr "`{mode}` není platný dosah: lan, public nebo relay"
+
+msgid "`{name}` is not a setting's name"
+msgstr "`{name}` není název nastavení"
+
+msgid "`{what}` starts the key of more than one device"
+msgstr "`{what}` je začátek klíče více než jednoho zařízení"
+
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr "otisk certifikátu má 64 hexadecimálních znaků"
+
+msgid "a device cannot listen on that address"
+msgstr "na této adrese zařízení nemůže naslouchat"
+
+msgid "a device key is 64 hexadecimal characters"
+msgstr "klíč zařízení má 64 hexadecimálních znaků"
+
+msgid "a grant of zero seconds would end before it began"
+msgstr "povolení na nula sekund by skončilo dřív, než by začalo"
+
+msgid "a line cannot end with \\"
+msgstr "řádek nemůže končit znakem \\"
+
+msgid "a quote is not closed"
+msgstr "chybí koncová uvozovka"
+
+msgid "a relay is https:// and its host, nothing more"
+msgstr "relay se zadává jako https:// a hostitel, nic víc"
+
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr "vlastní relay se používá jen při spojení mimo tuto síť"
+
+msgid "a setting is one line"
+msgstr "nastavení je jeden řádek"
+
+msgid "adb could not be started: {reason}"
+msgstr "adb se nepodařilo spustit: {reason}"
+
+msgid "adb could not connect: {said}"
+msgstr "adb se nepodařilo připojit: {said}"
+
+msgid "adb did not answer in time"
+msgstr "adb neodpovědělo včas"
+
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr "adb tu není nainstalované nebo není v PATH (nastav ATHENA_ADB na jeho cestu)"
+
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr "adb se spojilo s telefonem, ale ten není připravený ({state})"
+
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr "samotná adresa neříká, o které zařízení jde: zkopíruj na něm kód pro připojení"
+
+msgid "an address needs a port"
+msgstr "adresa musí obsahovat port"
+
+msgid "an app is named user:package:certificate"
+msgstr "aplikace se zadává jako user:package:certificate"
+
+msgid "athena serve"
+msgstr "athena serve"
+
+msgid "athena-diag did not start"
+msgstr "athena-diag se nespustil"
+
+msgid "athena-diag ended by itself"
+msgstr "athena-diag se sám ukončil"
+
+msgid "athena-diag is not installed"
+msgstr "athena-diag není nainstalovaný"
+
+msgid "cannot open the local port: {reason}"
+msgstr "nelze otevřít místní port: {reason}"
+
+msgid "cannot reach the local service: {reason}"
+msgstr "nelze se spojit s místní službou: {reason}"
+
+msgid "choose --always or --for, not both"
+msgstr "zvol --always, nebo --for, ne obojí"
+
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr "nepodařilo se ohlásit v síti: toto zařízení nemá adresu, na které má naslouchat"
+
+msgid "could not announce on the network: {reason}"
+msgstr "nepodařilo se ohlásit v síti: {reason}"
+
+msgid "could not look on the network: {reason}"
+msgstr "nepodařilo se prohledat síť: {reason}"
+
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr "na tomto portu se nepodařilo otevřít síťový koncový bod: {reason}"
+
+msgid "could not open the network endpoint: {reason}"
+msgstr "nepodařilo se otevřít síťový koncový bod: {reason}"
+
+msgid "could not present the frame"
+msgstr "nepodařilo se zobrazit snímek"
+
+msgid "could not read the settings: {reason}"
+msgstr "nepodařilo se načíst nastavení: {reason}"
+
+msgid "could not save the settings: {reason}"
+msgstr "nepodařilo se uložit nastavení: {reason}"
+
+msgid "could not start the network runtime: {reason}"
+msgstr "nepodařilo se spustit síťové prostředí: {reason}"
+
+msgid "device initialization failed"
+msgstr "inicializace zařízení selhala"
+
+msgid "display surface unavailable"
+msgstr "zobrazovací plocha není dostupná"
+
+msgid "frame is empty or larger than {most} bytes"
+msgstr "rámec je prázdný nebo větší než {most} bajtů"
+
+msgid "frame is not valid for this message"
+msgstr "rámec není pro tuto zprávu platný"
+
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr "z telefonu spouští terminál příkazy shellu: `{line}` potřebuje adb na počítači"
+
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr "zadej příkaz, který se má spustit: interaktivní shell tu není k dispozici"
+
+msgid "it could not be reached: {reason}"
+msgstr "nepodařilo se s ním spojit: {reason}"
+
+msgid "it did not take the change"
+msgstr "změnu nepřijalo"
+
+msgid "it does not let this device in"
+msgstr "nepovoluje přístup tomuto zařízení"
+
+msgid "it does not let this device in any more"
+msgstr "už nepovoluje přístup tomuto zařízení"
+
+msgid "it does not let this device in: pair with it first"
+msgstr "nepovoluje přístup tomuto zařízení: nejdřív je spáruj"
+
+msgid "it sent something this version does not understand"
+msgstr "poslalo něco, čemu tato verze nerozumí"
+
+msgid "it serves as many devices as it can already"
+msgstr "už obsluhuje tolik zařízení, kolik zvládne"
+
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr "má starší Athenu než toto zařízení a tohle spustit neumí: aktualizuj ji tam"
+
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr "má starší Athenu než toto zařízení a nemá terminál: aktualizuj ji tam, nebo zadej příkaz, který se má spustit"
+
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr "má starší Athenu než toto zařízení a nepředává příkazům vstup: aktualizuj ji tam, nebo použij -n, aby se žádný neposílal"
+
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr "má starší Athenu než toto zařízení: aktualizuj ji tam, pak půjde jeho název a obrázek změnit odsud"
+
+msgid "just now"
+msgstr "právě teď"
+
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr "naslouchání na jedné adrese je jen pro tuto síť: relay by ho obešel"
+
+msgid "machine translated"
+msgstr "strojově přeloženo"
+
+msgid "never"
+msgstr "nikdy"
+
+msgid "never reached"
+msgstr "zatím bez spojení"
+
+msgid "no activity to keep"
+msgstr "žádná aktivita k uchování"
+
+msgid "no browser could open it"
+msgstr "nepodařilo se to otevřít v žádném prohlížeči"
+
+msgid "no browser here"
+msgstr "není tu žádný prohlížeč"
+
+msgid "no compatible adapter"
+msgstr "žádný kompatibilní adaptér"
+
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr "žádné zařízení se nejmenuje `{what}`: zadej jeho název, začátek jeho klíče nebo jeho kód pro připojení"
+
+msgid "nobody answered in time"
+msgstr "nikdo včas neodpověděl"
+
+msgid "not included in this build"
+msgstr "není součástí tohoto sestavení"
+
+msgid "only a CPU driver available"
+msgstr "k dispozici je jen ovladač pro CPU"
+
+msgid "reached {when}"
+msgstr "poslední spojení: {when}"
+
+msgid "say how long: --for 2h, or --always"
+msgstr "zadej, na jak dlouho: --for 2h, nebo --always"
+
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr "zadej, co má adb udělat: adb devices, adb install app.apk…"
+
+msgid "shader pipeline failed"
+msgstr "zpracování shaderů selhalo"
+
+msgid "stdin"
+msgstr "stdin"
+
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr "tento příkaz nejde odeslat: je prázdný nebo obsahuje znak NUL"
+
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr "tento příkaz nejde odeslat: je prázdný, moc dlouhý nebo obsahuje znak NUL"
+
+msgid "that device is not announced on this network any more"
+msgstr "toto zařízení se už v této síti neohlašuje"
+
+msgid "that device is not known here"
+msgstr "toto zařízení tu není známé"
+
+msgid "that is not a name or a picture a device can have"
+msgstr "takový název nebo obrázek zařízení mít nemůže"
+
+msgid "that is not a valid device key"
+msgstr "to není platný klíč zařízení"
+
+msgid "that is not an Android package name"
+msgstr "to není název balíčku Androidu"
+
+msgid "that is the socket's own call"
+msgstr "tohle volání patří samotnému socketu"
+
+msgid "that is too long"
+msgstr "to je moc dlouhé"
+
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr "o takový terminál nejde požádat: jeho typ nebo velikost jsou neplatné"
+
+msgid "the ADB key could not be made: {reason}"
+msgstr "klíč ADB se nepodařilo vytvořit: {reason}"
+
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr "klíč ADB se nepodařilo načíst nebo uložit: {reason}"
+
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr "cíl ADB musí být na loopbacku; tunel vede jen k adbd tohoto zařízení a nikam jinam"
+
+msgid "the Android user of an app is a number"
+msgstr "uživatel Androidu se u aplikace zadává číslem"
+
+msgid "the Java machine is not available"
+msgstr "virtuální stroj Java není dostupný"
+
+msgid "the activity belongs to another virtual machine"
+msgstr "aktivita patří jinému virtuálnímu stroji"
+
+msgid "the background service's log cannot be opened: {reason}"
+msgstr "protokol služby na pozadí nelze otevřít: {reason}"
+
+msgid "the browser could not be opened: {reason}"
+msgstr "prohlížeč se nepodařilo otevřít: {reason}"
+
+msgid "the call into Android failed"
+msgstr "volání systému Android selhalo"
+
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr "příkaz překročil limit {seconds} s a byl ukončen"
+
+msgid "the command was cut off: {reason}"
+msgstr "příkaz byl přerušen: {reason}"
+
+msgid "the computer closed the connection: {reason}"
+msgstr "počítač ukončil spojení: {reason}"
+
+msgid "the computer could not run it: {reason}"
+msgstr "počítač to nemohl spustit: {reason}"
+
+msgid "the computer ended the command midway"
+msgstr "počítač ukončil příkaz v průběhu"
+
+msgid "the computer sent an exit code that is not one"
+msgstr "počítač poslal neplatný návratový kód"
+
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr "spojení se zařízením se ztratilo dřív, než odpovědělo: možná se restartuje"
+
+msgid "the device closed the connection: {reason}"
+msgstr "zařízení ukončilo spojení: {reason}"
+
+msgid "the device could not be reached: {reason}"
+msgstr "k zařízení se nepodařilo připojit: {reason}"
+
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr "zařízení na adrese {address} neodpovědělo: je na něm v Atheně zapnutý hostitel?"
+
+msgid "the device did not answer in time"
+msgstr "zařízení neodpovědělo včas"
+
+msgid "the device does not know this one: pair with it again"
+msgstr "zařízení tohle zařízení nezná: spáruj je znovu"
+
+msgid "the device does not let this one see it"
+msgstr "zařízení se tomuto zařízení nezobrazuje"
+
+msgid "the device offered this one neither ADB nor its commands"
+msgstr "zařízení tomuto zařízení nenabídlo ADB ani své příkazy"
+
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr "zařízení tento počítač odmítlo: nemá na něm nic povoleno"
+
+msgid "the device sent something this version does not understand"
+msgstr "zařízení poslalo něco, čemu tato verze nerozumí"
+
+msgid "the device sleeps"
+msgstr "zařízení spí"
+
+msgid "the device was not kept"
+msgstr "zařízení nebylo uloženo"
+
+msgid "the device went away"
+msgstr "zařízení se odpojilo"
+
+msgid "the identity could not be saved: {reason}"
+msgstr "identitu se nepodařilo uložit: {reason}"
+
+msgid "the input could not be read: {reason}"
+msgstr "vstup se nepodařilo přečíst: {reason}"
+
+msgid "the input ended before it was whole"
+msgstr "vstup skončil dřív, než byl úplný"
+
+msgid "the local service belongs to another user"
+msgstr "místní služba patří jinému uživateli"
+
+msgid "the local service did not answer in time"
+msgstr "místní služba neodpověděla včas"
+
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr "místní port tunelu musí být na loopbacku, ne přístupný ze sítě"
+
+msgid "the lock cannot be opened: {reason}"
+msgstr "zámek nelze otevřít: {reason}"
+
+msgid "the lock cannot be taken: {reason}"
+msgstr "zámek nelze získat: {reason}"
+
+msgid "the other device could not be reached: {reason}"
+msgstr "k druhému zařízení se nepodařilo připojit: {reason}"
+
+msgid "the other device did not keep to the pairing protocol"
+msgstr "druhé zařízení nedodrželo párovací protokol"
+
+msgid "the other device is asked to pair by too many devices right now"
+msgstr "druhé zařízení má teď příliš mnoho žádostí o párování"
+
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr "druhé zařízení se páruje jen ve své síti, ale spojení přišlo odjinud: spáruj je tam, nebo ať jeho uživatel v části Síť povolí připojení odkudkoli"
+
+msgid "the other device revealed a number it had not committed to"
+msgstr "druhé zařízení odhalilo číslo, ke kterému se předtím nezavázalo"
+
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr "párovací kód je špatný, nebo bylo okno párování zavřeno"
+
+msgid "the pairing service answered something unexpected: {what}"
+msgstr "párovací služba odpověděla nečekaně: {what}"
+
+msgid "the pairing was cancelled"
+msgstr "párování bylo zrušeno"
+
+msgid "the permissions could not be saved: {reason}"
+msgstr "oprávnění se nepodařilo uložit: {reason}"
+
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr "telefon chtěl vlastní ADB klíč tohoto zařízení: Athena na něm za něj zatím přes ADB nekomunikuje (aktualizuj Athenu na tom telefonu a spáruj ji s jeho vlastním bezdrátovým laděním)"
+
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr "telefon nepovolil adb klíč tohoto počítače: povol na telefonu ladění přes USB a připoj se znovu"
+
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr "telefon už je vybraný: vynech -s, -t, -d a -e"
+
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr "ADB v telefonu odpovědělo nečekaně: {what}"
+
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr "k ADB v telefonu se nepodařilo připojit: {reason}"
+
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr "ADB v telefonu tuto aplikaci nepřijalo (žádost na telefonu byla odmítnuta nebo zůstala bez odpovědi)"
+
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr "ADB v telefonu odmítlo klíč této aplikace; spáruj je znovu v bezdrátovém ladění: {reason}"
+
+msgid "the phone's ADB refused to run the command"
+msgstr "ADB v telefonu odmítlo příkaz spustit"
+
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr "k párovací službě telefonu se nepodařilo připojit: {reason}"
+
+msgid "the running service did not answer: {reason}"
+msgstr "běžící služba neodpověděla: {reason}"
+
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr "zabezpečené spojení s párovací službou selhalo: {reason}"
+
+msgid "the socket cannot be made private: {reason}"
+msgstr "socket nejde nastavit jako soukromý: {reason}"
+
+msgid "the socket cannot be opened: {reason}"
+msgstr "socket nejde otevřít: {reason}"
+
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr "uložený klíč ADB není platný; zůstal beze změny"
+
+msgid "the stored grants are not valid: {reason}"
+msgstr "uložená oprávnění nejsou platná: {reason}"
+
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr "uloženou identitu nešlo načíst; nebyla nahrazena: {reason}"
+
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr "uložená identita není platná; nebyla nahrazena"
+
+msgid "the table holds {most} grants; revoke one first"
+msgstr "tabulka už obsahuje maximum oprávnění ({most}); nejdřív nějaké odeber"
+
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr "pořadí se neshodovalo: nic se nespárovalo. Spusť párování znovu a na obou zařízeních klepej ve stejném pořadí"
+
+msgid "the window cannot follow the service: {reason}"
+msgstr "okno nemůže sledovat službu: {reason}"
+
+msgid "this device is stopping"
+msgstr "toto zařízení se vypíná"
+
+msgid "this is not a connect code: copy it on the other device"
+msgstr "tohle není kód pro připojení: zkopíruj ho na druhém zařízení"
+
+msgid "this phone's ADB closed the connection"
+msgstr "ADB v tomto telefonu ukončilo připojení"
+
+msgid "this phone's ADB closed the terminal"
+msgstr "ADB v tomto telefonu zavřelo terminál"
+
+msgid "use --demo or --demot alone"
+msgstr "použij --demo nebo --demot samostatně"
+
+msgid "via {api}"
+msgstr "přes {api}"
+
+msgid "wants to use the privileged service"
+msgstr "chce používat privilegovanou službu"
+
+msgid "working…"
+msgstr "pracuji…"
+
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr "zadej číslo a jednotku: 90s, 15m, 2h nebo 7d"
+
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr "zadej celé číslo a jednotku: 90s, 15m, 2h nebo 7d"
+
+msgid "{app} wants to use the privileged service"
+msgstr "{app} chce používat privilegovanou službu"
+
+msgid "{before} is called “{name}” now"
+msgstr "{before} se teď jmenuje „{name}“"
+
+msgid "{capability} cannot be granted to this kind of party"
+msgstr "{capability}: tomuto typu protistrany to nejde povolit"
+
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] "{count} žádost o přístup · Zkontrolovat"
+msgstr[1] "{count} žádosti o přístup · Zkontrolovat"
+msgstr[2] "{count} žádostí o přístup · Zkontrolovat"
+
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] "{count} připojené"
+msgstr[1] "{count} připojená"
+msgstr[2] "{count} připojených"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "před {count} dnem"
+msgstr[1] "před {count} dny"
+msgstr[2] "před {count} dny"
+
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] "{count} zařízení se chce spárovat"
+msgstr[1] "{count} zařízení se chtějí spárovat"
+msgstr[2] "{count} zařízení se chce spárovat"
+
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] "{count} rozšíření"
+msgstr[1] "{count} rozšíření"
+msgstr[2] "{count} rozšíření"
+
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] "před {count} h"
+msgstr[1] "před {count} h"
+msgstr[2] "před {count} h"
+
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] "zbývá {count} h"
+msgstr[1] "zbývají {count} h"
+msgstr[2] "zbývá {count} h"
+
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] "{count} min"
+msgstr[1] "{count} min"
+msgstr[2] "{count} min"
+
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] "před {count} min"
+msgstr[1] "před {count} min"
+msgstr[2] "před {count} min"
+
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] "zbývá {count} min"
+msgstr[1] "zbývají {count} min"
+msgstr[2] "zbývá {count} min"
+
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] "{count} spárované"
+msgstr[1] "{count} spárovaná"
+msgstr[2] "{count} spárovaných"
+
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] "{count} s"
+msgstr[1] "{count} s"
+msgstr[2] "{count} s"
+
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] "před {count} s"
+msgstr[1] "před {count} s"
+msgstr[2] "před {count} s"
+
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] "zbývá {count} s"
+msgstr[1] "zbývají {count} s"
+msgstr[2] "zbývá {count} s"
+
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] "{count} služba zastavena"
+msgstr[1] "{count} služby zastaveny"
+msgstr[2] "{count} služeb zastaveno"
+
+msgid "{device} is not paired with this computer any more."
+msgstr "{device} už není spárováno s tímto počítačem."
+
+msgid "{device}: take back everything the extensions may do here?"
+msgstr "{device}: odebrat rozšířením všechna oprávnění na tomto zařízení?"
+
+msgid "{device}: {name} is about to run this"
+msgstr "{device}: {name} se chystá spustit tohle"
+
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr "{device}: {name} tu nesmí nic dělat, dokud to nepovolíš."
+
+msgid "{given} of {all} allowed"
+msgstr "povoleno {given} z {all}"
+
+msgid "{host} is not an address"
+msgstr "{host} není adresa"
+
+msgid "{key} already does something: {does}"
+msgstr "{key} už má jinou funkci: {does}"
+
+msgid "{names} and {name}"
+msgstr "{names} a {name}"
+
+msgid "{names}'s service is running too"
+msgstr "{names}: služba běží také"
+
+msgid "{name} added"
+msgstr "Přidáno: {name}"
+
+msgid "{name} asks to pair"
+msgstr "{name} se chce spárovat"
+
+msgid "{name} closed"
+msgstr "Zavřeno: {name}"
+
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr "{name}: nepodařilo se předat zprávu, zruš párování i na tom zařízení"
+
+msgid "{name} does not ask for {right}."
+msgstr "{name} nežádá o {right}."
+
+msgid "{name} forgot this device too"
+msgstr "{name} už také nezná toto zařízení"
+
+msgid "{name} has a new picture"
+msgstr "{name} má nový obrázek"
+
+msgid "{name} has no picture now"
+msgstr "{name} teď nemá obrázek"
+
+msgid "{name} is a computer: it has no phone log"
+msgstr "{name} je počítač: nemá protokol telefonu"
+
+msgid "{name} is not open: connect it first"
+msgstr "{name} není otevřeno: nejdřív ho připoj"
+
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr "{name} není spárováno s tímto zařízením. Název a obrázek patří jemu: změnit je může jen zařízení, kterému to dovolí."
+
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr "{name} teď není dostupné. Název a obrázek patří jemu, změnit je jde, jen když je dostupné."
+
+msgid "{name} is open"
+msgstr "{name} je otevřeno"
+
+msgid "{name} is open: adb -s {serial}"
+msgstr "{name} je otevřeno: adb -s {serial}"
+
+msgid "{name} says: {why}"
+msgstr "{name} hlásí: {why}"
+
+msgid "{name} was not changed: {reason}"
+msgstr "{name} se nezměnilo: {reason}"
+
+msgid "{name}: {reason}"
+msgstr "{name}: {reason}"
+
+msgid "{port} is not a port"
+msgstr "{port} není port"
+
+msgid "{program} could not be started: {reason}"
+msgstr "{program} nejde spustit: {reason}"
+
+msgid "{program} crashed"
+msgstr "{program} neočekávaně skončil"
+
+msgid "{program} did not answer"
+msgstr "{program} neodpovídá"
+
+msgid "{program} had an error of its own"
+msgstr "V programu {program} došlo k chybě"
+
+msgid "{tag} is no language."
+msgstr "{tag} není jazyk."
+
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr "{who} chce zobrazit terminál tohoto počítače ve tvé domovské složce."
+
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr "{who} chce zobrazit terminál tohoto počítače ve složce {folder}."
+
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] "… {count} předchozí řádek · Kopírování zahrne vše"
+msgstr[1] "… {count} předchozí řádky · Kopírování zahrne vše"
+msgstr[2] "… {count} předchozích řádků · Kopírování zahrne vše"
+
+msgid "‹a name›"
+msgstr "‹název›"
+
+msgid "‹a number›"
+msgstr "‹číslo›"
+
+msgid "‹anything›"
+msgstr "‹cokoli›"
+
+msgid "›   Enter command…"
+msgstr "›   Zadej příkaz…"

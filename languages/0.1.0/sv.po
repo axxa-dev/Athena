@@ -1,0 +1,2967 @@
+msgid ""
+msgstr ""
+"Language: sv\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Svenska\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "+   Add a file…"
+msgstr "+   Lägg till en fil…"
+
+msgid "+   Add an extension"
+msgstr "+   Lägg till ett tillägg"
+
+msgid "+   Add device"
+msgstr "+   Lägg till enhet"
+
+msgid "+   Add font…"
+msgstr "+   Lägg till typsnitt…"
+
+msgid "1,234"
+msgstr "1 234"
+
+msgid "1,234,567.8"
+msgstr "1 234 567,8"
+
+msgid "A command is still running"
+msgstr "Ett kommando körs fortfarande"
+
+msgid "A file with such a name cannot be written in a line"
+msgstr "En fil med ett sådant namn kan inte skrivas på en rad"
+
+msgid "A name is 1 to {most} characters, on one line."
+msgstr "Ett namn är 1 till {most} tecken, på en rad."
+
+msgid "A new device asks to pair"
+msgstr "En ny enhet vill parkopplas"
+
+msgid "A relay is https:// and its host, nothing more."
+msgstr "Ett relä är https:// och dess värdnamn, inget mer."
+
+msgid "A start is already running."
+msgstr "En start pågår redan."
+
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr "Dricks ger ingen rätt till produkter, tjänster, åtkomst eller belöningar. Betaltjänstens avgifter kan tillkomma. Ingen avdragsrätt för välgörenhet utlovas."
+
+msgid "ADB address"
+msgstr "ADB-adress"
+
+msgid "ADB address copied"
+msgstr "ADB-adressen har kopierats"
+
+msgid "ADB address no longer available"
+msgstr "ADB-adressen är inte längre tillgänglig"
+
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr "ADB, root, Shizuku, Stellar, trådlös felsökning"
+
+msgid "About"
+msgstr "Om"
+
+msgid "About & support"
+msgstr "Om och support"
+
+msgid "About it"
+msgstr "Om tillägget"
+
+msgid "Accent"
+msgstr "Accentfärg"
+
+msgid "Accent · #RRGGBB"
+msgstr "Accentfärg · #RRGGBB"
+
+msgid "Accept and install"
+msgstr "Godkänn och installera"
+
+msgid "Access"
+msgstr "Åtkomst"
+
+msgid "Access denied by the user."
+msgstr "Åtkomst nekades av användaren."
+
+msgid "Access granted"
+msgstr "Åtkomst beviljad"
+
+msgid "Access refused by you"
+msgstr "Du nekade åtkomst"
+
+msgid "Activity"
+msgstr "Aktivitet"
+
+msgid "Add"
+msgstr "Lägg till"
+
+msgid "Add a device"
+msgstr "Lägg till en enhet"
+
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr "Försöker starta den privilegierade tjänsten efter en omstart om telefonen är parkopplad, ansluten till Wi-Fi och trådlös felsökning redan är på. Athena slår inte på felsökning."
+
+msgid "All"
+msgstr "Alla"
+
+msgid "Allow"
+msgstr "Tillåt"
+
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr "Tillåt att Athena visas över andra appar, så öppnas den av sig själv efter parkopplingen."
+
+msgid "Allow {label} without an expiry?"
+msgstr "Tillåta {label} utan tidsgräns?"
+
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr "Om du tillåter det kan den göra allt som ADB kan på den här telefonen: köra kommandon, ändra inställningar och andra appars behörigheter."
+
+msgid "Always"
+msgstr "Alltid"
+
+msgid "Amber"
+msgstr "Bärnsten"
+
+msgid "An AppImage does not replace itself."
+msgstr "En AppImage ersätter inte sig själv."
+
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr "Ett tillägg ger dina enheter fler sidor. Det körs separat från Athena och gör bara det du tillåter."
+
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr "Ett tillägg får inte göra något förrän du tillåter det, för en enhet i taget. När du väljer Fråga ser du varje kommando innan det körs. Det du stänger av nekas från och med nästa kommando."
+
+msgid "Android did not install it."
+msgstr "Android installerade den inte."
+
+msgid "Android did not install it: {reason}"
+msgstr "Android installerade den inte: {reason}"
+
+msgid "Android does not take it from Athena."
+msgstr "Android tar inte emot den från Athena."
+
+msgid "Android ended it"
+msgstr "Android avslutade den"
+
+msgid "Android found that it used too much"
+msgstr "Android ansåg att den använde för mycket"
+
+msgid "Android needed the memory"
+msgstr "Android behövde minnet"
+
+msgid "Animations, effects"
+msgstr "Animationer, effekter"
+
+msgid "Another file is being chosen already."
+msgstr "En annan fil håller redan på att väljas."
+
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr "En annan inloggningspost använder redan det här namnet. Den lämnades oförändrad."
+
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr "En annan autostartpost använder redan det här namnet. Den lämnades oförändrad."
+
+msgid "App requests"
+msgstr "Appförfrågningar"
+
+msgid "Appearance"
+msgstr "Utseende"
+
+msgid "Appearance, theme, dark, light, colours"
+msgstr "Utseende, tema, mörkt, ljust, färger"
+
+msgid "Appearance…"
+msgstr "Utseende…"
+
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr "Program som du parkopplar med Athena kan visa en terminal från den här datorn i sitt eget fönster. Du får frågan varje gång."
+
+msgid "Applications…"
+msgstr "Program…"
+
+msgid "Apps"
+msgstr "Appar"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr "Appar använder den tjänst som når dem först, så vissa kommer inte att se Athena. Stoppa den medan Athena körs."
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr "Appar använder den tjänst som når dem först, så vissa kommer inte att se Athena. Stoppa tjänsten från {names} medan Athena körs. Du kan starta den igen i {names} senare."
+
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr "Appar skrivna för Shizuku når Athenas privilegierade tjänst via samma gränssnitt. Vi har studerat designen, men ingen kod är kopierad."
+
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr "Appar skrivna för Stellar når samma tjänst via dess gränssnitt. Vi har studerat designen, men ingen kod är kopierad."
+
+msgid "Ask"
+msgstr "Fråga"
+
+msgid "Ask the system to stop the listed services?"
+msgstr "Be systemet stoppa tjänsterna i listan?"
+
+msgid "Ask your root manager to start the service?"
+msgstr "Be din roothanterare starta tjänsten?"
+
+msgid "Asked for what Athena does not offer"
+msgstr "Bad om något som Athena inte erbjuder"
+
+msgid "Asking for root…"
+msgstr "Begär root…"
+
+msgid "Asking the device"
+msgstr "Frågar enheten"
+
+msgid "Athena"
+msgstr "Athena"
+
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr "Athena kan inte avgöra vilken app som frågade och kör därför ingenting."
+
+msgid "Athena could not be started again: {reason}"
+msgstr "Det gick inte att starta Athena igen: {reason}"
+
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr "Athena ger dem du tillåter samma makt över telefonen som ett skal har: en dator du godkänner får tillgång till telefonens ADB, och en app du tillåter får tillgång till den privilegierade tjänsten, som kan installera och ta bort appar, ändra behörigheter och inställningar och läsa det som skalet kan läsa. Tillåt bara datorer och appar du litar på, och återkalla åtkomsten för det du inte längre använder."
+
+msgid "Athena host is on"
+msgstr "Athena-värden är på"
+
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr "Athena ligger i en systemmapp och kan bara ersättas av systemet."
+
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr "Athena är beroende av tredjepartsbibliotek, operativsystemet och, när du använder det, nätverket mellan dina enheter. Tredjepartskomponenter behåller sina egna licenser, villkor och meddelanden."
+
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr "Athena-tjänsten, av. Tryck för att starta den via trådlös felsökning."
+
+msgid "Athena service, running. Tap to stop it."
+msgstr "Athena-tjänsten, körs. Tryck för att stoppa den."
+
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr "Athena {version} är på plats. Den körs från nästa start."
+
+msgid "Athena {version} is on its way…"
+msgstr "Athena {version} är på väg…"
+
+msgid "Athena {version} is there"
+msgstr "Athena {version} finns här"
+
+msgid "Athena {version} is there."
+msgstr "Athena {version} finns här."
+
+msgid "Athena {version} runs from the next start"
+msgstr "Athena {version} körs från nästa start"
+
+msgid "Athena's background service did not answer: {reason}"
+msgstr "Athenas bakgrundstjänst svarade inte: {reason}"
+
+msgid "Athena's background service did not start in time"
+msgstr "Athenas bakgrundstjänst startade inte i tid"
+
+msgid "Athena's background service did not start in time: {reason}"
+msgstr "Athenas bakgrundstjänst startade inte i tid: {reason}"
+
+msgid "Athena's background service does not answer: {reason}"
+msgstr "Athenas bakgrundstjänst svarar inte: {reason}"
+
+msgid "Athena's background service ended."
+msgstr "Athenas bakgrundstjänst avslutades."
+
+msgid "Athena's background service is not running; it is being started again."
+msgstr "Athenas bakgrundstjänst körs inte. Den startas om."
+
+msgid "Attached via {api}"
+msgstr "Ansluten via {api}"
+
+msgid "Auto · {renderer}"
+msgstr "Auto · {renderer}"
+
+msgid "Automatic"
+msgstr "Automatiskt"
+
+msgid "Automatic · {language}"
+msgstr "Automatiskt · {language}"
+
+msgid "Automatic, as this device"
+msgstr "Automatiskt, som på den här enheten"
+
+msgid "Availability"
+msgstr "Tillgänglighet"
+
+msgid "Available"
+msgstr "Tillgänglig"
+
+msgid "Back"
+msgstr "Tillbaka"
+
+msgid "Back a page"
+msgstr "Tillbaka en sida"
+
+msgid "Background"
+msgstr "Bakgrund"
+
+msgid "Background · #RRGGBB"
+msgstr "Bakgrund · #RRGGBB"
+
+msgid "Battery manager"
+msgstr "Batterihanterare"
+
+msgid "Battery settings"
+msgstr "Batteriinställningar"
+
+msgid "Before you install it"
+msgstr "Innan du installerar"
+
+msgid "Built with"
+msgstr "Byggd med"
+
+msgid "By device"
+msgstr "Per enhet"
+
+msgid "By extension"
+msgstr "Per tillägg"
+
+msgid "Call blocked: no active permission"
+msgstr "Anropet blockerades: ingen aktiv behörighet"
+
+msgid "Called a system service"
+msgstr "Anropade en systemtjänst"
+
+msgid "Can reach this device"
+msgstr "Kan nå den här enheten"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Cancel pairing"
+msgstr "Avbryt parkoppling"
+
+msgid "Cannot inspect login startup: {reason}"
+msgstr "Det går inte att kontrollera start vid inloggning: {reason}"
+
+msgid "Cannot load the selected family"
+msgstr "Det går inte att läsa in det valda typsnittet"
+
+msgid "Cannot open the application folder: {reason}"
+msgstr "Det går inte att öppna programmappen: {reason}"
+
+msgid "Cannot open the font file."
+msgstr "Det går inte att öppna typsnittsfilen."
+
+msgid "Cannot read the font file."
+msgstr "Det går inte att läsa typsnittsfilen."
+
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr "Kortbetalningar går via skaparens länkade Stripe-konto där Ko-fi erbjuder det. Betalningssätten varierar. Athena hanterar aldrig dina kortuppgifter."
+
+msgid "Changed an app's permission"
+msgstr "Ändrade en apps behörighet"
+
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr "Välj Athena i den andra appen nu. Sedan visar båda samma nummer."
+
+msgid "Choose a PNG or a JPEG picture."
+msgstr "Välj en PNG- eller JPEG-bild."
+
+msgid "Choose a connected device above to follow its log."
+msgstr "Välj en ansluten enhet ovan för att följa dess logg."
+
+msgid "Choose a file up to 4 MiB"
+msgstr "Välj en fil på högst 4 MiB"
+
+msgid "Choose a font file up to 16 MiB."
+msgstr "Välj en typsnittsfil på högst 16 MiB."
+
+msgid "Choose a language file"
+msgstr "Välj en språkfil"
+
+msgid "Choose a picture"
+msgstr "Välj en bild"
+
+msgid "Choose a terminal font"
+msgstr "Välj ett typsnitt för terminalen"
+
+msgid "Choose an extension"
+msgstr "Välj ett tillägg"
+
+msgid "Choose device"
+msgstr "Välj enhet"
+
+msgid "Choose the device to run it on"
+msgstr "Välj vilken enhet det ska köras på"
+
+msgid "Clear"
+msgstr "Rensa"
+
+msgid "Clear app history"
+msgstr "Rensa apphistorik"
+
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr "Rensa apphistoriken? Väntande förfrågningar och nätverksaktivitet finns kvar."
+
+msgid "Clear history"
+msgstr "Rensa historik"
+
+msgid "Clear the events?"
+msgstr "Rensa händelserna?"
+
+msgid "Clear the phone's log?"
+msgstr "Rensa telefonens logg?"
+
+msgid "Clear the saved command history?"
+msgstr "Rensa den sparade kommandohistoriken?"
+
+msgid "Close the window"
+msgstr "Stäng fönstret"
+
+msgid "Colour, theme"
+msgstr "Färg, tema"
+
+msgid "Command history & ADB"
+msgstr "Kommandohistorik och ADB"
+
+msgid "Commands and their output will appear here."
+msgstr "Kommandon och deras utdata visas här."
+
+msgid "Command…"
+msgstr "Kommando…"
+
+msgid "Compatibility"
+msgstr "Kompatibilitet"
+
+msgid "Compose"
+msgstr "Skriv"
+
+msgid "Compose a line"
+msgstr "Skriv en rad"
+
+msgid "Computer"
+msgstr "Dator"
+
+msgid "Computers"
+msgstr "Datorer"
+
+msgid "Confirm"
+msgstr "Bekräfta"
+
+msgid "Connect"
+msgstr "Anslut"
+
+msgid "Connect code"
+msgstr "Anslutningskod"
+
+msgid "Connected"
+msgstr "Ansluten"
+
+msgid "Connecting adb"
+msgstr "Ansluter adb"
+
+msgid "Connecting to shell…"
+msgstr "Ansluter till skalet…"
+
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr "Ansluter till telefonens ADB på port {port}…"
+
+msgid "Connecting to {name}"
+msgstr "Ansluter till {name}"
+
+msgid "Connecting…"
+msgstr "Ansluter…"
+
+msgid "Connection blocked: no active grant"
+msgstr "Anslutningen blockerades: ingen aktiv behörighet"
+
+msgid "Connections, on and off, address, code"
+msgstr "Anslutningar, på och av, adress, kod"
+
+msgid "Console"
+msgstr "Konsol"
+
+msgid "Copied"
+msgstr "Kopierat"
+
+msgid "Copy"
+msgstr "Kopiera"
+
+msgid "Copy IP:port"
+msgstr "Kopiera IP:port"
+
+msgid "Copy address"
+msgstr "Kopiera adress"
+
+msgid "Copy code"
+msgstr "Kopiera kod"
+
+msgid "Copy connect code"
+msgstr "Kopiera anslutningskod"
+
+msgid "Copy identity"
+msgstr "Kopiera identitet"
+
+msgid "Copy serial"
+msgstr "Kopiera serienummer"
+
+msgid "Copy start command"
+msgstr "Kopiera startkommando"
+
+msgid "Copy summary"
+msgstr "Kopiera sammanfattning"
+
+msgid "Copy this theme"
+msgstr "Kopiera det här temat"
+
+msgid "Copy what is marked"
+msgstr "Kopiera det markerade"
+
+msgid "Coral"
+msgstr "Korall"
+
+msgid "Could not copy the ADB address"
+msgstr "Det gick inte att kopiera ADB-adressen"
+
+msgid "Could not read the selected file"
+msgstr "Det gick inte att läsa den valda filen"
+
+msgid "Could not save this font."
+msgstr "Det gick inte att spara typsnittet."
+
+msgid "Crash reports"
+msgstr "Kraschrapporter"
+
+msgid "Credits"
+msgstr "Tack till"
+
+msgid "Current target"
+msgstr "Aktuellt mål"
+
+msgid "Custom"
+msgstr "Anpassat"
+
+msgid "Cut off"
+msgstr "Avkortat"
+
+msgid "Delete every crash report kept on this device?"
+msgstr "Vill du radera alla kraschrapporter som sparats på den här enheten?"
+
+msgid "Delete reports"
+msgstr "Radera rapporter"
+
+msgid "Demo · read-only"
+msgstr "Demo · skrivskyddad"
+
+msgid "Deny"
+msgstr "Neka"
+
+msgid "Device"
+msgstr "Enhet"
+
+msgid "Device added"
+msgstr "Enheten har lagts till"
+
+msgid "Device name"
+msgstr "Enhetsnamn"
+
+msgid "Device {key} added"
+msgstr "Enheten {key} har lagts till"
+
+msgid "Devices"
+msgstr "Enheter"
+
+msgid "Devices that ask to pair"
+msgstr "Enheter som vill parkopplas"
+
+msgid "Diagnostics"
+msgstr "Diagnostik"
+
+msgid "Diagnostics  ›"
+msgstr "Diagnostik  ›"
+
+msgid "Did not run"
+msgstr "Kördes inte"
+
+msgid "Disconnect"
+msgstr "Koppla från"
+
+msgid "Discoverable nearby"
+msgstr "Synlig i närheten"
+
+msgid "Display name"
+msgstr "Visningsnamn"
+
+msgid "Display over other apps"
+msgstr "Visa över andra appar"
+
+msgid "Do not run it"
+msgstr "Kör inte"
+
+msgid "Done"
+msgstr "Klar"
+
+msgid "Download"
+msgstr "Ladda ner"
+
+msgid "Early releases too"
+msgstr "Även tidiga versioner"
+
+msgid "Edit relay"
+msgstr "Redigera relä"
+
+msgid "Editor"
+msgstr "Redigerare"
+
+msgid "End"
+msgstr "Avsluta"
+
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr "Avsluta sessionen och byta skal? Programmet som körs och ditt oskickade utkast går förlorade."
+
+msgid "End-to-end encrypted"
+msgstr "Totalsträckskrypterat"
+
+msgid "Ended"
+msgstr "Avslutad"
+
+msgid "Ended with {code}"
+msgstr "Avslutades med {code}"
+
+msgid "Engine"
+msgstr "Motor"
+
+msgid "English is part of Athena and needs no file."
+msgstr "Engelska ingår i Athena och behöver ingen fil."
+
+msgid "Enter code"
+msgstr "Ange kod"
+
+msgid "Error"
+msgstr "Fel"
+
+msgid "Events"
+msgstr "Händelser"
+
+msgid "Every key as it was"
+msgstr "Återställ alla tangenter"
+
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr "Allt annat i listan omfattas av licenserna MIT, Apache-2.0, BSD eller ISC, som kräver att deras licenstexter följer med programvaran."
+
+msgid "Exit {code}"
+msgstr "Slutkod {code}"
+
+msgid "Exited · {code}"
+msgstr "Avslutad · {code}"
+
+msgid "Extensions"
+msgstr "Tillägg"
+
+msgid "Extensions of Athena"
+msgstr "Tillägg till Athena"
+
+msgid "Extensions…"
+msgstr "Tillägg…"
+
+msgid "Failed"
+msgstr "Misslyckades"
+
+msgid "Fetching…"
+msgstr "Hämtar…"
+
+msgid "File picker unavailable"
+msgstr "Filväljaren är inte tillgänglig"
+
+msgid "File → stdin"
+msgstr "Fil → stdin"
+
+msgid "Fill the screen"
+msgstr "Fyll skärmen"
+
+msgid "Finish picking first"
+msgstr "Slutför valet först"
+
+msgid "Flatpak keeps this Athena up to date."
+msgstr "Flatpak håller Athena uppdaterad."
+
+msgid "Fold the menu"
+msgstr "Fäll ihop menyn"
+
+msgid "Follow the log of {phone}"
+msgstr "Följ loggen för {phone}"
+
+msgid "Follow {phone} instead"
+msgstr "Följ {phone} i stället"
+
+msgid "Following the log of {name}"
+msgstr "Följer loggen för {name}"
+
+msgid "Font picker closed"
+msgstr "Typsnittsväljaren stängdes"
+
+msgid "Font picker unavailable"
+msgstr "Typsnittsväljaren är inte tillgänglig"
+
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "För den här telefonen behöver Athena att trådlös felsökning är på och har parkopplats en gång: Anslut, Privilegierad tjänst."
+
+msgid "Forest"
+msgstr "Skog"
+
+msgid "Forget"
+msgstr "Glöm"
+
+msgid "Forget device"
+msgstr "Glöm enheten"
+
+msgid "Forget {name} and remove the saved connection?"
+msgstr "Glömma {name} och ta bort den sparade anslutningen?"
+
+msgid "Forward a page"
+msgstr "Framåt en sida"
+
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr "Hittade parkopplingsrutan. Tryck på Ange kod och skriv de sex siffrorna som visas där."
+
+msgid "Full"
+msgstr "Full"
+
+msgid "Get Athena  ↗"
+msgstr "Hämta Athena  ↗"
+
+msgid "Get it  ↗"
+msgstr "Hämta  ↗"
+
+msgid "GitHub does not want to be asked for a while."
+msgstr "GitHub tar inte emot fler förfrågningar på ett tag."
+
+msgid "Give every shortcut its own key again?"
+msgstr "Återställa alla kortkommandon till sina egna tangenter?"
+
+msgid "Google Play keeps Athena up to date."
+msgstr "Google Play håller Athena uppdaterad."
+
+msgid "Graphics card"
+msgstr "Grafikkort"
+
+msgid "Hidden"
+msgstr "Dold"
+
+msgid "Hide"
+msgstr "Dölj"
+
+msgid "Hold and drag to reorder"
+msgstr "Håll och dra för att ändra ordning"
+
+msgid "Home"
+msgstr "Hem"
+
+msgid "Host"
+msgstr "Värd"
+
+msgid "Host is off"
+msgstr "Värden är av"
+
+msgid "Host is on"
+msgstr "Värden är på"
+
+msgid "Host was turned off"
+msgstr "Värden stängdes av"
+
+msgid "How Android ended Athena"
+msgstr "Så avslutade Android Athena"
+
+msgid "Identity"
+msgstr "Identitet"
+
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr "Om du har nytta av Athena kan du lämna frivillig dricks. Allt Athena gör förblir gratis, utan annonser, betalfunktioner eller förtur."
+
+msgid "In a terminal"
+msgstr "I en terminal"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Install it"
+msgstr "Installera"
+
+msgid "Install without asking"
+msgstr "Installera utan att fråga"
+
+msgid "Installed"
+msgstr "Installerat"
+
+msgid "Installed for"
+msgstr "Installerat för"
+
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr "Installationen tillåter inget av detta. Du tillåter det senare, för en enhet i taget."
+
+msgid "Interface"
+msgstr "Gränssnitt"
+
+msgid "Internet, port, address, connection"
+msgstr "Internet, port, adress, anslutning"
+
+msgid "Invalid file data"
+msgstr "Ogiltiga fildata"
+
+msgid "Invalid file selection"
+msgstr "Ogiltigt filval"
+
+msgid "Invalid or oversized command"
+msgstr "Ogiltigt eller för långt kommando"
+
+msgid "Invalid picture"
+msgstr "Ogiltig bild"
+
+msgid "Invalid program path."
+msgstr "Ogiltig programsökväg."
+
+msgid "It asks for nothing: it can only show its own pages."
+msgstr "Det begär ingenting: det kan bara visa sina egna sidor."
+
+msgid "It cannot be run: {reason}"
+msgstr "Det kan inte köras: {reason}"
+
+msgid "It could not be fetched: {reason}"
+msgstr "Det gick inte att hämta: {reason}"
+
+msgid "It could not be kept: {reason}"
+msgstr "Det gick inte att spara: {reason}"
+
+msgid "It could not be started: {reason}"
+msgstr "Det gick inte att starta: {reason}"
+
+msgid "It could not start"
+msgstr "Det gick inte att starta"
+
+msgid "It crashed"
+msgstr "Appen kraschade"
+
+msgid "It did not answer, so Android ended it"
+msgstr "Appen svarade inte, så Android avslutade den"
+
+msgid "It ended by itself"
+msgstr "Avslutades av sig själv"
+
+msgid "It ended by itself."
+msgstr "Det avslutades av sig självt."
+
+msgid "It ended by itself: {reason}"
+msgstr "Det avslutades av sig självt: {reason}"
+
+msgid "It failed: {reason}"
+msgstr "Det misslyckades: {reason}"
+
+msgid "It has no file for this system."
+msgstr "Det har ingen fil för det här systemet."
+
+msgid "It is not installed any more."
+msgstr "Det är inte installerat längre."
+
+msgid "It is not the program you paired."
+msgstr "Det är inte programmet du parkopplade."
+
+msgid "It keeps as much as an extension may already."
+msgstr "Det sparar redan så mycket som ett tillägg får."
+
+msgid "It runs {program}"
+msgstr "Det kör {program}"
+
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr "Det ersätter version {version} och får det som den versionen sparade. Det som den versionen tilläts göra återkallas."
+
+msgid "It takes the place of {friend}, which is paired now."
+msgstr "Den ersätter {friend}, som är parkopplad nu."
+
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr "Den visar den som felsöker Athena var varje del av appen befann sig. Det du skrev och det som visades utelämnas så långt det går. Ge den bara till någon du litar på."
+
+msgid "It wanted more memory than an extension may have."
+msgstr "Det ville ha mer minne än ett tillägg får använda."
+
+msgid "It was closed or stopped by its person"
+msgstr "Appen stängdes eller stoppades av användaren"
+
+msgid "It was frozen when it had to answer"
+msgstr "Appen var fryst när den behövde svara"
+
+msgid "It was updated"
+msgstr "Appen uppdaterades"
+
+msgid "It worked too long on one thing."
+msgstr "Det arbetade för länge med en sak."
+
+msgid "Its file is another one now. Open the page again."
+msgstr "Filen har bytts ut. Öppna sidan igen."
+
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr "Filerna är inte signerade än, så Athena hämtar dem inte på egen hand."
+
+msgid "Its name among extensions"
+msgstr "Namn bland tilläggen"
+
+msgid "Keep a minidump"
+msgstr "Spara en minidump"
+
+msgid "Keep running in the background"
+msgstr "Fortsätt köra i bakgrunden"
+
+msgid "Keep the host and connections running after the last window closes."
+msgstr "Håll värden och anslutningarna igång när sista fönstret stängs."
+
+msgid "Keyboard"
+msgstr "Tangentbord"
+
+msgid "Language files"
+msgstr "Språkfiler"
+
+msgid "Languages"
+msgstr "Språk"
+
+msgid "Languages cannot be chosen here."
+msgstr "Det går inte att välja språk här."
+
+msgid "Languages…"
+msgstr "Språk…"
+
+msgid "Larger"
+msgstr "Större"
+
+msgid "Lend the terminal"
+msgstr "Låna ut terminalen"
+
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr "Låt Athena visas över andra appar för att svara i en panel."
+
+msgid "Licence"
+msgstr "Licens"
+
+msgid "Licence  ↗"
+msgstr "Licens  ↗"
+
+msgid "Licence: {name}"
+msgstr "Licens: {name}"
+
+msgid "Licences"
+msgstr "Licenser"
+
+msgid "Ligatures"
+msgstr "Ligaturer"
+
+msgid "Light"
+msgstr "Ljust"
+
+msgid "Line+"
+msgstr "Rad+"
+
+msgid "Listen on"
+msgstr "Lyssna på"
+
+msgid "Local"
+msgstr "Lokal"
+
+msgid "Look now"
+msgstr "Sök nu"
+
+msgid "Look once a day"
+msgstr "Sök en gång om dagen"
+
+msgid "Looking for languages…"
+msgstr "Söker efter språk…"
+
+msgid "Looking for the local ADB listener…"
+msgstr "Söker efter den lokala ADB-lyssnaren…"
+
+msgid "Looking for the wireless-debugging port…"
+msgstr "Söker efter porten för trådlös felsökning…"
+
+msgid "Looking…"
+msgstr "Söker…"
+
+msgid "Mark the output above"
+msgstr "Markera utdata ovanför"
+
+msgid "Mark the output below"
+msgstr "Markera utdata nedanför"
+
+msgid "May it do this?"
+msgstr "Får den göra det här?"
+
+msgid "Midnight"
+msgstr "Midnatt"
+
+msgid "Mint"
+msgstr "Mint"
+
+msgid "Mist"
+msgstr "Dimma"
+
+msgid "Motion"
+msgstr "Rörelse"
+
+msgid "My relay"
+msgstr "Mitt relä"
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "Name your relay first: https:// and its host."
+msgstr "Ange ditt relä först: https:// och dess värdnamn."
+
+msgid "Name, picture, avatar, profile, key"
+msgstr "Namn, bild, avatar, profil, nyckel"
+
+msgid "Nearby"
+msgstr "I närheten"
+
+msgid "Network"
+msgstr "Nätverk"
+
+msgid "Network settings unavailable"
+msgstr "Nätverksinställningarna är inte tillgängliga"
+
+msgid "Network updated. Restart to apply."
+msgstr "Nätverket har uppdaterats. Starta om för att tillämpa."
+
+msgid "New connections are paused."
+msgstr "Nya anslutningar är pausade."
+
+msgid "New device"
+msgstr "Ny enhet"
+
+msgid "New devices"
+msgstr "Nya enheter"
+
+msgid "Newest"
+msgstr "Senaste"
+
+msgid "Next"
+msgstr "Nästa"
+
+msgid "No"
+msgstr "Nej"
+
+msgid "No active session"
+msgstr "Ingen aktiv session"
+
+msgid "No activity yet."
+msgstr "Ingen aktivitet än."
+
+msgid "No app here can choose a file."
+msgstr "Ingen app här kan välja en fil."
+
+msgid "No app here can choose a picture."
+msgstr "Ingen app här kan välja en bild."
+
+msgid "No app here can choose where a file is saved."
+msgstr "Ingen app här kan välja var en fil sparas."
+
+msgid "No application yet."
+msgstr "Ingen app än."
+
+msgid "No command was given."
+msgstr "Inget kommando angavs."
+
+msgid "No device backend"
+msgstr "Ingen enhetsbackend"
+
+msgid "No device connection"
+msgstr "Ingen enhetsanslutning"
+
+msgid "No device it is for is connected."
+msgstr "Ingen enhet som den är avsedd för är ansluten."
+
+msgid "No events yet."
+msgstr "Inga händelser än."
+
+msgid "No extension asks for anything here."
+msgstr "Inget tillägg ber om något här."
+
+msgid "No extension is called {id}."
+msgstr "Inget tillägg heter {id}."
+
+msgid "No font storage"
+msgstr "Ingen lagring för typsnitt"
+
+msgid "No home folder."
+msgstr "Ingen hemmapp."
+
+msgid "No languages are published for this version yet."
+msgstr "Inga språk har publicerats för den här versionen än."
+
+msgid "No lines yet."
+msgstr "Inga rader än."
+
+msgid "No matching apps."
+msgstr "Inga matchande appar."
+
+msgid "No matching computers."
+msgstr "Inga matchande datorer."
+
+msgid "No other device"
+msgstr "Ingen annan enhet"
+
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr "Ingen dialogruta för parkoppling hittades. Öppna Trådlös felsökning → Parkoppla enheten med en parkopplingskod och försök igen."
+
+msgid "No problems reported."
+msgstr "Inga problem rapporterade."
+
+msgid "No startup folder."
+msgstr "Ingen autostartmapp."
+
+msgid "No terminal"
+msgstr "Ingen terminal"
+
+msgid "No user profile."
+msgstr "Ingen användarprofil."
+
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr "Ingen tjänst för trådlös felsökning hittades. Anslut till Wi-Fi, aktivera Trådlös felsökning i Utvecklaralternativ och försök igen."
+
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr "Ingen utom den som gjort det går i god för det. Installera det om du vet var filen kommer ifrån."
+
+msgid "None"
+msgstr "Inga"
+
+msgid "None yet."
+msgstr "Inga än."
+
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr "Inga än. Ett tillägg är en fil som slutar på .wasm."
+
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr "Inga. Rapporter stannar på den här enheten och gamla försvinner av sig själva."
+
+msgid "Not downloaded"
+msgstr "Inte hämtat"
+
+msgid "Not now: tap outside. It stays under Access."
+msgstr "Inte nu: tryck utanför. Det finns kvar under Åtkomst."
+
+msgid "Not on a computer."
+msgstr "Inte på en dator."
+
+msgid "Not on this device."
+msgstr "Inte på den här enheten."
+
+msgid "Not on this system"
+msgstr "Inte på det här systemet"
+
+msgid "Not paired"
+msgstr "Inte parkopplad"
+
+msgid "Not watched"
+msgstr "Bevakas inte"
+
+msgid "Nothing allowed"
+msgstr "Inget tillåtet"
+
+msgid "Nothing by itself"
+msgstr "Inget på egen hand"
+
+msgid "Nothing can be kept as `{name}`."
+msgstr "Inget kan sparas som `{name}`."
+
+msgid "Nothing here says that."
+msgstr "Inget här matchar det."
+
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr "Inget i detta meddelande utesluter ansvar som enligt tillämplig lag inte får uteslutas, eller begränsar rättigheter som man enligt lag inte kan avstå från."
+
+msgid "Nothing is found on the network here."
+msgstr "Inget hittas på nätverket här."
+
+msgid "Nothing is kept here."
+msgstr "Inget sparas här."
+
+msgid "Nothing is lent here."
+msgstr "Inget lånas ut här."
+
+msgid "Nothing matches in the paused log."
+msgstr "Inget matchar i den pausade loggen."
+
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr "Inget öppnades: den här enheten kan inte lyssna på {address} just nu ({reason}). Välj var den lyssnar under Nätverk."
+
+msgid "Notice"
+msgstr "Meddelande"
+
+msgid "Notices"
+msgstr "Meddelanden"
+
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr "Märker när telefonens nätverk ändras. En lokal kopia håller det ounderhållna chrono utanför bygget."
+
+msgid "Notifications"
+msgstr "Aviseringar"
+
+msgid "Now say yes in {name} too."
+msgstr "Säg nu ja i {name} också."
+
+msgid "Off"
+msgstr "Av"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "On"
+msgstr "På"
+
+msgid "On other pages"
+msgstr "På andra sidor"
+
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr "På samma nätverk visas den här av sig själv. Från andra platser lägger du till den med anslutningskoden som du kopierar där."
+
+msgid "On this device"
+msgstr "På den här enheten"
+
+msgid "One hour"
+msgstr "En timme"
+
+msgid "One of its permissions was changed"
+msgstr "En av dess behörigheter har ändrats"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr "Bara en del av programmen är nya. Installera Athena igen: {reason}"
+
+msgid "Open Athena"
+msgstr "Öppna Athena"
+
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr "Öppna Athena på den andra enheten också: appen på en telefon, det här programmet på en dator."
+
+msgid "Open Athena to install it."
+msgstr "Öppna Athena för att installera den."
+
+msgid "Open Athena to see what is new."
+msgstr "Öppna Athena för att se vad som är nytt."
+
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr "Öppna Athena och tryck på siffrorna som enheten visar."
+
+msgid "Open Developer options and enable Wireless debugging."
+msgstr "Öppna Utvecklaralternativ och aktivera Trådlös felsökning."
+
+msgid "Open Ko-fi  ↗"
+msgstr "Öppna Ko-fi  ↗"
+
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr "Öppna Inställningar → Utvecklaralternativ → Trådlös felsökning → Parkoppla enheten med en parkopplingskod. Athena letar efter den."
+
+msgid "Open a terminal on this computer"
+msgstr "Öppna en terminal på den här datorn"
+
+msgid "Open a terminal on this phone"
+msgstr "Öppna en terminal på den här telefonen"
+
+msgid "Open a terminal?"
+msgstr "Öppna en terminal?"
+
+msgid "Open again"
+msgstr "Öppna igen"
+
+msgid "Open folder"
+msgstr "Öppna mapp"
+
+msgid "Open now"
+msgstr "Öppna nu"
+
+msgid "Open source · {licence} · {version}"
+msgstr "Öppen källkod · {licence} · {version}"
+
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr "Optimerad: telefonen kan stoppa värden när den är inaktiv, och då tappar parkopplade enheter kontakten tills du öppnar Athena. Välj Obegränsad för att den alltid ska kunna nås."
+
+msgid "Or choose a connected device above."
+msgstr "Eller välj en ansluten enhet ovan."
+
+msgid "Other applications"
+msgstr "Andra appar"
+
+msgid "Other applications cannot show the terminal here."
+msgstr "Andra appar kan inte visa terminalen här."
+
+msgid "Other devices"
+msgstr "Andra enheter"
+
+msgid "Other services"
+msgstr "Andra tjänster"
+
+msgid "Output truncated by the device"
+msgstr "Utdata kortades av enheten"
+
+msgid "Overview"
+msgstr "Översikt"
+
+msgid "Package"
+msgstr "Paket"
+
+msgid "Page {page} of {all}"
+msgstr "Sida {page} av {all}"
+
+msgid "Pages"
+msgstr "Sidor"
+
+msgid "Pages for your devices that others make."
+msgstr "Sidor för dina enheter som andra har gjort."
+
+msgid "Pages others make"
+msgstr "Sidor som andra gör"
+
+msgid "Pair"
+msgstr "Parkoppla"
+
+msgid "Pair again"
+msgstr "Parkoppla igen"
+
+msgid "Pair an application"
+msgstr "Parkoppla en app"
+
+msgid "Pair this phone"
+msgstr "Parkoppla den här telefonen"
+
+msgid "Paired"
+msgstr "Parkopplad"
+
+msgid "Paired devices"
+msgstr "Parkopplade enheter"
+
+msgid "Paired devices can reach this device."
+msgstr "Parkopplade enheter kan nå den här enheten."
+
+msgid "Paired with this phone"
+msgstr "Parkopplad med den här telefonen"
+
+msgid "Paired with {name}"
+msgstr "Parkopplad med {name}"
+
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr "Parkopplad. Athena kan nu starta sin tjänst från den här telefonen: tryck på Starta i Athena."
+
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr "Parkopplad. Athena startar sin tjänst: tryck för att följa."
+
+msgid "Pairing"
+msgstr "Parkoppling"
+
+msgid "Pairing code wanted"
+msgstr "Parkopplingskod behövs"
+
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr "Parkoppling kräver Athenas aviseringar: slå på dem och tryck sedan på Parkoppla igen."
+
+msgid "Pairing progress"
+msgstr "Parkopplingsförlopp"
+
+msgid "Pairing request"
+msgstr "Begäran om parkoppling"
+
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr "Parkopplingen tog för lång tid. Starta den igen från Athena när dialogrutan för parkoppling är öppen."
+
+msgid "Pairing with {name} cancelled"
+msgstr "Parkopplingen med {name} avbröts"
+
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr "Parkopplar med {name}: tryck på samma sekvens på båda skärmarna"
+
+msgid "Pairing…"
+msgstr "Parkopplar…"
+
+msgid "Paper"
+msgstr "Papper"
+
+msgid "Part of Athena"
+msgstr "En del av Athena"
+
+msgid "Paste"
+msgstr "Klistra in"
+
+msgid "Paste a theme…"
+msgstr "Klistra in ett tema…"
+
+msgid "Paste exceeds 1 MiB"
+msgstr "Inklistringen är större än 1 MiB"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Permission request unavailable."
+msgstr "Det går inte att begära behörighet."
+
+msgid "Permissions"
+msgstr "Behörigheter"
+
+msgid "Permissions…"
+msgstr "Behörigheter…"
+
+msgid "Phone log"
+msgstr "Telefonlogg"
+
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr "Telefonen kan nås, men ADB svarade inte. Kontrollera Trådlös felsökning på den telefonen."
+
+msgid "Phones"
+msgstr "Telefoner"
+
+msgid "Picker unavailable"
+msgstr "Väljaren är inte tillgänglig"
+
+msgid "Pictures"
+msgstr "Bilder"
+
+msgid "Press Back again to exit"
+msgstr "Tryck på Tillbaka igen för att avsluta"
+
+msgid "Press a key…"
+msgstr "Tryck på en tangent…"
+
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr "Tryck på en rad och sedan på tangenten den ska ha. Backsteg lämnar raden utan tangent, och Escape lämnar den som den var."
+
+msgid "Privileged service"
+msgstr "Privilegierad tjänst"
+
+msgid "Public"
+msgstr "Offentlig"
+
+msgid "Pure Black"
+msgstr "Helsvart"
+
+msgid "Put every card back where it was?"
+msgstr "Lägga tillbaka alla kort där de var?"
+
+msgid "Ran a command"
+msgstr "Körde ett kommando"
+
+msgid "Rasterises vector shapes in the window."
+msgstr "Rastrerar vektorformer i fönstret."
+
+msgid "Reach"
+msgstr "Räckvidd"
+
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr "Läser och skriver de sparade behörigheterna och meddelandena mellan Athenas delar."
+
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr "Läser typsnittsfiler: appens eget typsnitt och de typsnitt som är installerade på enheten, för tecken som det saknar."
+
+msgid "Reconnect"
+msgstr "Återanslut"
+
+msgid "Reduced"
+msgstr "Reducerad"
+
+msgid "Refresh"
+msgstr "Uppdatera"
+
+msgid "Refused by the system"
+msgstr "Nekades av systemet"
+
+msgid "Relay URL"
+msgstr "Relä-URL"
+
+msgid "Remove"
+msgstr "Ta bort"
+
+msgid "Remove this picture?"
+msgstr "Ta bort den här bilden?"
+
+msgid "Remove {name}, and everything it kept?"
+msgstr "Ta bort {name} och allt som sparats där?"
+
+msgid "Remove {name}?"
+msgstr "Ta bort {name}?"
+
+msgid "Renderer"
+msgstr "Renderare"
+
+msgid "Rendering"
+msgstr "Rendering"
+
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr "Ersätta den här identiteten? Befintliga parkopplingar slutar fungera och måste göras om."
+
+msgid "Requested access"
+msgstr "Begärde åtkomst"
+
+msgid "Requested access via {api}"
+msgstr "Begärde åtkomst via {api}"
+
+msgid "Reset"
+msgstr "Återställ"
+
+msgid "Reset identity"
+msgstr "Återställ identitet"
+
+msgid "Restart"
+msgstr "Starta om"
+
+msgid "Restart failed. Check the service status and try again."
+msgstr "Omstarten misslyckades. Kontrollera tjänstens status och försök igen."
+
+msgid "Restart not confirmed. Check the running service."
+msgstr "Omstarten har inte bekräftats. Kontrollera tjänsten som körs."
+
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr "Omstarten har inte bekräftats. Den nya tjänsten anslöt inte inom 15 sekunder."
+
+msgid "Restart the active service?"
+msgstr "Starta om den aktiva tjänsten?"
+
+msgid "Restarting the privileged service…"
+msgstr "Startar om den privilegierade tjänsten…"
+
+msgid "Restore wireless debugging"
+msgstr "Återställ trådlös felsökning"
+
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr "Begränsad: telefonen tillåter inget i bakgrunden, så värden körs bara medan det här fönstret är öppet. Välj Obegränsad för att den ska gå att nå hela tiden."
+
+msgid "Resume"
+msgstr "Återuppta"
+
+msgid "Retry"
+msgstr "Försök igen"
+
+msgid "Return to live shell"
+msgstr "Tillbaka till aktivt skal"
+
+msgid "Revoke"
+msgstr "Återkalla"
+
+msgid "Revoke access for {label}?"
+msgstr "Återkalla åtkomst för {label}?"
+
+msgid "Revoke access for {who}?"
+msgstr "Återkalla åtkomst för {who}?"
+
+msgid "Risks"
+msgstr "Risker"
+
+msgid "Root"
+msgstr "Root"
+
+msgid "Root is not available on this phone: {reason}"
+msgstr "Root är inte tillgängligt på den här telefonen: {reason}"
+
+msgid "Root was refused or is not available (exit {code})."
+msgstr "Root nekades eller är inte tillgängligt (slutkod {code})."
+
+msgid "Rose"
+msgstr "Rosa"
+
+msgid "Run in the background"
+msgstr "Kör i bakgrunden"
+
+msgid "Run it"
+msgstr "Kör"
+
+msgid "Running"
+msgstr "Körs"
+
+msgid "Running as root"
+msgstr "Körs som root"
+
+msgid "Running as shell"
+msgstr "Körs som shell"
+
+msgid "Running as uid {uid}"
+msgstr "Körs som uid {uid}"
+
+msgid "Running with unknown rights"
+msgstr "Körs med okända rättigheter"
+
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr "Sköter anslutningarna och fönstrets väntan utan att de blockerar varandra."
+
+msgid "Save the file"
+msgstr "Spara filen"
+
+msgid "Say yes only if {name} shows this number now."
+msgstr "Svara ja bara om {name} visar det här numret nu."
+
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr "Meddelar på skrivbordet att en enhet vill parkopplas, eller att det finns en nyare Athena, när inget Athena-fönster ligger överst."
+
+msgid "Scale"
+msgstr "Skala"
+
+msgid "Search"
+msgstr "Sök"
+
+msgid "Search access"
+msgstr "Sök åtkomst"
+
+msgid "Search the log"
+msgstr "Sök i loggen"
+
+msgid "Search the log…"
+msgstr "Sök i loggen…"
+
+msgid "Search the settings…"
+msgstr "Sök i inställningarna…"
+
+msgid "Search…"
+msgstr "Sök…"
+
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr "Säkerhetsåtgärder minskar risken, men de kan inte garantera att sårbarheter, obehörig åtkomst eller spridning av uppgifter aldrig inträffar. En kapad dator, app eller ett kapat tillägg som du har gett tillåtelse kan göra det du har tillåtit."
+
+msgid "Separate text size"
+msgstr "Separat textstorlek"
+
+msgid "Service"
+msgstr "Tjänst"
+
+msgid "Service off"
+msgstr "Tjänsten är av"
+
+msgid "Service restarted. Apps can reconnect now."
+msgstr "Tjänsten har startats om. Appar kan återansluta nu."
+
+msgid "Service running"
+msgstr "Tjänsten körs"
+
+msgid "Session closed"
+msgstr "Sessionen är stängd"
+
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr "Bara sessionstider och händelsetyper. Inget skickas automatiskt."
+
+msgid "Session unavailable. Reconnect this computer."
+msgstr "Sessionen är inte tillgänglig. Återanslut den här datorn."
+
+msgid "Set as target"
+msgstr "Ange som mål"
+
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr "Formar texten i fönstret: vilken glyf varje bokstav blir och var den hamnar."
+
+msgid "Shortcuts"
+msgstr "Genvägar"
+
+msgid "Shortcuts  ›"
+msgstr "Genvägar  ›"
+
+msgid "Show"
+msgstr "Visa"
+
+msgid "Signed by"
+msgstr "Signerad av"
+
+msgid "Six-digit pairing code"
+msgstr "Sexsiffrig parkopplingskod"
+
+msgid "Size at 100%"
+msgstr "Storlek vid 100 %"
+
+msgid "Sky"
+msgstr "Himmel"
+
+msgid "Sleeping"
+msgstr "I viloläge"
+
+msgid "Smaller"
+msgstr "Mindre"
+
+msgid "Software"
+msgstr "Programvara"
+
+msgid "Something it needs ended"
+msgstr "Något som den behöver har avslutats"
+
+msgid "Source  ↗"
+msgstr "Källkod  ↗"
+
+msgid "Speech recognition unavailable"
+msgstr "Taligenkänning är inte tillgänglig"
+
+msgid "Start"
+msgstr "Starta"
+
+msgid "Start Athena again? Open terminals and connections end."
+msgstr "Starta om Athena? Öppna terminaler och anslutningar avslutas."
+
+msgid "Start at login"
+msgstr "Starta vid inloggning"
+
+msgid "Start it now"
+msgstr "Starta den nu"
+
+msgid "Start the privileged service when the phone starts"
+msgstr "Starta den privilegierade tjänsten när telefonen startar"
+
+msgid "Start when the phone starts"
+msgstr "Starta när telefonen startar"
+
+msgid "Start with root"
+msgstr "Starta med root"
+
+msgid "Start with the system, boot, battery"
+msgstr "Start med systemet, uppstart, batteri"
+
+msgid "Started its own service"
+msgstr "Startade sin egen tjänst"
+
+msgid "Started; waiting for it to reach Athena…"
+msgstr "Startad. Väntar på att den ska nå Athena…"
+
+msgid "Starting…"
+msgstr "Startar…"
+
+msgid "Startup cannot be changed in this preview."
+msgstr "Autostart kan inte ändras i den här förhandsversionen."
+
+msgid "Stop"
+msgstr "Stoppa"
+
+msgid "Stop conflicting services"
+msgstr "Stoppa tjänster i konflikt"
+
+msgid "Stop following"
+msgstr "Sluta följa"
+
+msgid "Stop host"
+msgstr "Stoppa värd"
+
+msgid "Stop it"
+msgstr "Stoppa den"
+
+msgid "Stop the privileged service?"
+msgstr "Stoppa den privilegierade tjänsten?"
+
+msgid "Stopped"
+msgstr "Stoppad"
+
+msgid "Stopped."
+msgstr "Stoppad."
+
+msgid "Sure?"
+msgstr "Säker?"
+
+msgid "Switches on the left"
+msgstr "Reglage till vänster"
+
+msgid "System"
+msgstr "System"
+
+msgid "System Mono"
+msgstr "Systemets Mono"
+
+msgid "Take back everything {name} may do?"
+msgstr "Återkalla allt som {name} får göra?"
+
+msgid "Take everything back"
+msgstr "Återkalla allt"
+
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr "Tryck på de fem talen i samma ordning på båda. Sedan känner de varandra."
+
+msgid "Tap the numbers in the same order on both devices."
+msgstr "Tryck på talen i samma ordning på båda enheterna."
+
+msgid "Tap the same sequence on the other device."
+msgstr "Tryck på samma följd på den andra enheten."
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Terminal font"
+msgstr "Terminaltypsnitt"
+
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr "Terminaltypsnitt: JetBrains Mono och Fira Code, anpassade av Nerd Fonts v3.5.1. Båda använder SIL Open Font License 1.1."
+
+msgid "Terminal input busy"
+msgstr "Terminalens inmatning är upptagen"
+
+msgid "Terminal text"
+msgstr "Terminaltext"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Text · #RRGGBB"
+msgstr "Text · #RRGGBB"
+
+msgid "That file could not be read."
+msgstr "Det gick inte att läsa filen."
+
+msgid "That file is too large to be a profile picture."
+msgstr "Filen är för stor för att vara profilbild."
+
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr "Det är den här telefonens egen anslutningskod. Lägg till den andra telefonens."
+
+msgid "That language is not on this device."
+msgstr "Språket finns inte på den här enheten."
+
+msgid "That pairing has ended: pair again from the other device."
+msgstr "Parkopplingen har upphört. Parkoppla igen från den andra enheten."
+
+msgid "That picture could not be read."
+msgstr "Det gick inte att läsa bilden."
+
+msgid "That picture is not the size a profile picture is kept at."
+msgstr "Bilden har inte rätt storlek för en profilbild."
+
+msgid "That picture is too large to use."
+msgstr "Bilden är för stor för att användas."
+
+msgid "The Windows desktop requires its private application data folder."
+msgstr "Windows-appen kräver sin privata mapp för programdata."
+
+msgid "The app was turned off or changed"
+msgstr "Appen stängdes av eller ändrades"
+
+msgid "The background service"
+msgstr "Bakgrundstjänsten"
+
+msgid "The background service is missing beside the window."
+msgstr "Bakgrundstjänsten saknas bredvid fönsterprogrammet."
+
+msgid "The cards are back where they were."
+msgstr "Korten är tillbaka där de var."
+
+msgid "The clipboard did not take the text"
+msgstr "Det gick inte att kopiera texten till urklipp"
+
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr "Koden var fel eller så stängdes parkopplingsrutan. Öppna den igen och skriv in den nya koden."
+
+msgid "The cryptographic building blocks under rustls."
+msgstr "De kryptografiska byggstenarna under rustls."
+
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr "Den krypterade anslutningen mellan en dator du har tillåtit och den här telefonen, över alla nätverk."
+
+msgid "The encryption of those connections."
+msgstr "Krypteringen av de anslutningarna."
+
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr "Tillägget väljer själv vad detta gör. Det kan komma åt allt som finns på enheten: filer, konton, andra appar."
+
+msgid "The file could not be read: {reason}"
+msgstr "Det gick inte att läsa filen: {reason}"
+
+msgid "The file could not be written there."
+msgstr "Det gick inte att skriva filen där."
+
+msgid "The file does not say which language it is."
+msgstr "Filen anger inte vilket språk den gäller."
+
+msgid "The file is too large."
+msgstr "Filen är för stor."
+
+msgid "The file was not saved: {reason}"
+msgstr "Filen sparades inte: {reason}"
+
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr "Tolken som tillägg körs i, avskilt från allt annat."
+
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr "Det gick inte att läsa den sparade lyssningsadressen. Välj den igen under Nätverk."
+
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr "Det gick inte att läsa det sparade nätverksvalet. Välj igen under Nätverk."
+
+msgid "The language could not be kept: {reason}"
+msgstr "Det gick inte att spara språket: {reason}"
+
+msgid "The languages can be asked for again in a while."
+msgstr "Du kan hämta språken igen om en stund."
+
+msgid "The languages could not be fetched: {reason}"
+msgstr "Det gick inte att hämta språken: {reason}"
+
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr "Licensen och meddelandet för just den här filen har inte godkänts. Läs dem och försök igen."
+
+msgid "The list of your devices could not be opened."
+msgstr "Det gick inte att öppna listan över dina enheter."
+
+msgid "The log could not be followed: {reason}"
+msgstr "Det gick inte att följa loggen: {reason}"
+
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr "Tilläggets manifest är felaktigt: {reason}"
+
+msgid "The native window, input, components and scene compositor."
+msgstr "Det inbyggda fönstret, inmatning, komponenter och scenkompositor."
+
+msgid "The new programs could not be put in place: {reason}"
+msgstr "Det gick inte att lägga de nya programmen på plats: {reason}"
+
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr "Den nya versionen är inte signerad av den som gör Athena. Den togs inte emot."
+
+msgid "The page is closed."
+msgstr "Sidan är stängd."
+
+msgid "The pairing code has six digits."
+msgstr "Parkopplingskoden har sex siffror."
+
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr "Telefonen körde startkommandot, men processen fortsatte inte att köras. Loggen finns i {file}."
+
+msgid "The phone's log ended"
+msgstr "Telefonens logg avslutades"
+
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr "Processen startades men nådde inte Athena. Loggen finns i {file}."
+
+msgid "The profile it is in was stopped"
+msgstr "Profilen den finns i stoppades"
+
+msgid "The program path is not UTF-8."
+msgstr "Programmets sökväg är inte UTF-8."
+
+msgid "The release is not there any more."
+msgstr "Versionen finns inte längre."
+
+msgid "The same number?"
+msgstr "Samma nummer?"
+
+msgid "The service is no longer running. Start it again."
+msgstr "Tjänsten körs inte längre. Starta den igen."
+
+msgid "The session is not ready for a command"
+msgstr "Sessionen är inte redo för ett kommando"
+
+msgid "The shell has not begun yet"
+msgstr "Skalet har inte startat än"
+
+msgid "The start failed."
+msgstr "Det gick inte att starta."
+
+msgid "The startup folder is not absolute."
+msgstr "Startmappen är inte en absolut sökväg."
+
+msgid "The system did not keep the login setting."
+msgstr "Systemet sparade inte inloggningsinställningen."
+
+msgid "The system does not say which program it is."
+msgstr "Systemet anger inte vilket program det är."
+
+msgid "The system ended it with signal {number}"
+msgstr "Systemet avslutade den med signal {number}"
+
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr "Systemet har Athena {version} och frågar dig om du vill installera den."
+
+msgid "The terminal in other applications"
+msgstr "Terminalen i andra appar"
+
+msgid "The terminal is not lent now."
+msgstr "Terminalen är inte utlånad just nu."
+
+msgid "The terminal is not lent."
+msgstr "Terminalen är inte utlånad."
+
+msgid "The two are not paired."
+msgstr "De två är inte parkopplade."
+
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr "Användartjänsterna och hur de startar, studerade för sin utformning; ingen kod är kopierad."
+
+msgid "The whole licence  ↗"
+msgstr "Hela licensen  ↗"
+
+msgid "The window"
+msgstr "Fönstret"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "There are no extensions here."
+msgstr "Det finns inga tillägg här."
+
+msgid "There are no languages to choose here."
+msgstr "Det finns inga språk att välja här."
+
+msgid "There is no folder {folder} here."
+msgstr "Det finns ingen mapp {folder} här."
+
+msgid "There is no room."
+msgstr "Det finns inget utrymme."
+
+msgid "There is none that is newer, as far as is known."
+msgstr "Det finns ingen nyare, såvitt känt."
+
+msgid "There is nothing to install."
+msgstr "Det finns inget att installera."
+
+msgid "They did nothing yet."
+msgstr "De har inte gjort något än."
+
+msgid "Third-party notices"
+msgstr "Meddelanden från tredje part"
+
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr "Den här versionen av Athena är byggd för hand och uppdateras inte härifrån."
+
+msgid "This computer"
+msgstr "Den här datorn"
+
+msgid "This computer cannot host."
+msgstr "Den här datorn kan inte vara värd."
+
+msgid "This computer has a new picture"
+msgstr "Den här datorn har en ny bild"
+
+msgid "This computer is called “{name}” now"
+msgstr "Den här datorn heter nu ”{name}”"
+
+msgid "This computer's host is off"
+msgstr "Den här datorns värd är av"
+
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr "Den här datorns värd är på: enheter i närheten kan parkopplas, parkopplade enheter kör kommandon här"
+
+msgid "This computer's host started again on the network you chose"
+msgstr "Den här datorns värd startade om på nätverket du valde"
+
+msgid "This device"
+msgstr "Den här enheten"
+
+msgid "This device has a new identity: each device must allow it again"
+msgstr "Den här enheten har en ny identitet: varje enhet måste tillåta den igen"
+
+msgid "This device is not known any more."
+msgstr "Den här enheten är inte känd längre."
+
+msgid "This extension is damaged: {reason}"
+msgstr "Tillägget är skadat: {reason}"
+
+msgid "This extension is made for a newer Athena."
+msgstr "Tillägget är gjort för en nyare Athena."
+
+msgid "This file is larger than an extension may be."
+msgstr "Filen är större än ett tillägg får vara."
+
+msgid "This file is not an extension of Athena."
+msgstr "Filen är inte ett tillägg till Athena."
+
+msgid "This is no language file."
+msgstr "Det här är ingen språkfil."
+
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr "Det här är inget tema. Ett tema anger minst tre färger: bg, fg och accent."
+
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr "Det här är demon: inget ändras. Kör athena-desktop utan --demo för att använda dina telefoner."
+
+msgid "This is your own theme now"
+msgstr "Det här är ditt eget tema nu"
+
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr "Den här äldre tjänsten behöver uppdateras manuellt en gång. Tryck på Stoppa och starta den sedan igen för att aktivera Starta om."
+
+msgid "This once"
+msgstr "Bara den här gången"
+
+msgid "This page is for no device."
+msgstr "Den här sidan gäller ingen enhet."
+
+msgid "This page is for other devices."
+msgstr "Den här sidan gäller andra enheter."
+
+msgid "This phone"
+msgstr "Den här telefonen"
+
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr "Den här telefonen stoppade Athena i minst {time} medan den var inaktiv, och då kunde inget nå den. Det är tillverkarens batterihanterare som gör så, oavsett vad som är valt för Android. Tillåt Athena att köras i bakgrunden där."
+
+msgid "This phone's identity is made new on its Identity card."
+msgstr "Telefonens identitet förnyas på dess identitetskort."
+
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "För telefonens egen terminal måste trådlös felsökning vara på och parkopplad en gång: Anslut, Privilegierad tjänst."
+
+msgid "This request has already ended."
+msgstr "Den här begäran har redan avslutats."
+
+msgid "This session"
+msgstr "Den här sessionen"
+
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr "Programvaran tillhandahålls I BEFINTLIGT SKICK, utan garantier eller villkor av något slag, enligt avsnitt 7 och 8 i Apache License 2.0. I den utsträckning tillämplig lag tillåter ansvarar upphovspersonerna och bidragsgivarna inte för förluster som uppstår genom användningen."
+
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr "Texten går inte att läsa mot den här bakgrunden, så den visas i svart eller vitt."
+
+msgid "This window does not host."
+msgstr "Det här fönstret är inte värd."
+
+msgid "Time left"
+msgstr "Tid kvar"
+
+msgid "To Connect"
+msgstr "Till Anslut"
+
+msgid "To Device"
+msgstr "Till enhet"
+
+msgid "Translate Athena  ↗"
+msgstr "Översätt Athena  ↗"
+
+msgid "Translation, language"
+msgstr "Översättning, språk"
+
+msgid "TrueType or OpenType"
+msgstr "TrueType eller OpenType"
+
+msgid "Trust & access"
+msgstr "Förtroende och åtkomst"
+
+msgid "Tunnel open at {address}"
+msgstr "Tunnel öppen på {address}"
+
+msgid "Turn host on"
+msgstr "Slå på värd"
+
+msgid "Turn the host on or off"
+msgstr "Slå på eller av värden"
+
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr "Slår på värden efter en omstart, så att datorerna du har tillåtit når telefonen utan att du öppnar Athena. Kräver valet ovan."
+
+msgid "Unavailable"
+msgstr "Inte tillgänglig"
+
+msgid "Unpair"
+msgstr "Ta bort parkoppling"
+
+msgid "Unpaired"
+msgstr "Inte parkopplad"
+
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr "Obegränsat: Android låter värden vara igång när telefonen är inaktiv."
+
+msgid "Until revoked"
+msgstr "Tills det återkallas"
+
+msgid "Until unpaired"
+msgstr "Tills parkopplingen tas bort"
+
+msgid "Updates"
+msgstr "Uppdateringar"
+
+msgid "Use Athena Shell"
+msgstr "Använd Athena-skalet"
+
+msgid "Use Default shell"
+msgstr "Använd standardskalet"
+
+msgid "Use a six-digit RGB colour"
+msgstr "Ange en sexsiffrig RGB-färg"
+
+msgid "User {number}"
+msgstr "Användare {number}"
+
+msgid "Version, release, upgrade, new"
+msgstr "Version, utgåva, uppgradering, nytt"
+
+msgid "Violet"
+msgstr "Violett"
+
+msgid "Waiting for approval"
+msgstr "Väntar på godkännande"
+
+msgid "Waiting for approval via {api}"
+msgstr "Väntar på godkännande via {api}"
+
+msgid "Waiting for approval…"
+msgstr "Väntar på godkännande…"
+
+msgid "Waiting for shell · Reconnect"
+msgstr "Väntar på skal · Återanslut"
+
+msgid "Waiting for the other device…"
+msgstr "Väntar på den andra enheten…"
+
+msgid "Warn"
+msgstr "Varna"
+
+msgid "Watched"
+msgstr "Bevakas"
+
+msgid "What came is larger than a release can be."
+msgstr "Det som hämtades är större än en utgåva kan vara."
+
+msgid "What came is no language of this version."
+msgstr "Det som hämtades är inget språk för den här versionen."
+
+msgid "What came is no list of releases."
+msgstr "Det som hämtades är ingen lista över utgåvor."
+
+msgid "What came is not what was published. It was not taken."
+msgstr "Det som hämtades är inte det som publicerades. Det användes inte."
+
+msgid "What changes for you"
+msgstr "Vad som ändras för dig"
+
+msgid "What is new  ↗"
+msgstr "Nyheter  ↗"
+
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr "Det som skrivs där körs som du, med allt du får göra här och på enheterna som är parkopplade med den här datorn."
+
+msgid "What it may do"
+msgstr "Vad den får göra"
+
+msgid "What it will ask for"
+msgstr "Vad den frågar om"
+
+msgid "What lends the terminal ended by itself."
+msgstr "Det som delar ut terminalen avslutades av sig självt."
+
+msgid "What they did"
+msgstr "Vad de gjorde"
+
+msgid "What went wrong for apps"
+msgstr "Vad som gick fel för appar"
+
+msgid "When Athena crashes"
+msgstr "När Athena kraschar"
+
+msgid "When something goes wrong"
+msgstr "När något går fel"
+
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr "När en terminal har tangentbordet går det som ett skal kan uppfatta dit, till exempel Ctrl med en bokstav."
+
+msgid "While both run"
+msgstr "Medan båda är igång"
+
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr "När värden är på håller telefonen den igång efter att du stängt fönstret och visar en avisering om det. Om aviseringar är blockerade döljer systemet den, men värden är ändå igång."
+
+msgid "Window"
+msgstr "Fönster"
+
+msgid "Wireless debugging pairing"
+msgstr "Parkoppling för trådlös felsökning"
+
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr "Trådlös felsökning · Parkoppla med koden i systemaviseringen och starta sedan när du är ansluten till Wi-Fi."
+
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr "Trådlös felsökning · Parkopplad. Starta när Trådlös felsökning är på."
+
+msgid "Wireless pairing"
+msgstr "Trådlös parkoppling"
+
+msgid "Wireless restore is unavailable in this build."
+msgstr "Trådlös återställning finns inte i den här versionen."
+
+msgid "Written in"
+msgstr "Skrivet i"
+
+msgid "Yes, the same"
+msgstr "Ja, samma"
+
+msgid "You have no device it is for."
+msgstr "Du har ingen enhet som den är avsedd för."
+
+msgid "You refused"
+msgstr "Du nekade"
+
+msgid "Your file"
+msgstr "Din fil"
+
+msgid "Your first device"
+msgstr "Din första enhet"
+
+msgid "Your own"
+msgstr "Din egen"
+
+msgid "Your sequence: {words}"
+msgstr "Din ordföljd: {words}"
+
+msgid "Zoom, size, larger, smaller, letters"
+msgstr "Zoom, storlek, större, mindre, bokstäver"
+
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr "`{address}` är inte en adress som 192.168.1.5:4000 eller phone.example.org:4000"
+
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr "`{listen}` är inte en adress som 192.168.1.5"
+
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr "`{mode}` är inte en giltig räckvidd: lan, public eller relay"
+
+msgid "`{name}` is not a setting's name"
+msgstr "`{name}` är inte namnet på en inställning"
+
+msgid "`{what}` starts the key of more than one device"
+msgstr "Nycklarna till flera enheter börjar med `{what}`"
+
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr "ett certifikats kontrollsumma är 64 hexadecimala tecken"
+
+msgid "a device cannot listen on that address"
+msgstr "en enhet kan inte lyssna på den adressen"
+
+msgid "a device key is 64 hexadecimal characters"
+msgstr "en enhetsnyckel är 64 hexadecimala tecken"
+
+msgid "a grant of zero seconds would end before it began"
+msgstr "en behörighet på noll sekunder skulle ta slut innan den börjat"
+
+msgid "a line cannot end with \\"
+msgstr "en rad kan inte sluta med \\"
+
+msgid "a quote is not closed"
+msgstr "ett citattecken saknar avslutning"
+
+msgid "a relay is https:// and its host, nothing more"
+msgstr "ett relä anges som https:// och dess värdnamn, inget mer"
+
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr "ett eget relä används bara för anslutningar utanför det här nätverket"
+
+msgid "a setting is one line"
+msgstr "en inställning är en enda rad"
+
+msgid "adb could not be started: {reason}"
+msgstr "adb kunde inte startas: {reason}"
+
+msgid "adb could not connect: {said}"
+msgstr "adb kunde inte ansluta: {said}"
+
+msgid "adb did not answer in time"
+msgstr "adb svarade inte i tid"
+
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr "adb är inte installerat här eller finns inte i PATH (ange sökvägen i ATHENA_ADB)"
+
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr "adb nådde telefonen men den är inte redo ({state})"
+
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr "enbart en adress visar inte vilken enhet det är: kopiera anslutningskoden där"
+
+msgid "an address needs a port"
+msgstr "en adress behöver en port"
+
+msgid "an app is named user:package:certificate"
+msgstr "en app anges som user:package:certificate"
+
+msgid "athena serve"
+msgstr "athena serve"
+
+msgid "athena-diag did not start"
+msgstr "athena-diag startade inte"
+
+msgid "athena-diag ended by itself"
+msgstr "athena-diag avslutades av sig själv"
+
+msgid "athena-diag is not installed"
+msgstr "athena-diag är inte installerat"
+
+msgid "cannot open the local port: {reason}"
+msgstr "kan inte öppna den lokala porten: {reason}"
+
+msgid "cannot reach the local service: {reason}"
+msgstr "kan inte nå den lokala tjänsten: {reason}"
+
+msgid "choose --always or --for, not both"
+msgstr "välj --always eller --for, inte båda"
+
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr "kunde inte annonsera på nätverket: enheten har inte adressen den lyssnar på"
+
+msgid "could not announce on the network: {reason}"
+msgstr "kunde inte annonsera på nätverket: {reason}"
+
+msgid "could not look on the network: {reason}"
+msgstr "kunde inte söka på nätverket: {reason}"
+
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr "kunde inte öppna nätverksanslutningen på den porten: {reason}"
+
+msgid "could not open the network endpoint: {reason}"
+msgstr "kunde inte öppna nätverksanslutningen: {reason}"
+
+msgid "could not present the frame"
+msgstr "kunde inte visa bildrutan"
+
+msgid "could not read the settings: {reason}"
+msgstr "kunde inte läsa inställningarna: {reason}"
+
+msgid "could not save the settings: {reason}"
+msgstr "kunde inte spara inställningarna: {reason}"
+
+msgid "could not start the network runtime: {reason}"
+msgstr "kunde inte starta nätverksmiljön: {reason}"
+
+msgid "device initialization failed"
+msgstr "enheten kunde inte initieras"
+
+msgid "display surface unavailable"
+msgstr "ingen bildyta tillgänglig"
+
+msgid "frame is empty or larger than {most} bytes"
+msgstr "ramen är tom eller större än {most} byte"
+
+msgid "frame is not valid for this message"
+msgstr "ramen är inte giltig för det här meddelandet"
+
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr "från en telefon kör terminalen skalkommandon: `{line}` kräver adb på en dator"
+
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr "ange kommandot som ska köras: interaktivt skal erbjuds inte här"
+
+msgid "it could not be reached: {reason}"
+msgstr "den gick inte att nå: {reason}"
+
+msgid "it did not take the change"
+msgstr "den tog inte emot ändringen"
+
+msgid "it does not let this device in"
+msgstr "den släpper inte in den här enheten"
+
+msgid "it does not let this device in any more"
+msgstr "den släpper inte längre in den här enheten"
+
+msgid "it does not let this device in: pair with it first"
+msgstr "den släpper inte in den här enheten: parkoppla med den först"
+
+msgid "it sent something this version does not understand"
+msgstr "den skickade något som den här versionen inte förstår"
+
+msgid "it serves as many devices as it can already"
+msgstr "den betjänar redan så många enheter den kan"
+
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr "dess Athena är äldre än den här och kan inte köra detta: uppdatera den där"
+
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr "dess Athena är äldre än den här och har ingen terminal: uppdatera den där, eller ange ett kommando att köra"
+
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr "dess Athena är äldre än den här och skickar ingen indata till kommandon: uppdatera den där, eller kör med -n för att inte skicka någon"
+
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr "dess Athena är äldre än den här: uppdatera den där, sedan kan namn och bild ändras härifrån"
+
+msgid "just now"
+msgstr "just nu"
+
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr "att lyssna på en enda adress gäller bara det här nätverket: ett relä skulle kringgå det"
+
+msgid "machine translated"
+msgstr "maskinöversatt"
+
+msgid "never"
+msgstr "aldrig"
+
+msgid "never reached"
+msgstr "aldrig nådd"
+
+msgid "no activity to keep"
+msgstr "ingen aktivitet att behålla"
+
+msgid "no browser could open it"
+msgstr "ingen webbläsare kunde öppna den"
+
+msgid "no browser here"
+msgstr "ingen webbläsare här"
+
+msgid "no compatible adapter"
+msgstr "inget kompatibelt grafikkort"
+
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr "ingen enhet heter `{what}`: ange dess namn, början av dess nyckel eller dess anslutningskod"
+
+msgid "nobody answered in time"
+msgstr "ingen svarade i tid"
+
+msgid "not included in this build"
+msgstr "ingår inte i det här bygget"
+
+msgid "only a CPU driver available"
+msgstr "bara en CPU-drivrutin är tillgänglig"
+
+msgid "reached {when}"
+msgstr "nåddes {when}"
+
+msgid "say how long: --for 2h, or --always"
+msgstr "ange hur länge: --for 2h eller --always"
+
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr "ange vad adb ska göra: adb devices, adb install app.apk…"
+
+msgid "shader pipeline failed"
+msgstr "shader-pipelinen misslyckades"
+
+msgid "stdin"
+msgstr "stdin"
+
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr "kommandot kan inte skickas: det är tomt eller innehåller ett NUL-tecken"
+
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr "kommandot kan inte skickas: det är tomt, för långt eller innehåller ett NUL-tecken"
+
+msgid "that device is not announced on this network any more"
+msgstr "enheten annonseras inte längre på det här nätverket"
+
+msgid "that device is not known here"
+msgstr "enheten är inte känd här"
+
+msgid "that is not a name or a picture a device can have"
+msgstr "det är inte ett namn eller en bild som en enhet kan ha"
+
+msgid "that is not a valid device key"
+msgstr "det är inte en giltig enhetsnyckel"
+
+msgid "that is not an Android package name"
+msgstr "det är inte ett Android-paketnamn"
+
+msgid "that is the socket's own call"
+msgstr "det är socketens eget anrop"
+
+msgid "that is too long"
+msgstr "det är för långt"
+
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr "det går inte att begära den terminalen: dess typ eller storlek är ogiltig"
+
+msgid "the ADB key could not be made: {reason}"
+msgstr "ADB-nyckeln kunde inte skapas: {reason}"
+
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr "ADB-nyckeln kunde inte läsas eller sparas: {reason}"
+
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr "ADB-målet måste vara på loopback; tunneln når den här enhetens egen adbd och inget annat"
+
+msgid "the Android user of an app is a number"
+msgstr "en apps Android-användare anges med ett nummer"
+
+msgid "the Java machine is not available"
+msgstr "Java-maskinen är inte tillgänglig"
+
+msgid "the activity belongs to another virtual machine"
+msgstr "aktiviteten tillhör en annan virtuell maskin"
+
+msgid "the background service's log cannot be opened: {reason}"
+msgstr "bakgrundstjänstens logg kan inte öppnas: {reason}"
+
+msgid "the browser could not be opened: {reason}"
+msgstr "webbläsaren kunde inte öppnas: {reason}"
+
+msgid "the call into Android failed"
+msgstr "anropet till Android misslyckades"
+
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr "kommandot tog mer än {seconds} sekunder och avslutades"
+
+msgid "the command was cut off: {reason}"
+msgstr "kommandot avbröts: {reason}"
+
+msgid "the computer closed the connection: {reason}"
+msgstr "datorn stängde anslutningen: {reason}"
+
+msgid "the computer could not run it: {reason}"
+msgstr "datorn kunde inte köra det: {reason}"
+
+msgid "the computer ended the command midway"
+msgstr "datorn avslutade kommandot i förtid"
+
+msgid "the computer sent an exit code that is not one"
+msgstr "datorn skickade en ogiltig slutkod"
+
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr "anslutningen till enheten bröts innan den svarade: den kanske håller på att starta om"
+
+msgid "the device closed the connection: {reason}"
+msgstr "enheten stängde anslutningen: {reason}"
+
+msgid "the device could not be reached: {reason}"
+msgstr "enheten kunde inte nås: {reason}"
+
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr "enheten svarade inte på {address}: är värden på i Athena där?"
+
+msgid "the device did not answer in time"
+msgstr "enheten svarade inte i tid"
+
+msgid "the device does not know this one: pair with it again"
+msgstr "enheten känner inte igen den här enheten: parkoppla dem igen"
+
+msgid "the device does not let this one see it"
+msgstr "enheten låter inte den här enheten se det"
+
+msgid "the device offered this one neither ADB nor its commands"
+msgstr "enheten erbjöd varken ADB eller sina kommandon till den här enheten"
+
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr "enheten nekade den här datorn: den har inte fått någon behörighet där"
+
+msgid "the device sent something this version does not understand"
+msgstr "enheten skickade något som den här versionen inte förstår"
+
+msgid "the device sleeps"
+msgstr "enheten är i viloläge"
+
+msgid "the device was not kept"
+msgstr "enheten sparades inte"
+
+msgid "the device went away"
+msgstr "enheten försvann"
+
+msgid "the identity could not be saved: {reason}"
+msgstr "identiteten kunde inte sparas: {reason}"
+
+msgid "the input could not be read: {reason}"
+msgstr "indata kunde inte läsas: {reason}"
+
+msgid "the input ended before it was whole"
+msgstr "indata tog slut innan allt hade kommit"
+
+msgid "the local service belongs to another user"
+msgstr "den lokala tjänsten tillhör en annan användare"
+
+msgid "the local service did not answer in time"
+msgstr "den lokala tjänsten svarade inte i tid"
+
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr "den lokala tunnelporten måste ligga på loopback och inte vara öppen mot nätverket"
+
+msgid "the lock cannot be opened: {reason}"
+msgstr "låset kan inte öppnas: {reason}"
+
+msgid "the lock cannot be taken: {reason}"
+msgstr "låset kan inte tas: {reason}"
+
+msgid "the other device could not be reached: {reason}"
+msgstr "den andra enheten kunde inte nås: {reason}"
+
+msgid "the other device did not keep to the pairing protocol"
+msgstr "den andra enheten följde inte parkopplingsprotokollet"
+
+msgid "the other device is asked to pair by too many devices right now"
+msgstr "för många enheter försöker parkoppla med den andra enheten just nu"
+
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr "den andra enheten parkopplar bara på sitt eget nätverk, men nåddes utifrån: parkoppla där, eller be personen som har den att under Nätverk välja att den kan nås var som helst ifrån"
+
+msgid "the other device revealed a number it had not committed to"
+msgstr "den andra enheten visade ett annat tal än det den hade bundit sig till"
+
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr "parkopplingskoden är fel, eller så stängdes parkopplingsrutan"
+
+msgid "the pairing service answered something unexpected: {what}"
+msgstr "parkopplingstjänsten gav ett oväntat svar: {what}"
+
+msgid "the pairing was cancelled"
+msgstr "parkopplingen avbröts"
+
+msgid "the permissions could not be saved: {reason}"
+msgstr "behörigheterna kunde inte sparas: {reason}"
+
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr "telefonen bad om en egen ADB-nyckel för den här enheten: Athena där kan inte sköta ADB åt den än (uppdatera Athena på den telefonen och parkoppla den med dess egen trådlösa felsökning)"
+
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr "telefonen har inte godkänt den här datorns adb-nyckel: tillåt USB-felsökning på telefonen och anslut sedan igen"
+
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr "telefonen är redan vald: utelämna -s, -t, -d och -e"
+
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr "telefonens ADB gav ett oväntat svar: {what}"
+
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr "telefonens ADB kunde inte nås: {reason}"
+
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr "telefonens ADB godkände inte den här appen (förfrågan på telefonen nekades eller besvarades inte)"
+
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr "telefonens ADB nekade den här appens nyckel; parkoppla igen i Trådlös felsökning: {reason}"
+
+msgid "the phone's ADB refused to run the command"
+msgstr "telefonens ADB vägrade köra kommandot"
+
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr "telefonens parkopplingstjänst kunde inte nås: {reason}"
+
+msgid "the running service did not answer: {reason}"
+msgstr "tjänsten som körs svarade inte: {reason}"
+
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr "den säkra anslutningen till parkopplingstjänsten misslyckades: {reason}"
+
+msgid "the socket cannot be made private: {reason}"
+msgstr "det går inte att göra socketen privat: {reason}"
+
+msgid "the socket cannot be opened: {reason}"
+msgstr "det går inte att öppna socketen: {reason}"
+
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr "den sparade ADB-nyckeln är inte giltig; den har lämnats som den är"
+
+msgid "the stored grants are not valid: {reason}"
+msgstr "de sparade behörigheterna är inte giltiga: {reason}"
+
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr "den sparade identiteten kunde inte läsas; den har inte ersatts: {reason}"
+
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr "den sparade identiteten är inte giltig; den har inte ersatts"
+
+msgid "the table holds {most} grants; revoke one first"
+msgstr "tabellen rymmer {most} behörigheter; återkalla en först"
+
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr "de två sekvenserna var inte likadana: inget parkopplades. Parkoppla igen och tryck i samma ordning på båda"
+
+msgid "the window cannot follow the service: {reason}"
+msgstr "fönstret kan inte följa tjänsten: {reason}"
+
+msgid "this device is stopping"
+msgstr "den här enheten håller på att stoppas"
+
+msgid "this is not a connect code: copy it on the other device"
+msgstr "det här är ingen anslutningskod: kopiera den på den andra enheten"
+
+msgid "this phone's ADB closed the connection"
+msgstr "telefonens ADB stängde anslutningen"
+
+msgid "this phone's ADB closed the terminal"
+msgstr "telefonens ADB stängde terminalen"
+
+msgid "use --demo or --demot alone"
+msgstr "använd --demo eller --demot för sig"
+
+msgid "via {api}"
+msgstr "via {api}"
+
+msgid "wants to use the privileged service"
+msgstr "vill använda den privilegierade tjänsten"
+
+msgid "working…"
+msgstr "arbetar…"
+
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr "skriv ett tal och en enhet: 90s, 15m, 2h eller 7d"
+
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr "skriv ett heltal och en enhet: 90s, 15m, 2h eller 7d"
+
+msgid "{app} wants to use the privileged service"
+msgstr "{app} vill använda den privilegierade tjänsten"
+
+msgid "{before} is called “{name}” now"
+msgstr "{before} heter nu ”{name}”"
+
+msgid "{capability} cannot be granted to this kind of party"
+msgstr "{capability} kan inte beviljas för den här typen av part"
+
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] "{count} åtkomstbegäran · Granska"
+msgstr[1] "{count} åtkomstbegäranden · Granska"
+
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] "{count} ansluten"
+msgstr[1] "{count} anslutna"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "för {count} dag sedan"
+msgstr[1] "för {count} dagar sedan"
+
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] "{count} enhet vill parkoppla"
+msgstr[1] "{count} enheter vill parkoppla"
+
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] "{count} tillägg"
+msgstr[1] "{count} tillägg"
+
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] "för {count} tim sedan"
+msgstr[1] "för {count} tim sedan"
+
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] "{count} tim kvar"
+msgstr[1] "{count} tim kvar"
+
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] "{count} min"
+msgstr[1] "{count} min"
+
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] "för {count} min sedan"
+msgstr[1] "för {count} min sedan"
+
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] "{count} min kvar"
+msgstr[1] "{count} min kvar"
+
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] "{count} parkopplad"
+msgstr[1] "{count} parkopplade"
+
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] "{count} s"
+msgstr[1] "{count} s"
+
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] "för {count} s sedan"
+msgstr[1] "för {count} s sedan"
+
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] "{count} s kvar"
+msgstr[1] "{count} s kvar"
+
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] "{count} tjänst stoppad"
+msgstr[1] "{count} tjänster stoppade"
+
+msgid "{device} is not paired with this computer any more."
+msgstr "{device} är inte längre parkopplad med den här datorn."
+
+msgid "{device}: take back everything the extensions may do here?"
+msgstr "{device}: vill du återkalla allt som tilläggen får göra här?"
+
+msgid "{device}: {name} is about to run this"
+msgstr "{device}: {name} är på väg att köra detta"
+
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr "{device}: {name} får inte göra något här förrän du tillåter det."
+
+msgid "{given} of {all} allowed"
+msgstr "{given} av {all} tillåtna"
+
+msgid "{host} is not an address"
+msgstr "{host} är inte en adress"
+
+msgid "{key} already does something: {does}"
+msgstr "{key} används redan: {does}"
+
+msgid "{names} and {name}"
+msgstr "{names} och {name}"
+
+msgid "{names}'s service is running too"
+msgstr "Tjänsten för {names} körs också"
+
+msgid "{name} added"
+msgstr "{name} har lagts till"
+
+msgid "{name} asks to pair"
+msgstr "{name} vill parkoppla"
+
+msgid "{name} closed"
+msgstr "{name} har stängts"
+
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr "{name} kunde inte meddelas: ta bort parkopplingen med den här enheten även där"
+
+msgid "{name} does not ask for {right}."
+msgstr "{name} ber inte om {right}."
+
+msgid "{name} forgot this device too"
+msgstr "{name} har också glömt den här enheten"
+
+msgid "{name} has a new picture"
+msgstr "{name} har en ny bild"
+
+msgid "{name} has no picture now"
+msgstr "{name} har ingen bild nu"
+
+msgid "{name} is a computer: it has no phone log"
+msgstr "{name} är en dator: den har ingen telefonlogg"
+
+msgid "{name} is not open: connect it first"
+msgstr "{name} är inte öppen: anslut den först"
+
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr "{name} är inte parkopplad med den här enheten. Namnet och bilden är dess egna: bara en enhet som den släpper in kan ändra dem."
+
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr "{name} är inte där just nu. Namnet och bilden är dess egna och kan bara ändras när den går att nå."
+
+msgid "{name} is open"
+msgstr "{name} är öppen"
+
+msgid "{name} is open: adb -s {serial}"
+msgstr "{name} är öppen: adb -s {serial}"
+
+msgid "{name} says: {why}"
+msgstr "{name} säger: {why}"
+
+msgid "{name} was not changed: {reason}"
+msgstr "{name} ändrades inte: {reason}"
+
+msgid "{name}: {reason}"
+msgstr "{name}: {reason}"
+
+msgid "{port} is not a port"
+msgstr "{port} är inte en port"
+
+msgid "{program} could not be started: {reason}"
+msgstr "{program} kunde inte startas: {reason}"
+
+msgid "{program} crashed"
+msgstr "{program} kraschade"
+
+msgid "{program} did not answer"
+msgstr "{program} svarade inte"
+
+msgid "{program} had an error of its own"
+msgstr "Ett internt fel uppstod i {program}"
+
+msgid "{tag} is no language."
+msgstr "{tag} är inget språk."
+
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr "{who} vill visa en terminal på den här datorn i din hemmapp."
+
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr "{who} vill visa en terminal på den här datorn i {folder}."
+
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] "… {count} tidigare rad · Kopiera tar med allt"
+msgstr[1] "… {count} tidigare rader · Kopiera tar med allt"
+
+msgid "‹a name›"
+msgstr "‹ett namn›"
+
+msgid "‹a number›"
+msgstr "‹ett tal›"
+
+msgid "‹anything›"
+msgstr "‹vad som helst›"
+
+msgid "›   Enter command…"
+msgstr "›   Ange kommando…"

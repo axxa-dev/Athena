@@ -1,0 +1,2951 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Türkçe\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "+   Add a file…"
+msgstr "+   Dosya ekle…"
+
+msgid "+   Add an extension"
+msgstr "+   Uzantı ekle"
+
+msgid "+   Add device"
+msgstr "+   Cihaz ekle"
+
+msgid "+   Add font…"
+msgstr "+   Yazı tipi ekle…"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "A command is still running"
+msgstr "Bir komut hâlâ çalışıyor"
+
+msgid "A file with such a name cannot be written in a line"
+msgstr "Böyle bir ada sahip dosya tek satırda yazılamaz"
+
+msgid "A name is 1 to {most} characters, on one line."
+msgstr "Ad, tek satırda 1 ile {most} karakter arasında olmalı."
+
+msgid "A new device asks to pair"
+msgstr "Yeni bir cihaz eşleşmek istiyor"
+
+msgid "A relay is https:// and its host, nothing more."
+msgstr "Aktarıcı adresi yalnızca https:// ve sunucu adından oluşur."
+
+msgid "A start is already running."
+msgstr "Zaten başlatılıyor."
+
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr "Bahşiş karşılığında ürün, hizmet, erişim veya ödül verilmez. Ödeme kuruluşu ücret alabilir. Bağış olarak vergiden düşülebileceği garanti edilmez."
+
+msgid "ADB address"
+msgstr "ADB adresi"
+
+msgid "ADB address copied"
+msgstr "ADB adresi kopyalandı"
+
+msgid "ADB address no longer available"
+msgstr "ADB adresi artık kullanılamıyor"
+
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr "ADB, root, Shizuku, Stellar, kablosuz hata ayıklama"
+
+msgid "About"
+msgstr "Hakkında"
+
+msgid "About & support"
+msgstr "Hakkında ve destek"
+
+msgid "About it"
+msgstr "Bilgi"
+
+msgid "Accent"
+msgstr "Vurgu rengi"
+
+msgid "Accent · #RRGGBB"
+msgstr "Vurgu rengi · #RRGGBB"
+
+msgid "Accept and install"
+msgstr "Kabul et ve yükle"
+
+msgid "Access"
+msgstr "Erişim"
+
+msgid "Access denied by the user."
+msgstr "Erişim kullanıcı tarafından reddedildi."
+
+msgid "Access granted"
+msgstr "Erişim verildi"
+
+msgid "Access refused by you"
+msgstr "Erişimi reddettin"
+
+msgid "Activity"
+msgstr "Etkinlik"
+
+msgid "Add"
+msgstr "Ekle"
+
+msgid "Add a device"
+msgstr "Cihaz ekle"
+
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr "Yeniden başlatmadan sonra, bu telefon eşleşmişse, Wi-Fi'ye bağlıysa ve Kablosuz hata ayıklama zaten açıksa ayrıcalıklı hizmeti başlatmayı dener. Athena hata ayıklamayı kendisi açmaz."
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "Allow"
+msgstr "İzin ver"
+
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr "Eşleşince kendiliğinden açılması için Athena'nın diğer uygulamaların üzerinde görünmesine izin ver."
+
+msgid "Allow {label} without an expiry?"
+msgstr "{label} için süresiz izin verilsin mi?"
+
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr "İzin verirsen bu telefonda ADB'nin yapabildiği her şeyi yapabilir: komut çalıştırabilir, ayarları ve diğer uygulamaların izinlerini değiştirebilir."
+
+msgid "Always"
+msgstr "Her zaman"
+
+msgid "Amber"
+msgstr "Kehribar"
+
+msgid "An AppImage does not replace itself."
+msgstr "AppImage kendini güncelleyemez."
+
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr "Uzantılar, cihazların için yeni sayfalar ekler. Athena'dan ayrı çalışır ve yalnızca izin verdiklerini yapar."
+
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr "Bir uzantı, sen izin verene kadar hiçbir şey yapamaz; izin her cihaz için ayrı verilir. Sor'u seçersen her komutu çalışmadan önce görürsün. Kapattığın izinler bir sonraki komuttan itibaren reddedilir."
+
+msgid "Android did not install it."
+msgstr "Android bunu yüklemedi."
+
+msgid "Android did not install it: {reason}"
+msgstr "Android bunu yüklemedi: {reason}"
+
+msgid "Android does not take it from Athena."
+msgstr "Android bunu Athena'dan kabul etmiyor."
+
+msgid "Android ended it"
+msgstr "Android sonlandırdı"
+
+msgid "Android found that it used too much"
+msgstr "Android çok fazla kaynak kullandığını belirledi"
+
+msgid "Android needed the memory"
+msgstr "Android'in belleğe ihtiyacı vardı"
+
+msgid "Animations, effects"
+msgstr "Animasyonlar, efektler"
+
+msgid "Another file is being chosen already."
+msgstr "Zaten başka bir dosya seçiliyor."
+
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr "Bu ad başka bir oturum açma girdisinde kullanılıyor. O girdi değiştirilmedi."
+
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr "Bu adı başka bir başlangıç girdisi kullanıyor. Ona dokunulmadı."
+
+msgid "App requests"
+msgstr "Uygulama istekleri"
+
+msgid "Appearance"
+msgstr "Görünüm"
+
+msgid "Appearance, theme, dark, light, colours"
+msgstr "Görünüm, tema, koyu, açık, renkler"
+
+msgid "Appearance…"
+msgstr "Görünüm…"
+
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr "Athena ile eşleştirdiğin uygulamalar, bu bilgisayarın terminalini kendi pencerelerinde gösterebilir. Her seferinde sana sorulur."
+
+msgid "Applications…"
+msgstr "Uygulamalar…"
+
+msgid "Apps"
+msgstr "Uygulamalar"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr "Uygulamalar kendilerine ilk ulaşan hizmeti kullanır, bu yüzden bazıları Athena'yı görmez. Athena çalışırken onu durdur."
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr "Uygulamalar kendilerine ilk ulaşan hizmeti kullanır, bu yüzden bazıları Athena'yı görmez. Athena çalışırken {names} hizmetini durdur; daha sonra {names} içinden yeniden başlatabilirsin."
+
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr "Shizuku için yazılmış uygulamalar, Athena'nın ayrıcalıklı hizmetine aynı arayüzle ulaşır. Tasarımı incelendi; hiç kod kopyalanmadı."
+
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr "Stellar için yazılmış uygulamalar, aynı hizmete onun arayüzüyle ulaşır. Tasarımı incelendi; hiç kod kopyalanmadı."
+
+msgid "Ask"
+msgstr "Sor"
+
+msgid "Ask the system to stop the listed services?"
+msgstr "Listelenen hizmetleri durdurması sistemden istensin mi?"
+
+msgid "Ask your root manager to start the service?"
+msgstr "Hizmeti başlatması root yöneticinden istensin mi?"
+
+msgid "Asked for what Athena does not offer"
+msgstr "Athena'nın sunmadığı bir şey istedi"
+
+msgid "Asking for root…"
+msgstr "Root isteniyor…"
+
+msgid "Asking the device"
+msgstr "Cihaza soruluyor"
+
+msgid "Athena"
+msgstr "Athena"
+
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr "Athena hangi uygulamanın istediğini anlayamıyor, bu yüzden hiçbir şey çalıştırmıyor."
+
+msgid "Athena could not be started again: {reason}"
+msgstr "Athena yeniden başlatılamadı: {reason}"
+
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr "Athena, izin verdiklerine bu telefonda kabuk yetkisi verir: onayladığın bilgisayar bu telefonun ADB'sine erişir; izin verdiğin uygulama ise uygulama yükleyip kaldırabilen, izinleri ve ayarları değiştirebilen ve kabuğun okuyabildiklerini okuyabilen ayrıcalıklı hizmete erişir. Yalnızca güvendiğin bilgisayarlara ve uygulamalara izin ver, artık kullanmadıklarının iznini kaldır."
+
+msgid "Athena host is on"
+msgstr "Athena ana cihazı açık"
+
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr "Athena bir sistem klasöründe; onu yalnızca sistem değiştirebilir."
+
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr "Athena; üçüncü taraf kitaplıklara, işletim sistemine ve kullandığında cihazların arasındaki ağa dayanır. Üçüncü taraf bileşenler kendi lisanslarını, koşullarını ve bildirimlerini korur."
+
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr "Athena hizmeti kapalı. Kablosuz hata ayıklama ile başlatmak için dokun."
+
+msgid "Athena service, running. Tap to stop it."
+msgstr "Athena hizmeti çalışıyor. Durdurmak için dokun."
+
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr "Athena {version} yüklendi. Bir sonraki açılışta çalışacak."
+
+msgid "Athena {version} is on its way…"
+msgstr "Athena {version} indiriliyor…"
+
+msgid "Athena {version} is there"
+msgstr "Athena {version} çıktı"
+
+msgid "Athena {version} is there."
+msgstr "Athena {version} çıktı."
+
+msgid "Athena {version} runs from the next start"
+msgstr "Athena {version} bir sonraki açılışta çalışacak"
+
+msgid "Athena's background service did not answer: {reason}"
+msgstr "Athena'nın arka plan hizmeti yanıt vermedi: {reason}"
+
+msgid "Athena's background service did not start in time"
+msgstr "Athena'nın arka plan hizmeti zamanında başlamadı"
+
+msgid "Athena's background service did not start in time: {reason}"
+msgstr "Athena'nın arka plan hizmeti zamanında başlamadı: {reason}"
+
+msgid "Athena's background service does not answer: {reason}"
+msgstr "Athena'nın arka plan hizmeti yanıt vermiyor: {reason}"
+
+msgid "Athena's background service ended."
+msgstr "Athena'nın arka plan hizmeti sonlandı."
+
+msgid "Athena's background service is not running; it is being started again."
+msgstr "Athena'nın arka plan hizmeti çalışmıyor; yeniden başlatılıyor."
+
+msgid "Attached via {api}"
+msgstr "{api} üzerinden bağlı"
+
+msgid "Auto · {renderer}"
+msgstr "Otomatik · {renderer}"
+
+msgid "Automatic"
+msgstr "Otomatik"
+
+msgid "Automatic · {language}"
+msgstr "Otomatik · {language}"
+
+msgid "Automatic, as this device"
+msgstr "Otomatik, bu cihazdaki gibi"
+
+msgid "Availability"
+msgstr "Kullanılabilirlik"
+
+msgid "Available"
+msgstr "Kullanılabilir"
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Back a page"
+msgstr "Bir sayfa geri"
+
+msgid "Background"
+msgstr "Arka plan"
+
+msgid "Background · #RRGGBB"
+msgstr "Arka plan · #RRGGBB"
+
+msgid "Battery manager"
+msgstr "Pil yöneticisi"
+
+msgid "Battery settings"
+msgstr "Pil ayarları"
+
+msgid "Before you install it"
+msgstr "Yüklemeden önce"
+
+msgid "Built with"
+msgstr "Kullanılan teknolojiler"
+
+msgid "By device"
+msgstr "Cihaza göre"
+
+msgid "By extension"
+msgstr "Uzantıya göre"
+
+msgid "Call blocked: no active permission"
+msgstr "Çağrı engellendi: etkin izin yok"
+
+msgid "Called a system service"
+msgstr "Bir sistem hizmetini çağırdı"
+
+msgid "Can reach this device"
+msgstr "Bu cihaza erişebilir"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Cancel pairing"
+msgstr "Eşleştirmeyi iptal et"
+
+msgid "Cannot inspect login startup: {reason}"
+msgstr "Oturum açılışında başlatma durumu denetlenemiyor: {reason}"
+
+msgid "Cannot load the selected family"
+msgstr "Seçilen yazı tipi ailesi yüklenemiyor"
+
+msgid "Cannot open the application folder: {reason}"
+msgstr "Uygulama klasörü açılamıyor: {reason}"
+
+msgid "Cannot open the font file."
+msgstr "Yazı tipi dosyası açılamıyor."
+
+msgid "Cannot read the font file."
+msgstr "Yazı tipi dosyası okunamıyor."
+
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr "Kart ödemeleri, Ko-fi'nin sunduğu yerlerde geliştiricinin bağlı Stripe hesabı üzerinden yapılır; ödeme yöntemleri değişebilir. Athena kart bilgilerini hiçbir zaman işlemez."
+
+msgid "Changed an app's permission"
+msgstr "Bir uygulamanın iznini değiştirdi"
+
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr "Şimdi diğer uygulamada Athena'yı seç. Ardından ikisi de aynı numarayı gösterir."
+
+msgid "Choose a PNG or a JPEG picture."
+msgstr "PNG veya JPEG biçiminde bir resim seç."
+
+msgid "Choose a connected device above to follow its log."
+msgstr "Günlüğünü izlemek için yukarıdan bağlı bir cihaz seç."
+
+msgid "Choose a file up to 4 MiB"
+msgstr "En fazla 4 MiB boyutunda bir dosya seç"
+
+msgid "Choose a font file up to 16 MiB."
+msgstr "En fazla 16 MiB boyutunda bir yazı tipi dosyası seç."
+
+msgid "Choose a language file"
+msgstr "Dil dosyası seç"
+
+msgid "Choose a picture"
+msgstr "Resim seç"
+
+msgid "Choose a terminal font"
+msgstr "Terminal yazı tipi seç"
+
+msgid "Choose an extension"
+msgstr "Uzantı seç"
+
+msgid "Choose device"
+msgstr "Cihaz seç"
+
+msgid "Choose the device to run it on"
+msgstr "Çalıştırılacağı cihazı seç"
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Clear app history"
+msgstr "Uygulama geçmişini temizle"
+
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr "Uygulama geçmişi temizlensin mi? Bekleyen istekler ve ağ etkinliği kalır."
+
+msgid "Clear history"
+msgstr "Geçmişi temizle"
+
+msgid "Clear the events?"
+msgstr "Olaylar temizlensin mi?"
+
+msgid "Clear the phone's log?"
+msgstr "Telefonun günlüğü temizlensin mi?"
+
+msgid "Clear the saved command history?"
+msgstr "Kayıtlı komut geçmişi temizlensin mi?"
+
+msgid "Close the window"
+msgstr "Pencereyi kapat"
+
+msgid "Colour, theme"
+msgstr "Renk, tema"
+
+msgid "Command history & ADB"
+msgstr "Komut geçmişi ve ADB"
+
+msgid "Commands and their output will appear here."
+msgstr "Komutlar ve çıktıları burada görünür."
+
+msgid "Command…"
+msgstr "Komut…"
+
+msgid "Compatibility"
+msgstr "Uyumluluk"
+
+msgid "Compose"
+msgstr "Yaz"
+
+msgid "Compose a line"
+msgstr "Bir satır yaz"
+
+msgid "Computer"
+msgstr "Bilgisayar"
+
+msgid "Computers"
+msgstr "Bilgisayarlar"
+
+msgid "Confirm"
+msgstr "Onayla"
+
+msgid "Connect"
+msgstr "Bağlan"
+
+msgid "Connect code"
+msgstr "Bağlantı kodu"
+
+msgid "Connected"
+msgstr "Bağlı"
+
+msgid "Connecting adb"
+msgstr "adb bağlanıyor"
+
+msgid "Connecting to shell…"
+msgstr "Kabuğa bağlanılıyor…"
+
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr "Bu telefonun ADB'sine {port} portundan bağlanılıyor…"
+
+msgid "Connecting to {name}"
+msgstr "Bağlanılıyor: {name}"
+
+msgid "Connecting…"
+msgstr "Bağlanılıyor…"
+
+msgid "Connection blocked: no active grant"
+msgstr "Bağlantı engellendi: etkin izin yok"
+
+msgid "Connections, on and off, address, code"
+msgstr "Bağlantılar, açma kapama, adres, kod"
+
+msgid "Console"
+msgstr "Konsol"
+
+msgid "Copied"
+msgstr "Kopyalandı"
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Copy IP:port"
+msgstr "IP:port kopyala"
+
+msgid "Copy address"
+msgstr "Adresi kopyala"
+
+msgid "Copy code"
+msgstr "Kodu kopyala"
+
+msgid "Copy connect code"
+msgstr "Bağlantı kodunu kopyala"
+
+msgid "Copy identity"
+msgstr "Kimliği kopyala"
+
+msgid "Copy serial"
+msgstr "Seri numarasını kopyala"
+
+msgid "Copy start command"
+msgstr "Başlatma komutunu kopyala"
+
+msgid "Copy summary"
+msgstr "Özeti kopyala"
+
+msgid "Copy this theme"
+msgstr "Bu temayı kopyala"
+
+msgid "Copy what is marked"
+msgstr "İşaretleneni kopyala"
+
+msgid "Coral"
+msgstr "Mercan"
+
+msgid "Could not copy the ADB address"
+msgstr "ADB adresi kopyalanamadı"
+
+msgid "Could not read the selected file"
+msgstr "Seçilen dosya okunamadı"
+
+msgid "Could not save this font."
+msgstr "Bu yazı tipi kaydedilemedi."
+
+msgid "Crash reports"
+msgstr "Çökme raporları"
+
+msgid "Credits"
+msgstr "Emeği geçenler"
+
+msgid "Current target"
+msgstr "Geçerli hedef"
+
+msgid "Custom"
+msgstr "Özel"
+
+msgid "Cut off"
+msgstr "Bağlantıyı kes"
+
+msgid "Delete every crash report kept on this device?"
+msgstr "Bu cihazda tutulan tüm çökme raporları silinsin mi?"
+
+msgid "Delete reports"
+msgstr "Raporları sil"
+
+msgid "Demo · read-only"
+msgstr "Demo · salt okunur"
+
+msgid "Deny"
+msgstr "Reddet"
+
+msgid "Device"
+msgstr "Cihaz"
+
+msgid "Device added"
+msgstr "Cihaz eklendi"
+
+msgid "Device name"
+msgstr "Cihaz adı"
+
+msgid "Device {key} added"
+msgstr "{key} cihazı eklendi"
+
+msgid "Devices"
+msgstr "Cihazlar"
+
+msgid "Devices that ask to pair"
+msgstr "Eşleşmek isteyen cihazlar"
+
+msgid "Diagnostics"
+msgstr "Tanılama"
+
+msgid "Diagnostics  ›"
+msgstr "Tanılama  ›"
+
+msgid "Did not run"
+msgstr "Çalışmadı"
+
+msgid "Disconnect"
+msgstr "Bağlantıyı kes"
+
+msgid "Discoverable nearby"
+msgstr "Yakındakilere görünür"
+
+msgid "Display name"
+msgstr "Görünen ad"
+
+msgid "Display over other apps"
+msgstr "Diğer uygulamaların üzerinde göster"
+
+msgid "Do not run it"
+msgstr "Çalıştırma"
+
+msgid "Done"
+msgstr "Bitti"
+
+msgid "Download"
+msgstr "İndir"
+
+msgid "Early releases too"
+msgstr "Erken sürümler de"
+
+msgid "Edit relay"
+msgstr "Aktarıcıyı düzenle"
+
+msgid "Editor"
+msgstr "Düzenleyici"
+
+msgid "End"
+msgstr "Bitir"
+
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr "Geçerli oturum bitirilip kabuk değiştirilsin mi? Çalışan program ve gönderilmemiş taslak kaybolur."
+
+msgid "End-to-end encrypted"
+msgstr "Uçtan uca şifreli"
+
+msgid "Ended"
+msgstr "Bitti"
+
+msgid "Ended with {code}"
+msgstr "{code} koduyla bitti"
+
+msgid "Engine"
+msgstr "Motor"
+
+msgid "English is part of Athena and needs no file."
+msgstr "İngilizce Athena ile birlikte gelir, dosya gerekmez."
+
+msgid "Enter code"
+msgstr "Kodu gir"
+
+msgid "Error"
+msgstr "Hata"
+
+msgid "Events"
+msgstr "Olaylar"
+
+msgid "Every key as it was"
+msgstr "Tüm tuşlar eski haline"
+
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr "Listedeki diğer her şey MIT, Apache-2.0, BSD veya ISC lisanslıdır; bu lisanslar, bildirimlerinin yazılımla birlikte dağıtılmasını ister."
+
+msgid "Exit {code}"
+msgstr "Çıkış {code}"
+
+msgid "Exited · {code}"
+msgstr "Çıkıldı · {code}"
+
+msgid "Extensions"
+msgstr "Uzantılar"
+
+msgid "Extensions of Athena"
+msgstr "Athena uzantıları"
+
+msgid "Extensions…"
+msgstr "Uzantılar…"
+
+msgid "Failed"
+msgstr "Başarısız"
+
+msgid "Fetching…"
+msgstr "Alınıyor…"
+
+msgid "File picker unavailable"
+msgstr "Dosya seçici kullanılamıyor"
+
+msgid "File → stdin"
+msgstr "Dosya → stdin"
+
+msgid "Fill the screen"
+msgstr "Ekranı doldur"
+
+msgid "Finish picking first"
+msgstr "Önce seçimi bitir"
+
+msgid "Flatpak keeps this Athena up to date."
+msgstr "Bu Athena'yı Flatpak güncel tutar."
+
+msgid "Fold the menu"
+msgstr "Menüyü daralt"
+
+msgid "Follow the log of {phone}"
+msgstr "{phone} günlüğünü izle"
+
+msgid "Follow {phone} instead"
+msgstr "Bunun yerine {phone} cihazını izle"
+
+msgid "Following the log of {name}"
+msgstr "{name} günlüğü izleniyor"
+
+msgid "Font picker closed"
+msgstr "Yazı tipi seçici kapandı"
+
+msgid "Font picker unavailable"
+msgstr "Yazı tipi seçici kullanılamıyor"
+
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Athena'nın bu telefonun kendisine erişmesi için Kablosuz hata ayıklama açık ve bir kez eşleştirilmiş olmalı: Bağlan, Ayrıcalıklı hizmet."
+
+msgid "Forest"
+msgstr "Orman"
+
+msgid "Forget"
+msgstr "Unut"
+
+msgid "Forget device"
+msgstr "Cihazı unut"
+
+msgid "Forget {name} and remove the saved connection?"
+msgstr "{name} unutulsun ve kayıtlı bağlantı kaldırılsın mı?"
+
+msgid "Forward a page"
+msgstr "Bir sayfa ileri"
+
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr "Eşleştirme penceresi bulundu. Kodu gir'e dokun ve orada görünen altı rakamı yaz."
+
+msgid "Full"
+msgstr "Tam"
+
+msgid "Get Athena  ↗"
+msgstr "Athena'yı edin  ↗"
+
+msgid "Get it  ↗"
+msgstr "Edin  ↗"
+
+msgid "GitHub does not want to be asked for a while."
+msgstr "GitHub bir süre istek kabul etmiyor."
+
+msgid "Give every shortcut its own key again?"
+msgstr "Tüm kısayollar kendi tuşlarına döndürülsün mü?"
+
+msgid "Google Play keeps Athena up to date."
+msgstr "Athena'yı Google Play güncel tutar."
+
+msgid "Graphics card"
+msgstr "Ekran kartı"
+
+msgid "Hidden"
+msgstr "Gizli"
+
+msgid "Hide"
+msgstr "Gizle"
+
+msgid "Hold and drag to reorder"
+msgstr "Sıralamak için basılı tutup sürükle"
+
+msgid "Home"
+msgstr "Ana sayfa"
+
+msgid "Host"
+msgstr "Ana cihaz"
+
+msgid "Host is off"
+msgstr "Host kapalı"
+
+msgid "Host is on"
+msgstr "Host açık"
+
+msgid "Host was turned off"
+msgstr "Host kapatıldı"
+
+msgid "How Android ended Athena"
+msgstr "Android, Athena'yı nasıl sonlandırdı"
+
+msgid "Identity"
+msgstr "Kimlik"
+
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr "Athena işine yarıyorsa gönüllü olarak bahşiş bırakabilirsin. Athena'nın yaptığı her şey ücretsiz kalır; reklam, ücretli özellik veya öncelikli erişim yoktur."
+
+msgid "In a terminal"
+msgstr "Terminalde"
+
+msgid "Info"
+msgstr "Bilgi"
+
+msgid "Install it"
+msgstr "Yükle"
+
+msgid "Install without asking"
+msgstr "Sormadan yükle"
+
+msgid "Installed"
+msgstr "Yüklü"
+
+msgid "Installed for"
+msgstr "Şunun için yüklü:"
+
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr "Yüklemek bunların hiçbirine izin vermez. İzni daha sonra, her cihaz için ayrı ayrı verirsin."
+
+msgid "Interface"
+msgstr "Arayüz"
+
+msgid "Internet, port, address, connection"
+msgstr "İnternet, port, adres, bağlantı"
+
+msgid "Invalid file data"
+msgstr "Geçersiz dosya verisi"
+
+msgid "Invalid file selection"
+msgstr "Geçersiz dosya seçimi"
+
+msgid "Invalid or oversized command"
+msgstr "Geçersiz veya çok büyük komut"
+
+msgid "Invalid picture"
+msgstr "Geçersiz resim"
+
+msgid "Invalid program path."
+msgstr "Geçersiz program yolu."
+
+msgid "It asks for nothing: it can only show its own pages."
+msgstr "Hiçbir izin istemiyor: yalnızca kendi sayfalarını gösterebilir."
+
+msgid "It cannot be run: {reason}"
+msgstr "Çalıştırılamıyor: {reason}"
+
+msgid "It could not be fetched: {reason}"
+msgstr "Alınamadı: {reason}"
+
+msgid "It could not be kept: {reason}"
+msgstr "Saklanamadı: {reason}"
+
+msgid "It could not be started: {reason}"
+msgstr "Başlatılamadı: {reason}"
+
+msgid "It could not start"
+msgstr "Başlayamadı"
+
+msgid "It crashed"
+msgstr "Çöktü"
+
+msgid "It did not answer, so Android ended it"
+msgstr "Yanıt vermediği için Android sonlandırdı"
+
+msgid "It ended by itself"
+msgstr "Kendiliğinden kapandı"
+
+msgid "It ended by itself."
+msgstr "Kendiliğinden kapandı."
+
+msgid "It ended by itself: {reason}"
+msgstr "Kendiliğinden kapandı: {reason}"
+
+msgid "It failed: {reason}"
+msgstr "Başarısız oldu: {reason}"
+
+msgid "It has no file for this system."
+msgstr "Bu sistem için dosyası yok."
+
+msgid "It is not installed any more."
+msgstr "Artık yüklü değil."
+
+msgid "It is not the program you paired."
+msgstr "Bu, eşleştirdiğin program değil."
+
+msgid "It keeps as much as an extension may already."
+msgstr "Bir uzantının saklayabileceği en fazla veriye zaten ulaştı."
+
+msgid "It runs {program}"
+msgstr "Çalıştırdığı program: {program}"
+
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr "{version} sürümünün yerini alır ve onun sakladığı verileri devralır. O sürüme verilen izinler geri alınır."
+
+msgid "It takes the place of {friend}, which is paired now."
+msgstr "Şu anda eşleşmiş olan {friend} cihazının yerini alır."
+
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr "Athena'yı onaran kişiye, her parçasının o anda nerede olduğunu gösterir. Yazdıkların ve ekranda görünenler mümkün olduğunca dışarıda bırakılır. Bunu yalnızca güvendiğin birine ver."
+
+msgid "It wanted more memory than an extension may have."
+msgstr "Bir uzantıya izin verilenden fazla bellek istedi."
+
+msgid "It was closed or stopped by its person"
+msgstr "Kullanıcısı tarafından kapatıldı veya durduruldu"
+
+msgid "It was frozen when it had to answer"
+msgstr "Yanıt vermesi gerekirken dondurulmuştu"
+
+msgid "It was updated"
+msgstr "Güncellendi"
+
+msgid "It worked too long on one thing."
+msgstr "Tek bir iş üzerinde çok uzun süre çalıştı."
+
+msgid "Its file is another one now. Open the page again."
+msgstr "Dosyası değişmiş. Sayfayı yeniden aç."
+
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr "Dosyaları henüz imzalı değil, bu yüzden Athena bunları kendiliğinden almaz."
+
+msgid "Its name among extensions"
+msgstr "Uzantılar arasındaki adı"
+
+msgid "Keep a minidump"
+msgstr "Minidump sakla"
+
+msgid "Keep running in the background"
+msgstr "Arka planda çalışmaya devam et"
+
+msgid "Keep the host and connections running after the last window closes."
+msgstr "Son pencere kapandıktan sonra ana cihaz ve bağlantılar çalışmaya devam etsin."
+
+msgid "Keyboard"
+msgstr "Klavye"
+
+msgid "Language files"
+msgstr "Dil dosyaları"
+
+msgid "Languages"
+msgstr "Diller"
+
+msgid "Languages cannot be chosen here."
+msgstr "Diller buradan seçilemez."
+
+msgid "Languages…"
+msgstr "Diller…"
+
+msgid "Larger"
+msgstr "Daha büyük"
+
+msgid "Lend the terminal"
+msgstr "Terminali ödünç ver"
+
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr "Panelde yanıt vermek için Athena'nın diğer uygulamaların üzerinde görünmesine izin ver."
+
+msgid "Licence"
+msgstr "Lisans"
+
+msgid "Licence  ↗"
+msgstr "Lisans  ↗"
+
+msgid "Licence: {name}"
+msgstr "Lisans: {name}"
+
+msgid "Licences"
+msgstr "Lisanslar"
+
+msgid "Ligatures"
+msgstr "Bitişik harfler"
+
+msgid "Light"
+msgstr "Açık"
+
+msgid "Line+"
+msgstr "Satır+"
+
+msgid "Listen on"
+msgstr "Dinleme adresi"
+
+msgid "Local"
+msgstr "Yerel"
+
+msgid "Look now"
+msgstr "Şimdi denetle"
+
+msgid "Look once a day"
+msgstr "Günde bir kez denetle"
+
+msgid "Looking for languages…"
+msgstr "Diller aranıyor…"
+
+msgid "Looking for the local ADB listener…"
+msgstr "Yerel ADB dinleyicisi aranıyor…"
+
+msgid "Looking for the wireless-debugging port…"
+msgstr "Kablosuz hata ayıklama portu aranıyor…"
+
+msgid "Looking…"
+msgstr "Aranıyor…"
+
+msgid "Mark the output above"
+msgstr "Yukarıdaki çıktıyı işaretle"
+
+msgid "Mark the output below"
+msgstr "Aşağıdaki çıktıyı işaretle"
+
+msgid "May it do this?"
+msgstr "Buna izin veriyor musun?"
+
+msgid "Midnight"
+msgstr "Gece yarısı"
+
+msgid "Mint"
+msgstr "Nane"
+
+msgid "Mist"
+msgstr "Sis"
+
+msgid "Motion"
+msgstr "Hareket"
+
+msgid "My relay"
+msgstr "Kendi aktarıcım"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Name your relay first: https:// and its host."
+msgstr "Önce aktarıcının adresini gir: https:// ve sunucu adı."
+
+msgid "Name, picture, avatar, profile, key"
+msgstr "Ad, resim, avatar, profil, anahtar"
+
+msgid "Nearby"
+msgstr "Yakında"
+
+msgid "Network"
+msgstr "Ağ"
+
+msgid "Network settings unavailable"
+msgstr "Ağ ayarları kullanılamıyor"
+
+msgid "Network updated. Restart to apply."
+msgstr "Ağ güncellendi. Uygulamak için yeniden başlat."
+
+msgid "New connections are paused."
+msgstr "Yeni bağlantılar duraklatıldı."
+
+msgid "New device"
+msgstr "Yeni cihaz"
+
+msgid "New devices"
+msgstr "Yeni cihazlar"
+
+msgid "Newest"
+msgstr "En yeni"
+
+msgid "Next"
+msgstr "İleri"
+
+msgid "No"
+msgstr "Hayır"
+
+msgid "No active session"
+msgstr "Etkin oturum yok"
+
+msgid "No activity yet."
+msgstr "Henüz etkinlik yok."
+
+msgid "No app here can choose a file."
+msgstr "Bu cihazda dosya seçebilecek bir uygulama yok."
+
+msgid "No app here can choose a picture."
+msgstr "Bu cihazda resim seçebilecek bir uygulama yok."
+
+msgid "No app here can choose where a file is saved."
+msgstr "Bu cihazda dosyanın kaydedileceği yeri seçebilecek bir uygulama yok."
+
+msgid "No application yet."
+msgstr "Henüz uygulama yok."
+
+msgid "No command was given."
+msgstr "Komut verilmedi."
+
+msgid "No device backend"
+msgstr "Cihaz arka ucu yok"
+
+msgid "No device connection"
+msgstr "Cihaz bağlantısı yok"
+
+msgid "No device it is for is connected."
+msgstr "Uygun bir cihaz bağlı değil."
+
+msgid "No events yet."
+msgstr "Henüz olay yok."
+
+msgid "No extension asks for anything here."
+msgstr "Burada hiçbir uzantı izin istemiyor."
+
+msgid "No extension is called {id}."
+msgstr "{id} adlı bir uzantı yok."
+
+msgid "No font storage"
+msgstr "Yazı tipi deposu yok"
+
+msgid "No home folder."
+msgstr "Ev klasörü yok."
+
+msgid "No languages are published for this version yet."
+msgstr "Bu sürüm için henüz dil yayımlanmadı."
+
+msgid "No lines yet."
+msgstr "Henüz satır yok."
+
+msgid "No matching apps."
+msgstr "Eşleşen uygulama yok."
+
+msgid "No matching computers."
+msgstr "Eşleşen bilgisayar yok."
+
+msgid "No other device"
+msgstr "Başka cihaz yok"
+
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr "Eşleme penceresi bulunamadı. Kablosuz hata ayıklama → Cihazı eşleme koduyla eşle yolunu aç, sonra tekrar dene."
+
+msgid "No problems reported."
+msgstr "Bildirilen sorun yok."
+
+msgid "No startup folder."
+msgstr "Başlangıç klasörü yok."
+
+msgid "No terminal"
+msgstr "Terminal yok"
+
+msgid "No user profile."
+msgstr "Kullanıcı profili yok."
+
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr "Kablosuz hata ayıklama hizmeti bulunamadı. Wi-Fi'a bağlan, Geliştirici seçenekleri'nden Kablosuz hata ayıklama'yı aç ve tekrar dene."
+
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr "Yapan kişi dışında kimse buna kefil değil. Dosyanın nereden geldiğini biliyorsan yükle."
+
+msgid "None"
+msgstr "Yok"
+
+msgid "None yet."
+msgstr "Henüz yok."
+
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr "Henüz yok. Uzantı, .wasm ile biten bir dosyadır."
+
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr "Yok. Raporlar bu cihazda kalır, eskileri kendiliğinden silinir."
+
+msgid "Not downloaded"
+msgstr "İndirilmedi"
+
+msgid "Not now: tap outside. It stays under Access."
+msgstr "Şimdi değilse dışarıya dokun. Erişim altında kalır."
+
+msgid "Not on a computer."
+msgstr "Bilgisayarda kullanılamaz."
+
+msgid "Not on this device."
+msgstr "Bu cihazda yok."
+
+msgid "Not on this system"
+msgstr "Bu sistemde yok"
+
+msgid "Not paired"
+msgstr "Eşlenmedi"
+
+msgid "Not watched"
+msgstr "İzlenmiyor"
+
+msgid "Nothing allowed"
+msgstr "Hiçbir şeye izin verilmedi"
+
+msgid "Nothing by itself"
+msgstr "Kendiliğinden hiçbir şey yapmaz"
+
+msgid "Nothing can be kept as `{name}`."
+msgstr "`{name}` adıyla bir şey saklanamaz."
+
+msgid "Nothing here says that."
+msgstr "Burada bunu içeren bir şey yok."
+
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr "Bu bildirimdeki hiçbir şey, yürürlükteki yasaların hariç tutulmasına izin vermediği sorumluluğu hariç tutmaz veya yasal olarak vazgeçilemeyecek hakları sınırlamaz."
+
+msgid "Nothing is found on the network here."
+msgstr "Burada ağda hiçbir şey bulunamıyor."
+
+msgid "Nothing is kept here."
+msgstr "Burada hiçbir şey saklanmıyor."
+
+msgid "Nothing is lent here."
+msgstr "Burada ödünç verilen bir şey yok."
+
+msgid "Nothing matches in the paused log."
+msgstr "Duraklatılan günlükte eşleşme yok."
+
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr "Hiçbir şey açılmadı: bu cihaz şu anda {address} adresinde dinleyemiyor ({reason}). Nerede dinleyeceğini Ağ bölümünden seç."
+
+msgid "Notice"
+msgstr "Bildirim"
+
+msgid "Notices"
+msgstr "Yasal bildirimler"
+
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr "Telefonun ağları değişince bunu fark eder. Yerel bir kopya, artık bakımı yapılmayan chrono'yu derlemenin dışında tutar."
+
+msgid "Notifications"
+msgstr "Bildirimler"
+
+msgid "Now say yes in {name} too."
+msgstr "Şimdi {name} cihazında da onayla."
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Offline"
+msgstr "Çevrimdışı"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "On other pages"
+msgstr "Diğer sayfalarda"
+
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr "Aynı ağdaysa burada kendiliğinden görünür. Başka bir yerdeyse, orada kopyaladığın bağlantı koduyla ekle."
+
+msgid "On this device"
+msgstr "Bu cihazda"
+
+msgid "One hour"
+msgstr "Bir saat"
+
+msgid "One of its permissions was changed"
+msgstr "İzinlerinden biri değiştirildi"
+
+msgid "Online"
+msgstr "Çevrimiçi"
+
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr "Programların yalnızca bir kısmı yeni. Athena'yı yeniden yükle: {reason}"
+
+msgid "Open Athena"
+msgstr "Athena'yı aç"
+
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr "Athena'yı diğer cihazda da aç: telefonda uygulamayı, bilgisayarda bu programı."
+
+msgid "Open Athena to install it."
+msgstr "Yüklemek için Athena'yı aç."
+
+msgid "Open Athena to see what is new."
+msgstr "Yenilikleri görmek için Athena'yı aç."
+
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr "Cihazın gösterdiği sayılara dokunmak için Athena'yı aç."
+
+msgid "Open Developer options and enable Wireless debugging."
+msgstr "Geliştirici seçenekleri'ni aç ve Kablosuz hata ayıklama'yı etkinleştir."
+
+msgid "Open Ko-fi  ↗"
+msgstr "Ko-fi'yi aç  ↗"
+
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr "Ayarlar → Geliştirici seçenekleri → Kablosuz hata ayıklama → Cihazı eşleme koduyla eşle yolunu izle. Athena onu arıyor."
+
+msgid "Open a terminal on this computer"
+msgstr "Bu bilgisayarda terminal aç"
+
+msgid "Open a terminal on this phone"
+msgstr "Bu telefonda terminal aç"
+
+msgid "Open a terminal?"
+msgstr "Terminal açılsın mı?"
+
+msgid "Open again"
+msgstr "Yeniden aç"
+
+msgid "Open folder"
+msgstr "Klasörü aç"
+
+msgid "Open now"
+msgstr "Şimdi aç"
+
+msgid "Open source · {licence} · {version}"
+msgstr "Açık kaynak · {licence} · {version}"
+
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr "Optimize edildi: telefon boştayken ana cihazı durdurabilir; eşlenen cihazlar da sen Athena'yı açana kadar ona ulaşamaz. Erişilebilir kalması için Kısıtlanmamış'ı seç."
+
+msgid "Or choose a connected device above."
+msgstr "Ya da yukarıdan bağlı bir cihaz seç."
+
+msgid "Other applications"
+msgstr "Diğer uygulamalar"
+
+msgid "Other applications cannot show the terminal here."
+msgstr "Diğer uygulamalar terminali burada gösteremez."
+
+msgid "Other devices"
+msgstr "Diğer cihazlar"
+
+msgid "Other services"
+msgstr "Diğer hizmetler"
+
+msgid "Output truncated by the device"
+msgstr "Çıktı cihaz tarafından kısaltıldı"
+
+msgid "Overview"
+msgstr "Genel bakış"
+
+msgid "Package"
+msgstr "Paket"
+
+msgid "Page {page} of {all}"
+msgstr "Sayfa {page}/{all}"
+
+msgid "Pages"
+msgstr "Sayfalar"
+
+msgid "Pages for your devices that others make."
+msgstr "Cihazların için başkalarının yaptığı sayfalar."
+
+msgid "Pages others make"
+msgstr "Başkalarının yaptığı sayfalar"
+
+msgid "Pair"
+msgstr "Eşle"
+
+msgid "Pair again"
+msgstr "Yeniden eşle"
+
+msgid "Pair an application"
+msgstr "Uygulama eşle"
+
+msgid "Pair this phone"
+msgstr "Bu telefonu eşle"
+
+msgid "Paired"
+msgstr "Eşlendi"
+
+msgid "Paired devices"
+msgstr "Eşlenen cihazlar"
+
+msgid "Paired devices can reach this device."
+msgstr "Eşlenen cihazlar bu cihaza erişebilir."
+
+msgid "Paired with this phone"
+msgstr "Bu telefonla eşlendi"
+
+msgid "Paired with {name}"
+msgstr "{name} ile eşlendi"
+
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr "Eşlendi. Athena artık hizmetini bu telefondan başlatabilir: Athena'da Başlat'a dokun."
+
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr "Eşlendi. Athena hizmetini başlatıyor: izlemek için dokun."
+
+msgid "Pairing"
+msgstr "Eşleme"
+
+msgid "Pairing code wanted"
+msgstr "Eşleme kodu gerekiyor"
+
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr "Eşleme için Athena bildirimleri gerekli: bildirimleri aç, sonra yeniden Eşle'ye bas."
+
+msgid "Pairing progress"
+msgstr "Eşleştirme durumu"
+
+msgid "Pairing request"
+msgstr "Eşleştirme isteği"
+
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr "Eşleştirme zaman aşımına uğradı. Eşleştirme penceresi açıkken Athena'dan yeniden başlat."
+
+msgid "Pairing with {name} cancelled"
+msgstr "{name} ile eşleştirme iptal edildi"
+
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr "{name} ile eşleştiriliyor: iki ekranda da aynı sıraya dokun"
+
+msgid "Pairing…"
+msgstr "Eşleştiriliyor…"
+
+msgid "Paper"
+msgstr "Kağıt"
+
+msgid "Part of Athena"
+msgstr "Athena'nın parçası"
+
+msgid "Paste"
+msgstr "Yapıştır"
+
+msgid "Paste a theme…"
+msgstr "Tema yapıştır…"
+
+msgid "Paste exceeds 1 MiB"
+msgstr "Yapıştırılan içerik 1 MiB sınırını aşıyor"
+
+msgid "Pause"
+msgstr "Duraklat"
+
+msgid "Permission request unavailable."
+msgstr "İzin isteği kullanılamıyor."
+
+msgid "Permissions"
+msgstr "İzinler"
+
+msgid "Permissions…"
+msgstr "İzinler…"
+
+msgid "Phone log"
+msgstr "Telefon günlüğü"
+
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr "Telefona ulaşılıyor ama ADB yanıt vermedi. O telefonda Kablosuz hata ayıklama ayarını kontrol et."
+
+msgid "Phones"
+msgstr "Telefonlar"
+
+msgid "Picker unavailable"
+msgstr "Seçici kullanılamıyor"
+
+msgid "Pictures"
+msgstr "Resimler"
+
+msgid "Press Back again to exit"
+msgstr "Çıkmak için tekrar Geri'ye bas"
+
+msgid "Press a key…"
+msgstr "Bir tuşa bas…"
+
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr "Bir satıra, sonra ona atamak istediğin tuşa bas. Geri silme tuşu atamayı kaldırır, Escape olduğu gibi bırakır."
+
+msgid "Privileged service"
+msgstr "Ayrıcalıklı hizmet"
+
+msgid "Public"
+msgstr "Herkese açık"
+
+msgid "Pure Black"
+msgstr "Saf Siyah"
+
+msgid "Put every card back where it was?"
+msgstr "Tüm kartlar eski yerine konsun mu?"
+
+msgid "Ran a command"
+msgstr "Komut çalıştırdı"
+
+msgid "Rasterises vector shapes in the window."
+msgstr "Penceredeki vektör şekilleri piksellere dönüştürür."
+
+msgid "Reach"
+msgstr "Erişim"
+
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr "Kayıtlı izinleri ve Athena'nın parçaları arasındaki mesajları okur ve yazar."
+
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr "Yazı tipi dosyalarını okur: uygulamanın kendi yazı tipini ve onda olmayan harfler için cihazda yüklü yazı tiplerini."
+
+msgid "Reconnect"
+msgstr "Yeniden bağlan"
+
+msgid "Reduced"
+msgstr "Azaltılmış"
+
+msgid "Refresh"
+msgstr "Yenile"
+
+msgid "Refused by the system"
+msgstr "Sistem reddetti"
+
+msgid "Relay URL"
+msgstr "Aktarıcı URL'si"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Remove this picture?"
+msgstr "Bu resim kaldırılsın mı?"
+
+msgid "Remove {name}, and everything it kept?"
+msgstr "{name} ve sakladığı her şey kaldırılsın mı?"
+
+msgid "Remove {name}?"
+msgstr "{name} kaldırılsın mı?"
+
+msgid "Renderer"
+msgstr "Çizim motoru"
+
+msgid "Rendering"
+msgstr "Görüntü işleme"
+
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr "Bu kimlik değiştirilsin mi? Mevcut eşleştirmeler çalışmaz olur ve yeniden yapılmaları gerekir."
+
+msgid "Requested access"
+msgstr "Erişim istedi"
+
+msgid "Requested access via {api}"
+msgstr "{api} üzerinden erişim istedi"
+
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgid "Reset identity"
+msgstr "Kimliği sıfırla"
+
+msgid "Restart"
+msgstr "Yeniden başlat"
+
+msgid "Restart failed. Check the service status and try again."
+msgstr "Yeniden başlatılamadı. Hizmet durumunu kontrol edip tekrar dene."
+
+msgid "Restart not confirmed. Check the running service."
+msgstr "Yeniden başlatma doğrulanamadı. Çalışan hizmeti kontrol et."
+
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr "Yeniden başlatma doğrulanamadı. Yeni hizmet 15 saniye içinde bağlanmadı."
+
+msgid "Restart the active service?"
+msgstr "Etkin hizmet yeniden başlatılsın mı?"
+
+msgid "Restarting the privileged service…"
+msgstr "Ayrıcalıklı hizmet yeniden başlatılıyor…"
+
+msgid "Restore wireless debugging"
+msgstr "Kablosuz hata ayıklamayı geri yükle"
+
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr "Kısıtlı: Telefon arka planda hiçbir şeye izin vermiyor, bu yüzden ana cihaz yalnızca bu pencere açıkken çalışır. Erişilebilir kalması için Kısıtlanmamış seçeneğini seç."
+
+msgid "Resume"
+msgstr "Sürdür"
+
+msgid "Retry"
+msgstr "Yeniden dene"
+
+msgid "Return to live shell"
+msgstr "Canlı kabuğa dön"
+
+msgid "Revoke"
+msgstr "İptal et"
+
+msgid "Revoke access for {label}?"
+msgstr "{label} için erişim iptal edilsin mi?"
+
+msgid "Revoke access for {who}?"
+msgstr "{who} için erişim iptal edilsin mi?"
+
+msgid "Risks"
+msgstr "Riskler"
+
+msgid "Root"
+msgstr "Root"
+
+msgid "Root is not available on this phone: {reason}"
+msgstr "Bu telefonda root kullanılamıyor: {reason}"
+
+msgid "Root was refused or is not available (exit {code})."
+msgstr "Root reddedildi veya kullanılamıyor (çıkış kodu {code})."
+
+msgid "Rose"
+msgstr "Gül"
+
+msgid "Run in the background"
+msgstr "Arka planda çalıştır"
+
+msgid "Run it"
+msgstr "Çalıştır"
+
+msgid "Running"
+msgstr "Çalışıyor"
+
+msgid "Running as root"
+msgstr "Root olarak çalışıyor"
+
+msgid "Running as shell"
+msgstr "Shell olarak çalışıyor"
+
+msgid "Running as uid {uid}"
+msgstr "uid {uid} olarak çalışıyor"
+
+msgid "Running with unknown rights"
+msgstr "Bilinmeyen yetkilerle çalışıyor"
+
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr "Bağlantıları ve pencerenin bekleme işlerini birbirini engellemeden yürütür."
+
+msgid "Save the file"
+msgstr "Dosyayı kaydet"
+
+msgid "Say yes only if {name} shows this number now."
+msgstr "Yalnızca {name} şu anda bu sayıyı gösteriyorsa evet de."
+
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr "Önde Athena penceresi yokken, bir cihaz eşleşmek istediğinde veya daha yeni bir Athena sürümü çıktığında masaüstünde bildirir."
+
+msgid "Scale"
+msgstr "Ölçek"
+
+msgid "Search"
+msgstr "Ara"
+
+msgid "Search access"
+msgstr "Erişimlerde ara"
+
+msgid "Search the log"
+msgstr "Günlükte ara"
+
+msgid "Search the log…"
+msgstr "Günlükte ara…"
+
+msgid "Search the settings…"
+msgstr "Ayarlarda ara…"
+
+msgid "Search…"
+msgstr "Ara…"
+
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr "Güvenlik önlemleri riski azaltır; güvenlik açıklarının, yetkisiz erişimin veya bilgi sızmasının hiç yaşanmayacağını garanti edemez. İzin verdiğin bir bilgisayar, uygulama veya uzantı ele geçirilirse, izin verdiğin her şeyi yapabilir."
+
+msgid "Separate text size"
+msgstr "Ayrı metin boyutu"
+
+msgid "Service"
+msgstr "Hizmet"
+
+msgid "Service off"
+msgstr "Hizmet kapalı"
+
+msgid "Service restarted. Apps can reconnect now."
+msgstr "Hizmet yeniden başlatıldı. Uygulamalar artık yeniden bağlanabilir."
+
+msgid "Service running"
+msgstr "Hizmet çalışıyor"
+
+msgid "Session closed"
+msgstr "Oturum kapandı"
+
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr "Yalnızca oturum saatleri ve olay türleri. Hiçbir şey otomatik olarak gönderilmez."
+
+msgid "Session unavailable. Reconnect this computer."
+msgstr "Oturum kullanılamıyor. Bu bilgisayarı yeniden bağla."
+
+msgid "Set as target"
+msgstr "Hedef yap"
+
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr "Penceredeki metni biçimlendirir: her harfin hangi glife dönüşeceğini ve nerede duracağını belirler."
+
+msgid "Shortcuts"
+msgstr "Kısayollar"
+
+msgid "Shortcuts  ›"
+msgstr "Kısayollar  ›"
+
+msgid "Show"
+msgstr "Göster"
+
+msgid "Signed by"
+msgstr "İmzalayan"
+
+msgid "Six-digit pairing code"
+msgstr "Altı haneli eşleştirme kodu"
+
+msgid "Size at 100%"
+msgstr "%100'deki boyut"
+
+msgid "Sky"
+msgstr "Gökyüzü"
+
+msgid "Sleeping"
+msgstr "Uykuda"
+
+msgid "Smaller"
+msgstr "Daha küçük"
+
+msgid "Software"
+msgstr "Yazılım"
+
+msgid "Something it needs ended"
+msgstr "İhtiyaç duyduğu bir şey sona erdi"
+
+msgid "Source  ↗"
+msgstr "Kaynak  ↗"
+
+msgid "Speech recognition unavailable"
+msgstr "Konuşma tanıma kullanılamıyor"
+
+msgid "Start"
+msgstr "Başlat"
+
+msgid "Start Athena again? Open terminals and connections end."
+msgstr "Athena yeniden başlatılsın mı? Açık terminaller ve bağlantılar sonlanır."
+
+msgid "Start at login"
+msgstr "Oturum açılınca başlat"
+
+msgid "Start it now"
+msgstr "Şimdi başlat"
+
+msgid "Start the privileged service when the phone starts"
+msgstr "Telefon açılınca ayrıcalıklı hizmeti başlat"
+
+msgid "Start when the phone starts"
+msgstr "Telefon açılınca başlat"
+
+msgid "Start with root"
+msgstr "Root ile başlat"
+
+msgid "Start with the system, boot, battery"
+msgstr "Sistemle başlatma, açılış, pil"
+
+msgid "Started its own service"
+msgstr "Kendi hizmetini başlattı"
+
+msgid "Started; waiting for it to reach Athena…"
+msgstr "Başlatıldı; Athena'ya ulaşması bekleniyor…"
+
+msgid "Starting…"
+msgstr "Başlatılıyor…"
+
+msgid "Startup cannot be changed in this preview."
+msgstr "Başlangıç ayarı bu önizlemede değiştirilemez."
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "Stop conflicting services"
+msgstr "Çakışan hizmetleri durdur"
+
+msgid "Stop following"
+msgstr "Takibi bırak"
+
+msgid "Stop host"
+msgstr "Ana makineyi durdur"
+
+msgid "Stop it"
+msgstr "Durdur"
+
+msgid "Stop the privileged service?"
+msgstr "Ayrıcalıklı hizmet durdurulsun mu?"
+
+msgid "Stopped"
+msgstr "Durduruldu"
+
+msgid "Stopped."
+msgstr "Durduruldu."
+
+msgid "Sure?"
+msgstr "Emin misin?"
+
+msgid "Switches on the left"
+msgstr "Anahtarlar solda"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "System Mono"
+msgstr "Sistem Mono"
+
+msgid "Take back everything {name} may do?"
+msgstr "{name} için verilen tüm izinler geri alınsın mı?"
+
+msgid "Take everything back"
+msgstr "Tüm izinleri geri al"
+
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr "Beş sayıya iki cihazda da aynı sırayla dokun. Bundan sonra birbirlerini tanırlar."
+
+msgid "Tap the numbers in the same order on both devices."
+msgstr "Sayılara iki cihazda da aynı sırayla dokun."
+
+msgid "Tap the same sequence on the other device."
+msgstr "Diğer cihazda aynı sırayla dokun."
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Terminal font"
+msgstr "Terminal yazı tipi"
+
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr "Terminal yazı tipleri: JetBrains Mono ve Fira Code, Nerd Fonts v3.5.1 ile yamalandı. İkisi de SIL Open Font License 1.1 lisansını kullanır."
+
+msgid "Terminal input busy"
+msgstr "Terminal girişi meşgul"
+
+msgid "Terminal text"
+msgstr "Terminal metni"
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Text · #RRGGBB"
+msgstr "Metin · #RRGGBB"
+
+msgid "That file could not be read."
+msgstr "Bu dosya okunamadı."
+
+msgid "That file is too large to be a profile picture."
+msgstr "Bu dosya profil resmi için çok büyük."
+
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr "Bu, bu telefonun kendi bağlantı kodu: diğer telefonunkini ekle."
+
+msgid "That language is not on this device."
+msgstr "Bu dil bu cihazda yok."
+
+msgid "That pairing has ended: pair again from the other device."
+msgstr "Bu eşleştirme sona erdi: diğer cihazdan yeniden eşleştir."
+
+msgid "That picture could not be read."
+msgstr "Bu resim okunamadı."
+
+msgid "That picture is not the size a profile picture is kept at."
+msgstr "Bu resim, profil resimlerinin saklandığı boyutta değil."
+
+msgid "That picture is too large to use."
+msgstr "Bu resim kullanılamayacak kadar büyük."
+
+msgid "The Windows desktop requires its private application data folder."
+msgstr "Windows masaüstü uygulaması, kendi özel uygulama verisi klasörüne ihtiyaç duyuyor."
+
+msgid "The app was turned off or changed"
+msgstr "Uygulama kapatıldı veya değiştirildi"
+
+msgid "The background service"
+msgstr "Arka plan hizmeti"
+
+msgid "The background service is missing beside the window."
+msgstr "Pencere uygulamasının yanında arka plan hizmeti bulunamadı."
+
+msgid "The cards are back where they were."
+msgstr "Kartlar eski yerlerine döndü."
+
+msgid "The clipboard did not take the text"
+msgstr "Metin panoya kopyalanamadı"
+
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr "Kod yanlıştı veya eşleştirme penceresi kapandı. Pencereyi yeniden aç ve yeni kodu yaz."
+
+msgid "The cryptographic building blocks under rustls."
+msgstr "rustls'in temelindeki kriptografik yapı taşları."
+
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr "İzin verdiğin bir bilgisayar ile bu telefon arasında, her ağda çalışan şifreli bağlantı."
+
+msgid "The encryption of those connections."
+msgstr "Bu bağlantıların şifrelemesi."
+
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr "Bunun ne yapacağını uzantının kendisi belirler. Cihazdaki her şeye erişebilir: dosyalar, hesaplar, diğer uygulamalar."
+
+msgid "The file could not be read: {reason}"
+msgstr "Dosya okunamadı: {reason}"
+
+msgid "The file could not be written there."
+msgstr "Dosya oraya yazılamadı."
+
+msgid "The file does not say which language it is."
+msgstr "Dosyada hangi dil olduğu belirtilmemiş."
+
+msgid "The file is too large."
+msgstr "Dosya çok büyük."
+
+msgid "The file was not saved: {reason}"
+msgstr "Dosya kaydedilmedi: {reason}"
+
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr "Uzantıları diğer her şeyden ayrı çalıştıran yorumlayıcı."
+
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr "Kayıtlı dinleme adresi okunamıyor. Ağ bölümünden yeniden seç."
+
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr "Kayıtlı ağ seçimi okunamıyor. Ağ bölümünden yeniden seç."
+
+msgid "The language could not be kept: {reason}"
+msgstr "Dil kaydedilemedi: {reason}"
+
+msgid "The languages can be asked for again in a while."
+msgstr "Diller bir süre sonra yeniden istenebilir."
+
+msgid "The languages could not be fetched: {reason}"
+msgstr "Diller alınamadı: {reason}"
+
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr "Bu dosyanın lisansı ve bildirimi kabul edilmedi. Bunları oku ve yeniden dene."
+
+msgid "The list of your devices could not be opened."
+msgstr "Cihaz listen açılamadı."
+
+msgid "The log could not be followed: {reason}"
+msgstr "Günlük izlenemedi: {reason}"
+
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr "Bu uzantının bildirim dosyası hatalı: {reason}"
+
+msgid "The native window, input, components and scene compositor."
+msgstr "Yerel pencere, girdi, bileşenler ve sahne birleştirici."
+
+msgid "The new programs could not be put in place: {reason}"
+msgstr "Yeni programlar yerine yerleştirilemedi: {reason}"
+
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr "Yeni sürüm, Athena'nın geliştiricisi tarafından imzalanmamış. Bu yüzden alınmadı."
+
+msgid "The page is closed."
+msgstr "Sayfa kapalı."
+
+msgid "The pairing code has six digits."
+msgstr "Eşleştirme kodu altı hanelidir."
+
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr "Telefon başlatma komutunu çalıştırdı ama işlem açık kalmadı. Günlüğü: {file}."
+
+msgid "The phone's log ended"
+msgstr "Telefonun günlüğü sona erdi"
+
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr "İşlem başlatıldı ama Athena'ya ulaşamadı. Günlüğü: {file}."
+
+msgid "The profile it is in was stopped"
+msgstr "Bulunduğu profil durduruldu"
+
+msgid "The program path is not UTF-8."
+msgstr "Program yolu UTF-8 değil."
+
+msgid "The release is not there any more."
+msgstr "Bu sürüm artık orada değil."
+
+msgid "The same number?"
+msgstr "Aynı sayı mı?"
+
+msgid "The service is no longer running. Start it again."
+msgstr "Hizmet artık çalışmıyor. Yeniden başlat."
+
+msgid "The session is not ready for a command"
+msgstr "Oturum komut almaya hazır değil"
+
+msgid "The shell has not begun yet"
+msgstr "Kabuk henüz başlamadı"
+
+msgid "The start failed."
+msgstr "Başlatılamadı."
+
+msgid "The startup folder is not absolute."
+msgstr "Başlangıç klasörünün yolu mutlak değil."
+
+msgid "The system did not keep the login setting."
+msgstr "Sistem, oturum açma ayarını kaydetmedi."
+
+msgid "The system does not say which program it is."
+msgstr "Sistem bunun hangi program olduğunu bildirmiyor."
+
+msgid "The system ended it with signal {number}"
+msgstr "Sistem bunu {number} sinyaliyle sonlandırdı"
+
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr "Athena {version} sisteme ulaştı; sistem yüklemek isteyip istemediğini soruyor."
+
+msgid "The terminal in other applications"
+msgstr "Diğer uygulamalarda terminal"
+
+msgid "The terminal is not lent now."
+msgstr "Terminal artık paylaşılmıyor."
+
+msgid "The terminal is not lent."
+msgstr "Terminal paylaşılmıyor."
+
+msgid "The two are not paired."
+msgstr "Bu iki cihaz eşleşmemiş."
+
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr "Kullanıcı hizmetleri ve başlatılma biçimleri, tasarımları için incelendi; hiç kod kopyalanmadı."
+
+msgid "The whole licence  ↗"
+msgstr "Lisansın tamamı  ↗"
+
+msgid "The window"
+msgstr "Pencere"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "There are no extensions here."
+msgstr "Burada uzantı yok."
+
+msgid "There are no languages to choose here."
+msgstr "Burada seçilecek dil yok."
+
+msgid "There is no folder {folder} here."
+msgstr "Burada {folder} klasörü yok."
+
+msgid "There is no room."
+msgstr "Yer yok."
+
+msgid "There is none that is newer, as far as is known."
+msgstr "Bilindiği kadarıyla daha yeni bir sürüm yok."
+
+msgid "There is nothing to install."
+msgstr "Yüklenecek bir şey yok."
+
+msgid "They did nothing yet."
+msgstr "Henüz bir şey yapmadılar."
+
+msgid "Third-party notices"
+msgstr "Üçüncü taraf bildirimleri"
+
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr "Bu Athena elle derlendi, buradan güncellenmez."
+
+msgid "This computer"
+msgstr "Bu bilgisayar"
+
+msgid "This computer cannot host."
+msgstr "Bu bilgisayar bağlantı kabul edemez."
+
+msgid "This computer has a new picture"
+msgstr "Bu bilgisayarın resmi değişti"
+
+msgid "This computer is called “{name}” now"
+msgstr "Bu bilgisayarın adı artık “{name}”"
+
+msgid "This computer's host is off"
+msgstr "Bu bilgisayar bağlantı kabul etmiyor"
+
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr "Bu bilgisayar bağlantı kabul ediyor: yakındaki cihazlar eşleşebilir, eşleşmiş olanlar burada komut çalıştırır"
+
+msgid "This computer's host started again on the network you chose"
+msgstr "Bu bilgisayar, seçtiğin ağda yeniden bağlantı kabul etmeye başladı"
+
+msgid "This device"
+msgstr "Bu cihaz"
+
+msgid "This device has a new identity: each device must allow it again"
+msgstr "Bu cihazın kimliği yenilendi: her cihazın ona yeniden izin vermesi gerekiyor"
+
+msgid "This device is not known any more."
+msgstr "Bu cihaz artık tanınmıyor."
+
+msgid "This extension is damaged: {reason}"
+msgstr "Bu uzantı bozuk: {reason}"
+
+msgid "This extension is made for a newer Athena."
+msgstr "Bu uzantı daha yeni bir Athena sürümü için yapılmış."
+
+msgid "This file is larger than an extension may be."
+msgstr "Bu dosya, bir uzantı için izin verilen boyuttan büyük."
+
+msgid "This file is not an extension of Athena."
+msgstr "Bu dosya bir Athena uzantısı değil."
+
+msgid "This is no language file."
+msgstr "Bu bir dil dosyası değil."
+
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr "Bu bir tema değil. Temada en az üç renk belirtilir: bg, fg ve accent."
+
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr "Bu bir demo: hiçbir şey değişmez. Telefonlarını kullanmak için athena-desktop komutunu --demo olmadan çalıştır."
+
+msgid "This is your own theme now"
+msgstr "Bu artık senin kendi teman"
+
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr "Bu eski hizmetin bir kez elle güncellenmesi gerekiyor. Durdur'a dokun, sonra Yeniden başlat'ı etkinleştirmek için hizmeti tekrar başlat."
+
+msgid "This once"
+msgstr "Bu seferlik"
+
+msgid "This page is for no device."
+msgstr "Bu sayfa hiçbir cihaza ait değil."
+
+msgid "This page is for other devices."
+msgstr "Bu sayfa diğer cihazlar için."
+
+msgid "This phone"
+msgstr "Bu telefon"
+
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr "Bu telefon boştayken Athena'yı en az {time} durdurdu ve o sırada Athena'ya hiçbir şey ulaşmadı. Android'de ne seçilirse seçilsin, bunu üreticinin pil yöneticisi yapar. Athena'nın arka planda çalışmasına oradan izin ver."
+
+msgid "This phone's identity is made new on its Identity card."
+msgstr "Bu telefonun kimliği, kendi Kimlik kartından yenilenir."
+
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Bu telefonun kendi terminali için Kablosuz hata ayıklama açık ve bir kez eşleştirilmiş olmalı: Bağlan, Ayrıcalıklı hizmet."
+
+msgid "This request has already ended."
+msgstr "Bu istek zaten sona erdi."
+
+msgid "This session"
+msgstr "Bu oturum"
+
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr "Bu yazılım, Apache License 2.0'ın 7. ve 8. bölümlerinde açıklandığı şekilde, hiçbir garanti veya koşul olmaksızın OLDUĞU GİBİ sunulur. Yürürlükteki yasaların izin verdiği ölçüde, yazarlar ve katkıda bulunanlar yazılımın kullanımından doğan kayıplardan sorumlu değildir."
+
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr "Bu metin bu arka planda okunmuyor, bu yüzden siyah veya beyaz gösteriliyor."
+
+msgid "This window does not host."
+msgstr "Bu pencere bağlantı kabul etmiyor."
+
+msgid "Time left"
+msgstr "Kalan süre"
+
+msgid "To Connect"
+msgstr "Bağlan'a git"
+
+msgid "To Device"
+msgstr "Cihaza"
+
+msgid "Translate Athena  ↗"
+msgstr "Athena'yı çevir  ↗"
+
+msgid "Translation, language"
+msgstr "Çeviri, dil"
+
+msgid "TrueType or OpenType"
+msgstr "TrueType veya OpenType"
+
+msgid "Trust & access"
+msgstr "Güven ve erişim"
+
+msgid "Tunnel open at {address}"
+msgstr "Tünel açık: {address}"
+
+msgid "Turn host on"
+msgstr "Ana cihazı aç"
+
+msgid "Turn the host on or off"
+msgstr "Ana cihazı aç veya kapat"
+
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr "Yeniden başlatmadan sonra ana cihazı açar; böylece izin verdiğin bilgisayarlar Athena'yı açmadan telefona ulaşabilir. Yukarıdaki seçeneği gerektirir."
+
+msgid "Unavailable"
+msgstr "Kullanılamıyor"
+
+msgid "Unpair"
+msgstr "Eşlemeyi kaldır"
+
+msgid "Unpaired"
+msgstr "Eşleme kaldırıldı"
+
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr "Kısıtlanmamış: Telefon boştayken Android ana cihazı çalışır durumda bırakır."
+
+msgid "Until revoked"
+msgstr "İptal edilene kadar"
+
+msgid "Until unpaired"
+msgstr "Eşleme kaldırılana kadar"
+
+msgid "Updates"
+msgstr "Güncellemeler"
+
+msgid "Use Athena Shell"
+msgstr "Athena Shell'i kullan"
+
+msgid "Use Default shell"
+msgstr "Varsayılan kabuğu kullan"
+
+msgid "Use a six-digit RGB colour"
+msgstr "Altı haneli bir RGB rengi kullan"
+
+msgid "User {number}"
+msgstr "Kullanıcı {number}"
+
+msgid "Version, release, upgrade, new"
+msgstr "Sürüm, yayın, yükseltme, yeni"
+
+msgid "Violet"
+msgstr "Menekşe"
+
+msgid "Waiting for approval"
+msgstr "Onay bekleniyor"
+
+msgid "Waiting for approval via {api}"
+msgstr "{api} üzerinden onay bekleniyor"
+
+msgid "Waiting for approval…"
+msgstr "Onay bekleniyor…"
+
+msgid "Waiting for shell · Reconnect"
+msgstr "Kabuk bekleniyor · Yeniden bağlan"
+
+msgid "Waiting for the other device…"
+msgstr "Diğer cihaz bekleniyor…"
+
+msgid "Warn"
+msgstr "Uyar"
+
+msgid "Watched"
+msgstr "İzlenen"
+
+msgid "What came is larger than a release can be."
+msgstr "Gelen dosya bir sürüm için fazla büyük."
+
+msgid "What came is no language of this version."
+msgstr "Gelen dosya bu sürüme ait bir dil değil."
+
+msgid "What came is no list of releases."
+msgstr "Gelen veri bir sürüm listesi değil."
+
+msgid "What came is not what was published. It was not taken."
+msgstr "Gelen dosya yayımlananla aynı değil. Kabul edilmedi."
+
+msgid "What changes for you"
+msgstr "Senin için değişenler"
+
+msgid "What is new  ↗"
+msgstr "Yenilikler  ↗"
+
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr "Orada yazılanlar senin adına çalışır; burada ve bu bilgisayarla eşlenmiş cihazlarda yapabildiğin her şeyi yapabilir."
+
+msgid "What it may do"
+msgstr "Yapabilecekleri"
+
+msgid "What it will ask for"
+msgstr "İsteyeceği izinler"
+
+msgid "What lends the terminal ended by itself."
+msgstr "Terminali sağlayan işlem kendiliğinden sonlandı."
+
+msgid "What they did"
+msgstr "Yaptıkları"
+
+msgid "What went wrong for apps"
+msgstr "Uygulamalarda yaşanan sorunlar"
+
+msgid "When Athena crashes"
+msgstr "Athena çöktüğünde"
+
+msgid "When something goes wrong"
+msgstr "Bir sorun çıktığında"
+
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr "Klavye bir terminaldeyken kabuğun algılayabildiği tuşlar oraya gider: örneğin Ctrl ile bir harf."
+
+msgid "While both run"
+msgstr "İkisi de çalışırken"
+
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr "Ana cihaz açıkken, pencereyi kapatsan da telefon onu çalıştırmaya devam eder ve bunun için bir bildirim gösterir. Bildirimler engelliyse sistem bu bildirimi gizler, ana cihaz yine de çalışır."
+
+msgid "Window"
+msgstr "Pencere"
+
+msgid "Wireless debugging pairing"
+msgstr "Kablosuz hata ayıklama eşlemesi"
+
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr "Kablosuz hata ayıklama · Sistem bildirimindeki kodla eşle, ardından Wi-Fi'ye bağlıyken başlat."
+
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr "Kablosuz hata ayıklama · Eşlendi. Kablosuz hata ayıklama açıkken başlat."
+
+msgid "Wireless pairing"
+msgstr "Kablosuz eşleştirme"
+
+msgid "Wireless restore is unavailable in this build."
+msgstr "Kablosuz geri yükleme bu sürümde kullanılamıyor."
+
+msgid "Written in"
+msgstr "Yazıldığı dil"
+
+msgid "Yes, the same"
+msgstr "Evet, aynı"
+
+msgid "You have no device it is for."
+msgstr "Bunun geçerli olduğu bir cihazın yok."
+
+msgid "You refused"
+msgstr "Reddettin"
+
+msgid "Your file"
+msgstr "Dosyan"
+
+msgid "Your first device"
+msgstr "İlk cihazın"
+
+msgid "Your own"
+msgstr "Kendi seçimin"
+
+msgid "Your sequence: {words}"
+msgstr "Senin dizin: {words}"
+
+msgid "Zoom, size, larger, smaller, letters"
+msgstr "Yakınlaştırma, boyut, daha büyük, daha küçük, harfler"
+
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr "`{address}`, 192.168.1.5:4000 veya phone.example.org:4000 gibi bir adres değil"
+
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr "`{listen}`, 192.168.1.5 gibi bir adres değil"
+
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr "`{mode}` geçerli bir erişim türü değil: lan, public veya relay olmalı"
+
+msgid "`{name}` is not a setting's name"
+msgstr "`{name}` bir ayar adı değil"
+
+msgid "`{what}` starts the key of more than one device"
+msgstr "Birden fazla cihazın anahtarı `{what}` ile başlıyor"
+
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr "sertifika özeti 64 onaltılık karakterden oluşur"
+
+msgid "a device cannot listen on that address"
+msgstr "cihaz bu adreste dinleme yapamaz"
+
+msgid "a device key is 64 hexadecimal characters"
+msgstr "cihaz anahtarı 64 onaltılık karakterden oluşur"
+
+msgid "a grant of zero seconds would end before it began"
+msgstr "sıfır saniyelik izin başlamadan biter"
+
+msgid "a line cannot end with \\"
+msgstr "satır \\ ile bitemez"
+
+msgid "a quote is not closed"
+msgstr "tırnak kapatılmamış"
+
+msgid "a relay is https:// and its host, nothing more"
+msgstr "aktarıcı adresi yalnızca https:// ve sunucu adından oluşur"
+
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr "kendi aktarıcın yalnızca bu ağın dışına erişirken kullanılır"
+
+msgid "a setting is one line"
+msgstr "ayar tek satır olmalı"
+
+msgid "adb could not be started: {reason}"
+msgstr "adb başlatılamadı: {reason}"
+
+msgid "adb could not connect: {said}"
+msgstr "adb bağlanamadı: {said}"
+
+msgid "adb did not answer in time"
+msgstr "adb zamanında yanıt vermedi"
+
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr "adb burada yüklü değil veya PATH içinde değil (ATHENA_ADB değişkenine adb yolunu yaz)"
+
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr "adb telefona ulaştı ama telefon hazır değil ({state})"
+
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr "adres tek başına hangi cihaz olduğunu göstermez: o cihazdaki bağlantı kodunu kopyala"
+
+msgid "an address needs a port"
+msgstr "adreste port olmalı"
+
+msgid "an app is named user:package:certificate"
+msgstr "uygulama adı user:package:certificate biçiminde yazılır"
+
+msgid "athena serve"
+msgstr "athena serve"
+
+msgid "athena-diag did not start"
+msgstr "athena-diag başlamadı"
+
+msgid "athena-diag ended by itself"
+msgstr "athena-diag kendiliğinden kapandı"
+
+msgid "athena-diag is not installed"
+msgstr "athena-diag yüklü değil"
+
+msgid "cannot open the local port: {reason}"
+msgstr "yerel port açılamıyor: {reason}"
+
+msgid "cannot reach the local service: {reason}"
+msgstr "yerel hizmete ulaşılamıyor: {reason}"
+
+msgid "choose --always or --for, not both"
+msgstr "--always veya --for seç, ikisini birden değil"
+
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr "ağda duyurulamadı: dinlenen adres bu cihaza ait değil"
+
+msgid "could not announce on the network: {reason}"
+msgstr "ağda duyurulamadı: {reason}"
+
+msgid "could not look on the network: {reason}"
+msgstr "ağda arama yapılamadı: {reason}"
+
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr "bu portta ağ uç noktası açılamadı: {reason}"
+
+msgid "could not open the network endpoint: {reason}"
+msgstr "ağ uç noktası açılamadı: {reason}"
+
+msgid "could not present the frame"
+msgstr "kare görüntülenemedi"
+
+msgid "could not read the settings: {reason}"
+msgstr "ayarlar okunamadı: {reason}"
+
+msgid "could not save the settings: {reason}"
+msgstr "ayarlar kaydedilemedi: {reason}"
+
+msgid "could not start the network runtime: {reason}"
+msgstr "ağ çalışma ortamı başlatılamadı: {reason}"
+
+msgid "device initialization failed"
+msgstr "cihaz hazırlanamadı"
+
+msgid "display surface unavailable"
+msgstr "görüntü yüzeyi kullanılamıyor"
+
+msgid "frame is empty or larger than {most} bytes"
+msgstr "çerçeve boş veya {most} bayttan büyük"
+
+msgid "frame is not valid for this message"
+msgstr "çerçeve bu ileti için geçerli değil"
+
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr "telefonda terminal kabuk komutları çalıştırır: `{line}` için bilgisayarda adb gerekir"
+
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr "çalıştırılacak komutu yaz: burada etkileşimli kabuk sunulmuyor"
+
+msgid "it could not be reached: {reason}"
+msgstr "cihaza ulaşılamadı: {reason}"
+
+msgid "it did not take the change"
+msgstr "cihaz değişikliği kabul etmedi"
+
+msgid "it does not let this device in"
+msgstr "bu cihaza izin vermiyor"
+
+msgid "it does not let this device in any more"
+msgstr "artık bu cihaza izin vermiyor"
+
+msgid "it does not let this device in: pair with it first"
+msgstr "bu cihaza izin vermiyor: önce onunla eşleş"
+
+msgid "it sent something this version does not understand"
+msgstr "bu sürümün anlamadığı bir şey gönderdi"
+
+msgid "it serves as many devices as it can already"
+msgstr "zaten en fazla sayıda cihaza hizmet veriyor"
+
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr "oradaki Athena bundan daha eski ve bunu çalıştıramıyor: orada güncelle"
+
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr "oradaki Athena bundan daha eski ve terminali yok: orada güncelle veya çalıştırılacak bir komut yaz"
+
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr "oradaki Athena bundan daha eski ve komutlara girdi aktarmıyor: orada güncelle veya girdi göndermemek için -n ile çalıştır"
+
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr "oradaki Athena bundan daha eski: orada güncelle, sonra adı ve resmi buradan değiştirilebilir"
+
+msgid "just now"
+msgstr "az önce"
+
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr "tek adreste dinleme yalnızca bu ağ içindir: aktarıcı bunu aşar"
+
+msgid "machine translated"
+msgstr "makine çevirisi"
+
+msgid "never"
+msgstr "hiçbir zaman"
+
+msgid "never reached"
+msgstr "hiç ulaşılmadı"
+
+msgid "no activity to keep"
+msgstr "tutulacak etkinlik yok"
+
+msgid "no browser could open it"
+msgstr "hiçbir tarayıcı açamadı"
+
+msgid "no browser here"
+msgstr "burada tarayıcı yok"
+
+msgid "no compatible adapter"
+msgstr "uyumlu bağdaştırıcı yok"
+
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr "`{what}` adlı cihaz yok: adını, anahtarının başını veya bağlantı kodunu yaz"
+
+msgid "nobody answered in time"
+msgstr "zamanında yanıt veren olmadı"
+
+msgid "not included in this build"
+msgstr "bu derlemede yok"
+
+msgid "only a CPU driver available"
+msgstr "yalnızca CPU sürücüsü var"
+
+msgid "reached {when}"
+msgstr "son ulaşma: {when}"
+
+msgid "say how long: --for 2h, or --always"
+msgstr "süreyi belirt: --for 2h veya --always"
+
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr "adb ne yapsın, belirt: adb devices, adb install app.apk…"
+
+msgid "shader pipeline failed"
+msgstr "gölgelendirici işlem hattı başarısız oldu"
+
+msgid "stdin"
+msgstr "stdin"
+
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr "bu komut gönderilemez: boş veya NUL içeriyor"
+
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr "bu komut gönderilemez: boş, çok uzun veya NUL içeriyor"
+
+msgid "that device is not announced on this network any more"
+msgstr "bu cihaz artık bu ağda duyurulmuyor"
+
+msgid "that device is not known here"
+msgstr "bu cihaz burada tanınmıyor"
+
+msgid "that is not a name or a picture a device can have"
+msgstr "bu, bir cihazın alabileceği bir ad veya resim değil"
+
+msgid "that is not a valid device key"
+msgstr "bu geçerli bir cihaz anahtarı değil"
+
+msgid "that is not an Android package name"
+msgstr "bu bir Android paket adı değil"
+
+msgid "that is the socket's own call"
+msgstr "bu, soketin kendi çağrısı"
+
+msgid "that is too long"
+msgstr "bu çok uzun"
+
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr "bu terminal istenemez: türü veya boyutu geçersiz"
+
+msgid "the ADB key could not be made: {reason}"
+msgstr "ADB anahtarı oluşturulamadı: {reason}"
+
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr "ADB anahtarı okunamadı veya kaydedilemedi: {reason}"
+
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr "ADB hedefi loopback üzerinde olmalı; tünel yalnızca bu cihazın kendi adbd'sine ulaşır"
+
+msgid "the Android user of an app is a number"
+msgstr "uygulamanın Android kullanıcısı bir sayı olmalı"
+
+msgid "the Java machine is not available"
+msgstr "Java makinesi kullanılamıyor"
+
+msgid "the activity belongs to another virtual machine"
+msgstr "etkinlik başka bir sanal makineye ait"
+
+msgid "the background service's log cannot be opened: {reason}"
+msgstr "arka plan hizmetinin günlüğü açılamıyor: {reason}"
+
+msgid "the browser could not be opened: {reason}"
+msgstr "tarayıcı açılamadı: {reason}"
+
+msgid "the call into Android failed"
+msgstr "Android çağrısı başarısız oldu"
+
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr "komut {seconds} saniyeyi aştı ve sonlandırıldı"
+
+msgid "the command was cut off: {reason}"
+msgstr "komut yarıda kesildi: {reason}"
+
+msgid "the computer closed the connection: {reason}"
+msgstr "bilgisayar bağlantıyı kapattı: {reason}"
+
+msgid "the computer could not run it: {reason}"
+msgstr "bilgisayar bunu çalıştıramadı: {reason}"
+
+msgid "the computer ended the command midway"
+msgstr "bilgisayar komutu yarıda sonlandırdı"
+
+msgid "the computer sent an exit code that is not one"
+msgstr "bilgisayar geçersiz bir çıkış kodu gönderdi"
+
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr "cihaz yanıt vermeden bağlantı koptu: yeniden başlıyor olabilir"
+
+msgid "the device closed the connection: {reason}"
+msgstr "cihaz bağlantıyı kapattı: {reason}"
+
+msgid "the device could not be reached: {reason}"
+msgstr "cihaza ulaşılamadı: {reason}"
+
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr "{address} adresindeki cihaz yanıt vermedi: oradaki Athena'da ana makine açık mı?"
+
+msgid "the device did not answer in time"
+msgstr "cihaz zamanında yanıt vermedi"
+
+msgid "the device does not know this one: pair with it again"
+msgstr "cihaz bu cihazı tanımıyor: yeniden eşleştir"
+
+msgid "the device does not let this one see it"
+msgstr "cihaz, bu cihazın onu görmesine izin vermiyor"
+
+msgid "the device offered this one neither ADB nor its commands"
+msgstr "cihaz bu cihaza ne ADB ne de komutlarını sundu"
+
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr "cihaz bu bilgisayarı reddetti: orada hiçbir izin verilmemiş"
+
+msgid "the device sent something this version does not understand"
+msgstr "cihaz bu sürümün anlamadığı bir şey gönderdi"
+
+msgid "the device sleeps"
+msgstr "cihaz uykuda"
+
+msgid "the device was not kept"
+msgstr "cihaz kaydedilmedi"
+
+msgid "the device went away"
+msgstr "cihazın bağlantısı kesildi"
+
+msgid "the identity could not be saved: {reason}"
+msgstr "kimlik kaydedilemedi: {reason}"
+
+msgid "the input could not be read: {reason}"
+msgstr "girdi okunamadı: {reason}"
+
+msgid "the input ended before it was whole"
+msgstr "girdi tamamlanmadan bitti"
+
+msgid "the local service belongs to another user"
+msgstr "yerel hizmet başka bir kullanıcıya ait"
+
+msgid "the local service did not answer in time"
+msgstr "yerel hizmet zamanında yanıt vermedi"
+
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr "yerel tünel portu ağa açık olmamalı, geri döngü (loopback) adresinde olmalı"
+
+msgid "the lock cannot be opened: {reason}"
+msgstr "kilit açılamıyor: {reason}"
+
+msgid "the lock cannot be taken: {reason}"
+msgstr "kilit alınamıyor: {reason}"
+
+msgid "the other device could not be reached: {reason}"
+msgstr "diğer cihaza ulaşılamadı: {reason}"
+
+msgid "the other device did not keep to the pairing protocol"
+msgstr "diğer cihaz eşleştirme protokolüne uymadı"
+
+msgid "the other device is asked to pair by too many devices right now"
+msgstr "diğer cihaza şu anda çok fazla cihazdan eşleştirme isteği geliyor"
+
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr "diğer cihaz yalnızca kendi ağında eşleşiyor, ona ise ağın dışından ulaşıldı: orada eşleştir ya da cihazın sahibinden Ağ bölümünde her yerden ulaşılabilir olmayı seçmesini iste"
+
+msgid "the other device revealed a number it had not committed to"
+msgstr "diğer cihaz, önceden taahhüt ettiğinden farklı bir sayı açıkladı"
+
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr "eşleştirme kodu yanlış ya da eşleştirme penceresi kapatıldı"
+
+msgid "the pairing service answered something unexpected: {what}"
+msgstr "eşleştirme hizmeti beklenmeyen bir yanıt verdi: {what}"
+
+msgid "the pairing was cancelled"
+msgstr "eşleştirme iptal edildi"
+
+msgid "the permissions could not be saved: {reason}"
+msgstr "izinler kaydedilemedi: {reason}"
+
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr "telefon bu cihazın kendi ADB anahtarını istedi: oradaki Athena henüz bu cihaz adına ADB ile konuşmuyor (o telefonda Athena'yı güncelle ve telefonu kendi Kablosuz hata ayıklama özelliğiyle eşleştir)"
+
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr "telefon bu bilgisayarın adb anahtarına izin vermedi: telefonda USB hata ayıklamasına izin ver, sonra yeniden bağlan"
+
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr "telefon zaten seçili: -s, -t, -d ve -e seçeneklerini kullanma"
+
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr "telefonun ADB'si beklenmeyen bir yanıt verdi: {what}"
+
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr "telefonun ADB'sine ulaşılamadı: {reason}"
+
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr "telefonun ADB'si bu uygulamayı kabul etmedi (telefondaki istek reddedildi ya da yanıtlanmadı)"
+
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr "telefonun ADB'si bu uygulamanın anahtarını reddetti; Kablosuz hata ayıklama bölümünde yeniden eşleştir: {reason}"
+
+msgid "the phone's ADB refused to run the command"
+msgstr "telefonun ADB'si komutu çalıştırmayı reddetti"
+
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr "telefonun eşleştirme hizmetine ulaşılamadı: {reason}"
+
+msgid "the running service did not answer: {reason}"
+msgstr "çalışan hizmet yanıt vermedi: {reason}"
+
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr "eşleştirme hizmetine güvenli bağlantı kurulamadı: {reason}"
+
+msgid "the socket cannot be made private: {reason}"
+msgstr "soket özel yapılamıyor: {reason}"
+
+msgid "the socket cannot be opened: {reason}"
+msgstr "soket açılamıyor: {reason}"
+
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr "kayıtlı ADB anahtarı geçerli değil; olduğu gibi bırakıldı"
+
+msgid "the stored grants are not valid: {reason}"
+msgstr "kayıtlı izinler geçerli değil: {reason}"
+
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr "kayıtlı kimlik okunamadı; değiştirilmedi: {reason}"
+
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr "kayıtlı kimlik geçerli değil; değiştirilmedi"
+
+msgid "the table holds {most} grants; revoke one first"
+msgstr "tabloda {most} izin var; önce birini geri al"
+
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr "iki sıra aynı değildi: hiçbir şey eşleştirilmedi. Yeniden eşleştir ve ikisinde de aynı sırayla dokun"
+
+msgid "the window cannot follow the service: {reason}"
+msgstr "pencere hizmeti izleyemiyor: {reason}"
+
+msgid "this device is stopping"
+msgstr "bu cihaz durduruluyor"
+
+msgid "this is not a connect code: copy it on the other device"
+msgstr "bu bir bağlantı kodu değil: kodu diğer cihazda kopyala"
+
+msgid "this phone's ADB closed the connection"
+msgstr "bu telefonun ADB'si bağlantıyı kapattı"
+
+msgid "this phone's ADB closed the terminal"
+msgstr "bu telefonun ADB'si terminali kapattı"
+
+msgid "use --demo or --demot alone"
+msgstr "--demo veya --demot seçeneğini tek başına kullan"
+
+msgid "via {api}"
+msgstr "{api} üzerinden"
+
+msgid "wants to use the privileged service"
+msgstr "ayrıcalıklı hizmeti kullanmak istiyor"
+
+msgid "working…"
+msgstr "çalışıyor…"
+
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr "bir sayı ve birim yaz: 90s, 15m, 2h veya 7d"
+
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr "bir tam sayı ve birim yaz: 90s, 15m, 2h veya 7d"
+
+msgid "{app} wants to use the privileged service"
+msgstr "{app} ayrıcalıklı hizmeti kullanmak istiyor"
+
+msgid "{before} is called “{name}” now"
+msgstr "{before} cihazının adı artık “{name}”"
+
+msgid "{capability} cannot be granted to this kind of party"
+msgstr "{capability} izni bu tür bir tarafa verilemez"
+
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] "{count} erişim isteği · İncele"
+
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] "{count} bağlı"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count} gün önce"
+
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] "{count} cihaz eşleşmek istiyor"
+
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] "{count} uzantı"
+
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] "{count} sa önce"
+
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] "{count} sa kaldı"
+
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] "{count} dk"
+
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] "{count} dk önce"
+
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] "{count} dk kaldı"
+
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] "{count} eşleşmiş"
+
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] "{count} sn"
+
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] "{count} sn önce"
+
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] "{count} sn kaldı"
+
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] "{count} hizmet durduruldu"
+
+msgid "{device} is not paired with this computer any more."
+msgstr "{device} artık bu bilgisayarla eşleşmiş değil."
+
+msgid "{device}: take back everything the extensions may do here?"
+msgstr "{device}: uzantıların buradaki tüm izinleri geri alınsın mı?"
+
+msgid "{device}: {name} is about to run this"
+msgstr "{device}: {name} bunu çalıştırmak üzere"
+
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr "{device}: sen izin verene kadar {name} burada hiçbir şey yapamaz."
+
+msgid "{given} of {all} allowed"
+msgstr "{given}/{all} izin verildi"
+
+msgid "{host} is not an address"
+msgstr "{host} bir adres değil"
+
+msgid "{key} already does something: {does}"
+msgstr "{key} zaten bir iş yapıyor: {does}"
+
+msgid "{names} and {name}"
+msgstr "{names} ve {name}"
+
+msgid "{names}'s service is running too"
+msgstr "{names} hizmeti de çalışıyor"
+
+msgid "{name} added"
+msgstr "{name} eklendi"
+
+msgid "{name} asks to pair"
+msgstr "{name} eşleşmek istiyor"
+
+msgid "{name} closed"
+msgstr "{name} kapandı"
+
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr "{name} cihazına haber verilemedi: bu cihazın eşleşmesini orada da kaldır"
+
+msgid "{name} does not ask for {right}."
+msgstr "{name}, {right} izni istemiyor."
+
+msgid "{name} forgot this device too"
+msgstr "{name} da bu cihazı unuttu"
+
+msgid "{name} has a new picture"
+msgstr "{name} için yeni bir resim var"
+
+msgid "{name} has no picture now"
+msgstr "{name} için artık resim yok"
+
+msgid "{name} is a computer: it has no phone log"
+msgstr "{name} bir bilgisayar: telefon günlüğü yok"
+
+msgid "{name} is not open: connect it first"
+msgstr "{name} açık değil: önce bağlan"
+
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr "{name} bu cihazla eşleşmemiş. Adı ve resmi kendisine ait: bunları yalnızca erişim izni verdiği bir cihaz değiştirebilir."
+
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr "{name} şu anda ulaşılabilir değil. Adı ve resmi kendisine ait, yalnızca ona ulaşılabildiğinde değiştirilebilir."
+
+msgid "{name} is open"
+msgstr "{name} açık"
+
+msgid "{name} is open: adb -s {serial}"
+msgstr "{name} açık: adb -s {serial}"
+
+msgid "{name} says: {why}"
+msgstr "{name} diyor ki: {why}"
+
+msgid "{name} was not changed: {reason}"
+msgstr "{name} değiştirilmedi: {reason}"
+
+msgid "{name}: {reason}"
+msgstr "{name}: {reason}"
+
+msgid "{port} is not a port"
+msgstr "{port} geçerli bir port değil"
+
+msgid "{program} could not be started: {reason}"
+msgstr "{program} başlatılamadı: {reason}"
+
+msgid "{program} crashed"
+msgstr "{program} çöktü"
+
+msgid "{program} did not answer"
+msgstr "{program} yanıt vermedi"
+
+msgid "{program} had an error of its own"
+msgstr "{program} kendi içinde bir hata verdi"
+
+msgid "{tag} is no language."
+msgstr "{tag} bir dil değil."
+
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr "{who}, bu bilgisayarın bir terminalini ev klasöründe göstermek istiyor."
+
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr "{who}, bu bilgisayarın bir terminalini {folder} klasöründe göstermek istiyor."
+
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] "… {count} önceki satır · Kopyala hepsini içerir"
+
+msgid "‹a name›"
+msgstr "‹bir ad›"
+
+msgid "‹a number›"
+msgstr "‹bir sayı›"
+
+msgid "‹anything›"
+msgstr "‹herhangi bir şey›"
+
+msgid "›   Enter command…"
+msgstr "›   Komut gir…"

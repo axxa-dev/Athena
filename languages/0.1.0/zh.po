@@ -1,0 +1,2951 @@
+msgid ""
+msgstr ""
+"Language: zh\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: 中文\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "+   Add a file…"
+msgstr "+   添加文件…"
+
+msgid "+   Add an extension"
+msgstr "+   添加扩展"
+
+msgid "+   Add device"
+msgstr "+   添加设备"
+
+msgid "+   Add font…"
+msgstr "+   添加字体…"
+
+msgid "1,234"
+msgstr "1,234"
+
+msgid "1,234,567.8"
+msgstr "1,234,567.8"
+
+msgid "A command is still running"
+msgstr "仍有命令在运行"
+
+msgid "A file with such a name cannot be written in a line"
+msgstr "文件名包含特殊字符，无法写入命令行"
+
+msgid "A name is 1 to {most} characters, on one line."
+msgstr "名称须为 1 到 {most} 个字符，且不能换行。"
+
+msgid "A new device asks to pair"
+msgstr "有新设备请求配对"
+
+msgid "A relay is https:// and its host, nothing more."
+msgstr "中继地址只能由 https:// 和主机名组成。"
+
+msgid "A start is already running."
+msgstr "已在启动中。"
+
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr "打赏不会换取任何产品、服务、权限或奖励。支付平台可能收取手续费。不保证可作为慈善捐赠抵税。"
+
+msgid "ADB address"
+msgstr "ADB 地址"
+
+msgid "ADB address copied"
+msgstr "已复制 ADB 地址"
+
+msgid "ADB address no longer available"
+msgstr "ADB 地址已不可用"
+
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr "ADB、root、Shizuku、Stellar、无线调试"
+
+msgid "About"
+msgstr "关于"
+
+msgid "About & support"
+msgstr "关于与支持"
+
+msgid "About it"
+msgstr "相关介绍"
+
+msgid "Accent"
+msgstr "强调色"
+
+msgid "Accent · #RRGGBB"
+msgstr "强调色 · #RRGGBB"
+
+msgid "Accept and install"
+msgstr "接受并安装"
+
+msgid "Access"
+msgstr "访问权限"
+
+msgid "Access denied by the user."
+msgstr "用户已拒绝访问。"
+
+msgid "Access granted"
+msgstr "已授予访问权限"
+
+msgid "Access refused by you"
+msgstr "你已拒绝访问"
+
+msgid "Activity"
+msgstr "活动"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Add a device"
+msgstr "添加设备"
+
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr "重启后，如果这部手机已配对、已连接 Wi-Fi 且无线调试已开启，就会尝试启动特权服务。Athena 不会自行开启调试。"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Allow"
+msgstr "允许"
+
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr "允许 Athena 显示在其他应用上层，配对后即可自动打开。"
+
+msgid "Allow {label} without an expiry?"
+msgstr "允许 {label} 且永不过期？"
+
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr "允许后，它可以在这部手机上执行 ADB 能做的一切操作：运行命令、更改设置以及其他应用的权限。"
+
+msgid "Always"
+msgstr "始终"
+
+msgid "Amber"
+msgstr "琥珀色"
+
+msgid "An AppImage does not replace itself."
+msgstr "AppImage 无法自行更新。"
+
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr "扩展可以为你的设备添加页面。它与 Athena 分开运行，只能执行你允许的操作。"
+
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr "未经你允许，扩展不能执行任何操作，且每台设备需单独授权。选择“询问”时，每条命令运行前都会先给你看。关闭某项权限后，从下一次请求起就会被拒绝。"
+
+msgid "Android did not install it."
+msgstr "Android 未能安装。"
+
+msgid "Android did not install it: {reason}"
+msgstr "Android 未能安装：{reason}"
+
+msgid "Android does not take it from Athena."
+msgstr "Android 不接受由 Athena 进行此安装。"
+
+msgid "Android ended it"
+msgstr "已被 Android 终止"
+
+msgid "Android found that it used too much"
+msgstr "Android 检测到它占用资源过多"
+
+msgid "Android needed the memory"
+msgstr "Android 需要释放内存"
+
+msgid "Animations, effects"
+msgstr "动画、效果"
+
+msgid "Another file is being chosen already."
+msgstr "已在选择另一个文件。"
+
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr "已有其他登录项使用此名称，该项未作更改。"
+
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr "已有其他启动项使用此名称，未作更改。"
+
+msgid "App requests"
+msgstr "应用请求"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Appearance, theme, dark, light, colours"
+msgstr "外观、主题、深色、浅色、颜色"
+
+msgid "Appearance…"
+msgstr "外观…"
+
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr "与 Athena 配对的应用程序可以在自己的窗口中显示这台电脑的终端。每次都会先询问你。"
+
+msgid "Applications…"
+msgstr "应用程序…"
+
+msgid "Apps"
+msgstr "应用"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr "应用会使用最先连上它的服务，因此有些应用会看不到 Athena。请在 Athena 运行期间停止该服务。"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr "应用会使用最先连上它的服务，因此有些应用会看不到 Athena。请在 Athena 运行期间停止 {names} 的服务；之后可以在 {names} 中重新启动。"
+
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr "为 Shizuku 编写的应用可通过相同的接口使用 Athena 的特权服务。仅参考其设计，未复制任何代码。"
+
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr "为 Stellar 编写的应用可通过其接口使用同一服务。仅参考其设计，未复制任何代码。"
+
+msgid "Ask"
+msgstr "询问"
+
+msgid "Ask the system to stop the listed services?"
+msgstr "要请求系统停止列出的服务吗？"
+
+msgid "Ask your root manager to start the service?"
+msgstr "要请求 root 管理器启动服务吗？"
+
+msgid "Asked for what Athena does not offer"
+msgstr "请求了 Athena 不提供的功能"
+
+msgid "Asking for root…"
+msgstr "正在请求 root 权限…"
+
+msgid "Asking the device"
+msgstr "正在询问设备"
+
+msgid "Athena"
+msgstr "Athena"
+
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr "Athena 无法确定是哪个应用发出的请求，因此不会运行任何内容。"
+
+msgid "Athena could not be started again: {reason}"
+msgstr "无法重新启动 Athena：{reason}"
+
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr "Athena 会让你允许的对象获得 shell 对这部手机的控制权：你批准的电脑可使用这部手机的 ADB；你允许的应用可使用特权服务，能够安装和移除应用、更改权限和设置，并读取 shell 可读取的内容。请只允许你信任的电脑和应用，并撤销不再使用的授权。"
+
+msgid "Athena host is on"
+msgstr "Athena 主机已开启"
+
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr "Athena 位于系统文件夹中，只能由系统更新。"
+
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr "Athena 依赖第三方库、操作系统，以及使用时你设备之间的网络。第三方组件保留各自的许可、条款和声明。"
+
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr "Athena 服务已关闭。点按即可通过无线调试启动。"
+
+msgid "Athena service, running. Tap to stop it."
+msgstr "Athena 服务正在运行。点按即可停止。"
+
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr "Athena {version} 已就位，下次启动时生效。"
+
+msgid "Athena {version} is on its way…"
+msgstr "正在获取 Athena {version}…"
+
+msgid "Athena {version} is there"
+msgstr "Athena {version} 已推出"
+
+msgid "Athena {version} is there."
+msgstr "Athena {version} 已推出。"
+
+msgid "Athena {version} runs from the next start"
+msgstr "Athena {version} 将在下次启动时生效"
+
+msgid "Athena's background service did not answer: {reason}"
+msgstr "Athena 的后台服务没有响应：{reason}"
+
+msgid "Athena's background service did not start in time"
+msgstr "Athena 的后台服务未能及时启动"
+
+msgid "Athena's background service did not start in time: {reason}"
+msgstr "Athena 的后台服务未能及时启动：{reason}"
+
+msgid "Athena's background service does not answer: {reason}"
+msgstr "Athena 的后台服务无响应：{reason}"
+
+msgid "Athena's background service ended."
+msgstr "Athena 的后台服务已结束。"
+
+msgid "Athena's background service is not running; it is being started again."
+msgstr "Athena 的后台服务未运行，正在重新启动。"
+
+msgid "Attached via {api}"
+msgstr "已通过 {api} 连接"
+
+msgid "Auto · {renderer}"
+msgstr "自动 · {renderer}"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Automatic · {language}"
+msgstr "自动 · {language}"
+
+msgid "Automatic, as this device"
+msgstr "自动，跟随此设备"
+
+msgid "Availability"
+msgstr "可用性"
+
+msgid "Available"
+msgstr "可用"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Back a page"
+msgstr "返回上一页"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Background · #RRGGBB"
+msgstr "背景 · #RRGGBB"
+
+msgid "Battery manager"
+msgstr "电池管理"
+
+msgid "Battery settings"
+msgstr "电池设置"
+
+msgid "Before you install it"
+msgstr "安装前须知"
+
+msgid "Built with"
+msgstr "构建所用"
+
+msgid "By device"
+msgstr "按设备"
+
+msgid "By extension"
+msgstr "按扩展"
+
+msgid "Call blocked: no active permission"
+msgstr "调用已拦截:没有有效的权限"
+
+msgid "Called a system service"
+msgstr "调用了系统服务"
+
+msgid "Can reach this device"
+msgstr "可访问此设备"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cancel pairing"
+msgstr "取消配对"
+
+msgid "Cannot inspect login startup: {reason}"
+msgstr "无法检查登录时启动设置:{reason}"
+
+msgid "Cannot load the selected family"
+msgstr "无法加载所选字体"
+
+msgid "Cannot open the application folder: {reason}"
+msgstr "无法打开应用文件夹:{reason}"
+
+msgid "Cannot open the font file."
+msgstr "无法打开字体文件。"
+
+msgid "Cannot read the font file."
+msgstr "无法读取字体文件。"
+
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr "在 Ko-fi 支持的情况下,银行卡付款通过创作者关联的 Stripe 账户处理;可用的付款方式可能不同。Athena 绝不会经手你的银行卡信息。"
+
+msgid "Changed an app's permission"
+msgstr "更改了应用的权限"
+
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr "现在在另一个应用中选择 Athena,随后两边会显示相同的数字。"
+
+msgid "Choose a PNG or a JPEG picture."
+msgstr "请选择 PNG 或 JPEG 图片。"
+
+msgid "Choose a connected device above to follow its log."
+msgstr "在上方选择一台已连接的设备,即可实时查看其日志。"
+
+msgid "Choose a file up to 4 MiB"
+msgstr "选择不超过 4 MiB 的文件"
+
+msgid "Choose a font file up to 16 MiB."
+msgstr "请选择不超过 16 MiB 的字体文件。"
+
+msgid "Choose a language file"
+msgstr "选择语言文件"
+
+msgid "Choose a picture"
+msgstr "选择图片"
+
+msgid "Choose a terminal font"
+msgstr "选择终端字体"
+
+msgid "Choose an extension"
+msgstr "选择扩展"
+
+msgid "Choose device"
+msgstr "选择设备"
+
+msgid "Choose the device to run it on"
+msgstr "选择要在哪台设备上运行"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Clear app history"
+msgstr "清除应用历史记录"
+
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr "清除应用历史记录?待处理的请求和网络活动会保留。"
+
+msgid "Clear history"
+msgstr "清除历史记录"
+
+msgid "Clear the events?"
+msgstr "清除这些事件?"
+
+msgid "Clear the phone's log?"
+msgstr "清除手机的日志?"
+
+msgid "Clear the saved command history?"
+msgstr "清除已保存的命令历史?"
+
+msgid "Close the window"
+msgstr "关闭窗口"
+
+msgid "Colour, theme"
+msgstr "颜色、主题"
+
+msgid "Command history & ADB"
+msgstr "命令历史与 ADB"
+
+msgid "Commands and their output will appear here."
+msgstr "命令及其输出会显示在这里。"
+
+msgid "Command…"
+msgstr "命令…"
+
+msgid "Compatibility"
+msgstr "兼容性"
+
+msgid "Compose"
+msgstr "编写"
+
+msgid "Compose a line"
+msgstr "编写一行命令"
+
+msgid "Computer"
+msgstr "电脑"
+
+msgid "Computers"
+msgstr "电脑"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Connect code"
+msgstr "连接码"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connecting adb"
+msgstr "正在连接 adb"
+
+msgid "Connecting to shell…"
+msgstr "正在连接 Shell…"
+
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr "正在通过端口 {port} 连接本机的 ADB…"
+
+msgid "Connecting to {name}"
+msgstr "正在连接 {name}"
+
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgid "Connection blocked: no active grant"
+msgstr "连接已拦截：没有有效授权"
+
+msgid "Connections, on and off, address, code"
+msgstr "连接、开关、地址、连接码"
+
+msgid "Console"
+msgstr "控制台"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Copy IP:port"
+msgstr "复制 IP:端口"
+
+msgid "Copy address"
+msgstr "复制地址"
+
+msgid "Copy code"
+msgstr "复制代码"
+
+msgid "Copy connect code"
+msgstr "复制连接码"
+
+msgid "Copy identity"
+msgstr "复制身份标识"
+
+msgid "Copy serial"
+msgstr "复制序列号"
+
+msgid "Copy start command"
+msgstr "复制启动命令"
+
+msgid "Copy summary"
+msgstr "复制摘要"
+
+msgid "Copy this theme"
+msgstr "复制此主题"
+
+msgid "Copy what is marked"
+msgstr "复制选中内容"
+
+msgid "Coral"
+msgstr "珊瑚色"
+
+msgid "Could not copy the ADB address"
+msgstr "无法复制 ADB 地址"
+
+msgid "Could not read the selected file"
+msgstr "无法读取所选文件"
+
+msgid "Could not save this font."
+msgstr "无法保存此字体。"
+
+msgid "Crash reports"
+msgstr "崩溃报告"
+
+msgid "Credits"
+msgstr "致谢"
+
+msgid "Current target"
+msgstr "当前目标"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Cut off"
+msgstr "已切断"
+
+msgid "Delete every crash report kept on this device?"
+msgstr "要删除此设备上保存的所有崩溃报告吗？"
+
+msgid "Delete reports"
+msgstr "删除报告"
+
+msgid "Demo · read-only"
+msgstr "演示 · 只读"
+
+msgid "Deny"
+msgstr "拒绝"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Device added"
+msgstr "已添加设备"
+
+msgid "Device name"
+msgstr "设备名称"
+
+msgid "Device {key} added"
+msgstr "已添加设备 {key}"
+
+msgid "Devices"
+msgstr "设备"
+
+msgid "Devices that ask to pair"
+msgstr "请求配对的设备"
+
+msgid "Diagnostics"
+msgstr "诊断"
+
+msgid "Diagnostics  ›"
+msgstr "诊断  ›"
+
+msgid "Did not run"
+msgstr "未运行"
+
+msgid "Disconnect"
+msgstr "断开连接"
+
+msgid "Discoverable nearby"
+msgstr "可被附近设备发现"
+
+msgid "Display name"
+msgstr "显示名称"
+
+msgid "Display over other apps"
+msgstr "显示在其他应用上层"
+
+msgid "Do not run it"
+msgstr "不运行"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Early releases too"
+msgstr "包括抢先版"
+
+msgid "Edit relay"
+msgstr "编辑中继"
+
+msgid "Editor"
+msgstr "编辑器"
+
+msgid "End"
+msgstr "结束"
+
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr "结束当前会话并切换 Shell?正在运行的程序和未发送的草稿将会丢失。"
+
+msgid "End-to-end encrypted"
+msgstr "端到端加密"
+
+msgid "Ended"
+msgstr "已结束"
+
+msgid "Ended with {code}"
+msgstr "已结束,代码 {code}"
+
+msgid "Engine"
+msgstr "引擎"
+
+msgid "English is part of Athena and needs no file."
+msgstr "英语已内置于 Athena,无需文件。"
+
+msgid "Enter code"
+msgstr "输入配对码"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Events"
+msgstr "事件"
+
+msgid "Every key as it was"
+msgstr "所有按键恢复原样"
+
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr "列出的其他内容均采用 MIT、Apache-2.0、BSD 或 ISC 许可证,这些许可证要求其声明随软件一同分发。"
+
+msgid "Exit {code}"
+msgstr "退出码 {code}"
+
+msgid "Exited · {code}"
+msgstr "已退出 · {code}"
+
+msgid "Extensions"
+msgstr "扩展"
+
+msgid "Extensions of Athena"
+msgstr "Athena 的扩展"
+
+msgid "Extensions…"
+msgstr "扩展…"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Fetching…"
+msgstr "正在获取…"
+
+msgid "File picker unavailable"
+msgstr "文件选择器不可用"
+
+msgid "File → stdin"
+msgstr "文件 → stdin"
+
+msgid "Fill the screen"
+msgstr "铺满屏幕"
+
+msgid "Finish picking first"
+msgstr "请先完成选择"
+
+msgid "Flatpak keeps this Athena up to date."
+msgstr "Flatpak 会让 Athena 保持最新。"
+
+msgid "Fold the menu"
+msgstr "收起菜单"
+
+msgid "Follow the log of {phone}"
+msgstr "跟踪 {phone} 的日志"
+
+msgid "Follow {phone} instead"
+msgstr "改为跟踪 {phone}"
+
+msgid "Following the log of {name}"
+msgstr "正在跟踪 {name} 的日志"
+
+msgid "Font picker closed"
+msgstr "字体选择器已关闭"
+
+msgid "Font picker unavailable"
+msgstr "字体选择器不可用"
+
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "要调试这台手机本身，Athena 需要你打开“无线调试”并配对一次：前往“连接”>“特权服务”。"
+
+msgid "Forest"
+msgstr "森林"
+
+msgid "Forget"
+msgstr "忘记"
+
+msgid "Forget device"
+msgstr "忘记设备"
+
+msgid "Forget {name} and remove the saved connection?"
+msgstr "忘记 {name} 并移除已保存的连接?"
+
+msgid "Forward a page"
+msgstr "前进一页"
+
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr "已找到配对对话框。点按“输入配对码”,然后输入其中显示的六位数字。"
+
+msgid "Full"
+msgstr "完整"
+
+msgid "Get Athena  ↗"
+msgstr "获取 Athena  ↗"
+
+msgid "Get it  ↗"
+msgstr "获取  ↗"
+
+msgid "GitHub does not want to be asked for a while."
+msgstr "GitHub 暂时不接受请求,请过会儿再试。"
+
+msgid "Give every shortcut its own key again?"
+msgstr "将所有快捷键恢复为各自的默认按键?"
+
+msgid "Google Play keeps Athena up to date."
+msgstr "Google Play 会让 Athena 保持最新。"
+
+msgid "Graphics card"
+msgstr "显卡"
+
+msgid "Hidden"
+msgstr "已隐藏"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Hold and drag to reorder"
+msgstr "按住并拖动以重新排序"
+
+msgid "Home"
+msgstr "主页"
+
+msgid "Host"
+msgstr "主机"
+
+msgid "Host is off"
+msgstr "主机已关闭"
+
+msgid "Host is on"
+msgstr "主机已开启"
+
+msgid "Host was turned off"
+msgstr "主机已被关闭"
+
+msgid "How Android ended Athena"
+msgstr "Android 结束 Athena 的方式"
+
+msgid "Identity"
+msgstr "身份"
+
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr "如果 Athena 对你有用，你可以自愿打赏。Athena 的所有功能始终免费，没有广告、付费功能或优先权限。"
+
+msgid "In a terminal"
+msgstr "在终端中"
+
+msgid "Info"
+msgstr "信息"
+
+msgid "Install it"
+msgstr "安装"
+
+msgid "Install without asking"
+msgstr "安装时不询问"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Installed for"
+msgstr "安装对象"
+
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr "安装并不会授予这些权限。你可以稍后逐台设备允许。"
+
+msgid "Interface"
+msgstr "界面"
+
+msgid "Internet, port, address, connection"
+msgstr "互联网、端口、地址、连接"
+
+msgid "Invalid file data"
+msgstr "文件数据无效"
+
+msgid "Invalid file selection"
+msgstr "所选文件无效"
+
+msgid "Invalid or oversized command"
+msgstr "命令无效或过长"
+
+msgid "Invalid picture"
+msgstr "图片无效"
+
+msgid "Invalid program path."
+msgstr "程序路径无效。"
+
+msgid "It asks for nothing: it can only show its own pages."
+msgstr "它不需要任何权限：只能显示自己的页面。"
+
+msgid "It cannot be run: {reason}"
+msgstr "无法运行：{reason}"
+
+msgid "It could not be fetched: {reason}"
+msgstr "无法获取：{reason}"
+
+msgid "It could not be kept: {reason}"
+msgstr "无法保存：{reason}"
+
+msgid "It could not be started: {reason}"
+msgstr "无法启动：{reason}"
+
+msgid "It could not start"
+msgstr "无法启动"
+
+msgid "It crashed"
+msgstr "已崩溃"
+
+msgid "It did not answer, so Android ended it"
+msgstr "没有响应，已被 Android 结束"
+
+msgid "It ended by itself"
+msgstr "自行退出"
+
+msgid "It ended by itself."
+msgstr "它已自行退出。"
+
+msgid "It ended by itself: {reason}"
+msgstr "它已自行退出：{reason}"
+
+msgid "It failed: {reason}"
+msgstr "失败：{reason}"
+
+msgid "It has no file for this system."
+msgstr "它没有适用于此系统的文件。"
+
+msgid "It is not installed any more."
+msgstr "它已不再安装。"
+
+msgid "It is not the program you paired."
+msgstr "这不是你配对的那个程序。"
+
+msgid "It keeps as much as an extension may already."
+msgstr "它保存的数据已达到扩展的上限。"
+
+msgid "It runs {program}"
+msgstr "它会运行 {program}"
+
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr "它将取代版本 {version}，并接收该版本保存的数据。该版本已获得的权限会被收回。"
+
+msgid "It takes the place of {friend}, which is paired now."
+msgstr "它将取代当前已配对的 {friend}。"
+
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr "它会告诉修复 Athena 的人，当时各个部分运行到了哪里。你输入的内容和显示过的内容会尽可能排除在外。请只交给你信任的人。"
+
+msgid "It wanted more memory than an extension may have."
+msgstr "它需要的内存超过了扩展的上限。"
+
+msgid "It was closed or stopped by its person"
+msgstr "被用户关闭或停止"
+
+msgid "It was frozen when it had to answer"
+msgstr "需要响应时处于冻结状态"
+
+msgid "It was updated"
+msgstr "已更新"
+
+msgid "It worked too long on one thing."
+msgstr "它在一项任务上运行太久。"
+
+msgid "Its file is another one now. Open the page again."
+msgstr "它的文件已经变了。请重新打开此页面。"
+
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr "它的文件尚未签名，因此 Athena 不会自动获取。"
+
+msgid "Its name among extensions"
+msgstr "它在扩展中的名称"
+
+msgid "Keep a minidump"
+msgstr "保留小型转储"
+
+msgid "Keep running in the background"
+msgstr "保持后台运行"
+
+msgid "Keep the host and connections running after the last window closes."
+msgstr "关闭最后一个窗口后，主机和连接继续运行。"
+
+msgid "Keyboard"
+msgstr "键盘"
+
+msgid "Language files"
+msgstr "语言文件"
+
+msgid "Languages"
+msgstr "语言"
+
+msgid "Languages cannot be chosen here."
+msgstr "无法在此处选择语言。"
+
+msgid "Languages…"
+msgstr "语言…"
+
+msgid "Larger"
+msgstr "增大"
+
+msgid "Lend the terminal"
+msgstr "借出终端"
+
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr "允许 Athena 显示在其他应用上层，以便在面板中回应。"
+
+msgid "Licence"
+msgstr "许可证"
+
+msgid "Licence  ↗"
+msgstr "许可证  ↗"
+
+msgid "Licence: {name}"
+msgstr "许可证：{name}"
+
+msgid "Licences"
+msgstr "许可证"
+
+msgid "Ligatures"
+msgstr "连字"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Line+"
+msgstr "行+"
+
+msgid "Listen on"
+msgstr "监听地址"
+
+msgid "Local"
+msgstr "本地"
+
+msgid "Look now"
+msgstr "立即检查"
+
+msgid "Look once a day"
+msgstr "每天检查一次"
+
+msgid "Looking for languages…"
+msgstr "正在查找语言…"
+
+msgid "Looking for the local ADB listener…"
+msgstr "正在查找本地 ADB 监听端口…"
+
+msgid "Looking for the wireless-debugging port…"
+msgstr "正在查找无线调试端口…"
+
+msgid "Looking…"
+msgstr "正在查找…"
+
+msgid "Mark the output above"
+msgstr "标记上方输出"
+
+msgid "Mark the output below"
+msgstr "标记下方输出"
+
+msgid "May it do this?"
+msgstr "允许执行此操作吗？"
+
+msgid "Midnight"
+msgstr "午夜"
+
+msgid "Mint"
+msgstr "薄荷"
+
+msgid "Mist"
+msgstr "薄雾"
+
+msgid "Motion"
+msgstr "动画效果"
+
+msgid "My relay"
+msgstr "我的中继"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Name your relay first: https:// and its host."
+msgstr "请先填写你的中继地址：https:// 加主机名。"
+
+msgid "Name, picture, avatar, profile, key"
+msgstr "名称、图片、头像、个人资料、密钥"
+
+msgid "Nearby"
+msgstr "附近"
+
+msgid "Network"
+msgstr "网络"
+
+msgid "Network settings unavailable"
+msgstr "网络设置不可用"
+
+msgid "Network updated. Restart to apply."
+msgstr "网络设置已更新，重启后生效。"
+
+msgid "New connections are paused."
+msgstr "已暂停接受新连接。"
+
+msgid "New device"
+msgstr "新设备"
+
+msgid "New devices"
+msgstr "新设备"
+
+msgid "Newest"
+msgstr "最新"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "No"
+msgstr "否"
+
+msgid "No active session"
+msgstr "没有活动会话"
+
+msgid "No activity yet."
+msgstr "暂无活动记录。"
+
+msgid "No app here can choose a file."
+msgstr "此设备上没有可选择文件的应用。"
+
+msgid "No app here can choose a picture."
+msgstr "此设备上没有可选择图片的应用。"
+
+msgid "No app here can choose where a file is saved."
+msgstr "此设备上没有可选择文件保存位置的应用。"
+
+msgid "No application yet."
+msgstr "还没有应用。"
+
+msgid "No command was given."
+msgstr "没有提供命令。"
+
+msgid "No device backend"
+msgstr "没有设备后端"
+
+msgid "No device connection"
+msgstr "没有设备连接"
+
+msgid "No device it is for is connected."
+msgstr "适用的设备都没有连接。"
+
+msgid "No events yet."
+msgstr "还没有事件。"
+
+msgid "No extension asks for anything here."
+msgstr "这里没有扩展请求任何权限。"
+
+msgid "No extension is called {id}."
+msgstr "没有名为 {id} 的扩展。"
+
+msgid "No font storage"
+msgstr "没有字体存储"
+
+msgid "No home folder."
+msgstr "没有主文件夹。"
+
+msgid "No languages are published for this version yet."
+msgstr "此版本还没有发布任何语言。"
+
+msgid "No lines yet."
+msgstr "还没有内容。"
+
+msgid "No matching apps."
+msgstr "没有匹配的应用。"
+
+msgid "No matching computers."
+msgstr "没有匹配的电脑。"
+
+msgid "No other device"
+msgstr "没有其他设备"
+
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr "没有找到配对对话框。请打开“无线调试”→“使用配对码配对设备”，然后重试。"
+
+msgid "No problems reported."
+msgstr "没有问题报告。"
+
+msgid "No startup folder."
+msgstr "没有启动文件夹。"
+
+msgid "No terminal"
+msgstr "没有终端"
+
+msgid "No user profile."
+msgstr "没有用户配置文件。"
+
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr "没有找到无线调试服务。请连接 Wi-Fi，在开发者选项中开启“无线调试”，然后重试。"
+
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr "除了制作者，没有人为它担保。知道文件来源再安装。"
+
+msgid "None"
+msgstr "无"
+
+msgid "None yet."
+msgstr "暂无。"
+
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr "暂无。扩展是以 .wasm 结尾的文件。"
+
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr "无。报告只保存在此设备上，旧报告会自动删除。"
+
+msgid "Not downloaded"
+msgstr "未下载"
+
+msgid "Not now: tap outside. It stays under Access."
+msgstr "暂不处理：点按外部区域。之后仍可在“访问权限”中找到。"
+
+msgid "Not on a computer."
+msgstr "电脑上不可用。"
+
+msgid "Not on this device."
+msgstr "此设备上不可用。"
+
+msgid "Not on this system"
+msgstr "此系统不支持"
+
+msgid "Not paired"
+msgstr "未配对"
+
+msgid "Not watched"
+msgstr "未监视"
+
+msgid "Nothing allowed"
+msgstr "未允许任何权限"
+
+msgid "Nothing by itself"
+msgstr "不会自动执行任何操作"
+
+msgid "Nothing can be kept as `{name}`."
+msgstr "无法以 `{name}` 为名保存内容。"
+
+msgid "Nothing here says that."
+msgstr "这里没有匹配的内容。"
+
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr "本声明中的任何内容均不排除适用法律不允许排除的责任，也不限制依法不可放弃的权利。"
+
+msgid "Nothing is found on the network here."
+msgstr "在这里无法发现网络上的设备。"
+
+msgid "Nothing is kept here."
+msgstr "这里没有保存任何内容。"
+
+msgid "Nothing is lent here."
+msgstr "这里没有借出任何内容。"
+
+msgid "Nothing matches in the paused log."
+msgstr "已暂停的日志中没有匹配内容。"
+
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr "未打开任何内容：此设备现在无法监听 {address}（{reason}）。请在“网络”中选择监听位置。"
+
+msgid "Notice"
+msgstr "声明"
+
+msgid "Notices"
+msgstr "声明"
+
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr "检测手机网络的变化。使用本地副本，避免在构建中引入已无人维护的 chrono。"
+
+msgid "Notifications"
+msgstr "通知"
+
+msgid "Now say yes in {name} too."
+msgstr "现在也在 {name} 上确认。"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Offline"
+msgstr "离线"
+
+msgid "On"
+msgstr "开启"
+
+msgid "On other pages"
+msgstr "在其他页面上"
+
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr "在同一网络中，它会自动出现在这里。在其他网络时，请用在那台设备上复制的连接码添加。"
+
+msgid "On this device"
+msgstr "在此设备上"
+
+msgid "One hour"
+msgstr "一小时"
+
+msgid "One of its permissions was changed"
+msgstr "它的一项权限已更改"
+
+msgid "Online"
+msgstr "在线"
+
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr "只有部分程序是新版本。请重新安装 Athena：{reason}"
+
+msgid "Open Athena"
+msgstr "打开 Athena"
+
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr "在另一台设备上也打开 Athena：手机上打开应用，电脑上打开本程序。"
+
+msgid "Open Athena to install it."
+msgstr "打开 Athena 进行安装。"
+
+msgid "Open Athena to see what is new."
+msgstr "打开 Athena 查看新内容。"
+
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr "打开 Athena，点按设备上显示的数字。"
+
+msgid "Open Developer options and enable Wireless debugging."
+msgstr "打开开发者选项，启用无线调试。"
+
+msgid "Open Ko-fi  ↗"
+msgstr "打开 Ko-fi  ↗"
+
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr "打开设置 → 开发者选项 → 无线调试 → 使用配对码配对设备。Athena 正在查找。"
+
+msgid "Open a terminal on this computer"
+msgstr "在这台电脑上打开终端"
+
+msgid "Open a terminal on this phone"
+msgstr "在这部手机上打开终端"
+
+msgid "Open a terminal?"
+msgstr "打开终端？"
+
+msgid "Open again"
+msgstr "重新打开"
+
+msgid "Open folder"
+msgstr "打开文件夹"
+
+msgid "Open now"
+msgstr "立即打开"
+
+msgid "Open source · {licence} · {version}"
+msgstr "开源 · {licence} · {version}"
+
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr "优化：手机空闲时可能会停止主机，已配对的设备将无法连接，直到你打开 Athena。选择“无限制”可保持连接可用。"
+
+msgid "Or choose a connected device above."
+msgstr "或在上方选择已连接的设备。"
+
+msgid "Other applications"
+msgstr "其他应用"
+
+msgid "Other applications cannot show the terminal here."
+msgstr "其他应用无法在此显示终端。"
+
+msgid "Other devices"
+msgstr "其他设备"
+
+msgid "Other services"
+msgstr "其他服务"
+
+msgid "Output truncated by the device"
+msgstr "输出已被设备截断"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "Package"
+msgstr "软件包"
+
+msgid "Page {page} of {all}"
+msgstr "第 {page} 页，共 {all} 页"
+
+msgid "Pages"
+msgstr "页面"
+
+msgid "Pages for your devices that others make."
+msgstr "由他人制作、供你的设备使用的页面。"
+
+msgid "Pages others make"
+msgstr "他人制作的页面"
+
+msgid "Pair"
+msgstr "配对"
+
+msgid "Pair again"
+msgstr "重新配对"
+
+msgid "Pair an application"
+msgstr "配对应用"
+
+msgid "Pair this phone"
+msgstr "配对这部手机"
+
+msgid "Paired"
+msgstr "已配对"
+
+msgid "Paired devices"
+msgstr "已配对的设备"
+
+msgid "Paired devices can reach this device."
+msgstr "已配对的设备可以连接此设备。"
+
+msgid "Paired with this phone"
+msgstr "已与这部手机配对"
+
+msgid "Paired with {name}"
+msgstr "已与 {name} 配对"
+
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr "已配对。Athena 现在可以从这部手机启动服务了：在 Athena 中点按“启动”。"
+
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr "已配对。Athena 正在启动服务：点按查看。"
+
+msgid "Pairing"
+msgstr "正在配对"
+
+msgid "Pairing code wanted"
+msgstr "需要配对码"
+
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr "配对需要 Athena 的通知权限：请开启通知，然后再次点按“配对”。"
+
+msgid "Pairing progress"
+msgstr "配对进度"
+
+msgid "Pairing request"
+msgstr "配对请求"
+
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr "配对超时。请打开配对对话框，然后在 Athena 中重新开始。"
+
+msgid "Pairing with {name} cancelled"
+msgstr "已取消与 {name} 的配对"
+
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr "正在与 {name} 配对：在两个屏幕上按相同顺序点按"
+
+msgid "Pairing…"
+msgstr "正在配对…"
+
+msgid "Paper"
+msgstr "纸张"
+
+msgid "Part of Athena"
+msgstr "Athena 的一部分"
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Paste a theme…"
+msgstr "粘贴主题…"
+
+msgid "Paste exceeds 1 MiB"
+msgstr "粘贴内容超过 1 MiB"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Permission request unavailable."
+msgstr "无法请求权限。"
+
+msgid "Permissions"
+msgstr "权限"
+
+msgid "Permissions…"
+msgstr "权限…"
+
+msgid "Phone log"
+msgstr "手机日志"
+
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr "可以连接到手机，但 ADB 没有响应。请检查那台手机的无线调试。"
+
+msgid "Phones"
+msgstr "手机"
+
+msgid "Picker unavailable"
+msgstr "选择器不可用"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "Press Back again to exit"
+msgstr "再按一次返回键退出"
+
+msgid "Press a key…"
+msgstr "请按一个键…"
+
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr "先选一行，再按要为它设置的键。按 Backspace 清除按键，按 Escape 保持不变。"
+
+msgid "Privileged service"
+msgstr "特权服务"
+
+msgid "Public"
+msgstr "公开"
+
+msgid "Pure Black"
+msgstr "纯黑"
+
+msgid "Put every card back where it was?"
+msgstr "将所有卡片恢复到原来的位置？"
+
+msgid "Ran a command"
+msgstr "运行了命令"
+
+msgid "Rasterises vector shapes in the window."
+msgstr "将窗口中的矢量图形栅格化。"
+
+msgid "Reach"
+msgstr "连接范围"
+
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr "读写已保存的权限，以及 Athena 各部分之间的消息。"
+
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr "读取字体文件：应用自带的字体，以及设备上安装的字体（用于补全缺少的字符）。"
+
+msgid "Reconnect"
+msgstr "重新连接"
+
+msgid "Reduced"
+msgstr "减弱"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Refused by the system"
+msgstr "被系统拒绝"
+
+msgid "Relay URL"
+msgstr "中继 URL"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Remove this picture?"
+msgstr "移除这张图片？"
+
+msgid "Remove {name}, and everything it kept?"
+msgstr "移除 {name} 及其保存的所有内容？"
+
+msgid "Remove {name}?"
+msgstr "移除 {name}？"
+
+msgid "Renderer"
+msgstr "渲染器"
+
+msgid "Rendering"
+msgstr "渲染"
+
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr "替换此身份？现有配对将失效，需要重新配对。"
+
+msgid "Requested access"
+msgstr "请求了访问权限"
+
+msgid "Requested access via {api}"
+msgstr "通过 {api} 请求了访问权限"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Reset identity"
+msgstr "重置身份"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Restart failed. Check the service status and try again."
+msgstr "重启失败。请检查服务状态，然后重试。"
+
+msgid "Restart not confirmed. Check the running service."
+msgstr "未能确认重启。请检查正在运行的服务。"
+
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr "未能确认重启。新服务未在 15 秒内连接。"
+
+msgid "Restart the active service?"
+msgstr "重启当前服务?"
+
+msgid "Restarting the privileged service…"
+msgstr "正在重启特权服务…"
+
+msgid "Restore wireless debugging"
+msgstr "恢复无线调试"
+
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr "受限:手机不允许任何后台活动,因此主机仅在此窗口打开时运行。选择“无限制”可让它随时能被连接。"
+
+msgid "Resume"
+msgstr "继续"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Return to live shell"
+msgstr "返回实时 Shell"
+
+msgid "Revoke"
+msgstr "撤销"
+
+msgid "Revoke access for {label}?"
+msgstr "撤销 {label} 的访问权限?"
+
+msgid "Revoke access for {who}?"
+msgstr "撤销 {who} 的访问权限?"
+
+msgid "Risks"
+msgstr "风险"
+
+msgid "Root"
+msgstr "Root"
+
+msgid "Root is not available on this phone: {reason}"
+msgstr "此手机无法使用 Root:{reason}"
+
+msgid "Root was refused or is not available (exit {code})."
+msgstr "Root 被拒绝或不可用(退出码 {code})。"
+
+msgid "Rose"
+msgstr "玫瑰色"
+
+msgid "Run in the background"
+msgstr "在后台运行"
+
+msgid "Run it"
+msgstr "运行"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Running as root"
+msgstr "正以 root 身份运行"
+
+msgid "Running as shell"
+msgstr "正以 shell 身份运行"
+
+msgid "Running as uid {uid}"
+msgstr "正以 uid {uid} 身份运行"
+
+msgid "Running with unknown rights"
+msgstr "运行中,权限未知"
+
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr "让连接和窗口的等待同时进行,互不阻塞。"
+
+msgid "Save the file"
+msgstr "保存文件"
+
+msgid "Say yes only if {name} shows this number now."
+msgstr "仅当 {name} 现在显示此数字时才选择“是”。"
+
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr "当 Athena 没有窗口在前台时,如有设备请求配对或 Athena 有新版本,会在桌面上通知你。"
+
+msgid "Scale"
+msgstr "缩放"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Search access"
+msgstr "搜索访问权限"
+
+msgid "Search the log"
+msgstr "搜索日志"
+
+msgid "Search the log…"
+msgstr "搜索日志…"
+
+msgid "Search the settings…"
+msgstr "搜索设置…"
+
+msgid "Search…"
+msgstr "搜索…"
+
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr "安全措施可以降低风险,但无法保证永远不会出现漏洞、未经授权的访问或信息泄露。你允许过的电脑、应用或扩展一旦被攻破,就能做你允许它做的事。"
+
+msgid "Separate text size"
+msgstr "单独设置文字大小"
+
+msgid "Service"
+msgstr "服务"
+
+msgid "Service off"
+msgstr "服务已关闭"
+
+msgid "Service restarted. Apps can reconnect now."
+msgstr "服务已重启。应用现在可以重新连接。"
+
+msgid "Service running"
+msgstr "服务运行中"
+
+msgid "Session closed"
+msgstr "会话已关闭"
+
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr "仅包含会话时间和事件类型。不会自动发送任何内容。"
+
+msgid "Session unavailable. Reconnect this computer."
+msgstr "会话不可用。请重新连接这台电脑。"
+
+msgid "Set as target"
+msgstr "设为目标"
+
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr "处理窗口中的文字排布:每个字符用哪个字形、放在什么位置。"
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "Shortcuts  ›"
+msgstr "快捷键  ›"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "Signed by"
+msgstr "签名者"
+
+msgid "Six-digit pairing code"
+msgstr "六位配对码"
+
+msgid "Size at 100%"
+msgstr "100% 时的大小"
+
+msgid "Sky"
+msgstr "天空"
+
+msgid "Sleeping"
+msgstr "休眠中"
+
+msgid "Smaller"
+msgstr "缩小"
+
+msgid "Software"
+msgstr "软件"
+
+msgid "Something it needs ended"
+msgstr "它依赖的某项内容已结束"
+
+msgid "Source  ↗"
+msgstr "源代码  ↗"
+
+msgid "Speech recognition unavailable"
+msgstr "语音识别不可用"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Start Athena again? Open terminals and connections end."
+msgstr "要重新启动 Athena 吗?打开的终端和连接都会结束。"
+
+msgid "Start at login"
+msgstr "登录时启动"
+
+msgid "Start it now"
+msgstr "立即启动"
+
+msgid "Start the privileged service when the phone starts"
+msgstr "手机开机时启动特权服务"
+
+msgid "Start when the phone starts"
+msgstr "手机开机时启动"
+
+msgid "Start with root"
+msgstr "用 root 启动"
+
+msgid "Start with the system, boot, battery"
+msgstr "随系统启动、开机、电池"
+
+msgid "Started its own service"
+msgstr "已启动自带服务"
+
+msgid "Started; waiting for it to reach Athena…"
+msgstr "已启动,正在等待它连上 Athena…"
+
+msgid "Starting…"
+msgstr "正在启动…"
+
+msgid "Startup cannot be changed in this preview."
+msgstr "此预览版无法更改启动设置。"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop conflicting services"
+msgstr "停止冲突的服务"
+
+msgid "Stop following"
+msgstr "停止跟随"
+
+msgid "Stop host"
+msgstr "停止主机"
+
+msgid "Stop it"
+msgstr "停止"
+
+msgid "Stop the privileged service?"
+msgstr "要停止特权服务吗?"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Stopped."
+msgstr "已停止。"
+
+msgid "Sure?"
+msgstr "确定吗?"
+
+msgid "Switches on the left"
+msgstr "开关在左侧"
+
+msgid "System"
+msgstr "系统"
+
+msgid "System Mono"
+msgstr "系统等宽字体"
+
+msgid "Take back everything {name} may do?"
+msgstr "要收回 {name} 的所有权限吗?"
+
+msgid "Take everything back"
+msgstr "收回所有权限"
+
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr "在两台设备上按相同顺序点按这五个数字。之后它们就互相认识了。"
+
+msgid "Tap the numbers in the same order on both devices."
+msgstr "在两台设备上按相同顺序点按数字。"
+
+msgid "Tap the same sequence on the other device."
+msgstr "在另一台设备上按相同顺序点按。"
+
+msgid "Terminal"
+msgstr "终端"
+
+msgid "Terminal font"
+msgstr "终端字体"
+
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr "终端字体:JetBrains Mono 和 Fira Code,由 Nerd Fonts v3.5.1 修补。两者均采用 SIL Open Font License 1.1 许可。"
+
+msgid "Terminal input busy"
+msgstr "终端输入正忙"
+
+msgid "Terminal text"
+msgstr "终端文字"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Text · #RRGGBB"
+msgstr "文字 · #RRGGBB"
+
+msgid "That file could not be read."
+msgstr "无法读取该文件。"
+
+msgid "That file is too large to be a profile picture."
+msgstr "该文件太大,不能用作头像。"
+
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr "这是本机自己的连接码,请添加另一部手机的连接码。"
+
+msgid "That language is not on this device."
+msgstr "此设备上没有该语言。"
+
+msgid "That pairing has ended: pair again from the other device."
+msgstr "该配对已结束,请从另一台设备重新配对。"
+
+msgid "That picture could not be read."
+msgstr "无法读取这张图片。"
+
+msgid "That picture is not the size a profile picture is kept at."
+msgstr "这张图片的尺寸不符合头像要求。"
+
+msgid "That picture is too large to use."
+msgstr "这张图片太大，无法使用。"
+
+msgid "The Windows desktop requires its private application data folder."
+msgstr "Windows 桌面版需要它的专用应用数据文件夹。"
+
+msgid "The app was turned off or changed"
+msgstr "应用已被关闭或更改"
+
+msgid "The background service"
+msgstr "后台服务"
+
+msgid "The background service is missing beside the window."
+msgstr "窗口程序旁边缺少后台服务。"
+
+msgid "The cards are back where they were."
+msgstr "卡片已回到原来的位置。"
+
+msgid "The clipboard did not take the text"
+msgstr "未能将文本复制到剪贴板"
+
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr "配对码有误，或配对对话框已关闭。请重新打开对话框，输入新的配对码。"
+
+msgid "The cryptographic building blocks under rustls."
+msgstr "rustls 底层的加密组件。"
+
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr "你允许的电脑与这部手机之间的加密连接，可通过任何网络使用。"
+
+msgid "The encryption of those connections."
+msgstr "这些连接的加密。"
+
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr "具体做什么由扩展自行决定。它可能会访问设备上的一切：文件、账号和其他应用。"
+
+msgid "The file could not be read: {reason}"
+msgstr "无法读取文件：{reason}"
+
+msgid "The file could not be written there."
+msgstr "无法将文件写入该位置。"
+
+msgid "The file does not say which language it is."
+msgstr "文件未注明是哪种语言。"
+
+msgid "The file is too large."
+msgstr "文件太大。"
+
+msgid "The file was not saved: {reason}"
+msgstr "文件未保存：{reason}"
+
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr "运行扩展的解释器，与其他部分隔离。"
+
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr "无法读取已保存的监听地址。请在“网络”中重新选择。"
+
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr "无法读取已保存的网络选择。请在“网络”中重新选择。"
+
+msgid "The language could not be kept: {reason}"
+msgstr "无法保存语言设置：{reason}"
+
+msgid "The languages can be asked for again in a while."
+msgstr "请过一会儿再获取语言列表。"
+
+msgid "The languages could not be fetched: {reason}"
+msgstr "无法获取语言列表：{reason}"
+
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr "你尚未同意此文件的许可证和声明。请阅读后重试。"
+
+msgid "The list of your devices could not be opened."
+msgstr "无法打开你的设备列表。"
+
+msgid "The log could not be followed: {reason}"
+msgstr "无法跟踪日志：{reason}"
+
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr "此扩展的清单有误：{reason}"
+
+msgid "The native window, input, components and scene compositor."
+msgstr "原生窗口、输入、组件和场景合成器。"
+
+msgid "The new programs could not be put in place: {reason}"
+msgstr "无法安装新的程序文件：{reason}"
+
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr "新版本没有 Athena 开发者的签名，未被采用。"
+
+msgid "The page is closed."
+msgstr "页面已关闭。"
+
+msgid "The pairing code has six digits."
+msgstr "配对码为六位数字。"
+
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr "手机执行了启动命令，但进程未能持续运行。日志位于 {file}。"
+
+msgid "The phone's log ended"
+msgstr "手机日志已结束"
+
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr "进程已启动，但未能连接到 Athena。日志位于 {file}。"
+
+msgid "The profile it is in was stopped"
+msgstr "它所在的用户资料已停止"
+
+msgid "The program path is not UTF-8."
+msgstr "程序路径不是 UTF-8 编码。"
+
+msgid "The release is not there any more."
+msgstr "该版本已不存在。"
+
+msgid "The same number?"
+msgstr "数字一致吗？"
+
+msgid "The service is no longer running. Start it again."
+msgstr "服务已停止运行。请重新启动。"
+
+msgid "The session is not ready for a command"
+msgstr "会话尚未准备好接收命令"
+
+msgid "The shell has not begun yet"
+msgstr "Shell 尚未启动"
+
+msgid "The start failed."
+msgstr "启动失败。"
+
+msgid "The startup folder is not absolute."
+msgstr "启动文件夹不是绝对路径。"
+
+msgid "The system did not keep the login setting."
+msgstr "系统未保存登录时启动的设置。"
+
+msgid "The system does not say which program it is."
+msgstr "系统未说明这是哪个程序。"
+
+msgid "The system ended it with signal {number}"
+msgstr "系统用信号 {number} 终止了它"
+
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr "系统已收到 Athena {version}，正在询问你是否安装。"
+
+msgid "The terminal in other applications"
+msgstr "其他应用中的终端"
+
+msgid "The terminal is not lent now."
+msgstr "终端当前未借出。"
+
+msgid "The terminal is not lent."
+msgstr "终端未借出。"
+
+msgid "The two are not paired."
+msgstr "这两台设备尚未配对。"
+
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr "用户服务及其启动方式,仅供设计参考;未复制任何代码。"
+
+msgid "The whole licence  ↗"
+msgstr "许可证全文  ↗"
+
+msgid "The window"
+msgstr "窗口"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "There are no extensions here."
+msgstr "这里没有扩展。"
+
+msgid "There are no languages to choose here."
+msgstr "这里没有可选的语言。"
+
+msgid "There is no folder {folder} here."
+msgstr "这里没有文件夹 {folder}。"
+
+msgid "There is no room."
+msgstr "空间不足。"
+
+msgid "There is none that is newer, as far as is known."
+msgstr "目前没有发现更新的版本。"
+
+msgid "There is nothing to install."
+msgstr "没有可安装的内容。"
+
+msgid "They did nothing yet."
+msgstr "还没有任何操作。"
+
+msgid "Third-party notices"
+msgstr "第三方声明"
+
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr "此 Athena 为手动构建,无法在这里更新。"
+
+msgid "This computer"
+msgstr "这台电脑"
+
+msgid "This computer cannot host."
+msgstr "这台电脑无法用作主机。"
+
+msgid "This computer has a new picture"
+msgstr "这台电脑已换上新图片"
+
+msgid "This computer is called “{name}” now"
+msgstr "这台电脑现在叫“{name}”"
+
+msgid "This computer's host is off"
+msgstr "这台电脑的主机已关闭"
+
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr "这台电脑的主机已开启:附近的设备可以配对,已配对的设备可在此运行命令"
+
+msgid "This computer's host started again on the network you chose"
+msgstr "这台电脑的主机已在你选择的网络上重新启动"
+
+msgid "This device"
+msgstr "本设备"
+
+msgid "This device has a new identity: each device must allow it again"
+msgstr "本设备有了新身份:每台设备都需要重新允许它"
+
+msgid "This device is not known any more."
+msgstr "已不再识别此设备。"
+
+msgid "This extension is damaged: {reason}"
+msgstr "此扩展已损坏:{reason}"
+
+msgid "This extension is made for a newer Athena."
+msgstr "此扩展需要更新版本的 Athena。"
+
+msgid "This file is larger than an extension may be."
+msgstr "此文件超出了扩展的大小上限。"
+
+msgid "This file is not an extension of Athena."
+msgstr "此文件不是 Athena 扩展。"
+
+msgid "This is no language file."
+msgstr "这不是语言文件。"
+
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr "这不是主题。主题至少要指定三种颜色:bg、fg 和 accent。"
+
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr "这是演示:不会更改任何内容。要使用你的手机,请运行 athena-desktop,不加 --demo。"
+
+msgid "This is your own theme now"
+msgstr "现在这是你自己的主题了"
+
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr "此旧版服务需要手动更新一次。点按“停止”,然后重新启动它,即可启用“重启”。"
+
+msgid "This once"
+msgstr "仅此一次"
+
+msgid "This page is for no device."
+msgstr "此页面不适用于任何设备。"
+
+msgid "This page is for other devices."
+msgstr "此页面适用于其他设备。"
+
+msgid "This phone"
+msgstr "这部手机"
+
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr "这部手机在闲置时让 Athena 停止了至少 {time},期间无法连接到它。这是手机厂商的电池管理所致,与 Android 中的设置无关。请在电池管理中允许 Athena 在后台运行。"
+
+msgid "This phone's identity is made new on its Identity card."
+msgstr "可在这部手机的“身份”卡片中更新其身份。"
+
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "要使用这部手机自身的终端,需开启无线调试并配对一次:“连接”>“特权服务”。"
+
+msgid "This request has already ended."
+msgstr "此请求已结束。"
+
+msgid "This session"
+msgstr "本次会话"
+
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr "本软件按“原样”提供,不附带任何形式的保证或条件,详见 Apache License 2.0 第 7 条和第 8 条。在适用法律允许的范围内,作者和贡献者对因使用本软件而造成的损失不承担责任。"
+
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr "此文字在该背景上无法看清,因此以黑色或白色显示。"
+
+msgid "This window does not host."
+msgstr "此窗口不用作主机。"
+
+msgid "Time left"
+msgstr "剩余时间"
+
+msgid "To Connect"
+msgstr "前往“连接”"
+
+msgid "To Device"
+msgstr "到设备"
+
+msgid "Translate Athena  ↗"
+msgstr "翻译 Athena  ↗"
+
+msgid "Translation, language"
+msgstr "翻译、语言"
+
+msgid "TrueType or OpenType"
+msgstr "TrueType 或 OpenType"
+
+msgid "Trust & access"
+msgstr "信任与访问"
+
+msgid "Tunnel open at {address}"
+msgstr "隧道已在 {address} 打开"
+
+msgid "Turn host on"
+msgstr "开启主机"
+
+msgid "Turn the host on or off"
+msgstr "开启或关闭主机"
+
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr "重启后自动开启主机，这样你允许的电脑无需打开 Athena 就能连接手机。需要先开启上面的选项。"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "Unpair"
+msgstr "取消配对"
+
+msgid "Unpaired"
+msgstr "已取消配对"
+
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr "无限制：手机闲置时，Android 会让主机继续运行。"
+
+msgid "Until revoked"
+msgstr "直到撤销"
+
+msgid "Until unpaired"
+msgstr "直到取消配对"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Use Athena Shell"
+msgstr "使用 Athena Shell"
+
+msgid "Use Default shell"
+msgstr "使用默认 Shell"
+
+msgid "Use a six-digit RGB colour"
+msgstr "请使用六位 RGB 颜色值"
+
+msgid "User {number}"
+msgstr "用户 {number}"
+
+msgid "Version, release, upgrade, new"
+msgstr "版本、发布、升级、新功能"
+
+msgid "Violet"
+msgstr "紫罗兰"
+
+msgid "Waiting for approval"
+msgstr "等待批准"
+
+msgid "Waiting for approval via {api}"
+msgstr "等待通过 {api} 批准"
+
+msgid "Waiting for approval…"
+msgstr "正在等待批准…"
+
+msgid "Waiting for shell · Reconnect"
+msgstr "正在等待 Shell · 重新连接"
+
+msgid "Waiting for the other device…"
+msgstr "正在等待另一台设备…"
+
+msgid "Warn"
+msgstr "警告"
+
+msgid "Watched"
+msgstr "已关注"
+
+msgid "What came is larger than a release can be."
+msgstr "收到的内容超过了版本文件的大小上限。"
+
+msgid "What came is no language of this version."
+msgstr "收到的内容不是此版本可用的语言。"
+
+msgid "What came is no list of releases."
+msgstr "收到的内容不是版本列表。"
+
+msgid "What came is not what was published. It was not taken."
+msgstr "收到的内容与发布的不一致，未采用。"
+
+msgid "What changes for you"
+msgstr "对你有什么变化"
+
+msgid "What is new  ↗"
+msgstr "新功能  ↗"
+
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr "在那里输入的内容会以你的身份运行，拥有你在这台电脑及其配对设备上的全部权限。"
+
+msgid "What it may do"
+msgstr "它可以做什么"
+
+msgid "What it will ask for"
+msgstr "它会请求什么"
+
+msgid "What lends the terminal ended by itself."
+msgstr "提供终端的程序已自行退出。"
+
+msgid "What they did"
+msgstr "它们做了什么"
+
+msgid "What went wrong for apps"
+msgstr "应用出了什么问题"
+
+msgid "When Athena crashes"
+msgstr "Athena 崩溃时"
+
+msgid "When something goes wrong"
+msgstr "出现问题时"
+
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr "当键盘焦点在终端时，Shell 能识别的按键都会发送到终端，例如 Ctrl 加字母。"
+
+msgid "While both run"
+msgstr "两者都在运行时"
+
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr "主机开启时，关闭窗口后手机仍会让它继续运行，并显示一条通知。如果通知被屏蔽，系统会隐藏这条通知，但主机仍会运行。"
+
+msgid "Window"
+msgstr "窗口"
+
+msgid "Wireless debugging pairing"
+msgstr "无线调试配对"
+
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr "无线调试 · 使用系统通知中的配对码配对，然后在连接 Wi-Fi 时启动。"
+
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr "无线调试 · 已配对。请在无线调试开启时启动。"
+
+msgid "Wireless pairing"
+msgstr "无线配对"
+
+msgid "Wireless restore is unavailable in this build."
+msgstr "此版本不支持无线恢复。"
+
+msgid "Written in"
+msgstr "编写语言"
+
+msgid "Yes, the same"
+msgstr "是,一致"
+
+msgid "You have no device it is for."
+msgstr "你没有它所适用的设备。"
+
+msgid "You refused"
+msgstr "你已拒绝"
+
+msgid "Your file"
+msgstr "你的文件"
+
+msgid "Your first device"
+msgstr "你的第一台设备"
+
+msgid "Your own"
+msgstr "你自己的"
+
+msgid "Your sequence: {words}"
+msgstr "你的词序:{words}"
+
+msgid "Zoom, size, larger, smaller, letters"
+msgstr "缩放、大小、放大、缩小、字母"
+
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr "`{address}` 不是有效地址,应类似 192.168.1.5:4000 或 phone.example.org:4000"
+
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr "`{listen}` 不是有效地址,应类似 192.168.1.5"
+
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr "`{mode}` 不是有效的连接范围,可选:lan、public 或 relay"
+
+msgid "`{name}` is not a setting's name"
+msgstr "`{name}` 不是设置项名称"
+
+msgid "`{what}` starts the key of more than one device"
+msgstr "有多台设备的密钥以 `{what}` 开头"
+
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr "证书摘要应为 64 个十六进制字符"
+
+msgid "a device cannot listen on that address"
+msgstr "设备无法监听该地址"
+
+msgid "a device key is 64 hexadecimal characters"
+msgstr "设备密钥应为 64 个十六进制字符"
+
+msgid "a grant of zero seconds would end before it began"
+msgstr "授权时长为零秒,还没开始就会结束"
+
+msgid "a line cannot end with \\"
+msgstr "行尾不能是 \\"
+
+msgid "a quote is not closed"
+msgstr "引号未闭合"
+
+msgid "a relay is https:// and its host, nothing more"
+msgstr "中继地址只能是 https:// 加主机名,不能有其他内容"
+
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr "只有连接范围超出当前网络时,才会使用你自己的中继"
+
+msgid "a setting is one line"
+msgstr "每项设置只能占一行"
+
+msgid "adb could not be started: {reason}"
+msgstr "无法启动 adb:{reason}"
+
+msgid "adb could not connect: {said}"
+msgstr "adb 无法连接:{said}"
+
+msgid "adb did not answer in time"
+msgstr "adb 响应超时"
+
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr "此设备未安装 adb,或 adb 不在 PATH 中(请将 ATHENA_ADB 设为它的路径)"
+
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr "adb 已连上手机,但手机尚未就绪({state})"
+
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr "仅凭地址无法确定是哪台设备:请在那台设备上复制连接码"
+
+msgid "an address needs a port"
+msgstr "地址需要包含端口"
+
+msgid "an app is named user:package:certificate"
+msgstr "应用的命名格式为 user:package:certificate"
+
+msgid "athena serve"
+msgstr "athena serve"
+
+msgid "athena-diag did not start"
+msgstr "athena-diag 未能启动"
+
+msgid "athena-diag ended by itself"
+msgstr "athena-diag 自行退出了"
+
+msgid "athena-diag is not installed"
+msgstr "未安装 athena-diag"
+
+msgid "cannot open the local port: {reason}"
+msgstr "无法打开本地端口:{reason}"
+
+msgid "cannot reach the local service: {reason}"
+msgstr "无法连接本地服务:{reason}"
+
+msgid "choose --always or --for, not both"
+msgstr "--always 和 --for 只能选一个"
+
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr "无法在网络上广播:此设备没有所监听的地址"
+
+msgid "could not announce on the network: {reason}"
+msgstr "无法在网络上广播:{reason}"
+
+msgid "could not look on the network: {reason}"
+msgstr "无法在网络上查找:{reason}"
+
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr "无法在该端口上打开网络端点:{reason}"
+
+msgid "could not open the network endpoint: {reason}"
+msgstr "无法打开网络端点:{reason}"
+
+msgid "could not present the frame"
+msgstr "无法显示画面帧"
+
+msgid "could not read the settings: {reason}"
+msgstr "无法读取设置:{reason}"
+
+msgid "could not save the settings: {reason}"
+msgstr "无法保存设置:{reason}"
+
+msgid "could not start the network runtime: {reason}"
+msgstr "无法启动网络运行时:{reason}"
+
+msgid "device initialization failed"
+msgstr "设备初始化失败"
+
+msgid "display surface unavailable"
+msgstr "显示界面不可用"
+
+msgid "frame is empty or larger than {most} bytes"
+msgstr "帧为空或超过 {most} 字节"
+
+msgid "frame is not valid for this message"
+msgstr "帧不适用于此消息"
+
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr "从手机连接时,终端运行的是 shell 命令:`{line}` 需要电脑上的 adb"
+
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr "请给出要运行的命令:这里不提供交互式 shell"
+
+msgid "it could not be reached: {reason}"
+msgstr "无法连接到它:{reason}"
+
+msgid "it did not take the change"
+msgstr "它没有接受更改"
+
+msgid "it does not let this device in"
+msgstr "它不允许此设备连接"
+
+msgid "it does not let this device in any more"
+msgstr "它不再允许此设备连接"
+
+msgid "it does not let this device in: pair with it first"
+msgstr "它不允许此设备连接:请先与它配对"
+
+msgid "it sent something this version does not understand"
+msgstr "它发来了此版本无法识别的内容"
+
+msgid "it serves as many devices as it can already"
+msgstr "它连接的设备数已达上限"
+
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr "它的 Athena 比这里的旧,无法运行此命令:请在那台设备上更新"
+
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr "它的 Athena 比这里的旧,没有终端:请在那台设备上更新,或给出要运行的命令"
+
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr "它的 Athena 比这里的旧,无法向命令传递输入:请在那台设备上更新,或加上 -n 运行,不发送输入"
+
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr "它的 Athena 比这里的旧:请在那台设备上更新,之后就能从这里更改它的名称和图片"
+
+msgid "just now"
+msgstr "刚刚"
+
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr "只监听一个地址意味着仅限此网络:使用中继会绕过这一限制"
+
+msgid "machine translated"
+msgstr "机器翻译"
+
+msgid "never"
+msgstr "从不"
+
+msgid "never reached"
+msgstr "从未连接"
+
+msgid "no activity to keep"
+msgstr "没有可保留的 Activity"
+
+msgid "no browser could open it"
+msgstr "没有浏览器能打开它"
+
+msgid "no browser here"
+msgstr "这里没有浏览器"
+
+msgid "no compatible adapter"
+msgstr "没有兼容的图形适配器"
+
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr "没有名为 `{what}` 的设备:请给出设备名称、密钥开头或连接码"
+
+msgid "nobody answered in time"
+msgstr "等待超时,无人回应"
+
+msgid "not included in this build"
+msgstr "此构建版本不包含"
+
+msgid "only a CPU driver available"
+msgstr "只有 CPU 驱动可用"
+
+msgid "reached {when}"
+msgstr "上次连接:{when}"
+
+msgid "say how long: --for 2h, or --always"
+msgstr "请指定时长:--for 2h 或 --always"
+
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr "请指定 adb 要做什么:adb devices、adb install app.apk…"
+
+msgid "shader pipeline failed"
+msgstr "着色器管线出错"
+
+msgid "stdin"
+msgstr "标准输入"
+
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr "无法发送该命令:命令为空或包含 NUL"
+
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr "无法发送该命令:命令为空、过长或包含 NUL"
+
+msgid "that device is not announced on this network any more"
+msgstr "该设备已不在此网络上广播"
+
+msgid "that device is not known here"
+msgstr "这里不认识该设备"
+
+msgid "that is not a name or a picture a device can have"
+msgstr "该名称或图片不能用于设备"
+
+msgid "that is not a valid device key"
+msgstr "这不是有效的设备密钥"
+
+msgid "that is not an Android package name"
+msgstr "这不是 Android 包名"
+
+msgid "that is the socket's own call"
+msgstr "这是套接字自身的调用"
+
+msgid "that is too long"
+msgstr "内容太长"
+
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr "无法请求该终端:类型或大小无效"
+
+msgid "the ADB key could not be made: {reason}"
+msgstr "无法创建 ADB 密钥:{reason}"
+
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr "无法读取或保存 ADB 密钥:{reason}"
+
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr "ADB 目标必须是环回地址;隧道只能连接此设备自己的 adbd"
+
+msgid "the Android user of an app is a number"
+msgstr "应用的 Android 用户必须是数字"
+
+msgid "the Java machine is not available"
+msgstr "Java 虚拟机不可用"
+
+msgid "the activity belongs to another virtual machine"
+msgstr "该 Activity 属于另一个虚拟机"
+
+msgid "the background service's log cannot be opened: {reason}"
+msgstr "无法打开后台服务的日志：{reason}"
+
+msgid "the browser could not be opened: {reason}"
+msgstr "无法打开浏览器：{reason}"
+
+msgid "the call into Android failed"
+msgstr "调用 Android 失败"
+
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr "命令运行超过 {seconds} 秒，已被终止"
+
+msgid "the command was cut off: {reason}"
+msgstr "命令被中断：{reason}"
+
+msgid "the computer closed the connection: {reason}"
+msgstr "电脑关闭了连接：{reason}"
+
+msgid "the computer could not run it: {reason}"
+msgstr "电脑无法运行该命令：{reason}"
+
+msgid "the computer ended the command midway"
+msgstr "电脑中途终止了命令"
+
+msgid "the computer sent an exit code that is not one"
+msgstr "电脑发来的退出码无效"
+
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr "设备还没回应，连接就断开了：它可能正在重启"
+
+msgid "the device closed the connection: {reason}"
+msgstr "设备关闭了连接：{reason}"
+
+msgid "the device could not be reached: {reason}"
+msgstr "无法连接到设备：{reason}"
+
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr "设备在 {address} 没有回应：那台设备上的 Athena 开启主机了吗？"
+
+msgid "the device did not answer in time"
+msgstr "设备未及时回应"
+
+msgid "the device does not know this one: pair with it again"
+msgstr "对方设备不认识本设备：请重新配对"
+
+msgid "the device does not let this one see it"
+msgstr "对方设备不允许本设备查看它"
+
+msgid "the device offered this one neither ADB nor its commands"
+msgstr "对方设备既没有向本设备开放 ADB，也没有开放命令"
+
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr "设备拒绝了这台电脑：那边还没有授予它任何权限"
+
+msgid "the device sent something this version does not understand"
+msgstr "设备发来了此版本无法识别的内容"
+
+msgid "the device sleeps"
+msgstr "设备正在休眠"
+
+msgid "the device was not kept"
+msgstr "设备未保存"
+
+msgid "the device went away"
+msgstr "设备已断开"
+
+msgid "the identity could not be saved: {reason}"
+msgstr "无法保存身份：{reason}"
+
+msgid "the input could not be read: {reason}"
+msgstr "无法读取输入：{reason}"
+
+msgid "the input ended before it was whole"
+msgstr "输入不完整就结束了"
+
+msgid "the local service belongs to another user"
+msgstr "本地服务属于另一个用户"
+
+msgid "the local service did not answer in time"
+msgstr "本地服务未及时回应"
+
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr "本地隧道端口必须位于环回地址，不能暴露给网络"
+
+msgid "the lock cannot be opened: {reason}"
+msgstr "无法打开锁：{reason}"
+
+msgid "the lock cannot be taken: {reason}"
+msgstr "无法获取锁：{reason}"
+
+msgid "the other device could not be reached: {reason}"
+msgstr "无法连接到对方设备：{reason}"
+
+msgid "the other device did not keep to the pairing protocol"
+msgstr "对方设备没有遵守配对协议"
+
+msgid "the other device is asked to pair by too many devices right now"
+msgstr "当前请求与对方设备配对的设备太多"
+
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr "对方设备只在自己的网络内配对，而你是从该网络之外连接的：请到该网络内配对，或让对方在“网络”中选择可从任何地方连接"
+
+msgid "the other device revealed a number it had not committed to"
+msgstr "对方设备公开的数字与它先前承诺的不符"
+
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr "配对码错误，或配对对话框已关闭"
+
+msgid "the pairing service answered something unexpected: {what}"
+msgstr "配对服务返回了意外的内容：{what}"
+
+msgid "the pairing was cancelled"
+msgstr "配对已取消"
+
+msgid "the permissions could not be saved: {reason}"
+msgstr "无法保存权限：{reason}"
+
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr "手机要求使用本设备自己的 ADB 密钥：那边的 Athena 还不能代为处理 ADB（请更新那台手机上的 Athena，并让它与自身的“无线调试”配对）"
+
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr "手机尚未允许这台电脑的 adb 密钥：请在手机上允许 USB 调试，然后重新连接"
+
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr "手机已经选定：请去掉 -s、-t、-d 和 -e"
+
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr "手机的 ADB 返回了意外的内容：{what}"
+
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr "无法连接到手机的 ADB：{reason}"
+
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr "手机的 ADB 未接受此应用（手机上的请求被拒绝或无人回应）"
+
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr "手机的 ADB 拒绝了此应用的密钥；请在“无线调试”中重新配对：{reason}"
+
+msgid "the phone's ADB refused to run the command"
+msgstr "手机的 ADB 拒绝运行该命令"
+
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr "无法连接到手机的配对服务：{reason}"
+
+msgid "the running service did not answer: {reason}"
+msgstr "正在运行的服务没有回应：{reason}"
+
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr "与配对服务的安全连接失败：{reason}"
+
+msgid "the socket cannot be made private: {reason}"
+msgstr "无法将套接字设为私有:{reason}"
+
+msgid "the socket cannot be opened: {reason}"
+msgstr "无法打开套接字:{reason}"
+
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr "已存储的 ADB 密钥无效,已保留原样"
+
+msgid "the stored grants are not valid: {reason}"
+msgstr "已存储的授权无效:{reason}"
+
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr "无法读取已存储的身份,未作替换:{reason}"
+
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr "已存储的身份无效,未作替换"
+
+msgid "the table holds {most} grants; revoke one first"
+msgstr "授权表已有 {most} 项授权,请先撤销一项"
+
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr "两边的顺序不一致,未配对。请重新配对,并在两台设备上按相同顺序点按"
+
+msgid "the window cannot follow the service: {reason}"
+msgstr "窗口无法跟随服务状态:{reason}"
+
+msgid "this device is stopping"
+msgstr "此设备正在停止"
+
+msgid "this is not a connect code: copy it on the other device"
+msgstr "这不是连接码,请在另一台设备上复制"
+
+msgid "this phone's ADB closed the connection"
+msgstr "这部手机的 ADB 关闭了连接"
+
+msgid "this phone's ADB closed the terminal"
+msgstr "这部手机的 ADB 关闭了终端"
+
+msgid "use --demo or --demot alone"
+msgstr "--demo 或 --demot 只能单独使用"
+
+msgid "via {api}"
+msgstr "通过 {api}"
+
+msgid "wants to use the privileged service"
+msgstr "想使用特权服务"
+
+msgid "working…"
+msgstr "处理中…"
+
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr "请输入数字和单位:90s、15m、2h 或 7d"
+
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr "请输入整数和单位:90s、15m、2h 或 7d"
+
+msgid "{app} wants to use the privileged service"
+msgstr "{app} 想使用特权服务"
+
+msgid "{before} is called “{name}” now"
+msgstr "{before} 现已改名为“{name}”"
+
+msgid "{capability} cannot be granted to this kind of party"
+msgstr "无法向这类对象授予 {capability}"
+
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] "{count} 个访问请求 · 查看"
+
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] "{count} 台已连接"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count} 天前"
+
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] "{count} 台设备请求配对"
+
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] "{count} 个扩展"
+
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] "{count} 小时前"
+
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] "剩余 {count} 小时"
+
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] "{count} 分钟"
+
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] "{count} 分钟前"
+
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] "剩余 {count} 分钟"
+
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] "{count} 台已配对"
+
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] "{count} 秒"
+
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] "{count} 秒前"
+
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] "剩余 {count} 秒"
+
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] "{count} 个服务已停止"
+
+msgid "{device} is not paired with this computer any more."
+msgstr "{device} 已不再与这台电脑配对。"
+
+msgid "{device}: take back everything the extensions may do here?"
+msgstr "{device}:要收回扩展在这里的所有权限吗?"
+
+msgid "{device}: {name} is about to run this"
+msgstr "{device}:{name} 即将运行以下内容"
+
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr "{device}:在你允许之前,{name} 无法在这里执行任何操作。"
+
+msgid "{given} of {all} allowed"
+msgstr "已允许 {given}/{all}"
+
+msgid "{host} is not an address"
+msgstr "{host} 不是有效地址"
+
+msgid "{key} already does something: {does}"
+msgstr "{key} 已有其他用途:{does}"
+
+msgid "{names} and {name}"
+msgstr "{names}和{name}"
+
+msgid "{names}'s service is running too"
+msgstr "{names} 的服务也在运行"
+
+msgid "{name} added"
+msgstr "已添加 {name}"
+
+msgid "{name} asks to pair"
+msgstr "{name} 请求配对"
+
+msgid "{name} closed"
+msgstr "{name} 已关闭"
+
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr "无法通知 {name},请在那台设备上也取消与此设备的配对"
+
+msgid "{name} does not ask for {right}."
+msgstr "{name} 没有请求“{right}”权限。"
+
+msgid "{name} forgot this device too"
+msgstr "{name} 也已忘记此设备"
+
+msgid "{name} has a new picture"
+msgstr "{name} 换了新头像"
+
+msgid "{name} has no picture now"
+msgstr "{name} 现在没有头像"
+
+msgid "{name} is a computer: it has no phone log"
+msgstr "{name} 是电脑，没有手机日志"
+
+msgid "{name} is not open: connect it first"
+msgstr "{name} 未打开：请先连接"
+
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr "{name} 未与此设备配对。它的名称和头像归它自己所有，只有它允许的设备才能更改。"
+
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr "{name} 现在不在线。它的名称和头像归它自己所有，能连上时才可更改。"
+
+msgid "{name} is open"
+msgstr "{name} 已打开"
+
+msgid "{name} is open: adb -s {serial}"
+msgstr "{name} 已打开：adb -s {serial}"
+
+msgid "{name} says: {why}"
+msgstr "{name} 提示：{why}"
+
+msgid "{name} was not changed: {reason}"
+msgstr "{name} 未更改：{reason}"
+
+msgid "{name}: {reason}"
+msgstr "{name}：{reason}"
+
+msgid "{port} is not a port"
+msgstr "{port} 不是有效端口"
+
+msgid "{program} could not be started: {reason}"
+msgstr "无法启动 {program}：{reason}"
+
+msgid "{program} crashed"
+msgstr "{program} 已崩溃"
+
+msgid "{program} did not answer"
+msgstr "{program} 没有响应"
+
+msgid "{program} had an error of its own"
+msgstr "{program} 自身出错"
+
+msgid "{tag} is no language."
+msgstr "{tag} 不是有效的语言。"
+
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr "{who} 想在你的主文件夹中显示这台电脑的终端。"
+
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr "{who} 想在 {folder} 中显示这台电脑的终端。"
+
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] "… 前面还有 {count} 行 · 复制时包含全部"
+
+msgid "‹a name›"
+msgstr "‹名称›"
+
+msgid "‹a number›"
+msgstr "‹数字›"
+
+msgid "‹anything›"
+msgstr "‹任意内容›"
+
+msgid "›   Enter command…"
+msgstr "›   输入命令…"

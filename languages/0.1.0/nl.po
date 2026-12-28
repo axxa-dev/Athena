@@ -1,0 +1,2967 @@
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Nederlands\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "+   Add a file…"
+msgstr "+   Bestand toevoegen…"
+
+msgid "+   Add an extension"
+msgstr "+   Extensie toevoegen"
+
+msgid "+   Add device"
+msgstr "+   Apparaat toevoegen"
+
+msgid "+   Add font…"
+msgstr "+   Lettertype toevoegen…"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "A command is still running"
+msgstr "Er wordt nog een opdracht uitgevoerd"
+
+msgid "A file with such a name cannot be written in a line"
+msgstr "Een bestand met zo'n naam kan niet op één regel worden geschreven"
+
+msgid "A name is 1 to {most} characters, on one line."
+msgstr "Een naam heeft 1 tot {most} tekens, op één regel."
+
+msgid "A new device asks to pair"
+msgstr "Een nieuw apparaat wil koppelen"
+
+msgid "A relay is https:// and its host, nothing more."
+msgstr "Een relay is https:// plus de hostnaam, verder niets."
+
+msgid "A start is already running."
+msgstr "Het starten is al bezig."
+
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr "Met een fooi koop je geen product, dienst, toegang of beloning. Er kunnen transactiekosten gelden. We beloven niet dat je fooi als gift aftrekbaar is van de belasting."
+
+msgid "ADB address"
+msgstr "ADB-adres"
+
+msgid "ADB address copied"
+msgstr "ADB-adres gekopieerd"
+
+msgid "ADB address no longer available"
+msgstr "ADB-adres niet meer beschikbaar"
+
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr "ADB, root, Shizuku, Stellar, draadloze foutopsporing"
+
+msgid "About"
+msgstr "Over"
+
+msgid "About & support"
+msgstr "Over en ondersteuning"
+
+msgid "About it"
+msgstr "Meer hierover"
+
+msgid "Accent"
+msgstr "Accentkleur"
+
+msgid "Accent · #RRGGBB"
+msgstr "Accentkleur · #RRGGBB"
+
+msgid "Accept and install"
+msgstr "Accepteren en installeren"
+
+msgid "Access"
+msgstr "Toegang"
+
+msgid "Access denied by the user."
+msgstr "Toegang geweigerd door de gebruiker."
+
+msgid "Access granted"
+msgstr "Toegang verleend"
+
+msgid "Access refused by you"
+msgstr "Toegang door jou geweigerd"
+
+msgid "Activity"
+msgstr "Activiteit"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Add a device"
+msgstr "Apparaat toevoegen"
+
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr "Probeert na opnieuw opstarten de service met extra rechten te starten als deze telefoon gekoppeld is, verbonden is met Wi-Fi en draadloze foutopsporing al aanstaat. Athena zet foutopsporing niet zelf aan."
+
+msgid "All"
+msgstr "Alles"
+
+msgid "Allow"
+msgstr "Toestaan"
+
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr "Sta Athena toe over andere apps heen te verschijnen, zodat de app na het koppelen vanzelf opent."
+
+msgid "Allow {label} without an expiry?"
+msgstr "{label} toestaan zonder einddatum?"
+
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr "Als je dit toestaat, kan het alles wat ADB op deze telefoon kan: opdrachten uitvoeren en instellingen en de rechten van andere apps wijzigen."
+
+msgid "Always"
+msgstr "Altijd"
+
+msgid "Amber"
+msgstr "Amber"
+
+msgid "An AppImage does not replace itself."
+msgstr "Een AppImage vervangt zichzelf niet."
+
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr "Een extensie voegt pagina's toe voor je apparaten. Ze draait los van Athena en doet alleen wat jij toestaat."
+
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr "Een extensie mag niets doen tot jij het toestaat, voor één apparaat tegelijk. Kies je Vragen, dan zie je elke opdracht voordat die wordt uitgevoerd. Wat je uitzet, wordt vanaf de volgende opdracht geweigerd."
+
+msgid "Android did not install it."
+msgstr "Android heeft het niet geïnstalleerd."
+
+msgid "Android did not install it: {reason}"
+msgstr "Android heeft het niet geïnstalleerd: {reason}"
+
+msgid "Android does not take it from Athena."
+msgstr "Android accepteert het niet van Athena."
+
+msgid "Android ended it"
+msgstr "Android heeft het beëindigd"
+
+msgid "Android found that it used too much"
+msgstr "Android vond dat het te veel verbruikte"
+
+msgid "Android needed the memory"
+msgstr "Android had het geheugen nodig"
+
+msgid "Animations, effects"
+msgstr "Animaties, effecten"
+
+msgid "Another file is being chosen already."
+msgstr "Er wordt al een ander bestand gekozen."
+
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr "Een ander aanmeldingsitem gebruikt deze naam al. Het is niet gewijzigd."
+
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr "Een ander opstartitem gebruikt deze naam al. Het is niet gewijzigd."
+
+msgid "App requests"
+msgstr "App-verzoeken"
+
+msgid "Appearance"
+msgstr "Weergave"
+
+msgid "Appearance, theme, dark, light, colours"
+msgstr "Weergave, thema, donker, licht, kleuren"
+
+msgid "Appearance…"
+msgstr "Weergave…"
+
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr "Programma's die je met Athena koppelt, kunnen een terminal van deze computer in hun eigen venster tonen. Je krijgt elke keer een vraag."
+
+msgid "Applications…"
+msgstr "Programma's…"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr "Apps gebruiken de service die hen het eerst bereikt, dus sommige zien Athena niet. Stop die service zolang Athena actief is."
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr "Apps gebruiken de service die hen het eerst bereikt, dus sommige zien Athena niet. Stop de service van {names} zolang Athena actief is; je kunt die later weer starten in {names}."
+
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr "Apps die voor Shizuku zijn gemaakt, bereiken Athena's service met extra rechten via dezelfde interface. Het ontwerp is bestudeerd; er is geen code gekopieerd."
+
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr "Apps die voor Stellar zijn gemaakt, bereiken dezelfde service via de interface van Stellar. Het ontwerp is bestudeerd; er is geen code gekopieerd."
+
+msgid "Ask"
+msgstr "Vragen"
+
+msgid "Ask the system to stop the listed services?"
+msgstr "Het systeem vragen de vermelde services te stoppen?"
+
+msgid "Ask your root manager to start the service?"
+msgstr "Je rootbeheerder vragen de service te starten?"
+
+msgid "Asked for what Athena does not offer"
+msgstr "Vroeg om iets wat Athena niet biedt"
+
+msgid "Asking for root…"
+msgstr "Root aanvragen…"
+
+msgid "Asking the device"
+msgstr "Vragen aan het apparaat"
+
+msgid "Athena"
+msgstr "Athena"
+
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr "Athena kan niet zien welke app dit vroeg en voert daarom niets uit."
+
+msgid "Athena could not be started again: {reason}"
+msgstr "Athena kon niet opnieuw worden gestart: {reason}"
+
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr "Athena geeft wat jij toestaat de macht van een shell over deze telefoon: een computer die je goedkeurt krijgt de ADB van deze telefoon, en een app die je toestaat krijgt de service met extra rechten. Die kan apps installeren en verwijderen, rechten en instellingen wijzigen en lezen wat de shell kan lezen. Sta alleen computers en apps toe die je vertrouwt, en trek de toegang in van wat je niet meer gebruikt."
+
+msgid "Athena host is on"
+msgstr "Athena-host staat aan"
+
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr "Athena staat in een systeemmap; alleen het systeem kan het daar vervangen."
+
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr "Athena maakt gebruik van bibliotheken van derden, het besturingssysteem en, als je het gebruikt, het netwerk tussen je apparaten. Voor onderdelen van derden blijven hun eigen licenties, voorwaarden en kennisgevingen gelden."
+
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr "Athena-service, uit. Tik om te starten via draadloze foutopsporing."
+
+msgid "Athena service, running. Tap to stop it."
+msgstr "Athena-service, actief. Tik om te stoppen."
+
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr "Athena {version} staat klaar. Deze versie wordt vanaf de volgende start gebruikt."
+
+msgid "Athena {version} is on its way…"
+msgstr "Athena {version} is onderweg…"
+
+msgid "Athena {version} is there"
+msgstr "Athena {version} is er"
+
+msgid "Athena {version} is there."
+msgstr "Athena {version} is er."
+
+msgid "Athena {version} runs from the next start"
+msgstr "Athena {version} wordt vanaf de volgende start gebruikt"
+
+msgid "Athena's background service did not answer: {reason}"
+msgstr "Athena's achtergrondservice gaf geen antwoord: {reason}"
+
+msgid "Athena's background service did not start in time"
+msgstr "Athena's achtergrondservice is niet op tijd gestart"
+
+msgid "Athena's background service did not start in time: {reason}"
+msgstr "Athena's achtergrondservice is niet op tijd gestart: {reason}"
+
+msgid "Athena's background service does not answer: {reason}"
+msgstr "Athena's achtergrondservice geeft geen antwoord: {reason}"
+
+msgid "Athena's background service ended."
+msgstr "Athena's achtergrondservice is gestopt."
+
+msgid "Athena's background service is not running; it is being started again."
+msgstr "Athena's achtergrondservice is niet actief en wordt opnieuw gestart."
+
+msgid "Attached via {api}"
+msgstr "Verbonden via {api}"
+
+msgid "Auto · {renderer}"
+msgstr "Auto · {renderer}"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Automatic · {language}"
+msgstr "Automatisch · {language}"
+
+msgid "Automatic, as this device"
+msgstr "Automatisch, zoals dit apparaat"
+
+msgid "Availability"
+msgstr "Beschikbaarheid"
+
+msgid "Available"
+msgstr "Beschikbaar"
+
+msgid "Back"
+msgstr "Terug"
+
+msgid "Back a page"
+msgstr "Pagina terug"
+
+msgid "Background"
+msgstr "Achtergrond"
+
+msgid "Background · #RRGGBB"
+msgstr "Achtergrond · #RRGGBB"
+
+msgid "Battery manager"
+msgstr "Batterijbeheer"
+
+msgid "Battery settings"
+msgstr "Batterij-instellingen"
+
+msgid "Before you install it"
+msgstr "Voordat je het installeert"
+
+msgid "Built with"
+msgstr "Gemaakt met"
+
+msgid "By device"
+msgstr "Per apparaat"
+
+msgid "By extension"
+msgstr "Per extensie"
+
+msgid "Call blocked: no active permission"
+msgstr "Aanroep geblokkeerd: geen actieve toestemming"
+
+msgid "Called a system service"
+msgstr "Heeft een systeemdienst aangeroepen"
+
+msgid "Can reach this device"
+msgstr "Heeft toegang tot dit apparaat"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Cancel pairing"
+msgstr "Koppelen annuleren"
+
+msgid "Cannot inspect login startup: {reason}"
+msgstr "Kan het starten bij aanmelden niet controleren: {reason}"
+
+msgid "Cannot load the selected family"
+msgstr "Kan de gekozen lettertypefamilie niet laden"
+
+msgid "Cannot open the application folder: {reason}"
+msgstr "Kan de programmamap niet openen: {reason}"
+
+msgid "Cannot open the font file."
+msgstr "Kan het lettertypebestand niet openen."
+
+msgid "Cannot read the font file."
+msgstr "Kan het lettertypebestand niet lezen."
+
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr "Kaartbetalingen lopen via het gekoppelde Stripe-account van de maker, waar Ko-fi dit aanbiedt; betaalmethoden verschillen. Athena verwerkt nooit je kaartgegevens."
+
+msgid "Changed an app's permission"
+msgstr "Heeft een app-toestemming gewijzigd"
+
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr "Kies nu Athena in de andere app. Beide tonen dan hetzelfde nummer."
+
+msgid "Choose a PNG or a JPEG picture."
+msgstr "Kies een PNG- of JPEG-afbeelding."
+
+msgid "Choose a connected device above to follow its log."
+msgstr "Kies hierboven een verbonden apparaat om het logboek te volgen."
+
+msgid "Choose a file up to 4 MiB"
+msgstr "Kies een bestand van maximaal 4 MiB"
+
+msgid "Choose a font file up to 16 MiB."
+msgstr "Kies een lettertypebestand van maximaal 16 MiB."
+
+msgid "Choose a language file"
+msgstr "Kies een taalbestand"
+
+msgid "Choose a picture"
+msgstr "Kies een afbeelding"
+
+msgid "Choose a terminal font"
+msgstr "Kies een terminallettertype"
+
+msgid "Choose an extension"
+msgstr "Kies een extensie"
+
+msgid "Choose device"
+msgstr "Kies apparaat"
+
+msgid "Choose the device to run it on"
+msgstr "Kies het apparaat om het op uit te voeren"
+
+msgid "Clear"
+msgstr "Wissen"
+
+msgid "Clear app history"
+msgstr "App-geschiedenis wissen"
+
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr "App-geschiedenis wissen? Openstaande verzoeken en netwerkactiviteit blijven behouden."
+
+msgid "Clear history"
+msgstr "Geschiedenis wissen"
+
+msgid "Clear the events?"
+msgstr "De gebeurtenissen wissen?"
+
+msgid "Clear the phone's log?"
+msgstr "Het logboek van de telefoon wissen?"
+
+msgid "Clear the saved command history?"
+msgstr "De opgeslagen opdrachtgeschiedenis wissen?"
+
+msgid "Close the window"
+msgstr "Venster sluiten"
+
+msgid "Colour, theme"
+msgstr "Kleur, thema"
+
+msgid "Command history & ADB"
+msgstr "Opdrachtgeschiedenis en ADB"
+
+msgid "Commands and their output will appear here."
+msgstr "Opdrachten en hun uitvoer verschijnen hier."
+
+msgid "Command…"
+msgstr "Opdracht…"
+
+msgid "Compatibility"
+msgstr "Compatibiliteit"
+
+msgid "Compose"
+msgstr "Opstellen"
+
+msgid "Compose a line"
+msgstr "Een regel opstellen"
+
+msgid "Computer"
+msgstr "Computer"
+
+msgid "Computers"
+msgstr "Computers"
+
+msgid "Confirm"
+msgstr "Bevestigen"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Connect code"
+msgstr "Verbindingscode"
+
+msgid "Connected"
+msgstr "Verbonden"
+
+msgid "Connecting adb"
+msgstr "Verbinden met adb"
+
+msgid "Connecting to shell…"
+msgstr "Verbinden met shell…"
+
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr "Verbinden met ADB van deze telefoon op poort {port}…"
+
+msgid "Connecting to {name}"
+msgstr "Verbinden met {name}"
+
+msgid "Connecting…"
+msgstr "Verbinden…"
+
+msgid "Connection blocked: no active grant"
+msgstr "Verbinding geblokkeerd: geen actieve toestemming"
+
+msgid "Connections, on and off, address, code"
+msgstr "Verbindingen, aan en uit, adres, code"
+
+msgid "Console"
+msgstr "Console"
+
+msgid "Copied"
+msgstr "Gekopieerd"
+
+msgid "Copy"
+msgstr "Kopieer"
+
+msgid "Copy IP:port"
+msgstr "Kopieer IP:poort"
+
+msgid "Copy address"
+msgstr "Kopieer adres"
+
+msgid "Copy code"
+msgstr "Kopieer code"
+
+msgid "Copy connect code"
+msgstr "Kopieer verbindingscode"
+
+msgid "Copy identity"
+msgstr "Kopieer identiteit"
+
+msgid "Copy serial"
+msgstr "Kopieer serienummer"
+
+msgid "Copy start command"
+msgstr "Kopieer startopdracht"
+
+msgid "Copy summary"
+msgstr "Kopieer samenvatting"
+
+msgid "Copy this theme"
+msgstr "Kopieer dit thema"
+
+msgid "Copy what is marked"
+msgstr "Kopieer wat gemarkeerd is"
+
+msgid "Coral"
+msgstr "Koraal"
+
+msgid "Could not copy the ADB address"
+msgstr "Kan het ADB-adres niet kopiëren"
+
+msgid "Could not read the selected file"
+msgstr "Kan het gekozen bestand niet lezen"
+
+msgid "Could not save this font."
+msgstr "Kan dit lettertype niet opslaan."
+
+msgid "Crash reports"
+msgstr "Crashrapporten"
+
+msgid "Credits"
+msgstr "Met dank aan"
+
+msgid "Current target"
+msgstr "Huidig doel"
+
+msgid "Custom"
+msgstr "Aangepast"
+
+msgid "Cut off"
+msgstr "Afgekapt"
+
+msgid "Delete every crash report kept on this device?"
+msgstr "Alle crashrapporten op dit apparaat verwijderen?"
+
+msgid "Delete reports"
+msgstr "Verwijder rapporten"
+
+msgid "Demo · read-only"
+msgstr "Demo · alleen-lezen"
+
+msgid "Deny"
+msgstr "Weiger"
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Device added"
+msgstr "Apparaat toegevoegd"
+
+msgid "Device name"
+msgstr "Apparaatnaam"
+
+msgid "Device {key} added"
+msgstr "Apparaat {key} toegevoegd"
+
+msgid "Devices"
+msgstr "Apparaten"
+
+msgid "Devices that ask to pair"
+msgstr "Apparaten die willen koppelen"
+
+msgid "Diagnostics"
+msgstr "Diagnose"
+
+msgid "Diagnostics  ›"
+msgstr "Diagnose  ›"
+
+msgid "Did not run"
+msgstr "Niet uitgevoerd"
+
+msgid "Disconnect"
+msgstr "Verbreek"
+
+msgid "Discoverable nearby"
+msgstr "Vindbaar in de buurt"
+
+msgid "Display name"
+msgstr "Weergavenaam"
+
+msgid "Display over other apps"
+msgstr "Weergeven over andere apps"
+
+msgid "Do not run it"
+msgstr "Niet uitvoeren"
+
+msgid "Done"
+msgstr "Klaar"
+
+msgid "Download"
+msgstr "Download"
+
+msgid "Early releases too"
+msgstr "Ook vroege versies"
+
+msgid "Edit relay"
+msgstr "Bewerk relay"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "End"
+msgstr "Beëindigen"
+
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr "De huidige sessie beëindigen en van shell wisselen? Het actieve programma en je niet-verzonden concept gaan verloren."
+
+msgid "End-to-end encrypted"
+msgstr "End-to-end versleuteld"
+
+msgid "Ended"
+msgstr "Beëindigd"
+
+msgid "Ended with {code}"
+msgstr "Beëindigd met {code}"
+
+msgid "Engine"
+msgstr "Engine"
+
+msgid "English is part of Athena and needs no file."
+msgstr "Engels zit in Athena en heeft geen bestand nodig."
+
+msgid "Enter code"
+msgstr "Code invoeren"
+
+msgid "Error"
+msgstr "Fout"
+
+msgid "Events"
+msgstr "Gebeurtenissen"
+
+msgid "Every key as it was"
+msgstr "Alle toetsen zoals ze waren"
+
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr "Al het andere in de lijst valt onder een MIT-, Apache-2.0-, BSD- of ISC-licentie. Die vragen dat hun vermeldingen met de software worden meegeleverd."
+
+msgid "Exit {code}"
+msgstr "Exitcode {code}"
+
+msgid "Exited · {code}"
+msgstr "Afgesloten · {code}"
+
+msgid "Extensions"
+msgstr "Extensies"
+
+msgid "Extensions of Athena"
+msgstr "Extensies van Athena"
+
+msgid "Extensions…"
+msgstr "Extensies…"
+
+msgid "Failed"
+msgstr "Mislukt"
+
+msgid "Fetching…"
+msgstr "Ophalen…"
+
+msgid "File picker unavailable"
+msgstr "Bestandskiezer niet beschikbaar"
+
+msgid "File → stdin"
+msgstr "Bestand → stdin"
+
+msgid "Fill the screen"
+msgstr "Scherm vullen"
+
+msgid "Finish picking first"
+msgstr "Maak eerst je keuze af"
+
+msgid "Flatpak keeps this Athena up to date."
+msgstr "Flatpak houdt deze Athena up-to-date."
+
+msgid "Fold the menu"
+msgstr "Menu inklappen"
+
+msgid "Follow the log of {phone}"
+msgstr "Log van {phone} volgen"
+
+msgid "Follow {phone} instead"
+msgstr "In plaats daarvan {phone} volgen"
+
+msgid "Following the log of {name}"
+msgstr "Log van {name} wordt gevolgd"
+
+msgid "Font picker closed"
+msgstr "Lettertypekiezer gesloten"
+
+msgid "Font picker unavailable"
+msgstr "Lettertypekiezer niet beschikbaar"
+
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Voor deze telefoon zelf moet draadloze foutopsporing aanstaan en eenmalig met Athena gekoppeld zijn: Verbinden, Bevoegde service."
+
+msgid "Forest"
+msgstr "Bos"
+
+msgid "Forget"
+msgstr "Vergeten"
+
+msgid "Forget device"
+msgstr "Apparaat vergeten"
+
+msgid "Forget {name} and remove the saved connection?"
+msgstr "{name} vergeten en de opgeslagen verbinding verwijderen?"
+
+msgid "Forward a page"
+msgstr "Pagina vooruit"
+
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr "Koppelvenster gevonden. Tik op Code invoeren en typ de zes cijfers die je daar ziet."
+
+msgid "Full"
+msgstr "Volledig"
+
+msgid "Get Athena  ↗"
+msgstr "Athena downloaden  ↗"
+
+msgid "Get it  ↗"
+msgstr "Downloaden  ↗"
+
+msgid "GitHub does not want to be asked for a while."
+msgstr "GitHub accepteert even geen nieuwe verzoeken."
+
+msgid "Give every shortcut its own key again?"
+msgstr "Elke sneltoets weer zijn eigen toets geven?"
+
+msgid "Google Play keeps Athena up to date."
+msgstr "Google Play houdt Athena up-to-date."
+
+msgid "Graphics card"
+msgstr "Grafische kaart"
+
+msgid "Hidden"
+msgstr "Verborgen"
+
+msgid "Hide"
+msgstr "Verbergen"
+
+msgid "Hold and drag to reorder"
+msgstr "Houd vast en sleep om te ordenen"
+
+msgid "Home"
+msgstr "Start"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "Host is off"
+msgstr "Host staat uit"
+
+msgid "Host is on"
+msgstr "Host staat aan"
+
+msgid "Host was turned off"
+msgstr "Host is uitgezet"
+
+msgid "How Android ended Athena"
+msgstr "Hoe Android Athena heeft beëindigd"
+
+msgid "Identity"
+msgstr "Identiteit"
+
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr "Heb je iets aan Athena, dan kun je een vrijwillige fooi geven. Alles wat Athena doet blijft gratis, zonder advertenties, betaalde functies of voorrang."
+
+msgid "In a terminal"
+msgstr "In een terminal"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Install it"
+msgstr "Installeren"
+
+msgid "Install without asking"
+msgstr "Installeren zonder te vragen"
+
+msgid "Installed"
+msgstr "Geïnstalleerd"
+
+msgid "Installed for"
+msgstr "Geïnstalleerd voor"
+
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr "Met installeren sta je hier nog niets van toe. Dat doe je later, per apparaat."
+
+msgid "Interface"
+msgstr "Interface"
+
+msgid "Internet, port, address, connection"
+msgstr "Internet, poort, adres, verbinding"
+
+msgid "Invalid file data"
+msgstr "Ongeldige bestandsgegevens"
+
+msgid "Invalid file selection"
+msgstr "Ongeldige bestandsselectie"
+
+msgid "Invalid or oversized command"
+msgstr "Ongeldige of te grote opdracht"
+
+msgid "Invalid picture"
+msgstr "Ongeldige afbeelding"
+
+msgid "Invalid program path."
+msgstr "Ongeldig programmapad."
+
+msgid "It asks for nothing: it can only show its own pages."
+msgstr "Vraagt nergens om: kan alleen eigen pagina's tonen."
+
+msgid "It cannot be run: {reason}"
+msgstr "Kan niet worden uitgevoerd: {reason}"
+
+msgid "It could not be fetched: {reason}"
+msgstr "Ophalen mislukt: {reason}"
+
+msgid "It could not be kept: {reason}"
+msgstr "Bewaren mislukt: {reason}"
+
+msgid "It could not be started: {reason}"
+msgstr "Starten mislukt: {reason}"
+
+msgid "It could not start"
+msgstr "Kon niet starten"
+
+msgid "It crashed"
+msgstr "Gecrasht"
+
+msgid "It did not answer, so Android ended it"
+msgstr "Reageerde niet, dus heeft Android de app beëindigd"
+
+msgid "It ended by itself"
+msgstr "Uit zichzelf gestopt"
+
+msgid "It ended by itself."
+msgstr "Uit zichzelf gestopt."
+
+msgid "It ended by itself: {reason}"
+msgstr "Uit zichzelf gestopt: {reason}"
+
+msgid "It failed: {reason}"
+msgstr "Mislukt: {reason}"
+
+msgid "It has no file for this system."
+msgstr "Er is geen bestand voor dit systeem."
+
+msgid "It is not installed any more."
+msgstr "Niet meer geïnstalleerd."
+
+msgid "It is not the program you paired."
+msgstr "Dit is niet het programma dat je hebt gekoppeld."
+
+msgid "It keeps as much as an extension may already."
+msgstr "De extensie bewaart al zoveel als is toegestaan."
+
+msgid "It runs {program}"
+msgstr "Voert {program} uit"
+
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr "Dit vervangt versie {version} en neemt over wat die had bewaard. Wat die versie mocht, wordt ingetrokken."
+
+msgid "It takes the place of {friend}, which is paired now."
+msgstr "Dit vervangt {friend}, dat nu gekoppeld is."
+
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr "Hiermee kan wie Athena repareert zien waar elk onderdeel mee bezig was. Wat je hebt getypt en wat er te zien was, wordt zo veel mogelijk weggelaten. Geef dit alleen aan iemand die je vertrouwt."
+
+msgid "It wanted more memory than an extension may have."
+msgstr "Wilde meer geheugen dan een extensie mag gebruiken."
+
+msgid "It was closed or stopped by its person"
+msgstr "Door de gebruiker gesloten of gestopt"
+
+msgid "It was frozen when it had to answer"
+msgstr "Was bevroren toen er een reactie nodig was"
+
+msgid "It was updated"
+msgstr "Bijgewerkt"
+
+msgid "It worked too long on one thing."
+msgstr "Was te lang met één ding bezig."
+
+msgid "Its file is another one now. Open the page again."
+msgstr "Het bestand is intussen veranderd. Open de pagina opnieuw."
+
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr "De bestanden zijn nog niet ondertekend, dus Athena haalt ze niet automatisch op."
+
+msgid "Its name among extensions"
+msgstr "Naam tussen de extensies"
+
+msgid "Keep a minidump"
+msgstr "Minidump bewaren"
+
+msgid "Keep running in the background"
+msgstr "Actief blijven op de achtergrond"
+
+msgid "Keep the host and connections running after the last window closes."
+msgstr "Houd de host en verbindingen actief nadat het laatste venster is gesloten."
+
+msgid "Keyboard"
+msgstr "Toetsenbord"
+
+msgid "Language files"
+msgstr "Taalbestanden"
+
+msgid "Languages"
+msgstr "Talen"
+
+msgid "Languages cannot be chosen here."
+msgstr "Je kunt hier geen talen kiezen."
+
+msgid "Languages…"
+msgstr "Talen…"
+
+msgid "Larger"
+msgstr "Groter"
+
+msgid "Lend the terminal"
+msgstr "Terminal uitlenen"
+
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr "Laat Athena over andere apps heen verschijnen om in een paneel te antwoorden."
+
+msgid "Licence"
+msgstr "Licentie"
+
+msgid "Licence  ↗"
+msgstr "Licentie  ↗"
+
+msgid "Licence: {name}"
+msgstr "Licentie: {name}"
+
+msgid "Licences"
+msgstr "Licenties"
+
+msgid "Ligatures"
+msgstr "Ligaturen"
+
+msgid "Light"
+msgstr "Licht"
+
+msgid "Line+"
+msgstr "Regel+"
+
+msgid "Listen on"
+msgstr "Luisteren op"
+
+msgid "Local"
+msgstr "Lokaal"
+
+msgid "Look now"
+msgstr "Nu zoeken"
+
+msgid "Look once a day"
+msgstr "Eén keer per dag zoeken"
+
+msgid "Looking for languages…"
+msgstr "Talen zoeken…"
+
+msgid "Looking for the local ADB listener…"
+msgstr "Lokale ADB-listener zoeken…"
+
+msgid "Looking for the wireless-debugging port…"
+msgstr "Poort voor draadloze foutopsporing zoeken…"
+
+msgid "Looking…"
+msgstr "Zoeken…"
+
+msgid "Mark the output above"
+msgstr "Uitvoer hierboven markeren"
+
+msgid "Mark the output below"
+msgstr "Uitvoer hieronder markeren"
+
+msgid "May it do this?"
+msgstr "Mag dit?"
+
+msgid "Midnight"
+msgstr "Middernacht"
+
+msgid "Mint"
+msgstr "Mint"
+
+msgid "Mist"
+msgstr "Nevel"
+
+msgid "Motion"
+msgstr "Beweging"
+
+msgid "My relay"
+msgstr "Mijn relay"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Name your relay first: https:// and its host."
+msgstr "Vul eerst je relay in: https:// en de hostnaam."
+
+msgid "Name, picture, avatar, profile, key"
+msgstr "Naam, foto, avatar, profiel, sleutel"
+
+msgid "Nearby"
+msgstr "In de buurt"
+
+msgid "Network"
+msgstr "Netwerk"
+
+msgid "Network settings unavailable"
+msgstr "Netwerkinstellingen niet beschikbaar"
+
+msgid "Network updated. Restart to apply."
+msgstr "Netwerk bijgewerkt. Start opnieuw om dit toe te passen."
+
+msgid "New connections are paused."
+msgstr "Nieuwe verbindingen zijn gepauzeerd."
+
+msgid "New device"
+msgstr "Nieuw apparaat"
+
+msgid "New devices"
+msgstr "Nieuwe apparaten"
+
+msgid "Newest"
+msgstr "Nieuwste"
+
+msgid "Next"
+msgstr "Volgende"
+
+msgid "No"
+msgstr "Nee"
+
+msgid "No active session"
+msgstr "Geen actieve sessie"
+
+msgid "No activity yet."
+msgstr "Nog geen activiteit."
+
+msgid "No app here can choose a file."
+msgstr "Geen app op dit apparaat kan een bestand kiezen."
+
+msgid "No app here can choose a picture."
+msgstr "Geen app op dit apparaat kan een afbeelding kiezen."
+
+msgid "No app here can choose where a file is saved."
+msgstr "Met geen enkele app op dit apparaat kun je kiezen waar een bestand wordt opgeslagen."
+
+msgid "No application yet."
+msgstr "Nog geen app."
+
+msgid "No command was given."
+msgstr "Geen opdracht opgegeven."
+
+msgid "No device backend"
+msgstr "Geen apparaat-backend"
+
+msgid "No device connection"
+msgstr "Geen verbinding met apparaat"
+
+msgid "No device it is for is connected."
+msgstr "Er is geen apparaat verbonden waarvoor dit bedoeld is."
+
+msgid "No events yet."
+msgstr "Nog geen gebeurtenissen."
+
+msgid "No extension asks for anything here."
+msgstr "Geen enkele extensie vraagt hier iets."
+
+msgid "No extension is called {id}."
+msgstr "Er is geen extensie met de naam {id}."
+
+msgid "No font storage"
+msgstr "Geen opslag voor lettertypen"
+
+msgid "No home folder."
+msgstr "Geen thuismap."
+
+msgid "No languages are published for this version yet."
+msgstr "Er zijn nog geen talen beschikbaar voor deze versie."
+
+msgid "No lines yet."
+msgstr "Nog geen regels."
+
+msgid "No matching apps."
+msgstr "Geen apps gevonden."
+
+msgid "No matching computers."
+msgstr "Geen computers gevonden."
+
+msgid "No other device"
+msgstr "Geen ander apparaat"
+
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr "Geen koppelvenster gevonden. Open Draadloze foutopsporing → Apparaat koppelen met koppelingscode en probeer het opnieuw."
+
+msgid "No problems reported."
+msgstr "Geen problemen gemeld."
+
+msgid "No startup folder."
+msgstr "Geen opstartmap."
+
+msgid "No terminal"
+msgstr "Geen terminal"
+
+msgid "No user profile."
+msgstr "Geen gebruikersprofiel."
+
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr "Geen service voor draadloze foutopsporing gevonden. Maak verbinding met wifi, zet Draadloze foutopsporing aan in Ontwikkelaarsopties en probeer het opnieuw."
+
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr "Alleen de maker staat ervoor in. Installeer het als je weet waar het bestand vandaan komt."
+
+msgid "None"
+msgstr "Geen"
+
+msgid "None yet."
+msgstr "Nog geen."
+
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr "Nog geen. Een extensie is een bestand dat eindigt op .wasm."
+
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr "Geen. Meldingen blijven op dit apparaat en oude verdwijnen vanzelf."
+
+msgid "Not downloaded"
+msgstr "Niet gedownload"
+
+msgid "Not now: tap outside. It stays under Access."
+msgstr "Niet nu: tik ernaast. Je vindt het terug onder Toegang."
+
+msgid "Not on a computer."
+msgstr "Niet op een computer."
+
+msgid "Not on this device."
+msgstr "Niet op dit apparaat."
+
+msgid "Not on this system"
+msgstr "Niet op dit systeem"
+
+msgid "Not paired"
+msgstr "Niet gekoppeld"
+
+msgid "Not watched"
+msgstr "Niet gevolgd"
+
+msgid "Nothing allowed"
+msgstr "Niets toegestaan"
+
+msgid "Nothing by itself"
+msgstr "Niets vanzelf"
+
+msgid "Nothing can be kept as `{name}`."
+msgstr "Er kan niets worden bewaard als `{name}`."
+
+msgid "Nothing here says that."
+msgstr "Niets hier komt daarmee overeen."
+
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr "Niets in deze kennisgeving sluit aansprakelijkheid uit die volgens het toepasselijke recht niet mag worden uitgesloten, of beperkt rechten waarvan wettelijk geen afstand kan worden gedaan."
+
+msgid "Nothing is found on the network here."
+msgstr "Er is hier niets gevonden op het netwerk."
+
+msgid "Nothing is kept here."
+msgstr "Hier wordt niets bewaard."
+
+msgid "Nothing is lent here."
+msgstr "Hier wordt niets uitgeleend."
+
+msgid "Nothing matches in the paused log."
+msgstr "Niets gevonden in het gepauzeerde logboek."
+
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr "Er is niets geopend: dit apparaat kan nu niet luisteren op {address} ({reason}). Kies onder Netwerk waar het luistert."
+
+msgid "Notice"
+msgstr "Kennisgeving"
+
+msgid "Notices"
+msgstr "Kennisgevingen"
+
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr "Merkt het als de netwerken van de telefoon veranderen. Een lokale kopie houdt het niet meer onderhouden chrono buiten de build."
+
+msgid "Notifications"
+msgstr "Meldingen"
+
+msgid "Now say yes in {name} too."
+msgstr "Zeg nu ook ja in {name}."
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "On other pages"
+msgstr "Op andere pagina's"
+
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr "Op hetzelfde netwerk verschijnt het hier vanzelf. Vanaf een andere plek voeg je het toe met de verbindingscode die je daar kopieert."
+
+msgid "On this device"
+msgstr "Op dit apparaat"
+
+msgid "One hour"
+msgstr "Eén uur"
+
+msgid "One of its permissions was changed"
+msgstr "Een van de rechten is gewijzigd"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr "Slechts een deel van de programma's is nieuw. Installeer Athena opnieuw: {reason}"
+
+msgid "Open Athena"
+msgstr "Athena openen"
+
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr "Open Athena ook op het andere apparaat: de app op een telefoon, dit programma op een computer."
+
+msgid "Open Athena to install it."
+msgstr "Open Athena om het te installeren."
+
+msgid "Open Athena to see what is new."
+msgstr "Open Athena om te zien wat er nieuw is."
+
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr "Open Athena en tik op de cijfers die het apparaat toont."
+
+msgid "Open Developer options and enable Wireless debugging."
+msgstr "Open Ontwikkelaarsopties en zet Draadloze foutopsporing aan."
+
+msgid "Open Ko-fi  ↗"
+msgstr "Ko-fi openen  ↗"
+
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr "Open Instellingen → Ontwikkelaarsopties → Draadloze foutopsporing → Apparaat koppelen met koppelingscode. Athena zoekt ernaar."
+
+msgid "Open a terminal on this computer"
+msgstr "Een terminal openen op deze computer"
+
+msgid "Open a terminal on this phone"
+msgstr "Een terminal openen op deze telefoon"
+
+msgid "Open a terminal?"
+msgstr "Een terminal openen?"
+
+msgid "Open again"
+msgstr "Opnieuw openen"
+
+msgid "Open folder"
+msgstr "Map openen"
+
+msgid "Open now"
+msgstr "Nu open"
+
+msgid "Open source · {licence} · {version}"
+msgstr "Open source · {licence} · {version}"
+
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr "Geoptimaliseerd: de telefoon kan de host stoppen als die niet actief is. Gekoppelde apparaten kunnen er dan niet bij tot je Athena opent. Kies Onbeperkt om de host bereikbaar te houden."
+
+msgid "Or choose a connected device above."
+msgstr "Of kies hierboven een verbonden apparaat."
+
+msgid "Other applications"
+msgstr "Andere apps"
+
+msgid "Other applications cannot show the terminal here."
+msgstr "Andere apps kunnen de terminal hier niet tonen."
+
+msgid "Other devices"
+msgstr "Andere apparaten"
+
+msgid "Other services"
+msgstr "Andere diensten"
+
+msgid "Output truncated by the device"
+msgstr "Uitvoer ingekort door het apparaat"
+
+msgid "Overview"
+msgstr "Overzicht"
+
+msgid "Package"
+msgstr "Pakket"
+
+msgid "Page {page} of {all}"
+msgstr "Pagina {page} van {all}"
+
+msgid "Pages"
+msgstr "Pagina's"
+
+msgid "Pages for your devices that others make."
+msgstr "Pagina's voor je apparaten, gemaakt door anderen."
+
+msgid "Pages others make"
+msgstr "Pagina's van anderen"
+
+msgid "Pair"
+msgstr "Koppelen"
+
+msgid "Pair again"
+msgstr "Opnieuw koppelen"
+
+msgid "Pair an application"
+msgstr "Een app koppelen"
+
+msgid "Pair this phone"
+msgstr "Deze telefoon koppelen"
+
+msgid "Paired"
+msgstr "Gekoppeld"
+
+msgid "Paired devices"
+msgstr "Gekoppelde apparaten"
+
+msgid "Paired devices can reach this device."
+msgstr "Gekoppelde apparaten kunnen dit apparaat bereiken."
+
+msgid "Paired with this phone"
+msgstr "Gekoppeld met deze telefoon"
+
+msgid "Paired with {name}"
+msgstr "Gekoppeld met {name}"
+
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr "Gekoppeld. Athena kan de dienst nu vanaf deze telefoon starten: tik op Starten in Athena."
+
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr "Gekoppeld. Athena start de dienst: tik om mee te kijken."
+
+msgid "Pairing"
+msgstr "Koppelen"
+
+msgid "Pairing code wanted"
+msgstr "Koppelingscode nodig"
+
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr "Voor het koppelen zijn meldingen van Athena nodig: zet ze aan en druk opnieuw op Koppelen."
+
+msgid "Pairing progress"
+msgstr "Voortgang van koppelen"
+
+msgid "Pairing request"
+msgstr "Koppelverzoek"
+
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr "Koppelen duurde te lang. Start het opnieuw vanuit Athena als het koppelvenster open is."
+
+msgid "Pairing with {name} cancelled"
+msgstr "Koppelen met {name} geannuleerd"
+
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr "Koppelen met {name}: tik op beide schermen dezelfde reeks aan"
+
+msgid "Pairing…"
+msgstr "Koppelen…"
+
+msgid "Paper"
+msgstr "Papier"
+
+msgid "Part of Athena"
+msgstr "Onderdeel van Athena"
+
+msgid "Paste"
+msgstr "Plakken"
+
+msgid "Paste a theme…"
+msgstr "Thema plakken…"
+
+msgid "Paste exceeds 1 MiB"
+msgstr "Geplakte inhoud is groter dan 1 MiB"
+
+msgid "Pause"
+msgstr "Pauzeren"
+
+msgid "Permission request unavailable."
+msgstr "Toestemming vragen is niet mogelijk."
+
+msgid "Permissions"
+msgstr "Rechten"
+
+msgid "Permissions…"
+msgstr "Rechten…"
+
+msgid "Phone log"
+msgstr "Telefoonlogboek"
+
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr "Telefoon bereikbaar, maar ADB reageerde niet. Controleer Draadloze foutopsporing op die telefoon."
+
+msgid "Phones"
+msgstr "Telefoons"
+
+msgid "Picker unavailable"
+msgstr "Kiezer niet beschikbaar"
+
+msgid "Pictures"
+msgstr "Afbeeldingen"
+
+msgid "Press Back again to exit"
+msgstr "Druk nog eens op Terug om af te sluiten"
+
+msgid "Press a key…"
+msgstr "Druk op een toets…"
+
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr "Druk op een regel en daarna op de toets die je ervoor wilt. Met Backspace krijgt de regel geen toets, met Escape blijft alles zoals het was."
+
+msgid "Privileged service"
+msgstr "Service met extra rechten"
+
+msgid "Public"
+msgstr "Openbaar"
+
+msgid "Pure Black"
+msgstr "Puur zwart"
+
+msgid "Put every card back where it was?"
+msgstr "Alle kaarten terugzetten op hun oude plek?"
+
+msgid "Ran a command"
+msgstr "Heeft een commando uitgevoerd"
+
+msgid "Rasterises vector shapes in the window."
+msgstr "Zet vectorvormen in het venster om in pixels."
+
+msgid "Reach"
+msgstr "Bereik"
+
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr "Leest en schrijft de opgeslagen rechten en de berichten tussen de onderdelen van Athena."
+
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr "Leest lettertypebestanden: het eigen lettertype van de app en de lettertypen op het apparaat, voor tekens die daarin ontbreken."
+
+msgid "Reconnect"
+msgstr "Opnieuw verbinden"
+
+msgid "Reduced"
+msgstr "Verminderd"
+
+msgid "Refresh"
+msgstr "Vernieuwen"
+
+msgid "Refused by the system"
+msgstr "Geweigerd door het systeem"
+
+msgid "Relay URL"
+msgstr "Relay-URL"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Remove this picture?"
+msgstr "Deze afbeelding verwijderen?"
+
+msgid "Remove {name}, and everything it kept?"
+msgstr "{name} verwijderen, met alles wat erin is bewaard?"
+
+msgid "Remove {name}?"
+msgstr "{name} verwijderen?"
+
+msgid "Renderer"
+msgstr "Renderer"
+
+msgid "Rendering"
+msgstr "Weergave"
+
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr "Deze identiteit vervangen? Bestaande koppelingen werken dan niet meer en moeten opnieuw worden gemaakt."
+
+msgid "Requested access"
+msgstr "Heeft toegang gevraagd"
+
+msgid "Requested access via {api}"
+msgstr "Heeft toegang gevraagd via {api}"
+
+msgid "Reset"
+msgstr "Resetten"
+
+msgid "Reset identity"
+msgstr "Identiteit resetten"
+
+msgid "Restart"
+msgstr "Herstarten"
+
+msgid "Restart failed. Check the service status and try again."
+msgstr "Herstarten mislukt. Controleer de servicestatus en probeer het opnieuw."
+
+msgid "Restart not confirmed. Check the running service."
+msgstr "Herstart niet bevestigd. Controleer de actieve service."
+
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr "Herstart niet bevestigd. De nieuwe service maakte niet binnen 15 seconden verbinding."
+
+msgid "Restart the active service?"
+msgstr "Actieve service herstarten?"
+
+msgid "Restarting the privileged service…"
+msgstr "Service met extra rechten herstarten…"
+
+msgid "Restore wireless debugging"
+msgstr "Draadloze foutopsporing herstellen"
+
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr "Beperkt: de telefoon staat niets op de achtergrond toe, dus de host werkt alleen zolang dit venster open is. Kies Onbeperkt om hem bereikbaar te houden."
+
+msgid "Resume"
+msgstr "Hervatten"
+
+msgid "Retry"
+msgstr "Opnieuw"
+
+msgid "Return to live shell"
+msgstr "Terug naar live shell"
+
+msgid "Revoke"
+msgstr "Intrekken"
+
+msgid "Revoke access for {label}?"
+msgstr "Toegang voor {label} intrekken?"
+
+msgid "Revoke access for {who}?"
+msgstr "Toegang voor {who} intrekken?"
+
+msgid "Risks"
+msgstr "Risico's"
+
+msgid "Root"
+msgstr "Root"
+
+msgid "Root is not available on this phone: {reason}"
+msgstr "Root is niet beschikbaar op deze telefoon: {reason}"
+
+msgid "Root was refused or is not available (exit {code})."
+msgstr "Root is geweigerd of niet beschikbaar (exitcode {code})."
+
+msgid "Rose"
+msgstr "Roze"
+
+msgid "Run in the background"
+msgstr "Op de achtergrond uitvoeren"
+
+msgid "Run it"
+msgstr "Uitvoeren"
+
+msgid "Running"
+msgstr "Actief"
+
+msgid "Running as root"
+msgstr "Actief als root"
+
+msgid "Running as shell"
+msgstr "Actief als shell"
+
+msgid "Running as uid {uid}"
+msgstr "Actief als uid {uid}"
+
+msgid "Running with unknown rights"
+msgstr "Actief met onbekende rechten"
+
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr "Zorgt dat de verbindingen en het wachten van het venster elkaar niet blokkeren."
+
+msgid "Save the file"
+msgstr "Bestand opslaan"
+
+msgid "Say yes only if {name} shows this number now."
+msgstr "Zeg alleen ja als {name} nu dit nummer toont."
+
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr "Meldt op het bureaublad dat een apparaat wil koppelen of dat er een nieuwere Athena is, als er geen venster van Athena op de voorgrond staat."
+
+msgid "Scale"
+msgstr "Schaal"
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "Search access"
+msgstr "Toegang zoeken"
+
+msgid "Search the log"
+msgstr "Zoeken in het logboek"
+
+msgid "Search the log…"
+msgstr "Zoeken in het logboek…"
+
+msgid "Search the settings…"
+msgstr "Zoeken in de instellingen…"
+
+msgid "Search…"
+msgstr "Zoeken…"
+
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr "Beveiligingsmaatregelen verkleinen het risico, maar kunnen niet garanderen dat kwetsbaarheden, onbevoegde toegang of het uitlekken van gegevens nooit voorkomen. Een gehackte computer, app of extensie die je hebt toegestaan, kan alles doen wat je die hebt toegestaan."
+
+msgid "Separate text size"
+msgstr "Aparte tekstgrootte"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Service off"
+msgstr "Service uit"
+
+msgid "Service restarted. Apps can reconnect now."
+msgstr "Service herstart. Apps kunnen nu opnieuw verbinding maken."
+
+msgid "Service running"
+msgstr "Service actief"
+
+msgid "Session closed"
+msgstr "Sessie gesloten"
+
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr "Alleen sessietijden en soorten gebeurtenissen. Er wordt niets automatisch verzonden."
+
+msgid "Session unavailable. Reconnect this computer."
+msgstr "Sessie niet beschikbaar. Verbind deze computer opnieuw."
+
+msgid "Set as target"
+msgstr "Als doel instellen"
+
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr "Geeft de tekst in het venster vorm: welk teken elke letter wordt en waar het staat."
+
+msgid "Shortcuts"
+msgstr "Sneltoetsen"
+
+msgid "Shortcuts  ›"
+msgstr "Sneltoetsen  ›"
+
+msgid "Show"
+msgstr "Tonen"
+
+msgid "Signed by"
+msgstr "Ondertekend door"
+
+msgid "Six-digit pairing code"
+msgstr "Zescijferige koppelcode"
+
+msgid "Size at 100%"
+msgstr "Grootte bij 100%"
+
+msgid "Sky"
+msgstr "Lucht"
+
+msgid "Sleeping"
+msgstr "In slaapstand"
+
+msgid "Smaller"
+msgstr "Kleiner"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Something it needs ended"
+msgstr "Iets wat het nodig heeft, is gestopt"
+
+msgid "Source  ↗"
+msgstr "Broncode  ↗"
+
+msgid "Speech recognition unavailable"
+msgstr "Spraakherkenning niet beschikbaar"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Start Athena again? Open terminals and connections end."
+msgstr "Athena opnieuw starten? Open terminals en verbindingen worden beëindigd."
+
+msgid "Start at login"
+msgstr "Starten bij inloggen"
+
+msgid "Start it now"
+msgstr "Nu starten"
+
+msgid "Start the privileged service when the phone starts"
+msgstr "Start de service met extra rechten wanneer de telefoon opstart"
+
+msgid "Start when the phone starts"
+msgstr "Starten wanneer de telefoon opstart"
+
+msgid "Start with root"
+msgstr "Starten met root"
+
+msgid "Start with the system, boot, battery"
+msgstr "Starten met het systeem, opstarten, batterij"
+
+msgid "Started its own service"
+msgstr "Eigen service gestart"
+
+msgid "Started; waiting for it to reach Athena…"
+msgstr "Gestart; wachten tot de service Athena bereikt…"
+
+msgid "Starting…"
+msgstr "Starten…"
+
+msgid "Startup cannot be changed in this preview."
+msgstr "Automatisch starten kan in deze preview niet worden gewijzigd."
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Stop conflicting services"
+msgstr "Conflicterende services stoppen"
+
+msgid "Stop following"
+msgstr "Niet meer volgen"
+
+msgid "Stop host"
+msgstr "Host stoppen"
+
+msgid "Stop it"
+msgstr "Stoppen"
+
+msgid "Stop the privileged service?"
+msgstr "Service met extra rechten stoppen?"
+
+msgid "Stopped"
+msgstr "Gestopt"
+
+msgid "Stopped."
+msgstr "Gestopt."
+
+msgid "Sure?"
+msgstr "Zeker weten?"
+
+msgid "Switches on the left"
+msgstr "Schakelaars links"
+
+msgid "System"
+msgstr "Systeem"
+
+msgid "System Mono"
+msgstr "Systeem Mono"
+
+msgid "Take back everything {name} may do?"
+msgstr "Alle rechten van {name} intrekken?"
+
+msgid "Take everything back"
+msgstr "Alles intrekken"
+
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr "Tik op beide apparaten de vijf getallen in dezelfde volgorde aan. Vanaf dan kennen ze elkaar."
+
+msgid "Tap the numbers in the same order on both devices."
+msgstr "Tik de getallen op beide apparaten in dezelfde volgorde aan."
+
+msgid "Tap the same sequence on the other device."
+msgstr "Tik dezelfde reeks aan op het andere apparaat."
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Terminal font"
+msgstr "Terminallettertype"
+
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr "Terminallettertypen: JetBrains Mono en Fira Code, aangepast door Nerd Fonts v3.5.1. Beide vallen onder de SIL Open Font License 1.1."
+
+msgid "Terminal input busy"
+msgstr "Terminalinvoer bezet"
+
+msgid "Terminal text"
+msgstr "Terminaltekst"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Text · #RRGGBB"
+msgstr "Tekst · #RRGGBB"
+
+msgid "That file could not be read."
+msgstr "Dat bestand kan niet worden gelezen."
+
+msgid "That file is too large to be a profile picture."
+msgstr "Dat bestand is te groot voor een profielfoto."
+
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr "Dat is de verbindingscode van deze telefoon zelf: voeg die van de andere telefoon toe."
+
+msgid "That language is not on this device."
+msgstr "Die taal staat niet op dit apparaat."
+
+msgid "That pairing has ended: pair again from the other device."
+msgstr "Die koppeling is beëindigd: koppel opnieuw vanaf het andere apparaat."
+
+msgid "That picture could not be read."
+msgstr "Die afbeelding kan niet worden gelezen."
+
+msgid "That picture is not the size a profile picture is kept at."
+msgstr "Die afbeelding heeft niet het formaat waarin profielfoto's worden bewaard."
+
+msgid "That picture is too large to use."
+msgstr "Die afbeelding is te groot om te gebruiken."
+
+msgid "The Windows desktop requires its private application data folder."
+msgstr "De Windows-app heeft zijn eigen map voor app-gegevens nodig."
+
+msgid "The app was turned off or changed"
+msgstr "De app is uitgezet of gewijzigd"
+
+msgid "The background service"
+msgstr "De achtergrondservice"
+
+msgid "The background service is missing beside the window."
+msgstr "De achtergrondservice ontbreekt naast het venster."
+
+msgid "The cards are back where they were."
+msgstr "De kaarten staan weer waar ze stonden."
+
+msgid "The clipboard did not take the text"
+msgstr "Het klembord heeft de tekst niet overgenomen"
+
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr "De code was onjuist of het koppelvenster is gesloten. Open het opnieuw en typ de nieuwe code."
+
+msgid "The cryptographic building blocks under rustls."
+msgstr "De cryptografische bouwstenen onder rustls."
+
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr "De versleutelde verbinding tussen een computer die je hebt toegestaan en deze telefoon, via elk netwerk."
+
+msgid "The encryption of those connections."
+msgstr "De versleuteling van die verbindingen."
+
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr "De extensie bepaalt zelf wat dit doet. Ze kan bij alles op het apparaat: bestanden, accounts, andere apps."
+
+msgid "The file could not be read: {reason}"
+msgstr "Het bestand kan niet worden gelezen: {reason}"
+
+msgid "The file could not be written there."
+msgstr "Het bestand kan daar niet worden opgeslagen."
+
+msgid "The file does not say which language it is."
+msgstr "Het bestand vermeldt niet welke taal het is."
+
+msgid "The file is too large."
+msgstr "Het bestand is te groot."
+
+msgid "The file was not saved: {reason}"
+msgstr "Het bestand is niet opgeslagen: {reason}"
+
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr "De interpreter waarin extensies draaien, gescheiden van al het andere."
+
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr "Het bewaarde luisteradres kan niet worden gelezen. Kies het opnieuw onder Netwerk."
+
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr "De bewaarde netwerkkeuze kan niet worden gelezen. Kies opnieuw onder Netwerk."
+
+msgid "The language could not be kept: {reason}"
+msgstr "De taal kan niet worden bewaard: {reason}"
+
+msgid "The languages can be asked for again in a while."
+msgstr "Je kunt de talen over een tijdje opnieuw opvragen."
+
+msgid "The languages could not be fetched: {reason}"
+msgstr "De talen kunnen niet worden opgehaald: {reason}"
+
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr "Je bent niet akkoord gegaan met de licentie en de kennisgeving van precies dit bestand. Lees ze en probeer het opnieuw."
+
+msgid "The list of your devices could not be opened."
+msgstr "De lijst met je apparaten kan niet worden geopend."
+
+msgid "The log could not be followed: {reason}"
+msgstr "Het logboek kan niet worden gevolgd: {reason}"
+
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr "Het manifest van deze extensie is onjuist: {reason}"
+
+msgid "The native window, input, components and scene compositor."
+msgstr "Het eigen venster, de invoer, de componenten en de scènecompositor."
+
+msgid "The new programs could not be put in place: {reason}"
+msgstr "De nieuwe programma's kunnen niet op hun plek worden gezet: {reason}"
+
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr "De nieuwe versie is niet ondertekend door de maker van Athena. Ze is niet overgenomen."
+
+msgid "The page is closed."
+msgstr "De pagina is gesloten."
+
+msgid "The pairing code has six digits."
+msgstr "De koppelcode heeft zes cijfers."
+
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr "De telefoon heeft de startopdracht uitgevoerd, maar het proces bleef niet actief. Het logboek is {file}."
+
+msgid "The phone's log ended"
+msgstr "Het logboek van de telefoon is gestopt"
+
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr "Het proces is gestart, maar heeft Athena niet bereikt. Het logboek is {file}."
+
+msgid "The profile it is in was stopped"
+msgstr "Het profiel waar het in zit, is gestopt"
+
+msgid "The program path is not UTF-8."
+msgstr "Het programmapad is geen UTF-8."
+
+msgid "The release is not there any more."
+msgstr "Deze versie is er niet meer."
+
+msgid "The same number?"
+msgstr "Hetzelfde nummer?"
+
+msgid "The service is no longer running. Start it again."
+msgstr "De service is niet meer actief. Start hem opnieuw."
+
+msgid "The session is not ready for a command"
+msgstr "De sessie is nog niet klaar voor een opdracht"
+
+msgid "The shell has not begun yet"
+msgstr "De shell is nog niet gestart"
+
+msgid "The start failed."
+msgstr "Starten is mislukt."
+
+msgid "The startup folder is not absolute."
+msgstr "De opstartmap is geen absoluut pad."
+
+msgid "The system did not keep the login setting."
+msgstr "Het systeem heeft de aanmeldinstelling niet bewaard."
+
+msgid "The system does not say which program it is."
+msgstr "Het systeem meldt niet welk programma het is."
+
+msgid "The system ended it with signal {number}"
+msgstr "Het systeem heeft het beëindigd met signaal {number}"
+
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr "Het systeem heeft Athena {version} en vraagt je of je het wilt installeren."
+
+msgid "The terminal in other applications"
+msgstr "De terminal in andere apps"
+
+msgid "The terminal is not lent now."
+msgstr "De terminal is nu niet uitgeleend."
+
+msgid "The terminal is not lent."
+msgstr "De terminal is niet uitgeleend."
+
+msgid "The two are not paired."
+msgstr "De twee zijn niet gekoppeld."
+
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr "De gebruikersservices en hoe ze starten, bestudeerd om hun ontwerp; er is geen code gekopieerd."
+
+msgid "The whole licence  ↗"
+msgstr "De volledige licentie  ↗"
+
+msgid "The window"
+msgstr "Het venster"
+
+msgid "Theme"
+msgstr "Thema"
+
+msgid "There are no extensions here."
+msgstr "Er zijn hier geen extensies."
+
+msgid "There are no languages to choose here."
+msgstr "Er zijn hier geen talen om uit te kiezen."
+
+msgid "There is no folder {folder} here."
+msgstr "Er is hier geen map {folder}."
+
+msgid "There is no room."
+msgstr "Er is geen ruimte."
+
+msgid "There is none that is newer, as far as is known."
+msgstr "Er is geen nieuwere, voor zover bekend."
+
+msgid "There is nothing to install."
+msgstr "Er is niets om te installeren."
+
+msgid "They did nothing yet."
+msgstr "Ze hebben nog niets gedaan."
+
+msgid "Third-party notices"
+msgstr "Kennisgevingen van derden"
+
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr "Deze Athena is handmatig gebouwd en wordt niet vanaf hier bijgewerkt."
+
+msgid "This computer"
+msgstr "Deze computer"
+
+msgid "This computer cannot host."
+msgstr "Deze computer kan geen host zijn."
+
+msgid "This computer has a new picture"
+msgstr "Deze computer heeft een nieuwe afbeelding"
+
+msgid "This computer is called “{name}” now"
+msgstr "Deze computer heet nu “{name}”"
+
+msgid "This computer's host is off"
+msgstr "De host van deze computer staat uit"
+
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr "De host van deze computer staat aan: apparaten in de buurt kunnen koppelen, gekoppelde apparaten voeren hier opdrachten uit"
+
+msgid "This computer's host started again on the network you chose"
+msgstr "De host van deze computer is opnieuw gestart op het netwerk dat je hebt gekozen"
+
+msgid "This device"
+msgstr "Dit apparaat"
+
+msgid "This device has a new identity: each device must allow it again"
+msgstr "Dit apparaat heeft een nieuwe identiteit: elk apparaat moet het opnieuw toestaan"
+
+msgid "This device is not known any more."
+msgstr "Dit apparaat is niet meer bekend."
+
+msgid "This extension is damaged: {reason}"
+msgstr "Deze extensie is beschadigd: {reason}"
+
+msgid "This extension is made for a newer Athena."
+msgstr "Deze extensie is gemaakt voor een nieuwere Athena."
+
+msgid "This file is larger than an extension may be."
+msgstr "Dit bestand is groter dan een extensie mag zijn."
+
+msgid "This file is not an extension of Athena."
+msgstr "Dit bestand is geen extensie van Athena."
+
+msgid "This is no language file."
+msgstr "Dit is geen taalbestand."
+
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr "Dit is geen thema. Een thema noemt minstens drie kleuren: bg, fg en accent."
+
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr "Dit is de demo: er wordt niets gewijzigd. Start athena-desktop zonder --demo om je telefoons te gebruiken."
+
+msgid "This is your own theme now"
+msgstr "Dit is nu je eigen thema"
+
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr "Deze oudere service moet één keer handmatig worden bijgewerkt. Tik op Stoppen en start de service daarna weer om Herstarten in te schakelen."
+
+msgid "This once"
+msgstr "Deze keer"
+
+msgid "This page is for no device."
+msgstr "Deze pagina is voor geen enkel apparaat."
+
+msgid "This page is for other devices."
+msgstr "Deze pagina is voor andere apparaten."
+
+msgid "This phone"
+msgstr "Deze telefoon"
+
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr "Deze telefoon heeft Athena minstens {time} gestopt terwijl hij niet werd gebruikt, en Athena was toen onbereikbaar. Dat doet het batterijbeheer van de fabrikant, wat je ook voor Android kiest. Sta Athena daar toe om op de achtergrond te draaien."
+
+msgid "This phone's identity is made new on its Identity card."
+msgstr "Je vernieuwt de identiteit van deze telefoon op de kaart Identiteit."
+
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Voor de eigen terminal van deze telefoon moet Draadloze foutopsporing aanstaan en één keer gekoppeld zijn: Verbinden, Bevoorrechte service."
+
+msgid "This request has already ended."
+msgstr "Dit verzoek is al beëindigd."
+
+msgid "This session"
+msgstr "Deze sessie"
+
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr "Deze software wordt geleverd ZOALS ZE IS, zonder enige garanties of voorwaarden, zoals beschreven in secties 7 en 8 van de Apache License 2.0. Voor zover de toepasselijke wet dit toestaat, zijn de auteurs en bijdragers niet aansprakelijk voor verliezen door het gebruik ervan."
+
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr "Deze tekst is niet leesbaar op deze achtergrond en wordt daarom in zwart of wit getoond."
+
+msgid "This window does not host."
+msgstr "Dit venster is geen host."
+
+msgid "Time left"
+msgstr "Resterende tijd"
+
+msgid "To Connect"
+msgstr "Naar Verbinden"
+
+msgid "To Device"
+msgstr "Naar apparaat"
+
+msgid "Translate Athena  ↗"
+msgstr "Athena vertalen  ↗"
+
+msgid "Translation, language"
+msgstr "Vertaling, taal"
+
+msgid "TrueType or OpenType"
+msgstr "TrueType of OpenType"
+
+msgid "Trust & access"
+msgstr "Vertrouwen en toegang"
+
+msgid "Tunnel open at {address}"
+msgstr "Tunnel open op {address}"
+
+msgid "Turn host on"
+msgstr "Host aanzetten"
+
+msgid "Turn the host on or off"
+msgstr "De host aan- of uitzetten"
+
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr "Zet de host aan na een herstart, zodat de computers die je hebt toegestaan de telefoon kunnen bereiken zonder dat je Athena opent. Hiervoor is de keuze hierboven nodig."
+
+msgid "Unavailable"
+msgstr "Niet beschikbaar"
+
+msgid "Unpair"
+msgstr "Ontkoppelen"
+
+msgid "Unpaired"
+msgstr "Ontkoppeld"
+
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr "Onbeperkt: Android laat de host draaien terwijl de telefoon niet wordt gebruikt."
+
+msgid "Until revoked"
+msgstr "Tot intrekking"
+
+msgid "Until unpaired"
+msgstr "Tot ontkoppeling"
+
+msgid "Updates"
+msgstr "Updates"
+
+msgid "Use Athena Shell"
+msgstr "Athena Shell gebruiken"
+
+msgid "Use Default shell"
+msgstr "Standaardshell gebruiken"
+
+msgid "Use a six-digit RGB colour"
+msgstr "Gebruik een RGB-kleur van zes tekens"
+
+msgid "User {number}"
+msgstr "Gebruiker {number}"
+
+msgid "Version, release, upgrade, new"
+msgstr "Versie, release, upgrade, nieuw"
+
+msgid "Violet"
+msgstr "Violet"
+
+msgid "Waiting for approval"
+msgstr "Wacht op goedkeuring"
+
+msgid "Waiting for approval via {api}"
+msgstr "Wacht op goedkeuring via {api}"
+
+msgid "Waiting for approval…"
+msgstr "Wachten op goedkeuring…"
+
+msgid "Waiting for shell · Reconnect"
+msgstr "Wacht op shell · Opnieuw verbinden"
+
+msgid "Waiting for the other device…"
+msgstr "Wachten op het andere apparaat…"
+
+msgid "Warn"
+msgstr "Waarschuwen"
+
+msgid "Watched"
+msgstr "Gevolgd"
+
+msgid "What came is larger than a release can be."
+msgstr "Het ontvangen bestand is groter dan een release kan zijn."
+
+msgid "What came is no language of this version."
+msgstr "Het ontvangen bestand is geen taal van deze versie."
+
+msgid "What came is no list of releases."
+msgstr "Wat is ontvangen, is geen lijst met releases."
+
+msgid "What came is not what was published. It was not taken."
+msgstr "Wat is ontvangen, is niet wat is gepubliceerd. Het is niet overgenomen."
+
+msgid "What changes for you"
+msgstr "Wat er voor jou verandert"
+
+msgid "What is new  ↗"
+msgstr "Wat is er nieuw  ↗"
+
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr "Wat daar wordt getypt, wordt uitgevoerd als jou, met alles wat jij mag doen op dit apparaat en op de apparaten die aan deze computer zijn gekoppeld."
+
+msgid "What it may do"
+msgstr "Wat het mag doen"
+
+msgid "What it will ask for"
+msgstr "Waar het om vraagt"
+
+msgid "What lends the terminal ended by itself."
+msgstr "Het proces dat de terminal deelt, is vanzelf gestopt."
+
+msgid "What they did"
+msgstr "Wat ze hebben gedaan"
+
+msgid "What went wrong for apps"
+msgstr "Wat er misging voor apps"
+
+msgid "When Athena crashes"
+msgstr "Als Athena crasht"
+
+msgid "When something goes wrong"
+msgstr "Als er iets misgaat"
+
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr "Zolang een terminal het toetsenbord heeft, gaat alles wat een shell kan opvangen daarheen, zoals Ctrl met een letter."
+
+msgid "While both run"
+msgstr "Zolang beide draaien"
+
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr "Zolang de host aanstaat, houdt de telefoon die actief nadat je het venster sluit en toont er een melding voor. Als meldingen zijn geblokkeerd, verbergt het systeem die melding, maar de host blijft draaien."
+
+msgid "Window"
+msgstr "Venster"
+
+msgid "Wireless debugging pairing"
+msgstr "Koppelen voor draadloze foutopsporing"
+
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr "Draadloze foutopsporing · Koppel met de code in de systeemmelding en start daarna terwijl je met Wi-Fi verbonden bent."
+
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr "Draadloze foutopsporing · Gekoppeld. Start terwijl Draadloze foutopsporing aanstaat."
+
+msgid "Wireless pairing"
+msgstr "Draadloos koppelen"
+
+msgid "Wireless restore is unavailable in this build."
+msgstr "Draadloos herstellen is niet beschikbaar in deze build."
+
+msgid "Written in"
+msgstr "Geschreven in"
+
+msgid "Yes, the same"
+msgstr "Ja, hetzelfde"
+
+msgid "You have no device it is for."
+msgstr "Je hebt geen apparaat waarvoor dit bedoeld is."
+
+msgid "You refused"
+msgstr "Je hebt geweigerd"
+
+msgid "Your file"
+msgstr "Je bestand"
+
+msgid "Your first device"
+msgstr "Je eerste apparaat"
+
+msgid "Your own"
+msgstr "Je eigen"
+
+msgid "Your sequence: {words}"
+msgstr "Jouw reeks: {words}"
+
+msgid "Zoom, size, larger, smaller, letters"
+msgstr "Zoom, grootte, groter, kleiner, letters"
+
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr "`{address}` is geen adres zoals 192.168.1.5:4000 of phone.example.org:4000"
+
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr "`{listen}` is geen adres zoals 192.168.1.5"
+
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr "`{mode}` is geen geldig bereik: lan, public of relay"
+
+msgid "`{name}` is not a setting's name"
+msgstr "`{name}` is geen naam van een instelling"
+
+msgid "`{what}` starts the key of more than one device"
+msgstr "De sleutel van meer dan één apparaat begint met `{what}`"
+
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr "een certificaat-digest bestaat uit 64 hexadecimale tekens"
+
+msgid "a device cannot listen on that address"
+msgstr "een apparaat kan niet op dat adres luisteren"
+
+msgid "a device key is 64 hexadecimal characters"
+msgstr "een apparaatsleutel bestaat uit 64 hexadecimale tekens"
+
+msgid "a grant of zero seconds would end before it began"
+msgstr "een toestemming van nul seconden zou eindigen voordat ze begint"
+
+msgid "a line cannot end with \\"
+msgstr "een regel kan niet eindigen op \\"
+
+msgid "a quote is not closed"
+msgstr "een aanhalingsteken is niet gesloten"
+
+msgid "a relay is https:// and its host, nothing more"
+msgstr "een relay is https:// plus de hostnaam, meer niet"
+
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr "een eigen relay wordt alleen gebruikt voor verbindingen buiten dit netwerk"
+
+msgid "a setting is one line"
+msgstr "een instelling is één regel"
+
+msgid "adb could not be started: {reason}"
+msgstr "kan adb niet starten: {reason}"
+
+msgid "adb could not connect: {said}"
+msgstr "adb kan geen verbinding maken: {said}"
+
+msgid "adb did not answer in time"
+msgstr "adb reageerde niet op tijd"
+
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr "adb is hier niet geïnstalleerd of staat niet in PATH (stel ATHENA_ADB in op het pad)"
+
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr "adb heeft de telefoon bereikt, maar die is niet gereed ({state})"
+
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr "een adres alleen zegt niet welk apparaat het is: kopieer daar de verbindingscode"
+
+msgid "an address needs a port"
+msgstr "een adres heeft een poort nodig"
+
+msgid "an app is named user:package:certificate"
+msgstr "een app geef je op als user:package:certificate"
+
+msgid "athena serve"
+msgstr "athena serve"
+
+msgid "athena-diag did not start"
+msgstr "athena-diag is niet gestart"
+
+msgid "athena-diag ended by itself"
+msgstr "athena-diag is vanzelf gestopt"
+
+msgid "athena-diag is not installed"
+msgstr "athena-diag is niet geïnstalleerd"
+
+msgid "cannot open the local port: {reason}"
+msgstr "kan de lokale poort niet openen: {reason}"
+
+msgid "cannot reach the local service: {reason}"
+msgstr "kan de lokale service niet bereiken: {reason}"
+
+msgid "choose --always or --for, not both"
+msgstr "kies --always of --for, niet allebei"
+
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr "kan dit apparaat niet aankondigen op het netwerk: het heeft het adres waarop het luistert niet"
+
+msgid "could not announce on the network: {reason}"
+msgstr "kan dit apparaat niet aankondigen op het netwerk: {reason}"
+
+msgid "could not look on the network: {reason}"
+msgstr "kan niet zoeken op het netwerk: {reason}"
+
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr "kan het netwerkeindpunt op die poort niet openen: {reason}"
+
+msgid "could not open the network endpoint: {reason}"
+msgstr "kan het netwerkeindpunt niet openen: {reason}"
+
+msgid "could not present the frame"
+msgstr "kan het frame niet weergeven"
+
+msgid "could not read the settings: {reason}"
+msgstr "kan de instellingen niet lezen: {reason}"
+
+msgid "could not save the settings: {reason}"
+msgstr "kan de instellingen niet opslaan: {reason}"
+
+msgid "could not start the network runtime: {reason}"
+msgstr "kan de netwerkruntime niet starten: {reason}"
+
+msgid "device initialization failed"
+msgstr "initialisatie van het apparaat is mislukt"
+
+msgid "display surface unavailable"
+msgstr "weergaveoppervlak niet beschikbaar"
+
+msgid "frame is empty or larger than {most} bytes"
+msgstr "frame is leeg of groter dan {most} bytes"
+
+msgid "frame is not valid for this message"
+msgstr "frame is niet geldig voor dit bericht"
+
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr "vanaf een telefoon voert de terminal shellopdrachten uit: `{line}` heeft adb op een computer nodig"
+
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr "geef de opdracht die je wilt uitvoeren: een interactieve shell is hier niet beschikbaar"
+
+msgid "it could not be reached: {reason}"
+msgstr "het is niet bereikbaar: {reason}"
+
+msgid "it did not take the change"
+msgstr "het heeft de wijziging niet overgenomen"
+
+msgid "it does not let this device in"
+msgstr "het laat dit apparaat niet toe"
+
+msgid "it does not let this device in any more"
+msgstr "het laat dit apparaat niet meer toe"
+
+msgid "it does not let this device in: pair with it first"
+msgstr "het laat dit apparaat niet toe: koppel het eerst"
+
+msgid "it sent something this version does not understand"
+msgstr "het stuurde iets wat deze versie niet begrijpt"
+
+msgid "it serves as many devices as it can already"
+msgstr "het bedient al zoveel apparaten als het aankan"
+
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr "Athena is daar ouder dan hier en kan dit niet uitvoeren: werk het daar bij"
+
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr "Athena is daar ouder dan hier en heeft geen terminal: werk het daar bij of geef een opdracht om uit te voeren"
+
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr "Athena is daar ouder dan hier en geeft geen invoer door aan een opdracht: werk het daar bij of gebruik -n om geen invoer te sturen"
+
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr "Athena is daar ouder dan hier: werk het daar bij, dan kun je de naam en afbeelding vanaf hier wijzigen"
+
+msgid "just now"
+msgstr "zojuist"
+
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr "luisteren op één adres is alleen voor dit netwerk: een relay zou dat omzeilen"
+
+msgid "machine translated"
+msgstr "automatisch vertaald"
+
+msgid "never"
+msgstr "nooit"
+
+msgid "never reached"
+msgstr "nooit bereikt"
+
+msgid "no activity to keep"
+msgstr "geen activity om te bewaren"
+
+msgid "no browser could open it"
+msgstr "geen browser kon het openen"
+
+msgid "no browser here"
+msgstr "geen browser op dit apparaat"
+
+msgid "no compatible adapter"
+msgstr "geen geschikte adapter"
+
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr "geen apparaat heet `{what}`: geef de naam, het begin van de sleutel of de verbindingscode"
+
+msgid "nobody answered in time"
+msgstr "niemand antwoordde op tijd"
+
+msgid "not included in this build"
+msgstr "niet inbegrepen in deze build"
+
+msgid "only a CPU driver available"
+msgstr "alleen een CPU-driver beschikbaar"
+
+msgid "reached {when}"
+msgstr "{when} bereikt"
+
+msgid "say how long: --for 2h, or --always"
+msgstr "geef aan hoelang: --for 2h of --always"
+
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr "geef aan wat adb moet doen: adb devices, adb install app.apk…"
+
+msgid "shader pipeline failed"
+msgstr "shaderpipeline mislukt"
+
+msgid "stdin"
+msgstr "stdin"
+
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr "die opdracht kan niet worden verstuurd: hij is leeg of bevat een NUL"
+
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr "die opdracht kan niet worden verstuurd: hij is leeg, te lang of bevat een NUL"
+
+msgid "that device is not announced on this network any more"
+msgstr "dat apparaat is niet meer zichtbaar op dit netwerk"
+
+msgid "that device is not known here"
+msgstr "dat apparaat is hier niet bekend"
+
+msgid "that is not a name or a picture a device can have"
+msgstr "die naam of afbeelding kan niet voor een apparaat worden gebruikt"
+
+msgid "that is not a valid device key"
+msgstr "dat is geen geldige apparaatsleutel"
+
+msgid "that is not an Android package name"
+msgstr "dat is geen Android-pakketnaam"
+
+msgid "that is the socket's own call"
+msgstr "dat is de eigen aanroep van de socket"
+
+msgid "that is too long"
+msgstr "dat is te lang"
+
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr "die terminal kan niet worden aangevraagd: het type of de grootte is ongeldig"
+
+msgid "the ADB key could not be made: {reason}"
+msgstr "de ADB-sleutel kon niet worden gemaakt: {reason}"
+
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr "de ADB-sleutel kon niet worden gelezen of opgeslagen: {reason}"
+
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr "het ADB-doel moet op loopback staan; de tunnel bereikt alleen de eigen adbd van dit apparaat en niets anders"
+
+msgid "the Android user of an app is a number"
+msgstr "de Android-gebruiker van een app is een getal"
+
+msgid "the Java machine is not available"
+msgstr "de Java-machine is niet beschikbaar"
+
+msgid "the activity belongs to another virtual machine"
+msgstr "de activity hoort bij een andere virtuele machine"
+
+msgid "the background service's log cannot be opened: {reason}"
+msgstr "het logboek van de achtergrondservice kan niet worden geopend: {reason}"
+
+msgid "the browser could not be opened: {reason}"
+msgstr "de browser kon niet worden geopend: {reason}"
+
+msgid "the call into Android failed"
+msgstr "de aanroep naar Android is mislukt"
+
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr "de opdracht duurde langer dan {seconds} seconden en is beëindigd"
+
+msgid "the command was cut off: {reason}"
+msgstr "de opdracht is afgebroken: {reason}"
+
+msgid "the computer closed the connection: {reason}"
+msgstr "de computer heeft de verbinding verbroken: {reason}"
+
+msgid "the computer could not run it: {reason}"
+msgstr "de computer kon de opdracht niet uitvoeren: {reason}"
+
+msgid "the computer ended the command midway"
+msgstr "de computer heeft de opdracht halverwege beëindigd"
+
+msgid "the computer sent an exit code that is not one"
+msgstr "de computer stuurde een ongeldige afsluitcode"
+
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr "de verbinding met het apparaat viel weg voordat het antwoordde: misschien start het opnieuw op"
+
+msgid "the device closed the connection: {reason}"
+msgstr "het apparaat heeft de verbinding verbroken: {reason}"
+
+msgid "the device could not be reached: {reason}"
+msgstr "het apparaat is niet bereikbaar: {reason}"
+
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr "het apparaat antwoordde niet op {address}: staat de host daar aan in Athena?"
+
+msgid "the device did not answer in time"
+msgstr "het apparaat antwoordde niet op tijd"
+
+msgid "the device does not know this one: pair with it again"
+msgstr "het apparaat kent dit apparaat niet: koppel ze opnieuw"
+
+msgid "the device does not let this one see it"
+msgstr "het apparaat laat dit apparaat niet meekijken"
+
+msgid "the device offered this one neither ADB nor its commands"
+msgstr "het apparaat bood dit apparaat geen ADB en ook geen opdrachten aan"
+
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr "het apparaat weigerde deze computer: die heeft daar geen toestemming gekregen"
+
+msgid "the device sent something this version does not understand"
+msgstr "het apparaat stuurde iets wat deze versie niet begrijpt"
+
+msgid "the device sleeps"
+msgstr "het apparaat slaapt"
+
+msgid "the device was not kept"
+msgstr "het apparaat is niet bewaard"
+
+msgid "the device went away"
+msgstr "het apparaat is niet meer verbonden"
+
+msgid "the identity could not be saved: {reason}"
+msgstr "de identiteit kon niet worden opgeslagen: {reason}"
+
+msgid "the input could not be read: {reason}"
+msgstr "de invoer kon niet worden gelezen: {reason}"
+
+msgid "the input ended before it was whole"
+msgstr "de invoer stopte voordat die compleet was"
+
+msgid "the local service belongs to another user"
+msgstr "de lokale service is van een andere gebruiker"
+
+msgid "the local service did not answer in time"
+msgstr "de lokale service antwoordde niet op tijd"
+
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr "de lokale tunnelpoort moet op loopback staan en mag niet open staan voor het netwerk"
+
+msgid "the lock cannot be opened: {reason}"
+msgstr "het vergrendelingsbestand kan niet worden geopend: {reason}"
+
+msgid "the lock cannot be taken: {reason}"
+msgstr "de vergrendeling kan niet worden verkregen: {reason}"
+
+msgid "the other device could not be reached: {reason}"
+msgstr "het andere apparaat is niet bereikbaar: {reason}"
+
+msgid "the other device did not keep to the pairing protocol"
+msgstr "het andere apparaat hield zich niet aan het koppelingsprotocol"
+
+msgid "the other device is asked to pair by too many devices right now"
+msgstr "het andere apparaat krijgt nu van te veel apparaten een koppelingsverzoek"
+
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr "het andere apparaat koppelt alleen op zijn eigen netwerk en werd van daarbuiten benaderd: koppel daar, of laat de gebruiker ervan onder Netwerk instellen dat het overal vandaan bereikbaar is"
+
+msgid "the other device revealed a number it had not committed to"
+msgstr "het andere apparaat toonde een ander getal dan het had vastgelegd"
+
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr "de koppelingscode is onjuist of het koppelingsvenster is gesloten"
+
+msgid "the pairing service answered something unexpected: {what}"
+msgstr "de koppelingsservice gaf een onverwacht antwoord: {what}"
+
+msgid "the pairing was cancelled"
+msgstr "het koppelen is geannuleerd"
+
+msgid "the permissions could not be saved: {reason}"
+msgstr "de rechten konden niet worden opgeslagen: {reason}"
+
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr "de telefoon vroeg om een eigen ADB-sleutel van dit apparaat: Athena daar regelt ADB er nog niet voor (werk Athena op die telefoon bij en koppel de telefoon met zijn eigen Draadloze foutopsporing)"
+
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr "de telefoon heeft de adb-sleutel van deze computer niet toegestaan: sta USB-foutopsporing toe op de telefoon en maak opnieuw verbinding"
+
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr "de telefoon is al gekozen: laat -s, -t, -d en -e weg"
+
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr "ADB op de telefoon gaf een onverwacht antwoord: {what}"
+
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr "ADB op de telefoon is niet bereikbaar: {reason}"
+
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr "ADB op de telefoon accepteerde deze app niet (het verzoek op de telefoon is geweigerd of niet beantwoord)"
+
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr "ADB op de telefoon weigerde de sleutel van deze app; koppel opnieuw via Draadloze foutopsporing: {reason}"
+
+msgid "the phone's ADB refused to run the command"
+msgstr "ADB op de telefoon weigerde de opdracht uit te voeren"
+
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr "de koppelingsservice van de telefoon is niet bereikbaar: {reason}"
+
+msgid "the running service did not answer: {reason}"
+msgstr "de actieve service antwoordde niet: {reason}"
+
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr "de beveiligde verbinding met de koppelingsservice is mislukt: {reason}"
+
+msgid "the socket cannot be made private: {reason}"
+msgstr "de socket kan niet privé worden gemaakt: {reason}"
+
+msgid "the socket cannot be opened: {reason}"
+msgstr "de socket kan niet worden geopend: {reason}"
+
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr "de opgeslagen ADB-sleutel is ongeldig; er is niets aan gewijzigd"
+
+msgid "the stored grants are not valid: {reason}"
+msgstr "de opgeslagen toestemmingen zijn ongeldig: {reason}"
+
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr "de opgeslagen identiteit kan niet worden gelezen; ze is niet vervangen: {reason}"
+
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr "de opgeslagen identiteit is ongeldig; ze is niet vervangen"
+
+msgid "the table holds {most} grants; revoke one first"
+msgstr "de tabel bevat {most} toestemmingen; trek er eerst een in"
+
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr "de twee reeksen waren niet gelijk: er is niets gekoppeld. Koppel opnieuw en tik op beide apparaten dezelfde volgorde"
+
+msgid "the window cannot follow the service: {reason}"
+msgstr "het venster kan de service niet volgen: {reason}"
+
+msgid "this device is stopping"
+msgstr "dit apparaat wordt gestopt"
+
+msgid "this is not a connect code: copy it on the other device"
+msgstr "dit is geen verbindingscode: kopieer die op het andere apparaat"
+
+msgid "this phone's ADB closed the connection"
+msgstr "ADB op deze telefoon heeft de verbinding verbroken"
+
+msgid "this phone's ADB closed the terminal"
+msgstr "ADB op deze telefoon heeft de terminal gesloten"
+
+msgid "use --demo or --demot alone"
+msgstr "gebruik --demo of --demot afzonderlijk"
+
+msgid "via {api}"
+msgstr "via {api}"
+
+msgid "wants to use the privileged service"
+msgstr "wil de service met extra rechten gebruiken"
+
+msgid "working…"
+msgstr "bezig…"
+
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr "typ een getal en een eenheid: 90s, 15m, 2h of 7d"
+
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr "typ een geheel getal en een eenheid: 90s, 15m, 2h of 7d"
+
+msgid "{app} wants to use the privileged service"
+msgstr "{app} wil de service met extra rechten gebruiken"
+
+msgid "{before} is called “{name}” now"
+msgstr "{before} heet nu “{name}”"
+
+msgid "{capability} cannot be granted to this kind of party"
+msgstr "{capability} kan niet aan dit soort partij worden toegestaan"
+
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] "{count} toegangsverzoek · Bekijken"
+msgstr[1] "{count} toegangsverzoeken · Bekijken"
+
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] "{count} verbonden"
+msgstr[1] "{count} verbonden"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count} dag geleden"
+msgstr[1] "{count} dagen geleden"
+
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] "{count} apparaat wil koppelen"
+msgstr[1] "{count} apparaten willen koppelen"
+
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] "{count} extensie"
+msgstr[1] "{count} extensies"
+
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] "{count} u geleden"
+msgstr[1] "{count} u geleden"
+
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] "nog {count} u"
+msgstr[1] "nog {count} u"
+
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] "{count} min"
+msgstr[1] "{count} min"
+
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] "{count} min geleden"
+msgstr[1] "{count} min geleden"
+
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] "nog {count} min"
+msgstr[1] "nog {count} min"
+
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] "{count} gekoppeld"
+msgstr[1] "{count} gekoppeld"
+
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] "{count} s"
+msgstr[1] "{count} s"
+
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] "{count} s geleden"
+msgstr[1] "{count} s geleden"
+
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] "nog {count} s"
+msgstr[1] "nog {count} s"
+
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] "{count} service gestopt"
+msgstr[1] "{count} services gestopt"
+
+msgid "{device} is not paired with this computer any more."
+msgstr "{device} is niet meer gekoppeld met deze computer."
+
+msgid "{device}: take back everything the extensions may do here?"
+msgstr "{device}: alles intrekken wat de extensies hier mogen doen?"
+
+msgid "{device}: {name} is about to run this"
+msgstr "{device}: {name} gaat dit uitvoeren"
+
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr "{device}: {name} mag hier niets doen totdat jij het toestaat."
+
+msgid "{given} of {all} allowed"
+msgstr "{given} van {all} toegestaan"
+
+msgid "{host} is not an address"
+msgstr "{host} is geen adres"
+
+msgid "{key} already does something: {does}"
+msgstr "{key} heeft al een functie: {does}"
+
+msgid "{names} and {name}"
+msgstr "{names} en {name}"
+
+msgid "{names}'s service is running too"
+msgstr "de service van {names} is ook actief"
+
+msgid "{name} added"
+msgstr "{name} toegevoegd"
+
+msgid "{name} asks to pair"
+msgstr "{name} wil koppelen"
+
+msgid "{name} closed"
+msgstr "{name} gesloten"
+
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr "{name} kon niet worden ingelicht: ontkoppel dit apparaat daar ook"
+
+msgid "{name} does not ask for {right}."
+msgstr "{name} vraagt niet om {right}."
+
+msgid "{name} forgot this device too"
+msgstr "{name} is dit apparaat ook vergeten"
+
+msgid "{name} has a new picture"
+msgstr "{name} heeft een nieuwe afbeelding"
+
+msgid "{name} has no picture now"
+msgstr "{name} heeft nu geen afbeelding"
+
+msgid "{name} is a computer: it has no phone log"
+msgstr "{name} is een computer en heeft geen telefoonlog"
+
+msgid "{name} is not open: connect it first"
+msgstr "{name} is niet open: maak eerst verbinding"
+
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr "{name} is niet gekoppeld met dit apparaat. De naam en afbeelding horen bij dat apparaat: alleen een apparaat dat het toelaat, kan ze wijzigen."
+
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr "{name} is er nu niet. De naam en afbeelding horen bij dat apparaat en kun je alleen wijzigen als het bereikbaar is."
+
+msgid "{name} is open"
+msgstr "{name} is open"
+
+msgid "{name} is open: adb -s {serial}"
+msgstr "{name} is open: adb -s {serial}"
+
+msgid "{name} says: {why}"
+msgstr "{name} meldt: {why}"
+
+msgid "{name} was not changed: {reason}"
+msgstr "{name} is niet gewijzigd: {reason}"
+
+msgid "{name}: {reason}"
+msgstr "{name}: {reason}"
+
+msgid "{port} is not a port"
+msgstr "{port} is geen poort"
+
+msgid "{program} could not be started: {reason}"
+msgstr "{program} kon niet worden gestart: {reason}"
+
+msgid "{program} crashed"
+msgstr "{program} is gecrasht"
+
+msgid "{program} did not answer"
+msgstr "{program} reageerde niet"
+
+msgid "{program} had an error of its own"
+msgstr "Er ging iets mis in {program} zelf"
+
+msgid "{tag} is no language."
+msgstr "{tag} is geen taal."
+
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr "{who} wil een terminal van deze computer tonen in je thuismap."
+
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr "{who} wil een terminal van deze computer tonen in {folder}."
+
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] "… {count} eerdere regel · Kopiëren neemt alles mee"
+msgstr[1] "… {count} eerdere regels · Kopiëren neemt alles mee"
+
+msgid "‹a name›"
+msgstr "‹een naam›"
+
+msgid "‹a number›"
+msgstr "‹een getal›"
+
+msgid "‹anything›"
+msgstr "‹wat dan ook›"
+
+msgid "›   Enter command…"
+msgstr "›   Voer opdracht in…"

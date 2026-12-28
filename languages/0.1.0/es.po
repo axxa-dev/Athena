@@ -1,0 +1,2967 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Español\n"
+"X-Translation: ai\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "+   Add a file…"
+msgstr "+   Añadir un archivo…"
+
+msgid "+   Add an extension"
+msgstr "+   Añadir una extensión"
+
+msgid "+   Add device"
+msgstr "+   Añadir dispositivo"
+
+msgid "+   Add font…"
+msgstr "+   Añadir fuente…"
+
+msgid "1,234"
+msgstr "1.234"
+
+msgid "1,234,567.8"
+msgstr "1.234.567,8"
+
+msgid "A command is still running"
+msgstr "Todavía hay un comando en ejecución"
+
+msgid "A file with such a name cannot be written in a line"
+msgstr "Un archivo con ese nombre no se puede escribir en una línea"
+
+msgid "A name is 1 to {most} characters, on one line."
+msgstr "El nombre debe tener de 1 a {most} caracteres, en una sola línea."
+
+msgid "A new device asks to pair"
+msgstr "Un dispositivo nuevo quiere emparejarse"
+
+msgid "A relay is https:// and its host, nothing more."
+msgstr "Un relay es https:// y su host, nada más."
+
+msgid "A start is already running."
+msgstr "Ya hay un inicio en curso."
+
+msgid "A tip buys no product, service, access or reward. Processor fees may apply. No charitable tax-deductibility is promised."
+msgstr "Una propina no compra ningún producto, servicio, acceso ni recompensa. Pueden aplicarse comisiones del procesador de pagos. No se promete ninguna deducción fiscal por donación."
+
+msgid "ADB address"
+msgstr "Dirección ADB"
+
+msgid "ADB address copied"
+msgstr "Dirección ADB copiada"
+
+msgid "ADB address no longer available"
+msgstr "La dirección ADB ya no está disponible"
+
+msgid "ADB, root, Shizuku, Stellar, wireless debugging"
+msgstr "ADB, root, Shizuku, Stellar, depuración inalámbrica"
+
+msgid "About"
+msgstr "Acerca de"
+
+msgid "About & support"
+msgstr "Acerca de y apoyo"
+
+msgid "About it"
+msgstr "Información"
+
+msgid "Accent"
+msgstr "Color de énfasis"
+
+msgid "Accent · #RRGGBB"
+msgstr "Color de énfasis · #RRGGBB"
+
+msgid "Accept and install"
+msgstr "Aceptar e instalar"
+
+msgid "Access"
+msgstr "Acceso"
+
+msgid "Access denied by the user."
+msgstr "Acceso denegado por el usuario."
+
+msgid "Access granted"
+msgstr "Acceso concedido"
+
+msgid "Access refused by you"
+msgstr "Rechazaste el acceso"
+
+msgid "Activity"
+msgstr "Actividad"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Add a device"
+msgstr "Añadir un dispositivo"
+
+msgid "After a restart, tries to start the privileged service if this phone is paired, connected to Wi-Fi and Wireless debugging is already on. Athena won’t turn debugging on."
+msgstr "Tras un reinicio, intenta iniciar el servicio con privilegios si este teléfono está emparejado, conectado a Wi-Fi y con la depuración inalámbrica ya activada. Athena no activará la depuración."
+
+msgid "All"
+msgstr "Todo"
+
+msgid "Allow"
+msgstr "Permitir"
+
+msgid "Allow Athena over other apps, so it opens by itself once paired."
+msgstr "Permite que Athena se muestre sobre otras apps para que se abra sola al emparejarse."
+
+msgid "Allow {label} without an expiry?"
+msgstr "¿Permitir {label} sin caducidad?"
+
+msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr "Si lo permites, podrá hacer lo mismo que ADB en este teléfono: ejecutar comandos y cambiar ajustes y permisos de otras apps."
+
+msgid "Always"
+msgstr "Siempre"
+
+msgid "Amber"
+msgstr "Ámbar"
+
+msgid "An AppImage does not replace itself."
+msgstr "Una AppImage no se reemplaza a sí misma."
+
+msgid "An extension adds pages for your devices. It runs apart from Athena, and does only what you allow."
+msgstr "Una extensión añade páginas para tus dispositivos. Se ejecuta separada de Athena y solo hace lo que permitas."
+
+msgid "An extension may do nothing until you allow it, for one device at a time. When you choose Ask, you see each command before it runs. What you turn off is refused from the next one on."
+msgstr "Una extensión no puede hacer nada hasta que lo permitas, dispositivo por dispositivo. Si eliges Preguntar, ves cada comando antes de que se ejecute. Lo que desactives se rechazará a partir del siguiente comando."
+
+msgid "Android did not install it."
+msgstr "Android no la instaló."
+
+msgid "Android did not install it: {reason}"
+msgstr "Android no la instaló: {reason}"
+
+msgid "Android does not take it from Athena."
+msgstr "Android no lo acepta desde Athena."
+
+msgid "Android ended it"
+msgstr "Android lo cerró"
+
+msgid "Android found that it used too much"
+msgstr "Android detectó un consumo excesivo"
+
+msgid "Android needed the memory"
+msgstr "Android necesitaba la memoria"
+
+msgid "Animations, effects"
+msgstr "Animaciones, efectos"
+
+msgid "Another file is being chosen already."
+msgstr "Ya se está eligiendo otro archivo."
+
+msgid "Another login entry already uses this name. It was left unchanged."
+msgstr "Otra entrada de inicio de sesión ya usa este nombre. No se ha modificado."
+
+msgid "Another startup entry already uses this name. It was left unchanged."
+msgstr "Otra entrada de inicio ya usa este nombre. Se ha dejado como estaba."
+
+msgid "App requests"
+msgstr "Solicitudes de apps"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Appearance, theme, dark, light, colours"
+msgstr "Apariencia, tema, oscuro, claro, colores"
+
+msgid "Appearance…"
+msgstr "Apariencia…"
+
+msgid "Applications you pair with Athena can show a terminal of this computer in their own window. You are asked each time."
+msgstr "Las aplicaciones que vincules con Athena pueden mostrar un terminal de este ordenador en su propia ventana. Se te pregunta cada vez."
+
+msgid "Applications…"
+msgstr "Aplicaciones…"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop it while Athena runs."
+msgstr "Las apps usan el primer servicio que les llega, así que algunas no verán Athena. Detenlo mientras Athena esté en marcha."
+
+msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr "Las apps usan el primer servicio que les llega, así que algunas no verán Athena. Detén el servicio de {names} mientras Athena esté en marcha; luego puedes volver a iniciarlo en {names}."
+
+msgid "Apps written for Shizuku reach Athena's privileged service through the same interface. Studied for its design; no code is copied."
+msgstr "Las apps creadas para Shizuku acceden al servicio con privilegios de Athena por la misma interfaz. Se ha estudiado su diseño; no se ha copiado código."
+
+msgid "Apps written for Stellar reach the same service through its interface. Studied for its design; no code is copied."
+msgstr "Las apps creadas para Stellar acceden al mismo servicio por su interfaz. Se ha estudiado su diseño; no se ha copiado código."
+
+msgid "Ask"
+msgstr "Preguntar"
+
+msgid "Ask the system to stop the listed services?"
+msgstr "¿Pedir al sistema que detenga los servicios de la lista?"
+
+msgid "Ask your root manager to start the service?"
+msgstr "¿Pedir a tu gestor de root que inicie el servicio?"
+
+msgid "Asked for what Athena does not offer"
+msgstr "Pidió algo que Athena no ofrece"
+
+msgid "Asking for root…"
+msgstr "Solicitando root…"
+
+msgid "Asking the device"
+msgstr "Preguntando al dispositivo"
+
+msgid "Athena"
+msgstr "Athena"
+
+msgid "Athena cannot tell which app asked, so it runs nothing."
+msgstr "Athena no puede saber qué app lo ha pedido, así que no ejecuta nada."
+
+msgid "Athena could not be started again: {reason}"
+msgstr "No se pudo volver a iniciar Athena: {reason}"
+
+msgid "Athena gives what you allow a shell's power over this phone: a computer you approve gets this phone's ADB, and an app you allow gets the privileged service, which can install and remove apps, change permissions and settings, and read what the shell can read. Allow only computers and apps you trust, and revoke what you no longer use."
+msgstr "Athena da a lo que permitas el poder de un shell sobre este teléfono: un ordenador que apruebes obtiene el ADB de este teléfono, y una app que permitas obtiene el servicio con privilegios, que puede instalar y quitar apps, cambiar permisos y ajustes, y leer lo que el shell puede leer. Permite solo ordenadores y apps de confianza, y revoca lo que ya no uses."
+
+msgid "Athena host is on"
+msgstr "El host de Athena está activado"
+
+msgid "Athena is in a folder of the system, where only that replaces it."
+msgstr "Athena está en una carpeta del sistema, y solo el sistema puede reemplazarla allí."
+
+msgid "Athena relies on third-party libraries, the operating system and, when you use it, the network between your devices. Third-party components keep their own licences, terms and notices."
+msgstr "Athena depende de bibliotecas de terceros, del sistema operativo y, cuando la usas, de la red entre tus dispositivos. Los componentes de terceros conservan sus propias licencias, condiciones y avisos."
+
+msgid "Athena service, off. Tap to start it over Wireless debugging."
+msgstr "Servicio de Athena, desactivado. Toca para iniciarlo mediante la depuración inalámbrica."
+
+msgid "Athena service, running. Tap to stop it."
+msgstr "Servicio de Athena, en marcha. Toca para detenerlo."
+
+msgid "Athena {version} is in place. It runs from the next start."
+msgstr "Athena {version} está instalada. Se usará a partir del próximo inicio."
+
+msgid "Athena {version} is on its way…"
+msgstr "Athena {version} está en camino…"
+
+msgid "Athena {version} is there"
+msgstr "Athena {version} ya está disponible"
+
+msgid "Athena {version} is there."
+msgstr "Athena {version} ya está disponible."
+
+msgid "Athena {version} runs from the next start"
+msgstr "Athena {version} se usará a partir del próximo inicio"
+
+msgid "Athena's background service did not answer: {reason}"
+msgstr "El servicio en segundo plano de Athena no respondió: {reason}"
+
+msgid "Athena's background service did not start in time"
+msgstr "El servicio en segundo plano de Athena no se inició a tiempo"
+
+msgid "Athena's background service did not start in time: {reason}"
+msgstr "El servicio en segundo plano de Athena no se inició a tiempo: {reason}"
+
+msgid "Athena's background service does not answer: {reason}"
+msgstr "El servicio en segundo plano de Athena no responde: {reason}"
+
+msgid "Athena's background service ended."
+msgstr "El servicio en segundo plano de Athena ha terminado."
+
+msgid "Athena's background service is not running; it is being started again."
+msgstr "El servicio en segundo plano de Athena no está en marcha; se está iniciando de nuevo."
+
+msgid "Attached via {api}"
+msgstr "Conectado mediante {api}"
+
+msgid "Auto · {renderer}"
+msgstr "Auto · {renderer}"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Automatic · {language}"
+msgstr "Automático · {language}"
+
+msgid "Automatic, as this device"
+msgstr "Automático, como este dispositivo"
+
+msgid "Availability"
+msgstr "Disponibilidad"
+
+msgid "Available"
+msgstr "Disponible"
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Back a page"
+msgstr "Página anterior"
+
+msgid "Background"
+msgstr "Fondo"
+
+msgid "Background · #RRGGBB"
+msgstr "Fondo · #RRGGBB"
+
+msgid "Battery manager"
+msgstr "Gestor de batería"
+
+msgid "Battery settings"
+msgstr "Ajustes de batería"
+
+msgid "Before you install it"
+msgstr "Antes de instalarla"
+
+msgid "Built with"
+msgstr "Creado con"
+
+msgid "By device"
+msgstr "Por dispositivo"
+
+msgid "By extension"
+msgstr "Por extensión"
+
+msgid "Call blocked: no active permission"
+msgstr "Llamada bloqueada: no hay ningún permiso activo"
+
+msgid "Called a system service"
+msgstr "Llamó a un servicio del sistema"
+
+msgid "Can reach this device"
+msgstr "Puede acceder a este dispositivo"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cancel pairing"
+msgstr "Cancelar vinculación"
+
+msgid "Cannot inspect login startup: {reason}"
+msgstr "No se puede comprobar el inicio automático al iniciar sesión: {reason}"
+
+msgid "Cannot load the selected family"
+msgstr "No se puede cargar la familia seleccionada"
+
+msgid "Cannot open the application folder: {reason}"
+msgstr "No se puede abrir la carpeta de la aplicación: {reason}"
+
+msgid "Cannot open the font file."
+msgstr "No se puede abrir el archivo de fuente."
+
+msgid "Cannot read the font file."
+msgstr "No se puede leer el archivo de fuente."
+
+msgid "Card payments use the creator's linked Stripe account where Ko-fi offers it; payment methods vary. Athena never handles your card details."
+msgstr "Los pagos con tarjeta usan la cuenta de Stripe vinculada del creador cuando Ko-fi lo ofrece; los métodos de pago varían. Athena nunca gestiona los datos de tu tarjeta."
+
+msgid "Changed an app's permission"
+msgstr "Cambió el permiso de una aplicación"
+
+msgid "Choose Athena in the other application now. Both show the same number then."
+msgstr "Elige ahora Athena en la otra aplicación. Las dos mostrarán el mismo número."
+
+msgid "Choose a PNG or a JPEG picture."
+msgstr "Elige una imagen PNG o JPEG."
+
+msgid "Choose a connected device above to follow its log."
+msgstr "Elige arriba un dispositivo conectado para seguir su registro."
+
+msgid "Choose a file up to 4 MiB"
+msgstr "Elige un archivo de hasta 4 MiB"
+
+msgid "Choose a font file up to 16 MiB."
+msgstr "Elige un archivo de fuente de hasta 16 MiB."
+
+msgid "Choose a language file"
+msgstr "Elige un archivo de idioma"
+
+msgid "Choose a picture"
+msgstr "Elige una imagen"
+
+msgid "Choose a terminal font"
+msgstr "Elige una fuente para el terminal"
+
+msgid "Choose an extension"
+msgstr "Elige una extensión"
+
+msgid "Choose device"
+msgstr "Elegir dispositivo"
+
+msgid "Choose the device to run it on"
+msgstr "Elige el dispositivo donde ejecutarlo"
+
+msgid "Clear"
+msgstr "Borrar"
+
+msgid "Clear app history"
+msgstr "Borrar historial de aplicaciones"
+
+msgid "Clear app history? Pending requests and network activity will remain."
+msgstr "¿Borrar el historial de aplicaciones? Se conservarán las solicitudes pendientes y la actividad de red."
+
+msgid "Clear history"
+msgstr "Borrar historial"
+
+msgid "Clear the events?"
+msgstr "¿Borrar los eventos?"
+
+msgid "Clear the phone's log?"
+msgstr "¿Borrar el registro del teléfono?"
+
+msgid "Clear the saved command history?"
+msgstr "¿Borrar el historial de comandos guardado?"
+
+msgid "Close the window"
+msgstr "Cerrar la ventana"
+
+msgid "Colour, theme"
+msgstr "Color, tema"
+
+msgid "Command history & ADB"
+msgstr "Historial de comandos y ADB"
+
+msgid "Commands and their output will appear here."
+msgstr "Los comandos y su salida aparecerán aquí."
+
+msgid "Command…"
+msgstr "Comando…"
+
+msgid "Compatibility"
+msgstr "Compatibilidad"
+
+msgid "Compose"
+msgstr "Redactar"
+
+msgid "Compose a line"
+msgstr "Redactar una línea"
+
+msgid "Computer"
+msgstr "Ordenador"
+
+msgid "Computers"
+msgstr "Ordenadores"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Connect code"
+msgstr "Código de conexión"
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Connecting adb"
+msgstr "Conectando adb"
+
+msgid "Connecting to shell…"
+msgstr "Conectando al shell…"
+
+msgid "Connecting to this phone's ADB on port {port}…"
+msgstr "Conectando al ADB de este teléfono en el puerto {port}…"
+
+msgid "Connecting to {name}"
+msgstr "Conectando a {name}"
+
+msgid "Connecting…"
+msgstr "Conectando…"
+
+msgid "Connection blocked: no active grant"
+msgstr "Conexión bloqueada: no hay ningún permiso activo"
+
+msgid "Connections, on and off, address, code"
+msgstr "Conexiones, activar y desactivar, dirección, código"
+
+msgid "Console"
+msgstr "Consola"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Copy IP:port"
+msgstr "Copiar IP:puerto"
+
+msgid "Copy address"
+msgstr "Copiar dirección"
+
+msgid "Copy code"
+msgstr "Copiar código"
+
+msgid "Copy connect code"
+msgstr "Copiar código de conexión"
+
+msgid "Copy identity"
+msgstr "Copiar identidad"
+
+msgid "Copy serial"
+msgstr "Copiar número de serie"
+
+msgid "Copy start command"
+msgstr "Copiar comando de inicio"
+
+msgid "Copy summary"
+msgstr "Copiar resumen"
+
+msgid "Copy this theme"
+msgstr "Copiar este tema"
+
+msgid "Copy what is marked"
+msgstr "Copiar lo marcado"
+
+msgid "Coral"
+msgstr "Coral"
+
+msgid "Could not copy the ADB address"
+msgstr "No se pudo copiar la dirección ADB"
+
+msgid "Could not read the selected file"
+msgstr "No se pudo leer el archivo seleccionado"
+
+msgid "Could not save this font."
+msgstr "No se pudo guardar esta fuente."
+
+msgid "Crash reports"
+msgstr "Informes de fallos"
+
+msgid "Credits"
+msgstr "Créditos"
+
+msgid "Current target"
+msgstr "Destino actual"
+
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "Cut off"
+msgstr "Cortado"
+
+msgid "Delete every crash report kept on this device?"
+msgstr "¿Eliminar todos los informes de fallos guardados en este dispositivo?"
+
+msgid "Delete reports"
+msgstr "Eliminar informes"
+
+msgid "Demo · read-only"
+msgstr "Demo · solo lectura"
+
+msgid "Deny"
+msgstr "Denegar"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Device added"
+msgstr "Dispositivo añadido"
+
+msgid "Device name"
+msgstr "Nombre del dispositivo"
+
+msgid "Device {key} added"
+msgstr "Dispositivo {key} añadido"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "Devices that ask to pair"
+msgstr "Dispositivos que piden vincularse"
+
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+msgid "Diagnostics  ›"
+msgstr "Diagnóstico  ›"
+
+msgid "Did not run"
+msgstr "No se ejecutó"
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgid "Discoverable nearby"
+msgstr "Visible para dispositivos cercanos"
+
+msgid "Display name"
+msgstr "Nombre visible"
+
+msgid "Display over other apps"
+msgstr "Mostrar sobre otras apps"
+
+msgid "Do not run it"
+msgstr "No ejecutar"
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Early releases too"
+msgstr "Incluir versiones preliminares"
+
+msgid "Edit relay"
+msgstr "Editar relay"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "End"
+msgstr "Finalizar"
+
+msgid "End the current session and switch shells? The running program and unsent draft will be lost."
+msgstr "¿Finalizar la sesión actual y cambiar de shell? Se perderán el programa en ejecución y el borrador sin enviar."
+
+msgid "End-to-end encrypted"
+msgstr "Cifrado de extremo a extremo"
+
+msgid "Ended"
+msgstr "Finalizada"
+
+msgid "Ended with {code}"
+msgstr "Finalizó con {code}"
+
+msgid "Engine"
+msgstr "Motor"
+
+msgid "English is part of Athena and needs no file."
+msgstr "El inglés forma parte de Athena y no necesita ningún archivo."
+
+msgid "Enter code"
+msgstr "Introducir código"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Events"
+msgstr "Eventos"
+
+msgid "Every key as it was"
+msgstr "Todas las teclas como estaban"
+
+msgid "Everything else listed is under MIT, Apache-2.0, BSD or ISC licences, which ask that their notices travel with the software."
+msgstr "Todo lo demás de la lista está bajo licencias MIT, Apache-2.0, BSD o ISC, que piden que sus avisos acompañen al software."
+
+msgid "Exit {code}"
+msgstr "Salida {code}"
+
+msgid "Exited · {code}"
+msgstr "Terminó · {code}"
+
+msgid "Extensions"
+msgstr "Extensiones"
+
+msgid "Extensions of Athena"
+msgstr "Extensiones de Athena"
+
+msgid "Extensions…"
+msgstr "Extensiones…"
+
+msgid "Failed"
+msgstr "Error"
+
+msgid "Fetching…"
+msgstr "Obteniendo…"
+
+msgid "File picker unavailable"
+msgstr "Selector de archivos no disponible"
+
+msgid "File → stdin"
+msgstr "Archivo → stdin"
+
+msgid "Fill the screen"
+msgstr "Llenar la pantalla"
+
+msgid "Finish picking first"
+msgstr "Primero termina de elegir"
+
+msgid "Flatpak keeps this Athena up to date."
+msgstr "Flatpak mantiene Athena al día."
+
+msgid "Fold the menu"
+msgstr "Plegar el menú"
+
+msgid "Follow the log of {phone}"
+msgstr "Seguir el registro de {phone}"
+
+msgid "Follow {phone} instead"
+msgstr "Seguir {phone} en su lugar"
+
+msgid "Following the log of {name}"
+msgstr "Siguiendo el registro de {name}"
+
+msgid "Font picker closed"
+msgstr "Selector de fuentes cerrado"
+
+msgid "Font picker unavailable"
+msgstr "Selector de fuentes no disponible"
+
+msgid "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "Para este mismo teléfono, Athena necesita que la depuración inalámbrica esté activada y vinculada una vez: Conectar, Servicio con privilegios."
+
+msgid "Forest"
+msgstr "Bosque"
+
+msgid "Forget"
+msgstr "Olvidar"
+
+msgid "Forget device"
+msgstr "Olvidar dispositivo"
+
+msgid "Forget {name} and remove the saved connection?"
+msgstr "¿Olvidar {name} y eliminar la conexión guardada?"
+
+msgid "Forward a page"
+msgstr "Avanzar una página"
+
+msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
+msgstr "Se encontró el diálogo de vinculación. Toca Introducir código y escribe los seis dígitos que muestra."
+
+msgid "Full"
+msgstr "Completo"
+
+msgid "Get Athena  ↗"
+msgstr "Obtener Athena  ↗"
+
+msgid "Get it  ↗"
+msgstr "Obtener  ↗"
+
+msgid "GitHub does not want to be asked for a while."
+msgstr "GitHub no quiere recibir más consultas por un rato."
+
+msgid "Give every shortcut its own key again?"
+msgstr "¿Devolver a cada atajo su propia tecla?"
+
+msgid "Google Play keeps Athena up to date."
+msgstr "Google Play mantiene Athena al día."
+
+msgid "Graphics card"
+msgstr "Tarjeta gráfica"
+
+msgid "Hidden"
+msgstr "Oculto"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Hold and drag to reorder"
+msgstr "Mantén pulsado y arrastra para reordenar"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Host"
+msgstr "Anfitrión"
+
+msgid "Host is off"
+msgstr "El host está desactivado"
+
+msgid "Host is on"
+msgstr "El host está activado"
+
+msgid "Host was turned off"
+msgstr "Se desactivó el host"
+
+msgid "How Android ended Athena"
+msgstr "Cómo cerró Android Athena"
+
+msgid "Identity"
+msgstr "Identidad"
+
+msgid "If Athena is useful to you, you can leave a voluntary tip. Everything Athena does stays free, with no ads, paid features or priority access."
+msgstr "Si Athena te resulta útil, puedes dejar una propina voluntaria. Todo lo que hace Athena sigue siendo gratis, sin anuncios, funciones de pago ni acceso prioritario."
+
+msgid "In a terminal"
+msgstr "En una terminal"
+
+msgid "Info"
+msgstr "Información"
+
+msgid "Install it"
+msgstr "Instalar"
+
+msgid "Install without asking"
+msgstr "Instalar sin preguntar"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Installed for"
+msgstr "Instalado para"
+
+msgid "Installing it allows none of this. You allow it later, for one device at a time."
+msgstr "Instalarla no permite nada de esto. Lo permites después, para un dispositivo cada vez."
+
+msgid "Interface"
+msgstr "Interfaz"
+
+msgid "Internet, port, address, connection"
+msgstr "Internet, puerto, dirección, conexión"
+
+msgid "Invalid file data"
+msgstr "Datos de archivo no válidos"
+
+msgid "Invalid file selection"
+msgstr "Selección de archivos no válida"
+
+msgid "Invalid or oversized command"
+msgstr "Comando no válido o demasiado largo"
+
+msgid "Invalid picture"
+msgstr "Imagen no válida"
+
+msgid "Invalid program path."
+msgstr "Ruta de programa no válida."
+
+msgid "It asks for nothing: it can only show its own pages."
+msgstr "No pide nada: solo puede mostrar sus propias páginas."
+
+msgid "It cannot be run: {reason}"
+msgstr "No se puede ejecutar: {reason}"
+
+msgid "It could not be fetched: {reason}"
+msgstr "No se pudo descargar: {reason}"
+
+msgid "It could not be kept: {reason}"
+msgstr "No se pudo guardar: {reason}"
+
+msgid "It could not be started: {reason}"
+msgstr "No se pudo iniciar: {reason}"
+
+msgid "It could not start"
+msgstr "No se pudo iniciar"
+
+msgid "It crashed"
+msgstr "Falló y se cerró"
+
+msgid "It did not answer, so Android ended it"
+msgstr "No respondía y Android la cerró"
+
+msgid "It ended by itself"
+msgstr "Se cerró por sí sola"
+
+msgid "It ended by itself."
+msgstr "Se cerró por sí sola."
+
+msgid "It ended by itself: {reason}"
+msgstr "Se cerró por sí sola: {reason}"
+
+msgid "It failed: {reason}"
+msgstr "Falló: {reason}"
+
+msgid "It has no file for this system."
+msgstr "No tiene ningún archivo para este sistema."
+
+msgid "It is not installed any more."
+msgstr "Ya no está instalada."
+
+msgid "It is not the program you paired."
+msgstr "No es el programa que emparejaste."
+
+msgid "It keeps as much as an extension may already."
+msgstr "Ya guarda todo lo que se permite a una extensión."
+
+msgid "It runs {program}"
+msgstr "Ejecuta {program}"
+
+msgid "It takes the place of version {version}, and gets what that one kept. What that one was allowed is taken back."
+msgstr "Reemplaza a la versión {version} y recibe lo que esa tenía guardado. Se retiran los permisos que tenía."
+
+msgid "It takes the place of {friend}, which is paired now."
+msgstr "Reemplaza a {friend}, que ahora está emparejado."
+
+msgid "It tells whoever mends Athena where every part of it was. What you typed and what was shown is left out as far as that can be done. Give one only to somebody you trust."
+msgstr "Indica a quien repara Athena dónde estaba cada parte de la app. Lo que escribiste y lo que se mostró se omite en la medida de lo posible. Dáselo solo a alguien de confianza."
+
+msgid "It wanted more memory than an extension may have."
+msgstr "Quiso usar más memoria de la que se permite a una extensión."
+
+msgid "It was closed or stopped by its person"
+msgstr "La cerró o detuvo el usuario"
+
+msgid "It was frozen when it had to answer"
+msgstr "Estaba congelada cuando tenía que responder"
+
+msgid "It was updated"
+msgstr "Se actualizó"
+
+msgid "It worked too long on one thing."
+msgstr "Tardó demasiado en una sola tarea."
+
+msgid "Its file is another one now. Open the page again."
+msgstr "Su archivo ha cambiado. Vuelve a abrir la página."
+
+msgid "Its files are not signed yet, so Athena does not take them by itself."
+msgstr "Sus archivos aún no están firmados, así que Athena no los descarga por su cuenta."
+
+msgid "Its name among extensions"
+msgstr "Su nombre entre las extensiones"
+
+msgid "Keep a minidump"
+msgstr "Guardar un minidump"
+
+msgid "Keep running in the background"
+msgstr "Seguir en segundo plano"
+
+msgid "Keep the host and connections running after the last window closes."
+msgstr "Mantén el host y las conexiones activos al cerrar la última ventana."
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "Language files"
+msgstr "Archivos de idioma"
+
+msgid "Languages"
+msgstr "Idiomas"
+
+msgid "Languages cannot be chosen here."
+msgstr "Aquí no se pueden elegir idiomas."
+
+msgid "Languages…"
+msgstr "Idiomas…"
+
+msgid "Larger"
+msgstr "Más grande"
+
+msgid "Lend the terminal"
+msgstr "Prestar el terminal"
+
+msgid "Let Athena draw over apps to answer in a panel."
+msgstr "Permite que Athena se muestre sobre otras apps para responder en un panel."
+
+msgid "Licence"
+msgstr "Licencia"
+
+msgid "Licence  ↗"
+msgstr "Licencia  ↗"
+
+msgid "Licence: {name}"
+msgstr "Licencia: {name}"
+
+msgid "Licences"
+msgstr "Licencias"
+
+msgid "Ligatures"
+msgstr "Ligaduras"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Line+"
+msgstr "Línea+"
+
+msgid "Listen on"
+msgstr "Escuchar en"
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Look now"
+msgstr "Buscar ahora"
+
+msgid "Look once a day"
+msgstr "Buscar una vez al día"
+
+msgid "Looking for languages…"
+msgstr "Buscando idiomas…"
+
+msgid "Looking for the local ADB listener…"
+msgstr "Buscando el servicio ADB local…"
+
+msgid "Looking for the wireless-debugging port…"
+msgstr "Buscando el puerto de depuración inalámbrica…"
+
+msgid "Looking…"
+msgstr "Buscando…"
+
+msgid "Mark the output above"
+msgstr "Marcar la salida de arriba"
+
+msgid "Mark the output below"
+msgstr "Marcar la salida de abajo"
+
+msgid "May it do this?"
+msgstr "¿Permitir esta acción?"
+
+msgid "Midnight"
+msgstr "Medianoche"
+
+msgid "Mint"
+msgstr "Menta"
+
+msgid "Mist"
+msgstr "Niebla"
+
+msgid "Motion"
+msgstr "Movimiento"
+
+msgid "My relay"
+msgstr "Mi relay"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Name your relay first: https:// and its host."
+msgstr "Primero indica tu relay: https:// y su host."
+
+msgid "Name, picture, avatar, profile, key"
+msgstr "Nombre, imagen, avatar, perfil, clave"
+
+msgid "Nearby"
+msgstr "Cerca"
+
+msgid "Network"
+msgstr "Red"
+
+msgid "Network settings unavailable"
+msgstr "Ajustes de red no disponibles"
+
+msgid "Network updated. Restart to apply."
+msgstr "Red actualizada. Reinicia para aplicar los cambios."
+
+msgid "New connections are paused."
+msgstr "Las conexiones nuevas están en pausa."
+
+msgid "New device"
+msgstr "Dispositivo nuevo"
+
+msgid "New devices"
+msgstr "Dispositivos nuevos"
+
+msgid "Newest"
+msgstr "Más reciente"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "No"
+msgstr "No"
+
+msgid "No active session"
+msgstr "No hay ninguna sesión activa"
+
+msgid "No activity yet."
+msgstr "Aún no hay actividad."
+
+msgid "No app here can choose a file."
+msgstr "Ninguna app de este dispositivo permite elegir un archivo."
+
+msgid "No app here can choose a picture."
+msgstr "Ninguna app de este dispositivo permite elegir una imagen."
+
+msgid "No app here can choose where a file is saved."
+msgstr "Ninguna app de este dispositivo permite elegir dónde guardar un archivo."
+
+msgid "No application yet."
+msgstr "Aún no hay ninguna aplicación."
+
+msgid "No command was given."
+msgstr "No se indicó ningún comando."
+
+msgid "No device backend"
+msgstr "Sin backend de dispositivo"
+
+msgid "No device connection"
+msgstr "Sin conexión con el dispositivo"
+
+msgid "No device it is for is connected."
+msgstr "No hay conectado ningún dispositivo compatible."
+
+msgid "No events yet."
+msgstr "Aún no hay eventos."
+
+msgid "No extension asks for anything here."
+msgstr "Ninguna extensión pide nada aquí."
+
+msgid "No extension is called {id}."
+msgstr "Ninguna extensión se llama {id}."
+
+msgid "No font storage"
+msgstr "Sin almacenamiento de fuentes"
+
+msgid "No home folder."
+msgstr "No hay carpeta personal."
+
+msgid "No languages are published for this version yet."
+msgstr "Aún no hay idiomas publicados para esta versión."
+
+msgid "No lines yet."
+msgstr "Aún no hay líneas."
+
+msgid "No matching apps."
+msgstr "Ninguna app coincide."
+
+msgid "No matching computers."
+msgstr "Ningún ordenador coincide."
+
+msgid "No other device"
+msgstr "Ningún otro dispositivo"
+
+msgid "No pairing dialog was found. Open Wireless debugging → Pair device with pairing code, then try again."
+msgstr "No se encontró el diálogo de vinculación. Abre Depuración inalámbrica → Vincular dispositivo con código de vinculación y vuelve a intentarlo."
+
+msgid "No problems reported."
+msgstr "No hay problemas registrados."
+
+msgid "No startup folder."
+msgstr "No hay carpeta de inicio."
+
+msgid "No terminal"
+msgstr "Sin terminal"
+
+msgid "No user profile."
+msgstr "No hay perfil de usuario."
+
+msgid "No wireless debugging service found. Connect to Wi-Fi, enable Wireless debugging in Developer options and try again."
+msgstr "No se encontró el servicio de depuración inalámbrica. Conéctate a una red Wi-Fi, activa Depuración inalámbrica en Opciones para desarrolladores y vuelve a intentarlo."
+
+msgid "Nobody but whoever made it vouches for it. Install it if you know where the file is from."
+msgstr "Solo responde por ella quien la hizo. Instálala si sabes de dónde viene el archivo."
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "None yet."
+msgstr "Aún no hay."
+
+msgid "None yet. An extension is a file that ends in .wasm."
+msgstr "Aún no hay. Una extensión es un archivo que termina en .wasm."
+
+msgid "None. Reports stay on this device, and old ones go by themselves."
+msgstr "Ninguno. Los informes se quedan en este dispositivo y los antiguos se borran solos."
+
+msgid "Not downloaded"
+msgstr "Sin descargar"
+
+msgid "Not now: tap outside. It stays under Access."
+msgstr "¿Ahora no? Toca fuera. Seguirá en Acceso."
+
+msgid "Not on a computer."
+msgstr "No disponible en ordenadores."
+
+msgid "Not on this device."
+msgstr "No disponible en este dispositivo."
+
+msgid "Not on this system"
+msgstr "No disponible en este sistema"
+
+msgid "Not paired"
+msgstr "Sin vincular"
+
+msgid "Not watched"
+msgstr "Sin supervisar"
+
+msgid "Nothing allowed"
+msgstr "Nada permitido"
+
+msgid "Nothing by itself"
+msgstr "Nada por sí sola"
+
+msgid "Nothing can be kept as `{name}`."
+msgstr "No se puede guardar nada como `{name}`."
+
+msgid "Nothing here says that."
+msgstr "Aquí no hay nada que diga eso."
+
+msgid "Nothing in this notice excludes liability that applicable law does not allow to be excluded, or limits rights that cannot legally be waived."
+msgstr "Nada de lo dispuesto en este aviso excluye responsabilidades que la ley aplicable no permita excluir, ni limita derechos a los que legalmente no se pueda renunciar."
+
+msgid "Nothing is found on the network here."
+msgstr "Aquí no se busca nada en la red."
+
+msgid "Nothing is kept here."
+msgstr "Aquí no se guarda nada."
+
+msgid "Nothing is lent here."
+msgstr "Aquí no se presta nada."
+
+msgid "Nothing matches in the paused log."
+msgstr "Nada coincide en el registro en pausa."
+
+msgid "Nothing was opened: this device cannot listen on {address} now ({reason}). Choose where it listens under Network."
+msgstr "No se abrió nada: este dispositivo no puede escuchar en {address} ahora ({reason}). Elige dónde escucha en Red."
+
+msgid "Notice"
+msgstr "Aviso"
+
+msgid "Notices"
+msgstr "Avisos"
+
+msgid "Notices when the phone's networks change. A local copy keeps the unmaintained chrono out of the build."
+msgstr "Detecta cuándo cambian las redes del teléfono. Una copia local evita incluir en la compilación chrono, que ya no tiene mantenimiento."
+
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgid "Now say yes in {name} too."
+msgstr "Ahora acepta también en {name}."
+
+msgid "Off"
+msgstr "No"
+
+msgid "Offline"
+msgstr "Sin conexión"
+
+msgid "On"
+msgstr "Activado"
+
+msgid "On other pages"
+msgstr "En otras páginas"
+
+msgid "On the same network it appears here by itself. From elsewhere, add it by the connect code you copy there."
+msgstr "En la misma red aparece aquí solo. Desde otro lugar, añádelo con el código de conexión que copies allí."
+
+msgid "On this device"
+msgstr "En este dispositivo"
+
+msgid "One hour"
+msgstr "Una hora"
+
+msgid "One of its permissions was changed"
+msgstr "Se cambió uno de sus permisos"
+
+msgid "Online"
+msgstr "En línea"
+
+msgid "Only some of the programs are new. Install Athena again: {reason}"
+msgstr "Solo algunos de los programas son nuevos. Vuelve a instalar Athena: {reason}"
+
+msgid "Open Athena"
+msgstr "Abrir Athena"
+
+msgid "Open Athena on the other device too: the app on a phone, this program on a computer."
+msgstr "Abre Athena también en el otro dispositivo: la app en un teléfono, este programa en un ordenador."
+
+msgid "Open Athena to install it."
+msgstr "Abre Athena para instalarla."
+
+msgid "Open Athena to see what is new."
+msgstr "Abre Athena para ver las novedades."
+
+msgid "Open Athena to tap the numbers that the device shows."
+msgstr "Abre Athena para tocar los números que muestra el dispositivo."
+
+msgid "Open Developer options and enable Wireless debugging."
+msgstr "Abre Opciones para desarrolladores y activa Depuración inalámbrica."
+
+msgid "Open Ko-fi  ↗"
+msgstr "Abrir Ko-fi  ↗"
+
+msgid "Open Settings → Developer options → Wireless debugging → Pair device with pairing code. Athena is looking for it."
+msgstr "Abre Ajustes → Opciones para desarrolladores → Depuración inalámbrica → Vincular dispositivo con código de vinculación. Athena lo está buscando."
+
+msgid "Open a terminal on this computer"
+msgstr "Abrir un terminal en este ordenador"
+
+msgid "Open a terminal on this phone"
+msgstr "Abrir un terminal en este teléfono"
+
+msgid "Open a terminal?"
+msgstr "¿Abrir un terminal?"
+
+msgid "Open again"
+msgstr "Abrir de nuevo"
+
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
+msgid "Open now"
+msgstr "Abrir ahora"
+
+msgid "Open source · {licence} · {version}"
+msgstr "Código abierto · {licence} · {version}"
+
+msgid "Optimised: the phone may stop the host while it is idle, and paired devices lose it until you open Athena. Choose Unrestricted to keep it reachable."
+msgstr "Optimizada: el teléfono puede detener el host mientras está inactivo, y los dispositivos vinculados pierden el acceso hasta que abras Athena. Elige Sin restricciones para mantenerlo accesible."
+
+msgid "Or choose a connected device above."
+msgstr "O elige arriba un dispositivo conectado."
+
+msgid "Other applications"
+msgstr "Otras aplicaciones"
+
+msgid "Other applications cannot show the terminal here."
+msgstr "Otras aplicaciones no pueden mostrar el terminal aquí."
+
+msgid "Other devices"
+msgstr "Otros dispositivos"
+
+msgid "Other services"
+msgstr "Otros servicios"
+
+msgid "Output truncated by the device"
+msgstr "Salida recortada por el dispositivo"
+
+msgid "Overview"
+msgstr "Resumen"
+
+msgid "Package"
+msgstr "Paquete"
+
+msgid "Page {page} of {all}"
+msgstr "Página {page} de {all}"
+
+msgid "Pages"
+msgstr "Páginas"
+
+msgid "Pages for your devices that others make."
+msgstr "Páginas para tus dispositivos creadas por otras personas."
+
+msgid "Pages others make"
+msgstr "Páginas de otras personas"
+
+msgid "Pair"
+msgstr "Vincular"
+
+msgid "Pair again"
+msgstr "Vincular de nuevo"
+
+msgid "Pair an application"
+msgstr "Vincular una aplicación"
+
+msgid "Pair this phone"
+msgstr "Vincular este teléfono"
+
+msgid "Paired"
+msgstr "Vinculado"
+
+msgid "Paired devices"
+msgstr "Dispositivos vinculados"
+
+msgid "Paired devices can reach this device."
+msgstr "Los dispositivos vinculados pueden acceder a este dispositivo."
+
+msgid "Paired with this phone"
+msgstr "Vinculado con este teléfono"
+
+msgid "Paired with {name}"
+msgstr "Vinculado con {name}"
+
+msgid "Paired. Athena can now start its service from this phone: tap Start in Athena."
+msgstr "Vinculado. Athena ya puede iniciar su servicio desde este teléfono: toca Iniciar en Athena."
+
+msgid "Paired. Athena is starting its service: tap to watch."
+msgstr "Vinculado. Athena está iniciando su servicio: toca para verlo."
+
+msgid "Pairing"
+msgstr "Vinculación"
+
+msgid "Pairing code wanted"
+msgstr "Se necesita el código de vinculación"
+
+msgid "Pairing needs Athena's notifications: turn them on, then press Pair again."
+msgstr "La vinculación necesita las notificaciones de Athena: actívalas y vuelve a pulsar Vincular."
+
+msgid "Pairing progress"
+msgstr "Progreso de la vinculación"
+
+msgid "Pairing request"
+msgstr "Solicitud de vinculación"
+
+msgid "Pairing timed out. Start it again from Athena when the pairing dialog is open."
+msgstr "Se agotó el tiempo de vinculación. Vuelve a iniciarla desde Athena cuando el diálogo de vinculación esté abierto."
+
+msgid "Pairing with {name} cancelled"
+msgstr "Vinculación con {name} cancelada"
+
+msgid "Pairing with {name}: tap the same sequence on both screens"
+msgstr "Vinculación con {name}: toca la misma secuencia en ambas pantallas"
+
+msgid "Pairing…"
+msgstr "Vinculando…"
+
+msgid "Paper"
+msgstr "Papel"
+
+msgid "Part of Athena"
+msgstr "Parte de Athena"
+
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Paste a theme…"
+msgstr "Pegar un tema…"
+
+msgid "Paste exceeds 1 MiB"
+msgstr "El texto pegado supera 1 MiB"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Permission request unavailable."
+msgstr "Solicitud de permiso no disponible."
+
+msgid "Permissions"
+msgstr "Permisos"
+
+msgid "Permissions…"
+msgstr "Permisos…"
+
+msgid "Phone log"
+msgstr "Registro del teléfono"
+
+msgid "Phone reachable, but ADB did not respond. Check Wireless debugging on that phone."
+msgstr "Se puede acceder al teléfono, pero ADB no respondió. Revisa la depuración inalámbrica en ese teléfono."
+
+msgid "Phones"
+msgstr "Teléfonos"
+
+msgid "Picker unavailable"
+msgstr "Selector no disponible"
+
+msgid "Pictures"
+msgstr "Imágenes"
+
+msgid "Press Back again to exit"
+msgstr "Pulsa Atrás otra vez para salir"
+
+msgid "Press a key…"
+msgstr "Pulsa una tecla…"
+
+msgid "Press a line, and then the key it is to have. Backspace leaves it without one, and Escape as it was."
+msgstr "Pulsa una línea y luego la tecla que quieras asignarle. Retroceso la deja sin tecla y Escape la deja como estaba."
+
+msgid "Privileged service"
+msgstr "Servicio con privilegios"
+
+msgid "Public"
+msgstr "Público"
+
+msgid "Pure Black"
+msgstr "Negro puro"
+
+msgid "Put every card back where it was?"
+msgstr "¿Devolver todas las tarjetas a su sitio?"
+
+msgid "Ran a command"
+msgstr "Ejecutó un comando"
+
+msgid "Rasterises vector shapes in the window."
+msgstr "Rasteriza las formas vectoriales de la ventana."
+
+msgid "Reach"
+msgstr "Alcance"
+
+msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
+msgstr "Lee y escribe los permisos guardados y los mensajes entre las partes de Athena."
+
+msgid "Reads font files: the application's own typeface and the fonts installed on the device, for letters it lacks."
+msgstr "Lee archivos de fuentes: la tipografía propia de la aplicación y las fuentes instaladas en el dispositivo, para las letras que le faltan."
+
+msgid "Reconnect"
+msgstr "Reconectar"
+
+msgid "Reduced"
+msgstr "Reducido"
+
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgid "Refused by the system"
+msgstr "Rechazado por el sistema"
+
+msgid "Relay URL"
+msgstr "URL del relay"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Remove this picture?"
+msgstr "¿Quitar esta imagen?"
+
+msgid "Remove {name}, and everything it kept?"
+msgstr "¿Quitar {name} y todo lo que guardaba?"
+
+msgid "Remove {name}?"
+msgstr "¿Quitar {name}?"
+
+msgid "Renderer"
+msgstr "Renderizador"
+
+msgid "Rendering"
+msgstr "Renderizado"
+
+msgid "Replace this identity? Existing pairings will stop working and must be made again."
+msgstr "¿Reemplazar esta identidad? Las vinculaciones actuales dejarán de funcionar y tendrás que hacerlas de nuevo."
+
+msgid "Requested access"
+msgstr "Solicitó acceso"
+
+msgid "Requested access via {api}"
+msgstr "Solicitó acceso mediante {api}"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Reset identity"
+msgstr "Restablecer identidad"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Restart failed. Check the service status and try again."
+msgstr "No se pudo reiniciar. Revisa el estado del servicio e inténtalo de nuevo."
+
+msgid "Restart not confirmed. Check the running service."
+msgstr "Reinicio no confirmado. Comprueba el servicio en ejecución."
+
+msgid "Restart not confirmed. The new service did not connect within 15 seconds."
+msgstr "Reinicio no confirmado. El nuevo servicio no se conectó en 15 segundos."
+
+msgid "Restart the active service?"
+msgstr "¿Reiniciar el servicio activo?"
+
+msgid "Restarting the privileged service…"
+msgstr "Reiniciando el servicio con privilegios…"
+
+msgid "Restore wireless debugging"
+msgstr "Restaurar la depuración inalámbrica"
+
+msgid "Restricted: the phone allows nothing in the background, so the host runs only while this window is open. Choose Unrestricted to keep it reachable."
+msgstr "Restringido: el teléfono no permite nada en segundo plano, así que el host solo funciona mientras esta ventana está abierta. Elige Sin restricciones para que siga accesible."
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Retry"
+msgstr "Reintentar"
+
+msgid "Return to live shell"
+msgstr "Volver a la shell en vivo"
+
+msgid "Revoke"
+msgstr "Revocar"
+
+msgid "Revoke access for {label}?"
+msgstr "¿Revocar el acceso de {label}?"
+
+msgid "Revoke access for {who}?"
+msgstr "¿Revocar el acceso de {who}?"
+
+msgid "Risks"
+msgstr "Riesgos"
+
+msgid "Root"
+msgstr "Root"
+
+msgid "Root is not available on this phone: {reason}"
+msgstr "Root no está disponible en este teléfono: {reason}"
+
+msgid "Root was refused or is not available (exit {code})."
+msgstr "Root se denegó o no está disponible (salida {code})."
+
+msgid "Rose"
+msgstr "Rosa"
+
+msgid "Run in the background"
+msgstr "Ejecutar en segundo plano"
+
+msgid "Run it"
+msgstr "Ejecutar"
+
+msgid "Running"
+msgstr "En ejecución"
+
+msgid "Running as root"
+msgstr "En ejecución como root"
+
+msgid "Running as shell"
+msgstr "En ejecución como shell"
+
+msgid "Running as uid {uid}"
+msgstr "En ejecución como uid {uid}"
+
+msgid "Running with unknown rights"
+msgstr "En ejecución con permisos desconocidos"
+
+msgid "Runs the connections and the window's waiting without blocking each other."
+msgstr "Gestiona las conexiones y las esperas de la ventana sin que se bloqueen entre sí."
+
+msgid "Save the file"
+msgstr "Guardar el archivo"
+
+msgid "Say yes only if {name} shows this number now."
+msgstr "Acepta solo si {name} muestra este número ahora."
+
+msgid "Says on the desktop that a device asks to pair, or that a newer Athena is there, while no window of Athena is in front."
+msgstr "Avisa en el escritorio de que un dispositivo pide emparejarse, o de que hay una versión más reciente de Athena, cuando no hay ninguna ventana de Athena en primer plano."
+
+msgid "Scale"
+msgstr "Escala"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Search access"
+msgstr "Buscar accesos"
+
+msgid "Search the log"
+msgstr "Buscar en el registro"
+
+msgid "Search the log…"
+msgstr "Buscar en el registro…"
+
+msgid "Search the settings…"
+msgstr "Buscar en los ajustes…"
+
+msgid "Search…"
+msgstr "Buscar…"
+
+msgid "Security measures reduce risk; they cannot guarantee that vulnerabilities, unauthorised access or disclosure will never happen. A compromised computer, app or extension that you allowed can do what you allowed it to do."
+msgstr "Las medidas de seguridad reducen el riesgo, pero no pueden garantizar que nunca haya vulnerabilidades, accesos no autorizados o filtraciones. Un ordenador, una app o una extensión que hayas permitido y que se vea comprometido puede hacer todo lo que le permitiste."
+
+msgid "Separate text size"
+msgstr "Tamaño de texto independiente"
+
+msgid "Service"
+msgstr "Servicio"
+
+msgid "Service off"
+msgstr "Servicio desactivado"
+
+msgid "Service restarted. Apps can reconnect now."
+msgstr "Servicio reiniciado. Las apps ya pueden volver a conectarse."
+
+msgid "Service running"
+msgstr "Servicio en ejecución"
+
+msgid "Session closed"
+msgstr "Sesión cerrada"
+
+msgid "Session times and event types only. Nothing is sent automatically."
+msgstr "Solo horas de sesión y tipos de evento. No se envía nada automáticamente."
+
+msgid "Session unavailable. Reconnect this computer."
+msgstr "Sesión no disponible. Vuelve a conectar este ordenador."
+
+msgid "Set as target"
+msgstr "Usar como destino"
+
+msgid "Shapes the text in the window: which glyph each letter becomes and where it sits."
+msgstr "Da forma al texto de la ventana: qué glifo corresponde a cada letra y dónde se coloca."
+
+msgid "Shortcuts"
+msgstr "Atajos"
+
+msgid "Shortcuts  ›"
+msgstr "Atajos  ›"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Signed by"
+msgstr "Firmado por"
+
+msgid "Six-digit pairing code"
+msgstr "Código de vinculación de seis dígitos"
+
+msgid "Size at 100%"
+msgstr "Tamaño al 100 %"
+
+msgid "Sky"
+msgstr "Cielo"
+
+msgid "Sleeping"
+msgstr "En reposo"
+
+msgid "Smaller"
+msgstr "Más pequeño"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Something it needs ended"
+msgstr "Se cerró algo que necesita"
+
+msgid "Source  ↗"
+msgstr "Código fuente  ↗"
+
+msgid "Speech recognition unavailable"
+msgstr "Reconocimiento de voz no disponible"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Start Athena again? Open terminals and connections end."
+msgstr "¿Reiniciar Athena? Se cerrarán las terminales y conexiones abiertas."
+
+msgid "Start at login"
+msgstr "Abrir al iniciar sesión"
+
+msgid "Start it now"
+msgstr "Iniciarlo ahora"
+
+msgid "Start the privileged service when the phone starts"
+msgstr "Iniciar el servicio con privilegios al encender el teléfono"
+
+msgid "Start when the phone starts"
+msgstr "Iniciar al encender el teléfono"
+
+msgid "Start with root"
+msgstr "Iniciar con root"
+
+msgid "Start with the system, boot, battery"
+msgstr "Inicio con el sistema, arranque, batería"
+
+msgid "Started its own service"
+msgstr "Inició su propio servicio"
+
+msgid "Started; waiting for it to reach Athena…"
+msgstr "Iniciado; esperando a que se conecte con Athena…"
+
+msgid "Starting…"
+msgstr "Iniciando…"
+
+msgid "Startup cannot be changed in this preview."
+msgstr "El inicio automático no se puede cambiar en esta versión preliminar."
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Stop conflicting services"
+msgstr "Detener servicios en conflicto"
+
+msgid "Stop following"
+msgstr "Dejar de seguir"
+
+msgid "Stop host"
+msgstr "Detener host"
+
+msgid "Stop it"
+msgstr "Detenerlo"
+
+msgid "Stop the privileged service?"
+msgstr "¿Detener el servicio con privilegios?"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "Stopped."
+msgstr "Detenido."
+
+msgid "Sure?"
+msgstr "¿Seguro?"
+
+msgid "Switches on the left"
+msgstr "Interruptores a la izquierda"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "System Mono"
+msgstr "Mono del sistema"
+
+msgid "Take back everything {name} may do?"
+msgstr "¿Retirar todos los permisos de {name}?"
+
+msgid "Take everything back"
+msgstr "Retirar todo"
+
+msgid "Tap the five numbers in the same order on both. From then on they know each other."
+msgstr "Toca los cinco números en el mismo orden en ambos. A partir de entonces, se reconocerán."
+
+msgid "Tap the numbers in the same order on both devices."
+msgstr "Toca los números en el mismo orden en ambos dispositivos."
+
+msgid "Tap the same sequence on the other device."
+msgstr "Toca la misma secuencia en el otro dispositivo."
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Terminal font"
+msgstr "Fuente de la terminal"
+
+msgid "Terminal fonts: JetBrains Mono and Fira Code, patched by Nerd Fonts v3.5.1. Both use the SIL Open Font License 1.1."
+msgstr "Fuentes de la terminal: JetBrains Mono y Fira Code, modificadas por Nerd Fonts v3.5.1. Ambas usan la SIL Open Font License 1.1."
+
+msgid "Terminal input busy"
+msgstr "Entrada de la terminal ocupada"
+
+msgid "Terminal text"
+msgstr "Texto de la terminal"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Text · #RRGGBB"
+msgstr "Texto · #RRGGBB"
+
+msgid "That file could not be read."
+msgstr "No se pudo leer ese archivo."
+
+msgid "That file is too large to be a profile picture."
+msgstr "Ese archivo es demasiado grande para una foto de perfil."
+
+msgid "That is this phone's own connect code: add the other phone's."
+msgstr "Ese es el código de conexión de este teléfono: añade el del otro."
+
+msgid "That language is not on this device."
+msgstr "Ese idioma no está en este dispositivo."
+
+msgid "That pairing has ended: pair again from the other device."
+msgstr "Esa vinculación ha terminado: vuelve a vincular desde el otro dispositivo."
+
+msgid "That picture could not be read."
+msgstr "No se pudo leer esa imagen."
+
+msgid "That picture is not the size a profile picture is kept at."
+msgstr "Esa imagen no tiene el tamaño con el que se guardan las fotos de perfil."
+
+msgid "That picture is too large to use."
+msgstr "Esa imagen es demasiado grande."
+
+msgid "The Windows desktop requires its private application data folder."
+msgstr "El escritorio de Windows necesita su carpeta privada de datos de la aplicación."
+
+msgid "The app was turned off or changed"
+msgstr "La app se desactivó o cambió"
+
+msgid "The background service"
+msgstr "El servicio en segundo plano"
+
+msgid "The background service is missing beside the window."
+msgstr "Falta el servicio en segundo plano junto a la ventana."
+
+msgid "The cards are back where they were."
+msgstr "Las tarjetas han vuelto a su sitio."
+
+msgid "The clipboard did not take the text"
+msgstr "El portapapeles no aceptó el texto"
+
+msgid "The code was wrong, or the pairing dialog closed. Open it again and type the new code."
+msgstr "El código era incorrecto o se cerró el cuadro de vinculación. Ábrelo otra vez y escribe el código nuevo."
+
+msgid "The cryptographic building blocks under rustls."
+msgstr "Los componentes criptográficos en los que se basa rustls."
+
+msgid "The encrypted connection between a computer you allowed and this phone, over any network."
+msgstr "La conexión cifrada entre un ordenador que has permitido y este teléfono, por cualquier red."
+
+msgid "The encryption of those connections."
+msgstr "El cifrado de esas conexiones."
+
+msgid "The extension itself chooses what this does. It may reach everything there is on the device: files, accounts, other apps."
+msgstr "La propia extensión decide qué hace esto. Puede acceder a todo lo que hay en el dispositivo: archivos, cuentas, otras apps."
+
+msgid "The file could not be read: {reason}"
+msgstr "No se pudo leer el archivo: {reason}"
+
+msgid "The file could not be written there."
+msgstr "No se pudo escribir el archivo ahí."
+
+msgid "The file does not say which language it is."
+msgstr "El archivo no indica de qué idioma es."
+
+msgid "The file is too large."
+msgstr "El archivo es demasiado grande."
+
+msgid "The file was not saved: {reason}"
+msgstr "No se guardó el archivo: {reason}"
+
+msgid "The interpreter that extensions run in, apart from everything else."
+msgstr "El intérprete en el que se ejecutan las extensiones, aislado de todo lo demás."
+
+msgid "The kept listening address cannot be read. Choose it again under Network."
+msgstr "No se puede leer la dirección de escucha guardada. Elígela de nuevo en Red."
+
+msgid "The kept network choice cannot be read. Choose it again under Network."
+msgstr "No se puede leer la opción de red guardada. Elígela de nuevo en Red."
+
+msgid "The language could not be kept: {reason}"
+msgstr "No se pudo guardar el idioma: {reason}"
+
+msgid "The languages can be asked for again in a while."
+msgstr "Podrás volver a pedir los idiomas dentro de un rato."
+
+msgid "The languages could not be fetched: {reason}"
+msgstr "No se pudieron obtener los idiomas: {reason}"
+
+msgid "The licence and the notice of this very file were not agreed to. Read them, and try again."
+msgstr "No se han aceptado la licencia y el aviso de este archivo en concreto. Léelos e inténtalo de nuevo."
+
+msgid "The list of your devices could not be opened."
+msgstr "No se pudo abrir la lista de tus dispositivos."
+
+msgid "The log could not be followed: {reason}"
+msgstr "No se pudo seguir el registro: {reason}"
+
+msgid "The manifest of this extension is wrong: {reason}"
+msgstr "El manifiesto de esta extensión es incorrecto: {reason}"
+
+msgid "The native window, input, components and scene compositor."
+msgstr "La ventana nativa, la entrada, los componentes y el compositor de escenas."
+
+msgid "The new programs could not be put in place: {reason}"
+msgstr "No se pudieron instalar los programas nuevos: {reason}"
+
+msgid "The new release is not signed by whoever makes Athena. It was not taken."
+msgstr "La nueva versión no está firmada por quien hace Athena. No se ha aceptado."
+
+msgid "The page is closed."
+msgstr "La página está cerrada."
+
+msgid "The pairing code has six digits."
+msgstr "El código de vinculación tiene seis dígitos."
+
+msgid "The phone ran the start command but the process did not stay. Its log is {file}."
+msgstr "El teléfono ejecutó el comando de inicio, pero el proceso no siguió activo. Su registro es {file}."
+
+msgid "The phone's log ended"
+msgstr "El registro del teléfono terminó"
+
+msgid "The process was started but did not reach Athena. Its log is {file}."
+msgstr "El proceso se inició, pero no conectó con Athena. Su registro es {file}."
+
+msgid "The profile it is in was stopped"
+msgstr "Se detuvo el perfil en el que está"
+
+msgid "The program path is not UTF-8."
+msgstr "La ruta del programa no es UTF-8."
+
+msgid "The release is not there any more."
+msgstr "Esa versión ya no está disponible."
+
+msgid "The same number?"
+msgstr "¿Es el mismo número?"
+
+msgid "The service is no longer running. Start it again."
+msgstr "El servicio ya no está en marcha. Inícialo de nuevo."
+
+msgid "The session is not ready for a command"
+msgstr "La sesión no está lista para recibir comandos"
+
+msgid "The shell has not begun yet"
+msgstr "El shell aún no ha empezado"
+
+msgid "The start failed."
+msgstr "No se pudo iniciar."
+
+msgid "The startup folder is not absolute."
+msgstr "La carpeta de inicio no es una ruta absoluta."
+
+msgid "The system did not keep the login setting."
+msgstr "El sistema no guardó el ajuste de inicio de sesión."
+
+msgid "The system does not say which program it is."
+msgstr "El sistema no indica qué programa es."
+
+msgid "The system ended it with signal {number}"
+msgstr "El sistema lo terminó con la señal {number}"
+
+msgid "The system has Athena {version}, and asks you whether to install it."
+msgstr "El sistema tiene Athena {version} y te pregunta si quieres instalarla."
+
+msgid "The terminal in other applications"
+msgstr "La terminal en otras aplicaciones"
+
+msgid "The terminal is not lent now."
+msgstr "La terminal ya no está prestada."
+
+msgid "The terminal is not lent."
+msgstr "La terminal no está prestada."
+
+msgid "The two are not paired."
+msgstr "Los dos no están emparejados."
+
+msgid "The user services and the way they start, studied for their design; no code is copied."
+msgstr "Los servicios de usuario y su forma de iniciarse, estudiados para su diseño; no se ha copiado código."
+
+msgid "The whole licence  ↗"
+msgstr "Licencia completa  ↗"
+
+msgid "The window"
+msgstr "La ventana"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "There are no extensions here."
+msgstr "Aquí no hay extensiones."
+
+msgid "There are no languages to choose here."
+msgstr "Aquí no hay idiomas para elegir."
+
+msgid "There is no folder {folder} here."
+msgstr "Aquí no hay ninguna carpeta {folder}."
+
+msgid "There is no room."
+msgstr "No hay espacio."
+
+msgid "There is none that is newer, as far as is known."
+msgstr "No hay ninguna versión más nueva, que se sepa."
+
+msgid "There is nothing to install."
+msgstr "No hay nada que instalar."
+
+msgid "They did nothing yet."
+msgstr "Aún no han hecho nada."
+
+msgid "Third-party notices"
+msgstr "Avisos de terceros"
+
+msgid "This Athena was built by hand, and is not updated from here."
+msgstr "Esta copia de Athena se compiló a mano y no se actualiza desde aquí."
+
+msgid "This computer"
+msgstr "Este ordenador"
+
+msgid "This computer cannot host."
+msgstr "Este ordenador no puede ser host."
+
+msgid "This computer has a new picture"
+msgstr "Este ordenador tiene una imagen nueva"
+
+msgid "This computer is called “{name}” now"
+msgstr "Este ordenador ahora se llama “{name}”"
+
+msgid "This computer's host is off"
+msgstr "El host de este ordenador está desactivado"
+
+msgid "This computer's host is on: devices beside it can pair, paired ones run commands here"
+msgstr "El host de este ordenador está activado: los dispositivos cercanos pueden emparejarse y los ya emparejados ejecutan comandos aquí"
+
+msgid "This computer's host started again on the network you chose"
+msgstr "El host de este ordenador se ha reiniciado en la red que elegiste"
+
+msgid "This device"
+msgstr "Este dispositivo"
+
+msgid "This device has a new identity: each device must allow it again"
+msgstr "Este dispositivo tiene una identidad nueva: cada dispositivo debe volver a permitirlo"
+
+msgid "This device is not known any more."
+msgstr "Este dispositivo ya no se reconoce."
+
+msgid "This extension is damaged: {reason}"
+msgstr "Esta extensión está dañada: {reason}"
+
+msgid "This extension is made for a newer Athena."
+msgstr "Esta extensión es para una versión más nueva de Athena."
+
+msgid "This file is larger than an extension may be."
+msgstr "Este archivo supera el tamaño máximo de una extensión."
+
+msgid "This file is not an extension of Athena."
+msgstr "Este archivo no es una extensión de Athena."
+
+msgid "This is no language file."
+msgstr "Esto no es un archivo de idioma."
+
+msgid "This is no theme. It names three colours at least: bg, fg and accent."
+msgstr "Esto no es un tema. Un tema define al menos tres colores: bg, fg y accent."
+
+msgid "This is the demo: nothing is changed. Run athena-desktop without --demo to use your phones."
+msgstr "Esto es la demo: no se cambia nada. Ejecuta athena-desktop sin --demo para usar tus teléfonos."
+
+msgid "This is your own theme now"
+msgstr "Ahora este es tu propio tema"
+
+msgid "This older service needs one manual update. Tap Stop, then start it again to enable Restart."
+msgstr "Este servicio antiguo necesita una actualización manual. Toca Detener y vuelve a iniciarlo para activar Reiniciar."
+
+msgid "This once"
+msgstr "Solo esta vez"
+
+msgid "This page is for no device."
+msgstr "Esta página no es para ningún dispositivo."
+
+msgid "This page is for other devices."
+msgstr "Esta página es para otros dispositivos."
+
+msgid "This phone"
+msgstr "Este teléfono"
+
+msgid "This phone stopped Athena for at least {time} while it was idle, and nothing reached it then. Its maker's battery manager does that, whatever is chosen for Android. Allow Athena to run in the background there."
+msgstr "Este teléfono detuvo Athena durante al menos {time} mientras estaba inactivo, y en ese tiempo no le llegó nada. Lo hace el gestor de batería del fabricante, elijas lo que elijas en Android. Permite ahí que Athena se ejecute en segundo plano."
+
+msgid "This phone's identity is made new on its Identity card."
+msgstr "La identidad de este teléfono se renueva en su tarjeta Identidad."
+
+msgid "This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."
+msgstr "La terminal propia de este teléfono necesita la Depuración inalámbrica activada y emparejada una vez: Conectar, Servicio privilegiado."
+
+msgid "This request has already ended."
+msgstr "Esta solicitud ya ha terminado."
+
+msgid "This session"
+msgstr "Esta sesión"
+
+msgid "This software is provided AS IS, without warranties or conditions of any kind, as described in sections 7 and 8 of the Apache License 2.0. To the extent permitted by applicable law, the authors and contributors are not liable for losses arising from its use."
+msgstr "Este software se proporciona TAL CUAL, sin garantías ni condiciones de ningún tipo, según se describe en las secciones 7 y 8 de la Apache License 2.0. En la medida en que lo permita la ley aplicable, los autores y colaboradores no son responsables de las pérdidas derivadas de su uso."
+
+msgid "This text cannot be read on this background, so it is shown in black or white."
+msgstr "Este texto no se puede leer sobre este fondo, así que se muestra en negro o blanco."
+
+msgid "This window does not host."
+msgstr "Esta ventana no actúa como host."
+
+msgid "Time left"
+msgstr "Tiempo restante"
+
+msgid "To Connect"
+msgstr "Ir a Conectar"
+
+msgid "To Device"
+msgstr "Al dispositivo"
+
+msgid "Translate Athena  ↗"
+msgstr "Traducir Athena  ↗"
+
+msgid "Translation, language"
+msgstr "Traducción, idioma"
+
+msgid "TrueType or OpenType"
+msgstr "TrueType u OpenType"
+
+msgid "Trust & access"
+msgstr "Confianza y acceso"
+
+msgid "Tunnel open at {address}"
+msgstr "Túnel abierto en {address}"
+
+msgid "Turn host on"
+msgstr "Activar host"
+
+msgid "Turn the host on or off"
+msgstr "Activar o desactivar el host"
+
+msgid "Turns the host on after a restart, so the computers you allowed can reach the phone without opening Athena. It needs the choice above."
+msgstr "Activa el host tras un reinicio, para que los ordenadores que permitiste puedan conectarse al teléfono sin abrir Athena. Necesita la opción de arriba."
+
+msgid "Unavailable"
+msgstr "No disponible"
+
+msgid "Unpair"
+msgstr "Desvincular"
+
+msgid "Unpaired"
+msgstr "Desvinculado"
+
+msgid "Unrestricted: Android leaves the host running while the phone is idle."
+msgstr "Sin restricciones: Android deja el host en marcha mientras el teléfono está inactivo."
+
+msgid "Until revoked"
+msgstr "Hasta que se revoque"
+
+msgid "Until unpaired"
+msgstr "Hasta que se desvincule"
+
+msgid "Updates"
+msgstr "Actualizaciones"
+
+msgid "Use Athena Shell"
+msgstr "Usar Athena Shell"
+
+msgid "Use Default shell"
+msgstr "Usar shell predeterminado"
+
+msgid "Use a six-digit RGB colour"
+msgstr "Usa un color RGB de seis dígitos"
+
+msgid "User {number}"
+msgstr "Usuario {number}"
+
+msgid "Version, release, upgrade, new"
+msgstr "Versión, lanzamiento, actualización, novedades"
+
+msgid "Violet"
+msgstr "Violeta"
+
+msgid "Waiting for approval"
+msgstr "Esperando aprobación"
+
+msgid "Waiting for approval via {api}"
+msgstr "Esperando aprobación mediante {api}"
+
+msgid "Waiting for approval…"
+msgstr "Esperando aprobación…"
+
+msgid "Waiting for shell · Reconnect"
+msgstr "Esperando el shell · Reconectar"
+
+msgid "Waiting for the other device…"
+msgstr "Esperando al otro dispositivo…"
+
+msgid "Warn"
+msgstr "Avisar"
+
+msgid "Watched"
+msgstr "En observación"
+
+msgid "What came is larger than a release can be."
+msgstr "Lo recibido es más grande de lo que puede ser una versión."
+
+msgid "What came is no language of this version."
+msgstr "Lo recibido no es un idioma de esta versión."
+
+msgid "What came is no list of releases."
+msgstr "Lo recibido no es una lista de versiones."
+
+msgid "What came is not what was published. It was not taken."
+msgstr "Lo recibido no coincide con lo publicado. Se ha rechazado."
+
+msgid "What changes for you"
+msgstr "Qué cambia para ti"
+
+msgid "What is new  ↗"
+msgstr "Novedades  ↗"
+
+msgid "What is typed there runs as you, with all you may do here and on the devices paired with this computer."
+msgstr "Lo que se escribe ahí se ejecuta en tu nombre, con todo lo que puedes hacer aquí y en los dispositivos vinculados con este ordenador."
+
+msgid "What it may do"
+msgstr "Qué puede hacer"
+
+msgid "What it will ask for"
+msgstr "Qué te pedirá"
+
+msgid "What lends the terminal ended by itself."
+msgstr "El proceso que facilita el terminal se cerró solo."
+
+msgid "What they did"
+msgstr "Qué hicieron"
+
+msgid "What went wrong for apps"
+msgstr "Qué falló en las apps"
+
+msgid "When Athena crashes"
+msgstr "Cuando Athena se cierra por un fallo"
+
+msgid "When something goes wrong"
+msgstr "Cuando algo sale mal"
+
+msgid "While a terminal has the keyboard, what a shell can hear goes there: Ctrl with a letter, for one."
+msgstr "Mientras un terminal tiene el teclado, recibe todo lo que un shell puede interpretar: por ejemplo, Ctrl con una letra."
+
+msgid "While both run"
+msgstr "Mientras ambos estén en marcha"
+
+msgid "While the host is on, the phone keeps it running after you close the window and shows a notification for it. If notifications are blocked the system hides that one, and the host still runs."
+msgstr "Mientras el host está activado, el teléfono lo mantiene en marcha después de cerrar la ventana y muestra una notificación. Si las notificaciones están bloqueadas, el sistema la oculta y el host sigue en marcha."
+
+msgid "Window"
+msgstr "Ventana"
+
+msgid "Wireless debugging pairing"
+msgstr "Vinculación por depuración inalámbrica"
+
+msgid "Wireless debugging · Pair using the code in the system notification, then start while connected to Wi-Fi."
+msgstr "Depuración inalámbrica · Vincula con el código de la notificación del sistema y luego inicia con conexión Wi-Fi."
+
+msgid "Wireless debugging · Paired. Start while Wireless debugging is on."
+msgstr "Depuración inalámbrica · Vinculado. Inicia mientras la depuración inalámbrica esté activada."
+
+msgid "Wireless pairing"
+msgstr "Vinculación inalámbrica"
+
+msgid "Wireless restore is unavailable in this build."
+msgstr "La restauración inalámbrica no está disponible en esta compilación."
+
+msgid "Written in"
+msgstr "Escrito en"
+
+msgid "Yes, the same"
+msgstr "Sí, es la misma"
+
+msgid "You have no device it is for."
+msgstr "No tienes ningún dispositivo al que corresponda."
+
+msgid "You refused"
+msgstr "Lo rechazaste"
+
+msgid "Your file"
+msgstr "Tu archivo"
+
+msgid "Your first device"
+msgstr "Tu primer dispositivo"
+
+msgid "Your own"
+msgstr "Propio"
+
+msgid "Your sequence: {words}"
+msgstr "Tu secuencia: {words}"
+
+msgid "Zoom, size, larger, smaller, letters"
+msgstr "Zoom, tamaño, más grande, más pequeño, letras"
+
+msgid "`{address}` is not an address like 192.168.1.5:4000 or phone.example.org:4000"
+msgstr "`{address}` no es una dirección como 192.168.1.5:4000 o phone.example.org:4000"
+
+msgid "`{listen}` is not an address like 192.168.1.5"
+msgstr "`{listen}` no es una dirección como 192.168.1.5"
+
+msgid "`{mode}` is not a reach: lan, public or relay"
+msgstr "`{mode}` no es un alcance válido: lan, public o relay"
+
+msgid "`{name}` is not a setting's name"
+msgstr "`{name}` no es el nombre de un ajuste"
+
+msgid "`{what}` starts the key of more than one device"
+msgstr "`{what}` es el comienzo de la clave de más de un dispositivo"
+
+msgid "a certificate digest is 64 hexadecimal characters"
+msgstr "la huella de un certificado tiene 64 caracteres hexadecimales"
+
+msgid "a device cannot listen on that address"
+msgstr "un dispositivo no puede escuchar en esa dirección"
+
+msgid "a device key is 64 hexadecimal characters"
+msgstr "la clave de un dispositivo tiene 64 caracteres hexadecimales"
+
+msgid "a grant of zero seconds would end before it began"
+msgstr "un permiso de cero segundos terminaría antes de empezar"
+
+msgid "a line cannot end with \\"
+msgstr "una línea no puede terminar en \\"
+
+msgid "a quote is not closed"
+msgstr "hay una comilla sin cerrar"
+
+msgid "a relay is https:// and its host, nothing more"
+msgstr "un relay es https:// y su host, nada más"
+
+msgid "a relay of your own is used only when reaching beyond this network"
+msgstr "un relay propio solo se usa para conectar más allá de esta red"
+
+msgid "a setting is one line"
+msgstr "un ajuste ocupa una sola línea"
+
+msgid "adb could not be started: {reason}"
+msgstr "no se pudo iniciar adb: {reason}"
+
+msgid "adb could not connect: {said}"
+msgstr "adb no pudo conectarse: {said}"
+
+msgid "adb did not answer in time"
+msgstr "adb no respondió a tiempo"
+
+msgid "adb is not installed here, or not on the PATH (set ATHENA_ADB to its path)"
+msgstr "adb no está instalado aquí o no está en el PATH (indica su ruta en ATHENA_ADB)"
+
+msgid "adb reached the phone but it is not ready ({state})"
+msgstr "adb encontró el teléfono, pero no está listo ({state})"
+
+msgid "an address alone does not say which device it is: copy the connect code there"
+msgstr "una dirección sola no indica qué dispositivo es: copia allí el código de conexión"
+
+msgid "an address needs a port"
+msgstr "una dirección necesita un puerto"
+
+msgid "an app is named user:package:certificate"
+msgstr "una app se identifica como user:package:certificate"
+
+msgid "athena serve"
+msgstr "athena serve"
+
+msgid "athena-diag did not start"
+msgstr "athena-diag no se inició"
+
+msgid "athena-diag ended by itself"
+msgstr "athena-diag se cerró solo"
+
+msgid "athena-diag is not installed"
+msgstr "athena-diag no está instalado"
+
+msgid "cannot open the local port: {reason}"
+msgstr "no se puede abrir el puerto local: {reason}"
+
+msgid "cannot reach the local service: {reason}"
+msgstr "no se puede acceder al servicio local: {reason}"
+
+msgid "choose --always or --for, not both"
+msgstr "elige --always o --for, no ambos"
+
+msgid "could not announce on the network: this device does not have the address it listens on"
+msgstr "no se pudo anunciar en la red: este dispositivo no tiene la dirección en la que escucha"
+
+msgid "could not announce on the network: {reason}"
+msgstr "no se pudo anunciar en la red: {reason}"
+
+msgid "could not look on the network: {reason}"
+msgstr "no se pudo buscar en la red: {reason}"
+
+msgid "could not open the network endpoint on that port: {reason}"
+msgstr "no se pudo abrir el punto de conexión de red en ese puerto: {reason}"
+
+msgid "could not open the network endpoint: {reason}"
+msgstr "no se pudo abrir el punto de conexión de red: {reason}"
+
+msgid "could not present the frame"
+msgstr "no se pudo mostrar el fotograma"
+
+msgid "could not read the settings: {reason}"
+msgstr "no se pudieron leer los ajustes: {reason}"
+
+msgid "could not save the settings: {reason}"
+msgstr "no se pudieron guardar los ajustes: {reason}"
+
+msgid "could not start the network runtime: {reason}"
+msgstr "no se pudo iniciar el entorno de red: {reason}"
+
+msgid "device initialization failed"
+msgstr "no se pudo inicializar el dispositivo"
+
+msgid "display surface unavailable"
+msgstr "superficie de pantalla no disponible"
+
+msgid "frame is empty or larger than {most} bytes"
+msgstr "la trama está vacía o supera los {most} bytes"
+
+msgid "frame is not valid for this message"
+msgstr "la trama no es válida para este mensaje"
+
+msgid "from a phone, the terminal runs shell commands: `{line}` needs adb on a computer"
+msgstr "desde un teléfono, el terminal ejecuta comandos de shell: `{line}` necesita adb en un ordenador"
+
+msgid "give the command to run: an interactive shell is not offered here"
+msgstr "indica el comando que quieres ejecutar: aquí no se ofrece un shell interactivo"
+
+msgid "it could not be reached: {reason}"
+msgstr "no se pudo contactar: {reason}"
+
+msgid "it did not take the change"
+msgstr "no aceptó el cambio"
+
+msgid "it does not let this device in"
+msgstr "no deja entrar a este dispositivo"
+
+msgid "it does not let this device in any more"
+msgstr "ya no deja entrar a este dispositivo"
+
+msgid "it does not let this device in: pair with it first"
+msgstr "no deja entrar a este dispositivo: vincúlalos primero"
+
+msgid "it sent something this version does not understand"
+msgstr "envió algo que esta versión no entiende"
+
+msgid "it serves as many devices as it can already"
+msgstr "ya atiende a todos los dispositivos que puede"
+
+msgid "its Athena is older than this one and cannot run this: update it there"
+msgstr "su Athena es más antigua que esta y no puede ejecutar esto: actualízala allí"
+
+msgid "its Athena is older than this one and has no terminal: update it there, or give a command to run"
+msgstr "su Athena es más antigua que esta y no tiene terminal: actualízala allí o indica un comando para ejecutar"
+
+msgid "its Athena is older than this one and passes no input to a command: update it there, or run with -n to send none"
+msgstr "su Athena es más antigua que esta y no pasa entrada a los comandos: actualízala allí o usa -n para no enviar ninguna"
+
+msgid "its Athena is older than this one: update it there, then its name and picture can be changed from here"
+msgstr "su Athena es más antigua que esta: actualízala allí y podrás cambiar su nombre y su imagen desde aquí"
+
+msgid "just now"
+msgstr "ahora mismo"
+
+msgid "listening on one address is for this network only: a relay would go around it"
+msgstr "escuchar en una sola dirección es solo para esta red: un relay se la saltaría"
+
+msgid "machine translated"
+msgstr "traducción automática"
+
+msgid "never"
+msgstr "nunca"
+
+msgid "never reached"
+msgstr "nunca contactado"
+
+msgid "no activity to keep"
+msgstr "no hay actividad que conservar"
+
+msgid "no browser could open it"
+msgstr "ningún navegador pudo abrirlo"
+
+msgid "no browser here"
+msgstr "aquí no hay navegador"
+
+msgid "no compatible adapter"
+msgstr "no hay ningún adaptador compatible"
+
+msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
+msgstr "ningún dispositivo se llama `{what}`: indica su nombre, el principio de su clave o su código de conexión"
+
+msgid "nobody answered in time"
+msgstr "nadie respondió a tiempo"
+
+msgid "not included in this build"
+msgstr "no incluido en esta compilación"
+
+msgid "only a CPU driver available"
+msgstr "solo hay disponible un controlador de CPU"
+
+msgid "reached {when}"
+msgstr "contactado {when}"
+
+msgid "say how long: --for 2h, or --always"
+msgstr "indica cuánto tiempo: --for 2h o --always"
+
+msgid "say what adb should do: adb devices, adb install app.apk…"
+msgstr "indica qué debe hacer adb: adb devices, adb install app.apk…"
+
+msgid "shader pipeline failed"
+msgstr "falló el pipeline de shaders"
+
+msgid "stdin"
+msgstr "stdin"
+
+msgid "that command cannot be sent: it is empty, or holds a NUL"
+msgstr "ese comando no se puede enviar: está vacío o contiene un NUL"
+
+msgid "that command cannot be sent: it is empty, too long, or holds a NUL"
+msgstr "ese comando no se puede enviar: está vacío, es demasiado largo o contiene un NUL"
+
+msgid "that device is not announced on this network any more"
+msgstr "ese dispositivo ya no se anuncia en esta red"
+
+msgid "that device is not known here"
+msgstr "ese dispositivo no se conoce aquí"
+
+msgid "that is not a name or a picture a device can have"
+msgstr "ese nombre o esa imagen no sirve para un dispositivo"
+
+msgid "that is not a valid device key"
+msgstr "esa no es una clave de dispositivo válida"
+
+msgid "that is not an Android package name"
+msgstr "ese no es un nombre de paquete de Android"
+
+msgid "that is the socket's own call"
+msgstr "esa llamada es propia del socket"
+
+msgid "that is too long"
+msgstr "es demasiado largo"
+
+msgid "that terminal cannot be asked for: its kind or its size is not one"
+msgstr "no se puede pedir ese terminal: su tipo o su tamaño no es válido"
+
+msgid "the ADB key could not be made: {reason}"
+msgstr "no se pudo crear la clave de ADB: {reason}"
+
+msgid "the ADB key could not be read or saved: {reason}"
+msgstr "no se pudo leer o guardar la clave de ADB: {reason}"
+
+msgid "the ADB target must be on loopback; the tunnel reaches this device's own adbd and nothing else"
+msgstr "el destino de ADB debe estar en loopback; el túnel llega al adbd de este dispositivo y a nada más"
+
+msgid "the Android user of an app is a number"
+msgstr "el usuario de Android de una app es un número"
+
+msgid "the Java machine is not available"
+msgstr "la máquina de Java no está disponible"
+
+msgid "the activity belongs to another virtual machine"
+msgstr "la actividad pertenece a otra máquina virtual"
+
+msgid "the background service's log cannot be opened: {reason}"
+msgstr "no se puede abrir el registro del servicio en segundo plano: {reason}"
+
+msgid "the browser could not be opened: {reason}"
+msgstr "no se pudo abrir el navegador: {reason}"
+
+msgid "the call into Android failed"
+msgstr "falló la llamada a Android"
+
+msgid "the command ran past {seconds} seconds and was ended"
+msgstr "el comando superó los {seconds} segundos y se detuvo"
+
+msgid "the command was cut off: {reason}"
+msgstr "el comando se interrumpió: {reason}"
+
+msgid "the computer closed the connection: {reason}"
+msgstr "el ordenador cerró la conexión: {reason}"
+
+msgid "the computer could not run it: {reason}"
+msgstr "el ordenador no pudo ejecutarlo: {reason}"
+
+msgid "the computer ended the command midway"
+msgstr "el ordenador detuvo el comando a medias"
+
+msgid "the computer sent an exit code that is not one"
+msgstr "el ordenador envió un código de salida no válido"
+
+msgid "the connection to the device was lost before it answered: it may be starting again"
+msgstr "se perdió la conexión con el dispositivo antes de que respondiera: puede que se esté reiniciando"
+
+msgid "the device closed the connection: {reason}"
+msgstr "el dispositivo cerró la conexión: {reason}"
+
+msgid "the device could not be reached: {reason}"
+msgstr "no se pudo conectar con el dispositivo: {reason}"
+
+msgid "the device did not answer at {address}: is the host on in Athena there?"
+msgstr "el dispositivo no respondió en {address}: ¿está activado el host en Athena allí?"
+
+msgid "the device did not answer in time"
+msgstr "el dispositivo no respondió a tiempo"
+
+msgid "the device does not know this one: pair with it again"
+msgstr "el dispositivo no reconoce a este: vuelve a emparejarlos"
+
+msgid "the device does not let this one see it"
+msgstr "el dispositivo no permite que este lo vea"
+
+msgid "the device offered this one neither ADB nor its commands"
+msgstr "el dispositivo no ofreció a este ni ADB ni sus comandos"
+
+msgid "the device refused this computer: it has not been granted anything there"
+msgstr "el dispositivo rechazó este ordenador: no tiene ningún permiso allí"
+
+msgid "the device sent something this version does not understand"
+msgstr "el dispositivo envió algo que esta versión no entiende"
+
+msgid "the device sleeps"
+msgstr "el dispositivo está en reposo"
+
+msgid "the device was not kept"
+msgstr "el dispositivo no se guardó"
+
+msgid "the device went away"
+msgstr "el dispositivo se desconectó"
+
+msgid "the identity could not be saved: {reason}"
+msgstr "no se pudo guardar la identidad: {reason}"
+
+msgid "the input could not be read: {reason}"
+msgstr "no se pudo leer la entrada: {reason}"
+
+msgid "the input ended before it was whole"
+msgstr "la entrada terminó antes de estar completa"
+
+msgid "the local service belongs to another user"
+msgstr "el servicio local pertenece a otro usuario"
+
+msgid "the local service did not answer in time"
+msgstr "el servicio local no respondió a tiempo"
+
+msgid "the local tunnel port must be on loopback, not exposed to the network"
+msgstr "el puerto local del túnel debe estar en loopback, no expuesto a la red"
+
+msgid "the lock cannot be opened: {reason}"
+msgstr "no se puede abrir el bloqueo: {reason}"
+
+msgid "the lock cannot be taken: {reason}"
+msgstr "no se puede obtener el bloqueo: {reason}"
+
+msgid "the other device could not be reached: {reason}"
+msgstr "no se pudo conectar con el otro dispositivo: {reason}"
+
+msgid "the other device did not keep to the pairing protocol"
+msgstr "el otro dispositivo no respetó el protocolo de emparejamiento"
+
+msgid "the other device is asked to pair by too many devices right now"
+msgstr "demasiados dispositivos intentan emparejarse ahora mismo con el otro dispositivo"
+
+msgid "the other device pairs on its own network only, and was reached from beyond it: pair there, or have its person choose under Network to be reached from anywhere"
+msgstr "el otro dispositivo solo se empareja en su propia red y se ha contactado con él desde fuera: emparéjalo allí o pide a su dueño que elija en Red que se pueda acceder desde cualquier lugar"
+
+msgid "the other device revealed a number it had not committed to"
+msgstr "el otro dispositivo reveló un número distinto del que había comprometido"
+
+msgid "the pairing code is wrong, or the pairing dialog was closed"
+msgstr "el código de emparejamiento es incorrecto o se cerró el diálogo de emparejamiento"
+
+msgid "the pairing service answered something unexpected: {what}"
+msgstr "el servicio de emparejamiento dio una respuesta inesperada: {what}"
+
+msgid "the pairing was cancelled"
+msgstr "se canceló el emparejamiento"
+
+msgid "the permissions could not be saved: {reason}"
+msgstr "no se pudieron guardar los permisos: {reason}"
+
+msgid "the phone asked for an ADB key of this device's own: Athena there does not speak ADB for it yet (update Athena on that phone, and pair it with its own Wireless debugging)"
+msgstr "el teléfono pidió una clave ADB propia de este dispositivo: allí Athena aún no usa ADB en su nombre (actualiza Athena en ese teléfono y emparéjalo con su propia Depuración inalámbrica)"
+
+msgid "the phone has not allowed this computer's adb key: allow USB debugging on the phone, then connect again"
+msgstr "el teléfono no ha autorizado la clave adb de este ordenador: permite la depuración USB en el teléfono y vuelve a conectar"
+
+msgid "the phone is chosen already: leave out -s, -t, -d and -e"
+msgstr "el teléfono ya está elegido: no uses -s, -t, -d ni -e"
+
+msgid "the phone's ADB answered something unexpected: {what}"
+msgstr "el ADB del teléfono dio una respuesta inesperada: {what}"
+
+msgid "the phone's ADB could not be reached: {reason}"
+msgstr "no se pudo conectar con el ADB del teléfono: {reason}"
+
+msgid "the phone's ADB did not accept this app (the request on the phone was refused or not answered)"
+msgstr "el ADB del teléfono no aceptó esta app (la solicitud en el teléfono se rechazó o no se respondió)"
+
+msgid "the phone's ADB refused this app's key; pair again in Wireless debugging: {reason}"
+msgstr "el ADB del teléfono rechazó la clave de esta app; vuelve a emparejar en Depuración inalámbrica: {reason}"
+
+msgid "the phone's ADB refused to run the command"
+msgstr "el ADB del teléfono se negó a ejecutar el comando"
+
+msgid "the phone's pairing service could not be reached: {reason}"
+msgstr "no se pudo conectar con el servicio de emparejamiento del teléfono: {reason}"
+
+msgid "the running service did not answer: {reason}"
+msgstr "el servicio en ejecución no respondió: {reason}"
+
+msgid "the secure connection to the pairing service failed: {reason}"
+msgstr "falló la conexión segura con el servicio de emparejamiento: {reason}"
+
+msgid "the socket cannot be made private: {reason}"
+msgstr "no se puede hacer privado el socket: {reason}"
+
+msgid "the socket cannot be opened: {reason}"
+msgstr "no se puede abrir el socket: {reason}"
+
+msgid "the stored ADB key is not a valid key; it was left as it is"
+msgstr "la clave ADB guardada no es válida; se ha dejado como estaba"
+
+msgid "the stored grants are not valid: {reason}"
+msgstr "los permisos guardados no son válidos: {reason}"
+
+msgid "the stored identity could not be read; it has not been replaced: {reason}"
+msgstr "no se pudo leer la identidad guardada; no se ha reemplazado: {reason}"
+
+msgid "the stored identity is not valid; it has not been replaced"
+msgstr "la identidad guardada no es válida; no se ha reemplazado"
+
+msgid "the table holds {most} grants; revoke one first"
+msgstr "la tabla ya tiene {most} permisos; revoca uno primero"
+
+msgid "the two sequences were not the same: nothing was paired. Pair again, and tap the same order on both"
+msgstr "las dos secuencias no coincidían: no se ha emparejado nada. Empareja de nuevo y toca en el mismo orden en ambos"
+
+msgid "the window cannot follow the service: {reason}"
+msgstr "la ventana no puede seguir al servicio: {reason}"
+
+msgid "this device is stopping"
+msgstr "este dispositivo se está deteniendo"
+
+msgid "this is not a connect code: copy it on the other device"
+msgstr "esto no es un código de conexión: cópialo en el otro dispositivo"
+
+msgid "this phone's ADB closed the connection"
+msgstr "el ADB de este teléfono cerró la conexión"
+
+msgid "this phone's ADB closed the terminal"
+msgstr "el ADB de este teléfono cerró el terminal"
+
+msgid "use --demo or --demot alone"
+msgstr "usa --demo o --demot por separado"
+
+msgid "via {api}"
+msgstr "mediante {api}"
+
+msgid "wants to use the privileged service"
+msgstr "quiere usar el servicio con privilegios"
+
+msgid "working…"
+msgstr "en curso…"
+
+msgid "write a number and a unit: 90s, 15m, 2h or 7d"
+msgstr "escribe un número y una unidad: 90s, 15m, 2h o 7d"
+
+msgid "write a whole number and a unit: 90s, 15m, 2h or 7d"
+msgstr "escribe un número entero y una unidad: 90s, 15m, 2h o 7d"
+
+msgid "{app} wants to use the privileged service"
+msgstr "{app} quiere usar el servicio con privilegios"
+
+msgid "{before} is called “{name}” now"
+msgstr "{before} ahora se llama “{name}”"
+
+msgid "{capability} cannot be granted to this kind of party"
+msgstr "{capability} no se puede conceder a este tipo de participante"
+
+msgid "{count} access request · Review"
+msgid_plural "{count} access requests · Review"
+msgstr[0] "{count} solicitud de acceso · Revisar"
+msgstr[1] "{count} solicitudes de acceso · Revisar"
+
+msgid "{count} connected"
+msgid_plural "{count} connected"
+msgstr[0] "{count} conectado"
+msgstr[1] "{count} conectados"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "hace {count} día"
+msgstr[1] "hace {count} días"
+
+msgid "{count} device asks to pair"
+msgid_plural "{count} devices ask to pair"
+msgstr[0] "{count} dispositivo quiere emparejarse"
+msgstr[1] "{count} dispositivos quieren emparejarse"
+
+msgid "{count} extension"
+msgid_plural "{count} extensions"
+msgstr[0] "{count} extensión"
+msgstr[1] "{count} extensiones"
+
+msgid "{count} h ago"
+msgid_plural "{count} h ago"
+msgstr[0] "hace {count} h"
+msgstr[1] "hace {count} h"
+
+msgid "{count} h left"
+msgid_plural "{count} h left"
+msgstr[0] "queda {count} h"
+msgstr[1] "quedan {count} h"
+
+msgid "{count} min"
+msgid_plural "{count} min"
+msgstr[0] "{count} min"
+msgstr[1] "{count} min"
+
+msgid "{count} min ago"
+msgid_plural "{count} min ago"
+msgstr[0] "hace {count} min"
+msgstr[1] "hace {count} min"
+
+msgid "{count} min left"
+msgid_plural "{count} min left"
+msgstr[0] "queda {count} min"
+msgstr[1] "quedan {count} min"
+
+msgid "{count} paired"
+msgid_plural "{count} paired"
+msgstr[0] "{count} emparejado"
+msgstr[1] "{count} emparejados"
+
+msgid "{count} s"
+msgid_plural "{count} s"
+msgstr[0] "{count} s"
+msgstr[1] "{count} s"
+
+msgid "{count} s ago"
+msgid_plural "{count} s ago"
+msgstr[0] "hace {count} s"
+msgstr[1] "hace {count} s"
+
+msgid "{count} s left"
+msgid_plural "{count} s left"
+msgstr[0] "queda {count} s"
+msgstr[1] "quedan {count} s"
+
+msgid "{count} service stopped"
+msgid_plural "{count} services stopped"
+msgstr[0] "{count} servicio detenido"
+msgstr[1] "{count} servicios detenidos"
+
+msgid "{device} is not paired with this computer any more."
+msgstr "{device} ya no está emparejado con este ordenador."
+
+msgid "{device}: take back everything the extensions may do here?"
+msgstr "{device}: ¿retirar todo lo que las extensiones pueden hacer aquí?"
+
+msgid "{device}: {name} is about to run this"
+msgstr "{device}: {name} está a punto de ejecutar esto"
+
+msgid "{device}: {name} may do nothing here until you allow it."
+msgstr "{device}: {name} no puede hacer nada aquí hasta que lo permitas."
+
+msgid "{given} of {all} allowed"
+msgstr "{given} de {all} permitidos"
+
+msgid "{host} is not an address"
+msgstr "{host} no es una dirección"
+
+msgid "{key} already does something: {does}"
+msgstr "{key} ya tiene una función: {does}"
+
+msgid "{names} and {name}"
+msgstr "{names} y {name}"
+
+msgid "{names}'s service is running too"
+msgstr "el servicio de {names} también está en marcha"
+
+msgid "{name} added"
+msgstr "Se ha añadido {name}"
+
+msgid "{name} asks to pair"
+msgstr "{name} quiere emparejarse"
+
+msgid "{name} closed"
+msgstr "Se ha cerrado {name}"
+
+msgid "{name} could not be told: unpair this device on it as well"
+msgstr "no se pudo avisar a {name}: desempareja también este dispositivo allí"
+
+msgid "{name} does not ask for {right}."
+msgstr "{name} no pide {right}."
+
+msgid "{name} forgot this device too"
+msgstr "{name} también olvidó este dispositivo"
+
+msgid "{name} has a new picture"
+msgstr "{name} tiene una imagen nueva"
+
+msgid "{name} has no picture now"
+msgstr "{name} ya no tiene imagen"
+
+msgid "{name} is a computer: it has no phone log"
+msgstr "{name} es un ordenador: no tiene registro de teléfono"
+
+msgid "{name} is not open: connect it first"
+msgstr "{name} no está abierto: conéctalo primero"
+
+msgid "{name} is not paired with this device. Its name and picture are its own: only a device it lets in can change them."
+msgstr "{name} no está emparejado con este dispositivo. Su nombre y su imagen son suyos: solo puede cambiarlos un dispositivo al que dé acceso."
+
+msgid "{name} is not there now. Its name and picture are its own, changed while it can be reached."
+msgstr "{name} no está disponible ahora. Su nombre y su imagen son suyos y solo se pueden cambiar cuando hay conexión con él."
+
+msgid "{name} is open"
+msgstr "{name} está abierto"
+
+msgid "{name} is open: adb -s {serial}"
+msgstr "{name} está abierto: adb -s {serial}"
+
+msgid "{name} says: {why}"
+msgstr "{name} dice: {why}"
+
+msgid "{name} was not changed: {reason}"
+msgstr "No se cambió {name}: {reason}"
+
+msgid "{name}: {reason}"
+msgstr "{name}: {reason}"
+
+msgid "{port} is not a port"
+msgstr "{port} no es un puerto"
+
+msgid "{program} could not be started: {reason}"
+msgstr "No se pudo iniciar {program}: {reason}"
+
+msgid "{program} crashed"
+msgstr "{program} se cerró por un fallo"
+
+msgid "{program} did not answer"
+msgstr "{program} no respondió"
+
+msgid "{program} had an error of its own"
+msgstr "{program} tuvo un error interno"
+
+msgid "{tag} is no language."
+msgstr "{tag} no es un idioma."
+
+msgid "{who} wants to show a terminal of this computer in your home folder."
+msgstr "{who} quiere mostrar un terminal de este ordenador en tu carpeta personal."
+
+msgid "{who} wants to show a terminal of this computer in {folder}."
+msgstr "{who} quiere mostrar un terminal de este ordenador en {folder}."
+
+msgid "… {count} earlier line · Copy includes all"
+msgid_plural "… {count} earlier lines · Copy includes all"
+msgstr[0] "… {count} línea anterior · Copiar incluye todo"
+msgstr[1] "… {count} líneas anteriores · Copiar incluye todo"
+
+msgid "‹a name›"
+msgstr "‹un nombre›"
+
+msgid "‹a number›"
+msgstr "‹un número›"
+
+msgid "‹anything›"
+msgstr "‹cualquier cosa›"
+
+msgid "›   Enter command…"
+msgstr "›   Escribe un comando…"
