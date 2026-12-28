@@ -164,6 +164,9 @@ caller                                  computer
 
 * The caller sends one frame and finishes its side. The command is run by the shell of the person signed in on the
   computer, in their home folder, with nothing on its input. It is at most 16 KiB, not empty and holds no NUL.
+* In place of a line the caller may give the words of one program, `{"command":"","words":["df","-k","/data"]}`. The computer
+  starts it itself and no shell reads them, so a caller does not have to know which shell there is. The bounds are the same. A
+  computer whose Athena is older refuses the frame.
 * What comes back is records, not frames: a kind byte, a big-endian `u32` length (at most 64 KiB), and that many bytes.
   `1` `OUTPUT`: bytes the command printed. `3` `EXIT`: a big-endian `i32`, its exit code, or 128 and the signal that
   ended it. `4` `FAILED`: UTF-8 saying why the command could not be started; the stream ends after it.

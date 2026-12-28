@@ -10,6 +10,8 @@ and the Shizuku and Stellar interfaces.
 | [desktop.md](desktop.md) | The `athena-desktop` window, its pages, the read-only `--demo`, headless pictures. |
 | [protocol.md](protocol.md) | The wire contract: transport and the network choices, discovery, pairing, control frames, the card, presence, the ADB tunnel, the shell, close codes, capabilities; how to write a client. |
 | [architecture.md](architecture.md) | The crates, the permission model, the privileged process, what is verified and what is not. |
+| [extensions.md](extensions.md) | Extensions: using them, what keeps one apart, making one. |
+| [languages.md](languages.md) | Choosing a language, translating Athena, and how the code writes a sentence. |
 | [release.md](release.md) | How a release is made and signed, the keys, what Google Play and GitHub still need. |
 | [roadmap.md](roadmap.md) | What is planned and not built yet. |
 | [peersus-extension.md](peersus-extension.md) | A design: Athena as an extension of Peersus, speaking this protocol with Peersus's own identity. |

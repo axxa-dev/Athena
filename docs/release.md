@@ -7,13 +7,21 @@ is asked for by a person, and its last step, publishing, is a person's too.
 
 | Artifact | Made by | Signed with |
 | --- | --- | --- |
-| `athena-<version>-<build>-arm64-v8a.apk` | `cargo xtask android-release` | The application's signing key (`apksigner`, scheme 3: the oldest Android it installs on is 11, which reads it). |
-| `athena-<version>-linux-x86_64.tar.gz` | `cargo xtask dist` on Linux | Nothing; its SHA-256 is in `SHA256SUMS`. |
-| `athena-<version>-windows-x86_64.tar.gz` | `cargo xtask dist` on Windows | Nothing; its SHA-256 is in `SHA256SUMS`. |
+| `athena-<release>-android-aarch64.apk` | `cargo xtask android-release` | The application's signing key (`apksigner`, scheme 3: the oldest Android it installs on is 11, which reads it). |
+| `athena-<release>-linux-x86_64.tar.gz` | `cargo xtask dist` on Linux | Through the list. |
+| `athena-<release>-windows-x86_64.tar.gz` | `cargo xtask dist` on Windows | Through the list. |
+| `SHA256SUMS` | `cargo xtask release-files` | The update key of the channel, in `SHA256SUMS.sig`: 64 bytes, Ed25519. |
 | `athena-<version>-<build>.aab` (Google Play only) | `cargo xtask android-play` | The Play upload key (`jarsigner`); Google signs what phones install. |
 
-The archives hold `athena`, `athena-desktop`, `athena-daemon`, `LICENSE` and `NOTICE`. The version is the workspace's
-(`Cargo.toml`); Gradle is given it and keeps no second copy. The **build number** is the Android version code: Android
+`<release>` is `<version>-<channel>.<build>`, as `0.1.0-dev.42`, which the build is told in `ATHENA_RELEASE=dev.42`. Without it
+a build is one made by hand: it is named for its version alone, and never looks for a newer one.
+
+The list has the SHA-256 of each file and of each program in an archive, in the form that `sha256sum --check` reads. It is
+what an installed Athena trusts: it takes a file only if the list, signed for its channel, names it, whatever GitHub says.
+Its text is signed after the line `athena-sums-v1`, so a signature of anything else is not one of a release.
+
+The archives hold `athena`, `athena-desktop`, `athena-daemon`, `athena-wasm-host`, on Linux `athena-diag`, `LICENSE` and `NOTICE`. The version is the workspace's
+(`Cargo.toml`), with no second copy in the Android sources. The **build number** is the Android version code: Android
 installs a package only over a lower one, so every release has a greater number than the one before, whatever its
 channel. A local development package has no build number: `./dev.sh deploy` reads the version code each selected phone
 holds and builds with at least the highest (`ATHENA_ANDROID_VERSION_CODE`), so it installs over a release without being
@@ -27,13 +35,15 @@ one.
 | `security.yml` | Push to `main`, dependency pull requests, daily and manual | RustSec, licences and sources against the lockfile. Daily and manual runs also check a disposable dependency update. |
 | `windows.yml` | On request, or called by a release build | The Windows archive, as an artifact of the run. Publishes nothing. |
 | `release.yml` (Release build) | On request only, from `main` | The chosen programs of one build number: Linux archive, Android package (signed, checked), Windows archive, the Play bundle, and `SHA256SUMS` once all three platforms are built. Publishes nothing; files are kept 14 days. |
-| `release-deploy.yml` (Release deployment) | On request only, from `main` | Sends a release build where it is asked: a GitHub **draft** release `v<version>-<channel>.<build>`, Google Play testing, or both. With nothing chosen it only lists what the build holds. A person reads the draft and publishes it. |
+| `release-deploy.yml` (Release deployment) | On request only, from `main` | Sends a release build where it is asked: a published GitHub release `v<version>-<channel>.<build>`, Google Play testing, or both (the default). Each waits for the owner's approval. |
 
 A release is made in two steps: run **Release build** with a channel (`dev`, `pre`, `stable`; only `stable` is a normal
 release, the others are marked pre-release) and a build number, which must be greater than the highest released one;
-then **Release deployment** with the same two. The platforms build at once, and "Re-run failed jobs" repeats only what
-failed. A deployment may be repeated: a published release is left as it is, a draft of the same commit gets its files
-again and keeps its notes, and Google Play is left alone where it already holds the build.
+then **Release deployment** with the same two, where the owner approves each destination: open the run, **Review
+deployments**, **Approve and deploy**. Until then nothing is sent. Publishing a `dev` release removes the older `dev` releases and their
+tags (`scripts/prune-dev-releases.py`); `pre` and `stable` ones stay. The platforms build at once, and "Re-run failed jobs" repeats only what
+failed. A deployment may be repeated: a published release is left as it is, a draft an interrupted attempt left gets its
+files again, keeps its notes and is published, and Google Play is left alone where it already holds the build.
 
 The Linux and Android steps use the local commands below. Run `windows.yml` separately before preparing a first
 release. An artifact from CI is not evidence that the program has been exercised on Windows.
@@ -46,12 +56,14 @@ digests match (`scripts/install-ci-tools.sh`), as in Peersus. The compiler is th
 
 | Kind | Name | What |
 | --- | --- | --- |
+| Environment | `application-release-publication` | The owner as required reviewer, deployments from `main` only. Without the reviewer a deployment is sent without asking. |
 | Secret | `ANDROID_APP_SIGNING_KEYSTORE` | The application's keystore (PKCS#12), base64 on one line. |
 | Secret | `ANDROID_APP_SIGNING_PASSWORD` | Its password. |
 | Variable | `ANDROID_SIGNER_SHA256` | The SHA-256 of the application's signing certificate. A package signed by any other key is refused and removed. |
+| Secret, optional | `UPDATE_KEY_DEV`, `UPDATE_KEY_PRE`, `UPDATE_KEY_STABLE` | The update key of each channel, as `cargo xtask update-key` wrote it. Without it a release is published all the same, but an installed Athena only says that it is there. |
 | Secret, optional | `PLAY_UPLOAD_KEYSTORE`, `PLAY_UPLOAD_KEYSTORE_PASSWORD` | The Play upload keystore (PKCS#12, alias `upload`), base64, and its password. Without them no bundle is built. |
 | Variable, optional | `PLAY_UPLOAD_SHA256` | Upload certificate SHA-256. Defaults to the application certificate, since the current upload keystore holds the same key. Set separately if the upload key changes. |
-| Secret, only for Play uploads | `PLAY_SERVICE_ACCOUNT_JSON` | Service account JSON authorised to manage testing releases of this app. Not used for builds or GitHub drafts. |
+| Secret, only for Play uploads | `PLAY_SERVICE_ACCOUNT_JSON` | Service account JSON authorised to manage testing releases of this app. Not used for builds or GitHub releases. |
 
 ## The keys
 
@@ -69,15 +81,25 @@ keytool -genkeypair -storetype PKCS12 -keystore athena-app.p12 -alias athena \
 
 # A first signed package from this computer. It prints `signer SHA-256: …`: that value is ANDROID_SIGNER_SHA256, and the
 # pin other apps use to tell the real Athena (`Athena.connect(context, sha256)`).
-ATHENA_BUILD_NUMBER=1 ATHENA_ANDROID_KEYSTORE=/path/to/athena-app.p12 \
+ATHENA_RELEASE=dev.1 ATHENA_ANDROID_KEYSTORE=/path/to/athena-app.p12 \
 ATHENA_ANDROID_KEYSTORE_PASSWORD=… cargo xtask android-release
 
 # The secret, as the workflow reads it.
 base64 -w0 athena-app.p12
 ```
 
-`cargo xtask android-release` never puts the password on a command line (`apksigner` reads it from the environment) and
-gives Gradle no key at all: Gradle packages unsigned, the task signs and then checks the result as a stranger would
+**The update keys** are others, one for each channel, and there are none yet. To make one:
+
+```sh
+cargo xtask update-key ~/athena-update-dev.key   # the secret half, for you alone; the public one is printed
+```
+
+What is in the file goes into the repository's secret `UPDATE_KEY_DEV`, and what is printed into `PUBLISHER` in
+`crates/athena-app/src/updates.rs`, as `(Channel::Dev, [ … ])`. From the first release that has it, an installed Athena takes the
+next ones by itself. Lost, the next release has to be installed by hand once.
+
+`cargo xtask android-release` never puts the password on a command line (`apksigner` reads it from the environment). It
+packages unsigned, signs, and then checks the result as a stranger would
 (aligned for 16 KiB pages, exactly one signer, the expected certificate when one is named, the package name, version
 code and version name, not debuggable, `arm64-v8a` alone).
 
@@ -117,7 +139,7 @@ Release build compiles and signs the bundle (unless `google_play` is unticked) a
 Release deployment sends that exact signed bundle to Android Publisher when a mode is chosen:
 
 * `draft-internal`: save a draft on the internal track, without distributing it to testers. Use this for an unpublished app.
-* `internal-alpha`: release to internal and closed alpha testers together, as in Peersus. Only choose this when the
+* `internal-alpha`: release to internal testers and leave the same build as a draft on closed alpha, to release from Play Console. Only choose this when the
   app is eligible for completed test releases. Neither mode publishes to production.
 
 The job compares Google's upload SHA-256 and version code with the artifact and build, validates the edit before
@@ -164,7 +186,7 @@ Before a first submission, verify the signing certificate in Play Console and co
 
 * Quality and security checks do not use signing secrets. Only the manually dispatched release needs the settings above.
 * The community files live under [`.github`](../.github/). Root links point at the same documents.
-* Dependabot groups Cargo, Actions and Android Gradle updates by ecosystem. Updates require review.
+* Dependabot groups Cargo and Actions updates by ecosystem. The Android build has no dependencies for it to follow. Updates require review.
 
 ## Local development targets
 
@@ -192,7 +214,7 @@ its address shows that build. `./dev.sh build site` only writes it to `target/si
 
 ```sh
 ./check.sh                         # the gate
-cargo xtask dist                   # target/distribution/<system>/athena-<version>-<system>.tar.gz
+cargo xtask dist                   # target/distribution/<system>/athena-<release>-<system>.tar.gz
 cargo xtask android-release        # target/distribution/android/release/  (needs the variables above)
 cargo xtask android-play           # target/distribution/android/play/     (needs the upload key)
 ```

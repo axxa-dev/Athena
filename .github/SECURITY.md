@@ -17,6 +17,9 @@ signing files or unredacted logs.
   Prefer a time-limited grant. If a device is lost, revoke access on each host and reload any standalone service.
 - End-to-end encryption protects content, not traffic metadata or compromised devices. A relay can observe connection
   timing and volume. A profile name or picture is not proof of identity.
+- An extension is somebody else's program. It runs in a sandbox and asks Athena for whatever it needs, and a right you switch
+  on is worth what the programs it names can do on the device. Install one if you know where its file is from.
+  [What keeps it apart](../docs/extensions.md#what-keeps-it-apart).
 - The desktop service accepts same-user local callers. Protect the account and its state directory. Use a separate
   state directory and devices you own when testing.
 

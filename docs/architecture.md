@@ -21,19 +21,23 @@ what is a decision, and what is not built or not verified. How to use it: [the c
 
 | Crate | Role | Platform |
 | --- | --- | --- |
-| `athena-api` | Protocol names, `Capability`, close codes, `Hello`/`Welcome`, the `Card` (name and picture), frame codec. No I/O. | all |
+| `athena-api` | Protocol names, `Capability`, close codes, `Hello`/`Welcome`, the `Card` (name and picture), frame codec, and the `Sentence` that every part says to a person ([languages](languages.md)). No I/O. | all |
 | `athena-core` | `Principal`, `Grant`, `GrantTable`, `AuditLog`. Pure; the clock is passed in. | all |
-| `athena-net` | Identity key file (and its reset), iroh endpoint, persisted `Permissions` with the cards devices sent, `Host` accept loop, ADB tunnel, control protocol. | all |
+| `athena-net` | Identity key file (and its reset), iroh endpoint, persisted `Permissions` with the cards devices sent, `Host` accept loop, ADB tunnel, control protocol. `web.rs` fetches what Athena publishes (its languages, its releases), over HTTPS and from nowhere else. | all |
 | `athena-app` | The `Owner`, settings and profile the Android app also uses; with the `desktop` feature (on by default, off for Android) the `athena` command line, the phones a computer knows, picture reading, driving the computer's `adb`, and the `Desk` the window drives. | desktop, Android |
+| `athena-plugin-api` | What Athena and an [extension](extensions.md) agree on: the file, the manifest, what stands on a page, what may be asked for. Data and its bounds. | all |
+| `athena-plugin-runtime` | One page of an extension in a WebAssembly interpreter, over two pipes. The program `athena-wasm-host` on a computer, the body of an isolated service on Android. | all |
+| `extensions/` | Athena's own extensions and the library for writing one in Rust (`sdk`). A workspace apart, built for `wasm32-unknown-unknown`. | |
 | `athena-ui` | XEN scenes over Backend (phone) and DesktopBackend (computer), shared preferences and view models. XEN is the only renderer. | desktop, Android |
 | `athena-view` | What the desk, the permissions and the network choices look like on screen: the rows of `athena-ui` made from them, for the computer's service and the phone alike. | desktop, Android |
-| `athena-desktop` | Two programs. `athena-daemon`, the background service: this computer's host and the `athena_app::desk`, kept after the window closes. `athena-desktop`, the window: `athena_ui::desktop` over a `Remote` that asks the service on its socket (`ipc.rs`) and starts it when needed; `--demo` with the `demo` feature. | desktop |
+| `athena-desktop` | Two programs. `athena-daemon`, the background service: this computer's host and the `athena_app::desk`, kept after the window closes. `athena-desktop`, the window: `athena_ui::desktop` over a `Remote` that asks the service on its socket (`ipc.rs`) and starts it when needed; `--demo` with the `demo` feature. On Linux the service also keeps a third run, `athena-desktop --lend`, while the person has that on: it lends the terminal to other applications (`athena_ui::native::lend`, over `xen-lend`), and has no window of its own until there is something to ask. It follows nothing in the service, and asks it for the paired devices only while somebody looks at them. One of those applications starts it with a word of `xen-lend` when nobody lends: then it has the service there, and ends. `shell.rs` is what Linux tells of a shell and how a folder is written for it. | desktop |
+| `athena-diag` | A program of its own, on Linux: it watches the one that started it and writes a minidump when that crashes. Off until its person turns it on. What it is made of, with the reports, is `vendor/axxa-diagnostics`, which our other applications can have too. | Linux |
 | `athena-android` | The Android entry, JNI, the adapter from the interface to the owner. | Android |
 | `android/` | Java activity, broker, privileged process, the native `:api` library, Shizuku/Stellar adapters, Brevent command activity and development clients. | Android |
 
-The interface runtime is the XEN engine from crates.io (`xen-ui`, `xen-kit`, `xen-terminal`), every crate pinned to the same development pre-release with `=`; moving to another is a deliberate change that adapts the interface to its API. Nothing of it is kept in the repository: `cargo xtask` copies the engine's Android activity from the resolved `xen-ui` package to `target/android/xen-java` before Gradle runs. The window names itself `ro.athena.Desktop` (Wayland `app_id`, X11 class), the identity of the installed desktop entry and icon. Android uses XenActivity, one activity-scoped JNI editor session and the same scene host as desktop. Host, permissions, storage, IPC and device commands are independent of the renderer.
+The interface runtime is the XEN engine from crates.io (`xen-ui`, `xen-kit`, `xen-terminal`, `xen-lend`), every crate pinned to the same development pre-release with `=`; moving to another is a deliberate change that adapts the interface to its API. Nothing of it is kept in the repository: `cargo xtask` compiles the engine's Android activity from the resolved `xen-ui` package. The window names itself `dev.axxa.Athena` (Wayland `app_id`, X11 class), the identity of the installed desktop entry and icon. Android uses XenActivity, one activity-scoped JNI editor session and the same scene host as desktop. Host, permissions, storage, IPC and device commands are independent of the renderer.
 
-Not built yet: extensions and PTY processes in the privileged server. Shizuku user services are supported.
+Not built yet: PTY processes in the privileged server. Shizuku user services are supported.
 
 The layering follows Peersus: domain without I/O, then network, then an application that owns the
 process, then interfaces that only send commands and read state.
@@ -66,10 +70,12 @@ These are constraints for the Android host, set after reading AdbBridge, whose r
 2 s, greets every approved device every 60 s and keeps a `START_STICKY` service from boot:
 
 1. One lifecycle, owned by this application. No second runtime beside the privileged server.
-2. The network endpoint is opened on demand and closed when nothing needs it. In this code nothing
-   opens a socket except `bind`, and `bind` is only called by `serve`, `connect` and `caps`.
+2. The network endpoint is opened on demand and closed when nothing needs it. Only `athena_net::bind`
+   opens one: for the host while it is on, and for a device that is reached without one.
 3. No periodic inspection. Changes arrive as events (binder death, ADB and network callbacks);
-   where there is no event, ask once when an action needs the answer.
+   where there is no event, ask once when an action needs the answer. Two programs of one person tell each other too: a
+   command that changed what is kept has the running service read it again (`athena_app::look`), and the lock that open
+   windows hold tells the service that the last one was closed.
 4. A foreground service exists only while an operation is active.
 5. One watchdog, inside the privileged server.
 
@@ -120,6 +126,20 @@ write, and neither build requests secure settings permission.
 
 Development clients accept test activities only from callers holding `INTERACT_ACROSS_USERS_FULL`. They are not shipped in the app.
 
+## Updates
+
+`vendor/axxa-updates`, which our other applications can have too, is what a release is called and says, what proves it, and
+how its programs take the place of those that run. It asks no server. `athena-app/updates.rs` is when Athena looks and what it
+does with an answer; a window and a phone show the same state.
+
+* Nothing about a release is believed but its signed list. The listing only says where to look, addresses are made here from
+  the name of a release, and a redirect is followed only to where GitHub keeps files.
+* Only a release with a greater number and no lower version is offered, so nobody can bring an older one back.
+* Programs are written beside those that run and compared first; then each is moved over its predecessor, and all are put back
+  when one cannot. A service of the old build ends when a window of the new one starts, as after `./dev.sh deploy`.
+* On Android the package goes to the system's installer, which checks the signer and asks. The bundle for Google Play has
+  neither the permission nor the code path.
+
 ## Licensing boundary
 
 Athena is Apache-2.0. Code is written here against the designs of Shizuku-Next (Apache-2.0) and
@@ -148,7 +168,7 @@ of the core keeps the core's licence ours. `identity.rs` follows the approach of
 | Two different networks, relay and lookup (`--internet`) | **not verified** |
 | Idle consumption of the host and the privileged process on a phone | **not measured** |
 | Android app: foreground host service, start on boot, request/grant UI for computers and apps | Verified on a phone (host running, `am kill` survival, Turn off from the notification, boot path through a debug action). A real reboot and a cold process start were **not** run |
-| Privileged process (`ro.athena.server`) serving the Shizuku API 13 and the Stellar API 1.0.3 | Verified on a phone with the upstream client libraries unmodified (`android/client-shizuku`, `android/client-stellar`): binder delivery, attach, status, `requestPermission` answered by the person, `newProcess` as the shell, `transactRemote` through the upstream binder wrappers |
+| Privileged process (`ro.athena.server`) serving the Shizuku API 13 and the Stellar API 1.0.3 | Verified on a phone with the upstream client libraries unmodified (`android/client-shizuku`, `android/client-stellar`; the Stellar library has no licence that lets this repository carry it, so that client is built only where `android/client-stellar/libraries` holds the 1.0.3 archives and the Kotlin standard library): binder delivery, attach, status, `requestPermission` answered by the person, `newProcess` as the shell, `transactRemote` through the upstream binder wrappers |
 | A grant revoked or run out ends what the client started | Verified on a phone: a `sleep` started through the API is killed on Revoke and when a 25-second grant (debug action) runs out; the next `newProcess` is refused |
 | A client found by the standard declaration (Shizuku permission, Stellar meta-data) | **not verified**: the test phone has another Stellar service that hands clients its own binder first, so the clients declare the `ro.athena.compat` marker instead |
 | User services | Native API 1 binds a caller-owned Binder, scoped to a live client and grant. The Shizuku adapter supports `addUserService`/`removeUserService`. Stellar `startUserService` is not implemented. |

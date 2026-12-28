@@ -5,8 +5,9 @@ identifiers, credentials, command history or private screenshots. Follow [Securi
 
 ## Build and check
 
-Use the Rust version declared in [Cargo.toml](../Cargo.toml) with rustfmt and clippy. On Linux the build needs only a C
-compiler and `pkg-config`; the Android check also needs the SDK, NDK and cargo-ndk the [quality gate](workflows/ci.yml) installs.
+Use the Rust version declared in [Cargo.toml](../Cargo.toml) with rustfmt, clippy and the target `wasm32-unknown-unknown`, which
+Athena's own [extensions](../docs/extensions.md) are built for. On Linux the build needs only a C
+compiler and `pkg-config`; the Android check also needs a JDK (17 or newer) and the SDK, NDK and cargo-ndk the [quality gate](workflows/ci.yml) installs.
 
 ```sh
 sh scripts/install-ci-tools.sh cargo-nextest cargo-audit cargo-deny   # x86_64 Linux; elsewhere: cargo install --locked
@@ -15,10 +16,13 @@ cargo xtask android-check
 cargo deny --locked check
 ```
 
-The gate runs formatting, workspace Clippy with warnings denied, nextest, doc tests and the RustSec audit; `android-check`
-lints the Android-only code for the phones and runs the app's JUnit tests. Neither exercises a physical phone or installs a
+The gate runs formatting, workspace Clippy with warnings denied, nextest, doc tests, the extensions and the RustSec audit; `android-check`
+lints the Android-only code for the phones and runs the app's Java tests. Neither exercises a physical phone or installs a
 build. Use a disposable state folder with `--home` or `ATHENA_HOME` for
 experiments. Never use another person's devices for a test.
+
+`cargo xtask android-trial` builds the app as `ro.athena.trial`, which is installed beside the Athena that a phone's person uses
+and shares nothing with it. With `x86_64` after it, that task and `android-dev` build for an emulator.
 
 ## Changes
 

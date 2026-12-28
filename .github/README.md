@@ -75,6 +75,9 @@ not the contents of the session.
 | `athena-desktop` and `athena-daemon` | Manage devices, grants, the local host and command sessions. The Unix service stays alive after the window closes. |
 | `athena` | Pair devices, open a shell or ADB tunnel, run commands, and host a server without a window. |
 
+**Extensions** add pages for your devices, as the apps of a phone or a picture of its screen. One runs in a process that reaches
+nothing, and does only what you switch on for it. [What they are and how to make one](../docs/extensions.md).
+
 **Trust matters.** A paired computer can do what ADB can do over USB. A shell grant runs commands as the account hosting
 Athena. Only authorize devices you control. [Review the security model](SECURITY.md) before enabling a host.
 
@@ -83,7 +86,7 @@ transfer. [Interoperability through an extension](../docs/peersus-extension.md) 
 
 ## Build
 
-Use Rust 1.96 or later. On Linux a C compiler and `pkg-config` are the only system tools the build needs; the window loads
+Use Rust 1.101 or later. On Linux a C compiler and `pkg-config` are the only system tools the build needs; the window loads
 its display libraries at run time.
 
 ```sh

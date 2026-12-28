@@ -40,7 +40,7 @@ const start = chapter({
   id: 'start', label: 'Get started', title: 'Start with <em>two devices</em>',
   lead: 'Athena is a development preview. Build it from source today. There’s no stable package yet.',
   body: steps([
-    ['Build', 'Choose a client', 'Use Rust 1.96 or later. Build just the command line, or add the desktop window and service.', link('/docs/', 'Build instructions →')],
+    ['Build', 'Choose a client', 'Use Rust 1.101 or later. Build just the command line, or add the desktop window and service.', link('/docs/', 'Build instructions →')],
     ['Authorize', 'Pair or grant', 'Compare the numbers on both screens. For a headless server, verify the client key through a trusted channel and grant shell access.', link('/docs/cli/', 'Server setup →')],
     ['Connect', 'Work remotely', 'Use a computer’s terminal or connect a local ADB tool to a phone. To leave a terminal, type <kbd>~.</kbd> on a new line.', link('/docs/desktop/', 'Desktop guide →')],
   ]) + '\n<div class="snippet"><code>cargo build --locked -p athena-app</code><button id="copy">Copy</button></div>',
@@ -73,7 +73,7 @@ const terms = license({
 
 export default {
   name,
-  image: { width: 1672, height: 941, alt: 'Athena winged emblem beside a red-haired Valkyrie and a guiding star' },
+  image: { width: 1200, height: 630, alt: 'Athena: a terminal on your devices. Its winged emblem beside a red-haired Valkyrie and a guiding star' },
   badge: stars(repo),
   support: github + '/issues',
 
@@ -98,6 +98,7 @@ export default {
     { slug: '', file: 'README', title: 'Overview', description: 'Set up Athena, pair your devices and connect to a phone or computer.' },
     { slug: 'cli', file: 'cli', title: 'Command line', description: 'Open a terminal, run one command, connect Android debugging tools or host a headless server.' },
     { slug: 'desktop', file: 'desktop', title: 'Desktop', description: 'Manage paired devices, terminal history, networking and access from the desktop app.' },
+    { slug: 'extensions', file: 'extensions', title: 'Extensions', description: 'Pages others make for your devices: what one may do, how you allow it, and how to write one.' },
     { slug: 'protocol', file: 'protocol', title: 'Protocol', description: 'The Athena wire protocol: pairing, presence, encrypted streams, ADB and remote shells.' },
     { slug: 'architecture', file: 'architecture', title: 'Architecture', description: 'How the Athena components fit together and where each permission is checked.' },
     { slug: 'release', file: 'release', title: 'Build & release', description: 'Build, verify and sign Athena packages for desktop and Android.' },
@@ -106,7 +107,11 @@ export default {
     { slug: 'peersus-extension', file: 'peersus-extension', title: 'Peersus extension', description: 'Proposed integration for controlling devices from Peersus through Athena.' },
   ],
   elsewhere(href) {
-    if (href.startsWith('../.github/')) return github + '/tree/main/' + href.slice(3);
+    if (href.startsWith('../')) return github + '/tree/main/' + href.slice(3);
+    // Why things are as they are is for whoever works on them, and is read where the code is.
+    if (href.startsWith('decisions/') || href === 'languages.md') return github + '/blob/main/docs/' + href;
+    // Kept beside the code and not in the repository: its words alone.
+    if (href === 'engineering-log.md') return;
     throw new Error('Unknown document: ' + href);
   },
 };

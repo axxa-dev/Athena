@@ -151,6 +151,7 @@ this says so.
 | `unpair DEVICE` | End the pairing (the device is told when it can be reached) and forget it here. | `unpaired NAME` |
 | `add CODE` | Remember a device by its connect code, without pairing. | `KEYPREFIX  NAME` |
 | `devices` (also `phones`) | The devices this computer knows. | `KEYPREFIX  NAME  KIND  paired\|not paired  reached Ns ago` per device; how to connect, on standard error |
+| `devices --json [--watch]` | The same for another program: see [below](#for-another-program). | one line of JSON; with `--watch` another one whenever something is different |
 | `rename DEVICE NAME` | Ask a paired device that is reachable now to take this name; it keeps it itself. | `KEYPREFIX  NAME`, the name it answered with |
 | `forget DEVICE` | Forget a device. | `forgot NAME` |
 | `caps DEVICE` | Ask a device what it lets this computer do. | `name NAME`, then one capability per line (`adb_tunnel` a phone's ADB, `shell` a computer's commands and terminal) or `nothing offered` |
@@ -158,6 +159,9 @@ this says so.
 | `adb PHONE ARGS…` | Run `adb -s <phone> ARGS…`. | adb's own; exit code adb's |
 | `shell DEVICE [COMMAND…]` | One command on the device, or its shell without one: a computer's own shell (a terminal, as `connect`), a phone's `adb shell`. | the shell's; exit code the command's |
 | `logcat PHONE [ARGS…]` | `adb logcat ARGS…`, until Ctrl-C. | the log |
+| `update [--install]` | Whether there is a newer Athena on GitHub; `--install` puts it in place of this one if its list is signed (see [Updates](desktop.md#updates)). One that was built by hand says so and asks nobody. | `VERSION  PAGE` of the newer one |
+| `extension …` | Pages others make for your devices: see [Extensions](#extensions). | |
+| `reports [NAME]` | What was kept of the times Athena failed on this computer; with a name, that report. `--forget` deletes them. `--capture on` has the programs watched for crashes from their next start on, which keeps a minidump of one (Linux; see [Diagnostics](desktop.md#diagnostics)). | one per line: its name, when, how much, what |
 
 The commands that open a connection (`pair`, `connect`, `caps`, `rename`, `adb`, `shell`, `logcat`) take `--internet` to go
 beyond this network when Network says this network only.
@@ -169,13 +173,17 @@ computer's own ADB offered to them (which is how the tunnel is tested without a 
 
 | Command | What it does |
 | --- | --- |
-| `serve --shell [--internet]` | Run the commands of allowed devices, and give them a terminal, as the person who started it, as `sshd` does. A device let in may also rename this computer (`athena rename`), which is said on standard output. Prints `identity KEY` and, on this network, `connect CODE`. Ctrl-C stops; `kill -HUP` reloads the grants. |
+| `serve --shell [--internet]` | Run the commands of allowed devices, and give them a terminal, as the person who started it, as `sshd` does. A device let in may also rename this computer (`athena rename`), which is said on standard output. Prints `identity KEY` and, on this network, `connect CODE`. Ctrl-C stops; `kill -HUP` has it read again what is kept, for whoever changed that by other means than `athena`. |
 | `serve --adb 127.0.0.1:5555 [--internet]` | Serve the ADB daemon at that loopback address to allowed devices instead. |
 | `service install --shell [--internet]` (or `--adb ADDR`) | Write a service of yours for that `serve` and start it: the system starts it with the computer and brings it back when it fails. Again, to change what it offers. Linux with systemd; it says so when the system will stop it at sign-out. |
 | `service status` / `service remove` | Whether it runs; stop it and take it away (the key and the grants stay). |
 | `grant KEY --always --allow shell` | Allow a device this computer's commands: what a line of `authorized_keys` gives. `--allow adb_tunnel` (the default) allows the ADB instead; `--for 2h` in place of `--always` (`90s`, `15m`, `2h`, `7d`). |
-| `revoke KEY` | Take it back; its open sessions end within a few seconds, in a running `serve`, service or window alike (at once on `SIGHUP`, or `systemctl --user reload athena` for a service). |
+| `revoke KEY` | Take it back; its open sessions end, in a running `serve` or service alike. |
 | `list` | Who is let in here, what each may do and for how long: `peer:KEY  WHAT  until revoked  NAME`. Not the devices this computer reaches: that is `devices`. |
+
+Whatever a command changes here, a `serve` or a desktop service that runs in the same folder has read when the command
+ends: who is let in, the devices, this computer's name, picture and identity, the settings. If it does not answer, the
+command says so and fails; the change is kept, and counts when the service starts again.
 
 Where the only way out is an HTTP proxy, `serve --internet` reaches the relays through it when `HTTP_PROXY` or
 `HTTPS_PROXY` is set in its environment (a systemd service does not have the variables of your shell).
@@ -188,6 +196,41 @@ file or socket on `athena`'s input is passed to the command, as `ssh` does (`ath
 `-n` passes nothing, for a script that reads that input itself. A terminal or `/dev/null` is never passed on. Input cut
 off before its end stops the command. A computer whose Athena is older refuses a command with input; update it there.
 
+### For another program
+
+`athena devices --json` says all of it in one line. What is there stays as it is, and more may come beside it, so pass over what
+you do not know; a `version` other than 1 means something else.
+
+```json
+{"version": 1, "devices": [{"key": "9f3c…", "name": "Lab", "kind": "computer", "paired": true, "state": "here", "terminal": true}]}
+```
+
+| Field | |
+| --- | --- |
+| `key` | What it is known by, whatever it is called. Every command takes it for the name. |
+| `kind` | `phone`, `computer`, or `unknown` until it answered once. |
+| `paired` | Both people agreed: it lets this computer in, and is let in here. |
+| `state` | `here`, `asleep` (reached, and it says so), `away`, or `unknown`: it is not paired, or the background service does not run. |
+| `terminal` | `athena connect KEY` gives a terminal on it. |
+
+`--watch` writes the whole line again whenever something in it is different, and ends with the service. Why `connect` ended is in
+its [code](#exit-codes).
+
+### Extensions
+
+What an extension is, and what keeps it apart, is in [extensions.md](extensions.md). The window runs them.
+
+| Command | What it does |
+| --- | --- |
+| `extension list` | What is installed: its id, version and name, its pages, each right with its commands, and what is allowed on which device. |
+| `extension show FILE` | The same of a file, its licence, its notice, and the line that installs it. Nothing is installed. |
+| `extension add FILE --agree DIGEST` | Install it, or another version of one that is here. The digest says which file you read about; without it, what there is to read is printed and nothing is installed. It may do nothing until you allow it, whatever the version before had. |
+| `extension allow ID RIGHT --on DEVICE [--ask]` | Give it a right it asks for on one device, or on this computer with `--on here`. With `--ask` the window asks before each command. |
+| `extension deny ID [RIGHT --on DEVICE]` | Take that right back, or with the id alone everything it has. The next command is refused. |
+| `extension did` | What the extensions did: each command, where and when, and what came of it. |
+| `extension remove ID` | Let go of it, and of everything it kept. |
+| `extension pack FOLDER MODULE [-o FILE]` | For whoever makes one: put a module together with its manifest, languages and picture. |
+
 ## Files
 
 All in the `--home` folder:
@@ -199,9 +242,21 @@ All in the `--home` folder:
 | `profile.json`, `profile.rgba` | The name, and the picture as 128×128 raw pixels. |
 | `phones.json` | The devices added: key, last connect code, the name and picture each last sent, what it offers, last answer. |
 | `settings` | The window's choices (appearance, accent, motion). |
+| `extensions/` | The extensions, what each may do on which device (`rights.json`), what each keeps (`kept/`), and what they did (`did/`). |
+| `diagnostics/` | What was kept of the times Athena failed (`athena reports`). |
 | `grants.json`, `cards.json` | Only when serving: who is allowed, and the names and pictures they sent. |
 
 ## Exit codes
 
-`0` success; `1` a Athena error (the line on standard error says which); for `adb`, `shell` and `logcat`, adb's own
-code, or `130` after Ctrl-C.
+`0` success; `1` an error of Athena's (the line on standard error says which). `connect`, `shell`, `adb` and `logcat` end with
+the code of the command or the shell they were for, or `130` after Ctrl-C. When there was none, because Athena did not get
+that far:
+
+| | |
+| --- | --- |
+| `69` | The device was not reached: its host is off, or it is away. |
+| `77` | The device does not let this one in: it was never paired, or was unpaired there. |
+| `255` | Anything else, as with `ssh`. |
+
+A shell may end with any of these too. A terminal that was open says `Connection to NAME closed.` on standard error as it
+ends; one that was not opened says `athena: ` and why.
