@@ -4,6 +4,8 @@
 
 This is the initial source preview. No stable release or compatibility guarantee is implied.
 
+- Athena also comes as an AppImage, as a Flatpak and as a macOS application. In the Flatpak, the terminal and `adb` are your computer's own, outside the sandbox.
+- A phone whose system hides the wireless-debugging port from applications is reached too: before, its host was on and closed every connection.
 - Athena speaks your language, once somebody translated it: the window, the notifications and the panel that asks for a permission. It follows the device, or what you choose under Language, and a file of your own can be added. Romanian is the first. See [languages](docs/languages.md).
 - Appearance and Languages have pages of their own. A language can be downloaded without using it, and removed again.
 - Extensions: pages others make for your devices, each a file you add. One runs apart from Athena, in a process that reaches nothing. You read its licence and its notice before it is installed, and it may do nothing until you allow it: commands you see word by word, for one device at a time, off, asked each time or allowed. The page Permissions has all of it together, takes everything back with one press, and says what each of them did. Three come with the source: the apps of a phone, an overview of a phone or computer, and screenshots. `athena extension` does the same in a terminal. See [extensions](docs/extensions.md).
