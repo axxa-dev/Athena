@@ -8,8 +8,8 @@
 use crate::settings::Settings;
 pub use ::updates::Build;
 use ::updates::{
-    Artifact, Digest, Follow, Found, Kind, LIST, MOST_LISTED, Publisher, SIGNATURE, Signed,
-    listing, newest,
+    Artifact, Channel, Digest, Follow, Found, Kind, LIST, MOST_LISTED, Publisher, SIGNATURE,
+    Signed, listing, newest,
 };
 use athena_api::{Sentence, sentence};
 use athena_net::web::{NotFetched, Web};
@@ -503,7 +503,7 @@ fn not_fetched(why: NotFetched) -> Sentence {
 mod tests {
     use super::*;
     use ::updates::{
-        Channel, Programs,
+        Programs,
         publish::{Built, archive, public_key, publish},
     };
     use std::collections::HashMap;
