@@ -13,7 +13,7 @@ const first = hero({
   label: ['Remote access', 'Open source'],
   title: ['Your devices.', 'One command'],
   text: 'Open a shell on your computer or reach your Android phone’s ADB over the internet. Encrypted end to end, without an account.',
-  actions: [['/start/', 'Get started <span aria-hidden="true">→</span>'], ['/playground/', '<span aria-hidden="true">&gt;_</span> Try the CLI']],
+  actions: [['/install/', 'Install <span aria-hidden="true">→</span>'], ['/playground/', '<span aria-hidden="true">&gt;_</span> Try the CLI']],
   // The light behind her is a file of its own, put into the page so that Pause reaches it.
   scene: readFileSync('site/scene.html', 'utf8').replace('<!-- solar-aureole -->', () => readFileSync('assets/site/aureole.svg', 'utf8')),
 });
@@ -38,7 +38,7 @@ pocket    phone       paired</div></div>
 });
 
 const start = chapter({
-  id: 'start', label: 'Get started', title: 'Start with <em>two devices</em>',
+  id: 'start', label: 'Install', title: 'Start with <em>two devices</em>',
   lead: 'Athena is a development preview: expect changes. Install it on both devices, then pair them.',
   body: '<div class="snippet"><code>curl -fsSL https://athena.axxa.dev/install.sh | sh</code><button id="copy">Copy</button></div>\n' + steps([
     ['Linux', 'One command', 'It installs for your user, without administrator rights, and checks the release’s signature before anything runs. ' + link('/install.sh', 'Read install.sh first →'), link(github + '/releases', 'All releases ↗')],
@@ -115,7 +115,10 @@ export default {
       description: 'Remote shells and Android debugging between your own devices.' },
     { at: '/playground/', nav: 'Playground', title: 'Playground', sections: [playground],
       description: 'Try Athena commands in a local browser demo without contacting a device.' },
-    { at: '/start/', nav: 'Get started', title: 'Get started', sections: [start],
+    { at: '/install/', nav: 'Install', title: 'Install', sections: [start],
+      description: 'Build the client, pair a phone or grant access on a server and open your first session.' },
+    // The address this page had first: links to it are out there.
+    { at: '/start/', title: 'Install', sections: ['start'],
       description: 'Build the client, pair a phone or grant access on a server and open your first session.' },
     { at: '/architecture/', nav: 'Architecture', title: 'Architecture', sections: [architecture],
       description: 'An interactive map of Athena: what runs on each device, what crosses between them and who decides.' },
