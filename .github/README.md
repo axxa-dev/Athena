@@ -22,7 +22,7 @@ Pair once. Connect directly when possible, or through an encrypted relay when ne
 | Linux, without installing | The AppImage from the [newest release](https://github.com/axxa-dev/Athena/releases): make it executable and open it |
 | Linux, as a Flatpak | The `.flatpak` from the [newest release](https://github.com/axxa-dev/Athena/releases): `flatpak install --user FILE` |
 | Android 11 or later | Google Play, closed testing (see below), or the APK from the [newest release](https://github.com/axxa-dev/Athena/releases) |
-| Windows (x86-64) | Unpack the archive from the [newest release](https://github.com/axxa-dev/Athena/releases) and open `athena-desktop.exe` |
+| Windows (x86-64) | Not in the Microsoft Store yet. Unpack the archive from the [newest release](https://github.com/axxa-dev/Athena/releases) and open `athena-desktop.exe` |
 | macOS (Apple silicon or Intel) | Unzip `Athena.app` from the [newest release](https://github.com/axxa-dev/Athena/releases). It is not notarized: allow it once in System Settings, Privacy & Security. It has not been tried on a real Mac yet |
 
 The Linux installer puts Athena in `~/.local` for your user, without administrator rights. Before anything runs it checks
