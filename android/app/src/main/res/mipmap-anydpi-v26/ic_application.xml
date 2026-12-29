@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What Android itself shows: its settings, its questions, its notifications. A drawing that is not made of these layers it
-     puts on a grey plate, and makes it smaller. The home screen shows ic_launcher, which has nothing behind it. -->
+<!-- What Android itself shows: its settings, its questions, its notifications. The home screen shows ic_launcher, which has nothing
+     behind it. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@android:color/black" />
-    <foreground android:drawable="@drawable/ic_application_foreground" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
     <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>

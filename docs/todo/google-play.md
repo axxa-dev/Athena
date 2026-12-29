@@ -8,4 +8,4 @@
 
 Capturile se refac cu `ATHENA_STORE_SHOTS=<dosar> cargo test -p athena-ui store_screenshots -- --ignored`.
 
-- [ ] dev.7: capturi noi, făcute pe Xen dev.10.
+- [x] dev.7: capturi noi, făcute pe Xen dev.10.

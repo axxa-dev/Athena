@@ -213,6 +213,10 @@ impl Phones {
     pub fn find(&self, what: &str) -> Result<Phone, Sentence> {
         let what = what.trim();
         let phones = self.list();
+        // A whole key comes first: a device may call itself by the key of another.
+        if let Some(phone) = phones.iter().find(|p| p.key.eq_ignore_ascii_case(what)) {
+            return Ok(phone.clone());
+        }
         if let Some(phone) = phones.iter().find(|p| p.name.eq_ignore_ascii_case(what)) {
             return Ok(phone.clone());
         }
@@ -312,6 +316,20 @@ mod tests {
         let id = athena_net::SecretKey::generate().public();
         let key: String = id.as_bytes().iter().map(|b| format!("{b:02x}")).collect();
         format!("{key}@10.0.0.5:4000")
+    }
+
+    #[test]
+    fn a_whole_key_finds_its_device_and_not_one_that_is_called_by_it() {
+        let home = tempfile::tempdir().unwrap();
+        let phones = Phones::new(home.path());
+        let impostor = phones.add(&code()).unwrap();
+        let wanted = phones.add(&code()).unwrap();
+        let mut list = phones.list();
+        list.iter_mut().find(|p| p.key == impostor).unwrap().name = wanted.clone();
+        phones.save(&list).unwrap();
+        assert_eq!(phones.list()[0].name, wanted);
+        assert_eq!(phones.find(&wanted).unwrap().key, wanted);
+        assert_eq!(phones.find(&wanted.to_uppercase()).unwrap().key, wanted);
     }
 
     #[test]
