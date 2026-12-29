@@ -42,10 +42,12 @@ const start = chapter({
   lead: 'Athena is a development preview: expect changes. Install it on both devices, then pair them.',
   body: '<div class="snippet"><code>curl -fsSL https://athena.axxa.dev/install.sh | sh</code><button id="copy">Copy</button></div>\n' + steps([
     ['Linux', 'One command', 'It installs for your user, without administrator rights, and checks the release’s signature before anything runs. ' + link('/install.sh', 'Read install.sh first →'), link(github + '/releases', 'All releases ↗')],
+    ['Linux', 'AppImage or Flatpak', 'Both are in the newest release. The AppImage runs without installing. The Flatpak uses your computer’s own terminal and <code>adb</code>, outside the sandbox.', link(github + '/releases', 'Get either ↗')],
     ['Android', 'APK or Google Play', 'Android 11 or later: open the APK from the newest release. The Google Play test is not open yet.', link(github + '/releases', 'Get the APK ↗')],
     ['Windows', 'Unpack and run', 'Unpack the archive from the newest release and open <code>athena-desktop.exe</code>. This build has not been tried on many computers.', link(github + '/releases', 'Get the archive ↗')],
+    ['macOS', 'Unzip and allow', 'Apple silicon or Intel: unzip <code>Athena.app</code> from the newest release. It is not notarized, so macOS asks you to allow it once in Privacy &amp; Security. It has not been tried on a real Mac yet.', link(github + '/releases', 'Get the application ↗')],
     ['Pair', 'Tap the same numbers', 'With both on one network, choose Add device and tap the five numbers in the same order on both. For a headless server, grant access to the client’s key.', link('/docs/cli/', 'Server setup →')],
-    ['Source', 'Build it yourself', 'With Rust 1.101 or later: <code>cargo build --locked -p athena-app</code>. macOS has no package yet.', link('/docs/', 'Build instructions →')],
+    ['Source', 'Build it yourself', 'With Rust 1.101 or later: <code>cargo build --locked -p athena-app</code>.', link('/docs/', 'Build instructions →')],
   ]),
 });
 

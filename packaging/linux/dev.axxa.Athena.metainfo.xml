@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.axxa.Athena</id>
+  <name>Athena</name>
+  <summary>A terminal on your devices, and ADB, from any network</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="dev.axxa"><name>axxa.dev</name></developer>
+  <url type="homepage">https://athena.axxa.dev</url>
+  <url type="vcs-browser">https://github.com/axxa-dev/Athena</url>
+  <url type="bugtracker">https://github.com/axxa-dev/Athena/issues</url>
+  <description>
+    <p>Athena lets a device you paired use the shell of your computer, as ssh gives it, and the ADB of your phone, as if the phone were on a cable. It works on your network and across the internet, always encrypted, and with no account.</p>
+    <p>You pair two devices once. What each may do is a permission you give, for as long as you choose, and take back at any time: what was open through it closes at once.</p>
+    <p>In a Flatpak, the terminal and adb are the ones of your computer, outside the sandbox, so Athena asks to start programs there.</p>
+  </description>
+  <launchable type="desktop-id">dev.axxa.Athena.desktop</launchable>
+  <provides>
+    <binary>athena-desktop</binary>
+    <binary>athena</binary>
+  </provides>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The devices you paired</caption>
+      <image type="source" width="1080" height="760">https://raw.githubusercontent.com/axxa-dev/Athena/main/docs/images/desktop-devices.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A terminal on another computer</caption>
+      <image type="source">https://raw.githubusercontent.com/axxa-dev/Athena/main/docs/images/desktop-terminal.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.1.0" date="2026-12-29" type="development">
+      <description>
+        <p>Development releases, not yet a version to rely on.</p>
+      </description>
+    </release>
+  </releases>
+</component>

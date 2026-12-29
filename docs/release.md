@@ -10,6 +10,9 @@ is asked for by a person, and its last step, publishing, is a person's too.
 | `athena-<release>-android-aarch64.apk` | `cargo xtask android-release` | The application's signing key (`apksigner`, scheme 3: the oldest Android it installs on is 11, which reads it). |
 | `athena-<release>-linux-x86_64.tar.gz` | `cargo xtask dist` on Linux | Through the list. |
 | `athena-<release>-windows-x86_64.tar.gz` | `cargo xtask dist` on Windows | Through the list. |
+| `athena-<release>-linux-x86_64.AppImage` | `scripts/build-appimage.py`, from the Linux archive | An attestation of the build. |
+| `athena-<release>-linux-x86_64.flatpak` | `scripts/build-flatpak.py`, from the Linux archive | An attestation of the build. |
+| `athena-<release>-macos-<processor>.zip` (`aarch64`, `x86_64`) | `cargo xtask dist` on a Mac, then `scripts/package-macos.py` | An attestation of the build. Sealed without a certificate, not notarized. |
 | `SHA256SUMS` | `cargo xtask release-files` | The update key of the channel, in `SHA256SUMS.sig`: 64 bytes, Ed25519. |
 | `athena-<version>-<build>.aab` (Google Play only) | `cargo xtask android-play` | The Play upload key (`jarsigner`); Google signs what phones install. |
 
@@ -19,6 +22,17 @@ a build is one made by hand: it is named for its version alone, and never looks 
 The list has the SHA-256 of each file and of each program in an archive, in the form that `sha256sum --check` reads. It is
 what an installed Athena trusts: it takes a file only if the list, signed for its channel, names it, whatever GitHub says.
 Its text is signed after the line `athena-sums-v1`, so a signature of anything else is not one of a release.
+
+The AppImage, the Flatpak and the macOS application are not on the list, since an installed Athena is never replaced with
+one: it says that there is a newer release, and the person fetches it. Which build made a file is told by
+`gh attestation verify FILE --repo axxa-dev/Athena`.
+
+What each can do differs:
+
+| | Starts with the session | `athena` in a terminal | Terminal and `adb` |
+| --- | --- | --- | --- |
+| AppImage | Yes: the entry starts the image, so it stays where it is | A link to the image named `athena` | The computer's |
+| Flatpak | No, and it says so | `flatpak run --command=athena dev.axxa.Athena` | The computer's, started outside the sandbox (`crates/athena-net/src/outside.rs`). For this it may start any program there |
 
 The archives hold `athena`, `athena-desktop`, `athena-daemon`, `athena-wasm-host`, on Linux `athena-diag`, `LICENSE` and `NOTICE`. The version is the workspace's
 (`Cargo.toml`), with no second copy in the Android sources. The **build number** is the Android version code: Android
@@ -34,7 +48,8 @@ one.
 | `ci.yml` | Push to `main`, pull requests to `main` or `dev`, manual | `cargo xtask gate` and `android-check`, on three machines at once: formatting, Clippy and RustSec; tests; the Android check. Fork revisions need a maintainer's `run:ci` label. Only main saves the cache. |
 | `security.yml` | Push to `main`, dependency pull requests, daily and manual | RustSec, licences and sources against the lockfile. Daily and manual runs also check a disposable dependency update. |
 | `windows.yml` | On request, or called by a release build | The Windows archive, as an artifact of the run. Publishes nothing. |
-| `release.yml` (Release build) | On request only, from `main` | The chosen programs of one build number: Linux archive, Android package (signed, checked), Windows archive, the Play bundle, and `SHA256SUMS` once all three platforms are built. Publishes nothing; files are kept 14 days. |
+| `macos.yml` | On request, or called by a release build | The macOS application for both kinds of Mac, as artifacts of the run. Publishes nothing. |
+| `release.yml` (Release build) | On request only, from `main` | The chosen programs of one build number: Linux archive, AppImage and Flatpak, Android package (signed, checked), Windows archive, macOS application, the Play bundle, and `SHA256SUMS` once Linux, Android and Windows are built. A macOS that did not build holds nothing back. Publishes nothing; files are kept 14 days. |
 | `release-deploy.yml` (Release deployment) | On request only, from `main` | Sends a release build where it is asked: a published GitHub release `v<version>-<channel>.<build>`, Google Play testing, or both (the default). Each waits for the owner's approval. |
 
 A release is made in two steps: run **Release build** with a channel (`dev`, `pre`, `stable`; only `stable` is a normal

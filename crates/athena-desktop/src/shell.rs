@@ -184,11 +184,12 @@ mod tests {
     impl Sits {
         async fn down(program: &str, words: &[&str], folder: &Path) -> Self {
             let (types, keys) = mpsc::channel(64);
-            let command = pty_process::Command::new(program)
-                .args(words)
-                .current_dir(folder)
-                .env("TERM", "xterm-256color")
-                .kill_on_drop(true);
+            let command = athena_net::outside::OnTerminal {
+                program: program.into(),
+                words: words.iter().map(Into::into).collect(),
+                term: "xterm-256color".to_owned(),
+                folder: Some(folder.to_owned()),
+            };
             // Some ask what terminal this is, and wait for a while if none answers.
             let answers = types.downgrade();
             let takes = Arc::new(AtomicBool::new(false));

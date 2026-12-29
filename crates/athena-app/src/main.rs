@@ -1178,7 +1178,7 @@ async fn on_phone(serial: &str, action: Action) -> Result<ExitCode, String> {
             args
         }
     };
-    let mut child = tokio::process::Command::new(adb::program())
+    let mut child = athena_net::outside::command(adb::program())
         .arg("-s")
         .arg(serial)
         .args(&args)

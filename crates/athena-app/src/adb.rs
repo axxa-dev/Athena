@@ -17,7 +17,7 @@ pub fn program() -> OsString {
 }
 
 fn adb() -> Command {
-    let mut command = Command::new(program());
+    let mut command = athena_net::outside::command(program());
     command.stdin(Stdio::null()).kill_on_drop(true);
     command
 }

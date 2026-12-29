@@ -11,6 +11,8 @@ pub mod discovery;
 pub mod endpoint;
 pub mod host;
 pub mod identity;
+#[cfg(feature = "shell")]
+pub mod outside;
 pub mod pair;
 pub mod permissions;
 pub mod presence;

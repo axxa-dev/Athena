@@ -149,6 +149,14 @@ fn take_over(before: (&Path, &str), now: (&Path, &str)) -> Result<(), Sentence> 
 #[cfg(unix)]
 pub(crate) fn startup(change: Option<bool>) -> Result<bool, Sentence> {
     use athena_ui::native::DESKTOP_ID;
+    if athena_net::outside::closed_in() {
+        return match change {
+            Some(true) => Err(sentence!(
+                "From a Flatpak, Athena cannot start with your session. The AppImage and the archive can."
+            )),
+            _ => Ok(false),
+        };
+    }
     let command = command()?;
     let of = |name| {
         let entry = entry(name, &command, cfg!(target_os = "macos"));

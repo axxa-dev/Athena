@@ -122,6 +122,11 @@ fn lingering() -> Option<bool> {
 /// Write the unit for this program, have it started now and with the computer, and say what was done. Installing again
 /// replaces what the host offers and starts it again.
 pub fn install(offer: &Offer) -> Result<Vec<String>, String> {
+    if athena_net::outside::closed_in() {
+        return Err(
+            "a Flatpak cannot install a service: use the archive or the AppImage for that".into(),
+        );
+    }
     let program = std::env::current_exe().map_err(|e| e.to_string())?;
     let path = unit_path()?;
     let folder = path.parent().ok_or("the unit has no folder")?;

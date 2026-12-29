@@ -141,7 +141,7 @@ pub async fn by_adb(
     stop: impl Future<Output = ()>,
 ) -> Result<Ran, Sentence> {
     let line = quoted(words)?;
-    let mut adb = tokio::process::Command::new(crate::adb::program());
+    let mut adb = athena_net::outside::command(crate::adb::program());
     adb.args(["-s", serial, "shell", "-T", &line]);
     let mut kept = Kept::default();
     let code = in_time(async {
@@ -161,7 +161,7 @@ pub async fn here(words: &[String], stop: impl Future<Output = ()>) -> Result<Ra
             "that command cannot be sent: it is empty, or holds a NUL"
         ));
     };
-    let mut command = tokio::process::Command::new(program);
+    let mut command = athena_net::outside::command(program);
     command.args(words);
     if let Some(home) = std::env::home_dir() {
         command.current_dir(home);

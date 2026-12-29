@@ -1749,7 +1749,7 @@ async fn follow_direct(desk: &Desk, direct: &Direct) {
 #[cfg(feature = "desktop")]
 async fn follow_adb(desk: &Desk, serial: &str) {
     use tokio::io::{AsyncBufReadExt, BufReader};
-    let child = tokio::process::Command::new(adb::program())
+    let child = athena_net::outside::command(adb::program())
         .args(["-s", serial, "logcat", "-v", "time", "-T", "200"])
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())

@@ -955,6 +955,10 @@ msgstr ""
 msgid "Found the pairing dialog. Tap Enter code and type the six digits it shows."
 msgstr ""
 
+#: crates/athena-desktop/src/startup.rs
+msgid "From a Flatpak, Athena cannot start with your session. The AppImage and the archive can."
+msgstr ""
+
 #: crates/athena-ui/src/lib.rs
 msgid "Full"
 msgstr ""

@@ -9,6 +9,8 @@
 use crate::ipc::{self, Answer, Call};
 use athena_api::{Sentence, Words, sentence};
 use athena_app::languages::Shown;
+#[cfg(unix)]
+use athena_net::outside::{OnTerminal, closed_in};
 use athena_ui::{
     Accent, Appearance, DeviceId, DeviceRequest, DeviceRow, Face, FailureStep, Failures,
     LanguageChoices, LanguageStep, NetworkChoices, UpdateStep, Updates,
@@ -504,16 +506,17 @@ impl DesktopBackend for Remote {
     #[cfg(unix)]
     fn own_terminal(&self, io: athena_ui::desktop::TerminalIo) -> bool {
         self.runtime.spawn(async move {
-            let mut shell = athena_net::shell::terminal_command("", "xterm-256color");
+            let mut shell = OnTerminal::shell("", "xterm-256color");
             if let Some(folder) = io.folder {
                 // Said here: a shell that cannot start in a folder does not say which.
                 let there = tokio::fs::metadata(&folder).await;
-                if !there.is_ok_and(|found| found.is_dir()) {
+                // From a Flatpak the person's folders are not seen.
+                if !closed_in() && !there.is_ok_and(|found| found.is_dir()) {
                     let folder = folder.display().to_string();
                     let why = sentence!("There is no folder {folder} here.", folder = folder);
                     return (io.finish)(Err(why));
                 }
-                shell = shell.current_dir(folder);
+                shell.folder = Some(folder);
             }
             let begun = |_process| {
                 #[cfg(target_os = "linux")]
@@ -531,10 +534,12 @@ impl DesktopBackend for Remote {
         if !serial.is_empty() {
             let serial = serial.to_owned();
             self.runtime.spawn(async move {
-                let adb = pty_process::Command::new(athena_app::adb::program())
-                    .args(["-s", &serial, "shell", "-tt"])
-                    .env("TERM", "xterm-256color")
-                    .kill_on_drop(true);
+                let adb = OnTerminal {
+                    program: athena_app::adb::program(),
+                    words: ["-s", &serial, "shell", "-tt"].map(Into::into).into(),
+                    term: "xterm-256color".to_owned(),
+                    folder: None,
+                };
                 let result = on_terminal(adb, io.size, io.keys, io.output, |_| {}).await;
                 (io.finish)(result.map_err(Sentence::quoted));
             });
@@ -651,7 +656,7 @@ impl DesktopBackend for Remote {
 /// number of its process.
 #[cfg(unix)]
 pub(crate) async fn on_terminal(
-    command: pty_process::Command,
+    command: OnTerminal,
     size: (u16, u16),
     mut keys: tokio::sync::mpsc::Receiver<athena_api::shell::Keys>,
     output: athena_ui::desktop::TerminalOutput,
@@ -659,9 +664,7 @@ pub(crate) async fn on_terminal(
 ) -> Result<Option<i32>, pty_process::Error> {
     use athena_api::shell::Keys;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    let (pty, slave) = pty_process::open()?;
-    pty.resize(pty_process::Size::new(size.0, size.1))?;
-    let mut child = incidents::as_before(|| command.spawn(slave))?;
+    let (pty, mut child) = command.start(size.0, size.1)?;
     if let Some(process) = child.id() {
         begun(process);
     }
@@ -701,12 +704,17 @@ mod tests {
         let (typed, keys) = tokio::sync::mpsc::channel(4);
         let shown = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let screen = shown.clone();
-        let shell = pty_process::Command::new("/bin/sh").env("TERM", "xterm-256color");
+        let sh = || OnTerminal {
+            program: "/bin/sh".into(),
+            words: Vec::new(),
+            term: "xterm-256color".to_owned(),
+            folder: None,
+        };
         for line in ["stty size; echo $((6*7))-$TERM\n", "exit 3\n"] {
             typed.send(Keys::Typed(line.into())).await.unwrap();
         }
         let output = Box::new(move |bytes: &[u8]| screen.lock().unwrap().extend_from_slice(bytes));
-        let ended = on_terminal(shell, (33, 77), keys, output, |_| {}).await;
+        let ended = on_terminal(sh(), (33, 77), keys, output, |_| {}).await;
         let ended = ended.unwrap();
         assert_eq!(ended, Some(3));
         let shown = String::from_utf8(shown.lock().unwrap().clone()).unwrap();
@@ -717,9 +725,8 @@ mod tests {
         // The window lets go of it: the shell ends with it.
         let (typed, keys) = tokio::sync::mpsc::channel(4);
         drop(typed);
-        let shell = pty_process::Command::new("/bin/sh").kill_on_drop(true);
         assert_eq!(
-            on_terminal(shell, (24, 80), keys, Box::new(|_| {}), |_| {})
+            on_terminal(sh(), (24, 80), keys, Box::new(|_| {}), |_| {})
                 .await
                 .unwrap(),
             None

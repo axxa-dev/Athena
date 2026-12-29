@@ -30,7 +30,7 @@ incidents = { workspace = true, optional = true }
 
 [target.'cfg(unix)'.dependencies]
 # `process`: ending a command and what it started (shell.rs).
-rustix = { workspace = true, features = ["process"] }
+rustix = { workspace = true, features = ["process", "pty"] }
 pty-process = { workspace = true, optional = true }
 
 [features]

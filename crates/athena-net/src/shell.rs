@@ -509,14 +509,8 @@ const HANG_UP: std::time::Duration = std::time::Duration::from_secs(2);
 #[cfg(all(feature = "shell", unix))]
 async fn serve_terminal(mut tx: SendStream, mut rx: RecvStream, line: &str, terminal: Terminal) {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    let opened = (|| {
-        let (pty, pts) = pty_process::open()?;
-        pty.resize(pty_process::Size::new(terminal.rows, terminal.columns))?;
-        let shell = terminal_command(line, &terminal.term);
-        let child = incidents::as_before(|| shell.spawn(pts))?;
-        Ok::<_, pty_process::Error>((pty, child))
-    })();
-    let (pty, mut child) = match opened {
+    let shell = crate::outside::OnTerminal::shell(line, &terminal.term);
+    let (pty, mut child) = match shell.start(terminal.rows, terminal.columns) {
         Ok(opened) => opened,
         Err(error) => return fail(&mut tx, &error.to_string()).await,
     };
@@ -626,25 +620,6 @@ async fn serve_terminal(mut tx: SendStream, _rx: RecvStream, _line: &str, _termi
     .await;
 }
 
-/// The person's shell on a terminal of the kind `term`: `line` run by it, or, with none, the shell itself as when they
-/// sign in (it reads their profile), in their home folder.
-#[cfg(all(feature = "shell", unix))]
-pub fn terminal_command(line: &str, term: &str) -> pty_process::Command {
-    let shell = std::env::var_os("SHELL")
-        .filter(|shell| std::path::Path::new(shell).is_absolute())
-        .unwrap_or_else(|| "/bin/sh".into());
-    let mut command = pty_process::Command::new(shell);
-    command = if line.trim().is_empty() {
-        command.arg("-l")
-    } else {
-        command.arg("-c").arg(line)
-    };
-    if let Some(home) = std::env::var_os("HOME") {
-        command = command.current_dir(home);
-    }
-    command.env("TERM", term).kill_on_drop(true)
-}
-
 /// Copy the command's output and error into records as they come, until both end.
 #[cfg(feature = "shell")]
 async fn relay_output(
@@ -686,7 +661,7 @@ fn command(run: &Run) -> tokio::process::Command {
     use std::process::Stdio;
     let mut command = match run.words.split_first() {
         Some((program, words)) => {
-            let mut command = tokio::process::Command::new(program);
+            let mut command = crate::outside::command(program);
             command.args(words);
             command
         }
@@ -714,11 +689,9 @@ fn command(run: &Run) -> tokio::process::Command {
 fn shell(line: &str) -> tokio::process::Command {
     #[cfg(unix)]
     {
-        let shell = std::env::var_os("SHELL")
-            .filter(|shell| std::path::Path::new(shell).is_absolute())
-            .unwrap_or_else(|| "/bin/sh".into());
-        let mut command = tokio::process::Command::new(shell);
-        command.arg("-c").arg(line);
+        let (shell, words) = crate::outside::shell();
+        let mut command = crate::outside::command(shell);
+        command.args(words).arg("-c").arg(line);
         command
     }
     #[cfg(windows)]
