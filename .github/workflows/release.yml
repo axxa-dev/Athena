@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y squashfs-tools desktop-file-utils appstream flatpak
+          sudo apt-get install -y squashfs-tools desktop-file-utils appstream flatpak librsvg2-common
           curl --fail --location --silent --show-error -o target/runtime https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
           python3 scripts/build-appimage.py target/distribution/linux-x86_64/*.tar.gz target/runtime
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo

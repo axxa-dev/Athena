@@ -3,7 +3,8 @@
 
 ARCHIVE is what `cargo xtask dist` made (athena-…-linux-x86_64.tar.gz); the bundle is written beside it, under the same name.
 Nothing is compiled again: the programs are the ones the archive holds, so they must be built where the C library is no newer
-than the runtime's. Needs flatpak with the runtime below and its SDK, appstreamcli and desktop-file-validate.
+than the runtime's. Needs flatpak with the runtime below and its SDK, appstreamcli, desktop-file-validate and, to check the
+icon, the SVG reader of gdk-pixbuf (librsvg).
 """
 import subprocess
 import sys
