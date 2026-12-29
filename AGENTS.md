@@ -74,6 +74,7 @@ Athena lasă un dispozitiv pe care omul l-a asociat să folosească ADB-ul unui 
 - **Android refuză un pachet semnat cu altă cheie.** Un build de dezvoltare are cheia calculatorului care l-a făcut. Nu scoate niciodată aplicația ca să treci de asta: cheia, asocierile și permisiunile pleacă odată cu ea.
 - **`languages/` vine din altă ramură.** Git urmărește aici numai modelul în engleză; o copie nouă a proiectului nu are traducerile.
 - **`extensions/` este alt workspace.** `cargo fmt`, `cargo test` și `cargo common update` din rădăcină nu îl ating.
+- **`/tmp` este în RAM, iar când se umple nu mai merge nimic pe calculator** (`ENOSPC`). Ce scrie o probă stă în `target/`, nu în `/tmp`. Cine a făcut un fișier, un emulator, un proces sau o ramură de probă le șterge în aceeași sesiune, pe orice mașină, și numai pe ale lui. La fel `.backup/` și copiile `main-<commit>` de pe GitHub: se șterg când schimbarea pe care o păzeau este în `main`.
 
 <!-- common to all projects: changed in site-kit/agents/common.md, copied by kit.js -->
 ## În toate proiectele proprietarului
