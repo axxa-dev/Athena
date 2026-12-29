@@ -38,12 +38,14 @@ pocket    phone       paired</div></div>
 
 const start = chapter({
   id: 'start', label: 'Get started', title: 'Start with <em>two devices</em>',
-  lead: 'Athena is a development preview. Build it from source today. There’s no stable package yet.',
-  body: steps([
-    ['Build', 'Choose a client', 'Use Rust 1.101 or later. Build just the command line, or add the desktop window and service.', link('/docs/', 'Build instructions →')],
-    ['Authorize', 'Pair or grant', 'Compare the numbers on both screens. For a headless server, verify the client key through a trusted channel and grant shell access.', link('/docs/cli/', 'Server setup →')],
-    ['Connect', 'Work remotely', 'Use a computer’s terminal or connect a local ADB tool to a phone. To leave a terminal, type <kbd>~.</kbd> on a new line.', link('/docs/desktop/', 'Desktop guide →')],
-  ]) + '\n<div class="snippet"><code>cargo build --locked -p athena-app</code><button id="copy">Copy</button></div>',
+  lead: 'Athena is a development preview: expect changes. Install it on both devices, then pair them.',
+  body: '<div class="snippet"><code>curl -fsSL https://athena.axxa.dev/install.sh | sh</code><button id="copy">Copy</button></div>\n' + steps([
+    ['Linux', 'One command', 'It installs for your user, without administrator rights, and checks the release’s signature before anything runs. ' + link('/install.sh', 'Read install.sh first →'), link(github + '/releases', 'All releases ↗')],
+    ['Android', 'APK or Google Play', 'Android 11 or later: open the APK from the newest release. The Google Play test is not open yet.', link(github + '/releases', 'Get the APK ↗')],
+    ['Windows', 'Unpack and run', 'Unpack the archive from the newest release and open <code>athena-desktop.exe</code>. This build has not been tried on many computers.', link(github + '/releases', 'Get the archive ↗')],
+    ['Pair', 'Tap the same numbers', 'With both on one network, choose Add device and tap the five numbers in the same order on both. For a headless server, grant access to the client’s key.', link('/docs/cli/', 'Server setup →')],
+    ['Source', 'Build it yourself', 'With Rust 1.101 or later: <code>cargo build --locked -p athena-app</code>. macOS has no package yet.', link('/docs/', 'Build instructions →')],
+  ]),
 });
 
 const security = split({

@@ -4,5 +4,8 @@ import { readFileSync } from 'node:fs';
 import { build } from '../site/kit/build.js';
 import site from '../site/site.js';
 
-// The list of apps is also there for whoever asks for it by its name.
-await build(site, ({ output }) => output('apps.json', readFileSync('site/apps.json')));
+// The list of apps is also there for whoever asks for it by its name, and so is the installer for Linux.
+await build(site, ({ output }) => {
+  output('apps.json', readFileSync('site/apps.json'));
+  output('install.sh', readFileSync('site/install.sh'));
+});
