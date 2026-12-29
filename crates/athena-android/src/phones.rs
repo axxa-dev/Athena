@@ -260,10 +260,10 @@ impl DesktopBackend for PhoneDesk {
 
     /// Through this phone's own `adbd`, as another device's terminal is: with the shell's rights, not this app's few.
     fn own_terminal(&self, io: athena_ui::desktop::TerminalIo) -> bool {
-        let adb = self.owner.own_adb();
+        let owner = self.owner.clone();
         runtime().spawn(async move {
             let result = async {
-                let (address, key) = adb.ok_or(sentence!("This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."))?;
+                let (address, key) = owner.own_adb().await.ok_or(sentence!("This phone's own terminal needs Wireless debugging on and paired once: Connect, Privileged service."))?;
                 let (here, there) = tokio::io::duplex(64 * 1024);
                 let command = io.session.unwrap_or_default();
                 tokio::select! {

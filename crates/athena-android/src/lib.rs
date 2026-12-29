@@ -44,6 +44,7 @@ fn shared_owner(directory: &Path) -> Result<Arc<Owner>, Sentence> {
     let owner = Arc::new(Owner::open(directory)?);
     // A paired device may rename this phone: its own pages read the name and picture again by themselves.
     owner.accept_card_changes(|words| log::info!("{words}"));
+    owner.set_adb_finder(start::only_local_port);
     let _ = OWNER.set(owner.clone());
     Ok(owner)
 }
@@ -279,7 +280,8 @@ struct Bridge {
     kept: incidents::Folder,
 }
 
-/// Only Android's ADB manager or the local TLS property may select the tunnel destination.
+/// The tunnel's destination is what Android's ADB manager or the TLS property says; where an application may see neither,
+/// the tunnel looks for it when a caller arrives (`start::only_local_port`).
 /// A pending listener must not erase a working target from host startup.
 pub(crate) fn refresh_wireless_port(directory: &Path, reported_port: i32) -> bool {
     let Ok(owner) = shared_owner(directory) else {

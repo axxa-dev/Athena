@@ -612,7 +612,12 @@ async fn a_phone_runs_a_command_on_another_that_speaks_adb_for_it() {
         )
         .unwrap();
     let target = Arc::new(tunnel::LiveAdbPort::default());
-    target.set(Some(adbd.port()));
+    // The port it was told is gone (the switch was turned off and on), so it looks for the one that listens now.
+    static PORT: std::sync::atomic::AtomicU16 = std::sync::atomic::AtomicU16::new(0);
+    PORT.store(adbd.port(), std::sync::atomic::Ordering::SeqCst);
+    // Port 1: closed, and below what the system hands to another test.
+    target.set(Some(1));
+    target.set_finder(|| Some(PORT.load(std::sync::atomic::Ordering::SeqCst)));
     let keys = tempfile::tempdir().unwrap();
     target.set_key(Some(Arc::new(
         athena_adb::AdbKey::load_or_create(keys.path(), "Athena").unwrap(),

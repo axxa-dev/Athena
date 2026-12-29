@@ -55,7 +55,7 @@ pub(crate) fn shelf(
 
 /// Runs a program on this phone through its own `adbd`, with the shell's rights and not this app's few.
 async fn here(owner: &Owner, words: &[String], stop: Stop) -> Result<Ran, Sentence> {
-    let (address, key) = owner.own_adb().ok_or(sentence!(
+    let (address, key) = owner.own_adb().await.ok_or(sentence!(
         "For this phone itself Athena needs Wireless debugging on and paired once: Connect, Privileged service."
     ))?;
     let (near, far) = tokio::io::duplex(256 * 1024);

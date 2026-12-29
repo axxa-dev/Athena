@@ -18,7 +18,7 @@ use athena_net::{
     discovery::Announcement,
     identity, listening_port, peer_key,
     permissions::{Standing, now},
-    tunnel::{AdbTarget, LiveAdbPort},
+    tunnel::{self, AdbTarget, LiveAdbPort},
 };
 use std::{
     net::IpAddr,
@@ -306,15 +306,22 @@ impl Owner {
         self.adb.set(port);
     }
 
+    /// How the tunnel looks for that port itself, when it was told none or the one it was told is gone. It blocks.
+    pub fn set_adb_finder(&self, finder: fn() -> Option<u16>) {
+        self.adb.set_finder(finder);
+    }
+
     /// The key this device's `adbd` trusts, so that the tunnel speaks ADB for the devices the person allowed; `None` passes
     /// their bytes to `adbd` as they are.
     pub fn set_adb_key(&self, key: Option<Arc<athena_adb::AdbKey>>) {
         self.adb.set_key(key);
     }
 
-    /// Where this device's own `adbd` listens and the key it trusts, when this app has paired with it.
-    pub fn own_adb(&self) -> Option<(std::net::SocketAddr, Arc<athena_adb::AdbKey>)> {
-        Some((self.adb.address()?, self.adb.key()?))
+    /// Where this device's own `adbd` listens and the key it trusts, when this app has paired with it. The port is looked
+    /// for if it is not known.
+    pub async fn own_adb(&self) -> Option<(std::net::SocketAddr, Arc<athena_adb::AdbKey>)> {
+        let key = self.adb.key()?;
+        Some((tunnel::listening(self.adb.clone()).await?, key))
     }
 
     pub fn adb_port(&self) -> Option<u16> {

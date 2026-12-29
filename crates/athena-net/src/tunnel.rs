@@ -57,6 +57,11 @@ says!(TunnelError {
 pub trait AdbTarget: Send + Sync + 'static {
     fn address(&self) -> Option<SocketAddr>;
 
+    /// Where it listens now, for a caller that has arrived. May block, to look for a daemon that is not at `address`.
+    fn locate(&self) -> Option<SocketAddr> {
+        self.address()
+    }
+
     /// The key this device's `adbd` trusts, when this device speaks ADB for its callers; `None` passes their bytes as they
     /// are.
     fn key(&self) -> Option<Arc<athena_adb::AdbKey>> {
@@ -89,6 +94,9 @@ impl AdbTarget for LoopbackTarget {
 pub struct LiveAdbPort {
     port: AtomicU16,
     key: std::sync::Mutex<Option<Arc<athena_adb::AdbKey>>>,
+    finder: std::sync::OnceLock<fn() -> Option<u16>>,
+    /// Held while the port is looked for: callers that arrive together share one search.
+    looking: std::sync::Mutex<()>,
 }
 
 impl LiveAdbPort {
@@ -100,6 +108,11 @@ impl LiveAdbPort {
     pub fn set_key(&self, key: Option<Arc<athena_adb::AdbKey>>) {
         *self.key.lock().unwrap_or_else(|e| e.into_inner()) = key;
     }
+
+    /// How this device looks for the port itself, when it was told none or nothing listens there any more. It blocks.
+    pub fn set_finder(&self, finder: fn() -> Option<u16>) {
+        let _ = self.finder.set(finder);
+    }
 }
 
 impl AdbTarget for LiveAdbPort {
@@ -110,9 +123,36 @@ impl AdbTarget for LiveAdbPort {
         }
     }
 
+    fn locate(&self) -> Option<SocketAddr> {
+        let Some(finder) = self.finder.get() else {
+            return self.address();
+        };
+        let _looking = self.looking.lock().unwrap_or_else(|e| e.into_inner());
+        let known = self.address();
+        if let Some(address) = known
+            && std::net::TcpStream::connect_timeout(&address, ADB_DIAL_TIMEOUT).is_ok()
+        {
+            return known;
+        }
+        self.set(finder());
+        self.address()
+    }
+
     fn key(&self) -> Option<Arc<athena_adb::AdbKey>> {
         self.key.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
+}
+
+/// Where this device's ADB daemon listens now, looked for if need be (see [`AdbTarget::locate`]).
+pub async fn listening(target: Arc<dyn AdbTarget>) -> Option<SocketAddr> {
+    let found = tokio::task::spawn_blocking(move || target.locate())
+        .await
+        .ok()
+        .flatten();
+    if found.is_none() {
+        tracing::info!("this device's ADB daemon is not listening");
+    }
+    found
 }
 
 /// Serve one accepted tunnel connection until the caller leaves or its grant ends (see [`serve_granted`]).
@@ -131,7 +171,7 @@ pub async fn serve_connection(
         move |tx, rx, permissions, principal| {
             let target = target.clone();
             async move {
-                let Some(address) = target.address() else {
+                let Some(address) = listening(target.clone()).await else {
                     return;
                 };
                 // Ask again at the last moment before touching adbd, and once more when the socket exists: a revoke that

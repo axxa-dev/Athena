@@ -8,7 +8,10 @@ use athena_app::owner::Owner;
 use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr},
     path::Path,
-    sync::atomic::{AtomicU16, Ordering},
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     time::Duration,
 };
 
@@ -41,15 +44,34 @@ fn listener_ports() -> (u16, u16) {
 /// it on the network, so the system's service discovery cannot find it. Each local port in the listener range is offered a
 /// `CNXN`; only `adbd` answers it with `STLS`. Closed local ports refuse at once, so the whole range takes about a second.
 pub(crate) fn local_port() -> Option<u16> {
+    answering_ports(true).first().copied()
+}
+
+/// The same port, for carrying a caller's session: only when a single listener answers so. Any app may listen on this phone
+/// and answer as `adbd` does, so between two nothing is chosen.
+pub(crate) fn only_local_port() -> Option<u16> {
+    only(&answering_ports(false))
+}
+
+fn only(ports: &[u16]) -> Option<u16> {
+    match ports {
+        [port] => Some(*port),
+        _ => None,
+    }
+}
+
+/// The local ports that answer as a wireless-debugging `adbd`; no more are looked for after one when `first` is enough.
+fn answering_ports(first: bool) -> Vec<u16> {
     const LANES: usize = 8;
     let (low, high) = listener_ports();
-    let found = AtomicU16::new(0);
+    let found = Mutex::new(Vec::new());
+    let enough = AtomicBool::new(false);
     std::thread::scope(|scope| {
         for lane in 0..LANES {
-            let found = &found;
+            let (found, enough) = (&found, &enough);
             scope.spawn(move || {
                 for port in (u32::from(low) + lane as u32..=u32::from(high)).step_by(LANES) {
-                    if found.load(Ordering::Relaxed) != 0 {
+                    if enough.load(Ordering::Relaxed) {
                         return;
                     }
                     let Ok(port) = u16::try_from(port) else {
@@ -57,14 +79,19 @@ pub(crate) fn local_port() -> Option<u16> {
                     };
                     let address = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
                     if offers_tls(address, Duration::from_millis(500)) {
-                        found.store(port, Ordering::Relaxed);
-                        return;
+                        found
+                            .lock()
+                            .unwrap_or_else(|poisoned| poisoned.into_inner())
+                            .push(port);
+                        enough.store(first, Ordering::Relaxed);
                     }
                 }
             });
         }
     });
-    Some(found.into_inner()).filter(|port| *port != 0)
+    found
+        .into_inner()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 fn key(directory: &Path) -> Result<AdbKey, Sentence> {
@@ -146,4 +173,16 @@ pub(crate) fn run(
             .map_err(Sentence::quoted)?;
     let output = connection.shell(command).map_err(Sentence::quoted)?;
     Ok(String::from_utf8_lossy(&output).into_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::only;
+
+    #[test]
+    fn a_session_is_carried_only_to_the_one_listener_that_answers_as_adbd() {
+        assert_eq!(only(&[]), None);
+        assert_eq!(only(&[41_000]), Some(41_000));
+        assert_eq!(only(&[41_000, 42_000]), None);
+    }
 }
