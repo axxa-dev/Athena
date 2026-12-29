@@ -14,8 +14,17 @@ pub(crate) fn program() -> Result<PathBuf, Sentence> {
     Ok(window.with_file_name(format!("athena-daemon{}", std::env::consts::EXE_SUFFIX)))
 }
 
+/// What starts the service when the person signs in. From an AppImage that is the image itself: its programs are in place
+/// only while it runs, and it hands `--login` to the service.
+fn starts() -> Result<PathBuf, Sentence> {
+    match std::env::var_os("APPIMAGE").map(PathBuf::from) {
+        Some(image) if image.is_absolute() => Ok(image),
+        _ => program(),
+    }
+}
+
 fn command() -> Result<String, Sentence> {
-    let path = program()?;
+    let path = starts()?;
     if !path.is_file() {
         return Err(sentence!(
             "The background service is missing beside the window."

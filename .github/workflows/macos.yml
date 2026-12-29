@@ -1,0 +1,52 @@
+name: macOS programs
+# Athena.app for one kind of Mac each, zipped. Release build calls it; it can also be asked for by itself (Actions, Run
+# workflow), to see that the programs still build there. It publishes nothing. Sealed without a certificate, not notarized.
+on:
+  workflow_call:
+    inputs:
+      release:
+        type: string
+        default: ''
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    name: macOS programs (${{ matrix.processor }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - processor: aarch64
+            runner: macos-15
+          - processor: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      CARGO_INCREMENTAL: '0'
+      # Empty when it is asked for by itself: such a build is no release, and looks for none.
+      ATHENA_RELEASE: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The compiler Cargo.toml declares
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["rust-version"])')
+          rustup toolchain install "$version" --profile minimal
+          rustup default "$version"
+      - name: Programs, optimized, as one application
+        run: |
+          set -euo pipefail
+          cargo xtask dist
+          python3 scripts/package-macos.py target/distribution/macos-*/*.tar.gz
+          target/release/athena --version
+          ls -l target/distribution/macos-*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-macos-${{ matrix.processor }}
+          path: target/distribution/macos-*/*.zip
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
