@@ -1,6 +1,7 @@
 // What the site says and in which order. How it is made: site/kit/README.md.
 import { readFileSync } from 'node:fs';
 import apps from './apps.json';
+import { map } from './architecture.js';
 import { catalog } from './catalog.js';
 import { article, chapter, hero, image, license, link, plain, questions, split, stars, steps } from './kit/parts.js';
 
@@ -98,6 +99,8 @@ const privacy = article({
 <p>Athena is not meant for children. When what Athena sends changes, this page changes with it, with a new date at the top.`,
 });
 
+const architecture = plain({ id: 'architecture', html: map + '\n<p class="map-more">The whole text: ' + link('/docs/architecture/', 'Architecture in the docs →') + '</p>' });
+
 export default {
   name,
   image: { width: 1200, height: 630, alt: 'Athena: a terminal on your devices. Its winged emblem beside a red-haired Valkyrie and a guiding star' },
@@ -111,6 +114,8 @@ export default {
       description: 'Try Athena commands in a local browser demo without contacting a device.' },
     { at: '/start/', nav: 'Get started', title: 'Get started', sections: [start],
       description: 'Build the client, pair a phone or grant access on a server and open your first session.' },
+    { at: '/architecture/', nav: 'Architecture', title: 'Architecture', sections: [architecture],
+      description: 'An interactive map of Athena: what runs on each device, what crosses between them and who decides.' },
     { at: '/apps/', nav: 'Apps', title: 'Apps using Athena', sections: [directory],
       description: 'A curated directory of apps that use Athena, starting with Peersus Community for Android.' },
     { at: '/security/', nav: 'Security', title: 'Security', sections: [security, report],

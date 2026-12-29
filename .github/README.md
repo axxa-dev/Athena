@@ -12,8 +12,19 @@ Pair once. Connect directly when possible, or through an encrypted relay when ne
   <a href="SECURITY.md">Security</a> · <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-**Development preview · Apache-2.0.** There is no supported release yet. Build from source and check the
-[change log](CHANGELOG.md) for compatibility notes.
+**Development preview · Apache-2.0.** There is no supported release yet. Check the [change log](CHANGELOG.md) for compatibility notes.
+
+## Install
+
+| System | How |
+| --- | --- |
+| Linux (x86-64) | `curl -fsSL https://athena.axxa.dev/install.sh \| sh` |
+| Android 11 or later | The APK from the [newest release](https://github.com/axxa-dev/Athena/releases) |
+| Windows (x86-64) | Unpack the archive from the [newest release](https://github.com/axxa-dev/Athena/releases) and open `athena-desktop.exe` |
+| macOS | No package yet: [build it](#build) |
+
+The Linux installer puts Athena in `~/.local` for your user, without administrator rights. Before anything runs it checks
+the release's signed list and the archive; read [`install.sh`](../site/install.sh) first if you prefer.
 
 ## Quick start
 

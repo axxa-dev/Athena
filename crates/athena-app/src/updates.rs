@@ -29,7 +29,13 @@ const REPOSITORY: &str = "axxa-dev/Athena";
 /// Who makes the releases. While a channel has no key here, its releases are only told of, and fetched by hand.
 const PUBLISHER: Publisher = Publisher {
     product: "athena",
-    keys: &[],
+    keys: &[(
+        Channel::Dev,
+        [
+            19, 188, 68, 214, 111, 36, 112, 227, 19, 0, 76, 152, 182, 50, 98, 52, 255, 233, 230,
+            241, 211, 9, 156, 101, 225, 46, 188, 138, 112, 77, 39, 78,
+        ],
+    )],
 };
 /// What the person chose, among the settings.
 const DAILY: &str = "updates.daily";

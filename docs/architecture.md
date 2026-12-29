@@ -3,7 +3,8 @@
 Athena lets a computer control a device's ADB over any network, and gives apps on that device a
 permission-checked privileged API in the style of Shizuku and Stellar. This file says what exists,
 what is a decision, and what is not built or not verified. How to use it: [the command line](cli.md),
-[the desktop window](desktop.md), [the protocol](protocol.md).
+[the desktop window](desktop.md), [the protocol](protocol.md). The same at a glance, and step by step:
+[the map](https://athena.axxa.dev/architecture/).
 
 ## What is portable, and what is not
 
