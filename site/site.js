@@ -71,6 +71,31 @@ const terms = license({
   figure: image('/assets/figure.webp', 960, 998, 'The Valkyrie of Athena stands with a tall sword, and together they are the letter A', ' loading="lazy"'),
 });
 
+// What the app and this site send, and to whom. Google Play links here: it changes together with what the code does.
+const privacy = article({
+  id: 'privacy', title: 'Privacy policy',
+  text: `<strong>In effect since December 29, 2026.</strong> For the Athena apps on Android, Linux, Windows and macOS, including the one from Google Play, and for this website. Athena is made by axxa.dev. Questions and requests: <a href="mailto:a@axxa.dev">a@axxa.dev</a>.</p>
+<h2>In short</h2>
+<p>No account, no ads, no analytics. The author of Athena does not receive your files, commands, contacts or usage data. Your devices talk to each other, encrypted end to end.</p>
+<h2>What stays on your device</h2>
+<p>The private key that is your device’s identity, the devices you paired, what you allowed and to whom, your settings, the activity history and the diagnostics. Nothing sends them to us. Clear the app’s storage or uninstall it, and Android removes them.</p>
+<h2>What your devices tell each other</h2>
+<p>Paired devices exchange the device’s name, its picture if you chose one, whether it is awake, and what you ask for: ADB traffic, terminal sessions, commands and their results. This is encrypted between their keys. A paired device can do what you allowed it; with ADB that includes installing apps and reading files. Pair only devices you trust.</p>
+<h2>What others can see</h2>
+<p>To find your devices beyond your network, Athena uses the iroh network run by n0. Your device publishes its public identifier and the relay it can be reached through to n0’s address lookup, and connects to a relay. Whoever runs the relay can see the devices’ public identifiers, their IP addresses, the time and the amount of traffic. They cannot read it. With a relay of your own, that relay carries the traffic, and n0’s lookup is still used.</p>
+<p>In the network settings you can choose this network only. Then no relay and no lookup are used. Devices on the same network can still see your device’s name and public identifier if you left it discoverable nearby.</p>
+<h2>Downloads</h2>
+<p>Athena asks GitHub for the list of translations and for the language you choose. A copy that did not come from a store can also ask GitHub for new versions. GitHub sees an ordinary request, with your IP address. The copy from Google Play is updated by Google Play.</p>
+<h2>Other apps on your phone</h2>
+<p>An app made for Athena, Shizuku or Stellar can ask to use Athena’s privileged service. It gets nothing until you allow it, and you can take that back. What such an app does with the access is governed by its own policy.</p>
+<h2>This website</h2>
+<p>Cloudflare serves it and may process your IP address, the time and the page you asked for, to deliver and protect it. The site has no ads and no analytics.</p>
+<h2>Deleting</h2>
+<p>We hold no account and no copy of your data, so there is nothing of yours for us to delete, except the messages you send us; write to us to have them deleted. What n0, GitHub, Google and Cloudflare keep follows their own policies.</p>
+<h2>Children and changes</h2>
+<p>Athena is not meant for children. When what Athena sends changes, this page changes with it, with a new date at the top.`,
+});
+
 export default {
   name,
   image: { width: 1200, height: 630, alt: 'Athena: a terminal on your devices. Its winged emblem beside a red-haired Valkyrie and a guiding star' },
@@ -88,6 +113,8 @@ export default {
       description: 'A curated directory of apps that use Athena, starting with Peersus Community for Android.' },
     { at: '/security/', nav: 'Security', title: 'Security', sections: [security, report],
       description: 'Understand shell and ADB permissions, revoke access and report security issues privately.' },
+    { at: '/privacy/', title: 'Privacy policy', sections: [privacy],
+      description: 'What Athena keeps on your device, what your devices tell each other and what others can see.' },
     { at: '/license/', nav: 'License', title: 'License', sections: [terms],
       description: 'Athena is open source under the Apache License 2.0. What you may do with it and what to pass on.' },
   ],

@@ -1,1 +1,1 @@
-Reach your phone's ADB from your own computer, on any network. Paired in person.
+Shell like SSH, plus ADB, on any network. Works with apps made for Shizuku.

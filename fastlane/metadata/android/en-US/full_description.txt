@@ -1,7 +1,13 @@
-Athena lets a computer you own use your phone's ADB as if the phone were plugged in, over whatever network lies between them: the same Wi-Fi, mobile data, or the other side of the world. What the two devices say is encrypted end to end between their keys. There is no account, and nothing in between can read it.
+Athena connects the devices you own, from any network. Open a shell on your own computer, much like SSH. Use your phone's ADB as if it were plugged in. Give the apps you choose the privileged service they need, including apps made for Shizuku. What the devices say is encrypted end to end between their keys, and there is no account.
 
-WHAT IT DOES
-With the host turned on, this phone lends its ADB to the devices you paired with it, and to nobody else. On the computer, adb, Android Studio, scrcpy and every tool that uses adb see the phone at a local port. From the phone you can also reach your other devices: another phone's ADB, or commands on your own computer or server.
+A SHELL ON YOUR COMPUTERS
+Open a terminal on a computer or server you paired, from your phone or from another computer. It feels like SSH, but there are no passwords and no ports to open on your router. Athena is not an SSH server or client: both sides run Athena.
+
+YOUR PHONE'S ADB, FROM ANYWHERE
+With the host turned on, this phone lends its ADB to the devices you paired with it, and to nobody else. On the computer, adb, Android Studio, scrcpy and every tool that uses adb see the phone at a local port.
+
+WORKS WITH APPS MADE FOR SHIZUKU
+Athena answers the Shizuku and Stellar interfaces, and has one of its own. Each app asks, and you decide, app by app.
 
 THIS IS REMOTE CONTROL, AND IT SAYS SO
 A paired computer can do with this phone everything ADB can do over a cable: install and remove apps, read and write files, read logs, run shell commands. Pair only devices that are yours, and unpair what you no longer use. The host is off until you turn it on, a notification stays while it runs, and you can turn it off at any time.
@@ -11,9 +17,6 @@ Two devices are paired once, side by side on one network. Both screens show the 
 
 YOU CHOOSE THE NETWORK
 This network only, the public relays, or a relay of your own. Devices connect directly whenever they can. When they cannot, an encrypted relay carries the traffic: it cannot read it, but it can see that a connection happened, between which network addresses, and how much data moved.
-
-FOR OTHER APPS, ONLY THE ONES YOU ALLOW
-Athena can give an app you choose a privileged service on this phone, through its own interface. Each app asks, and you decide, app by app.
 
 NO ACCOUNT, NO TRACKING
 No sign-up, no analytics, no ads. Nothing is collected and nothing is sent to the author. Your key, your paired devices and your choices stay on your devices.
