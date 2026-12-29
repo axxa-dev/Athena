@@ -8,4 +8,6 @@ import site from '../site/site.js';
 await build(site, ({ output }) => {
   output('apps.json', readFileSync('site/apps.json'));
   output('install.sh', readFileSync('site/install.sh'));
+  // The address the install page had first: links to it are out there.
+  output('_redirects', '/start /install/ 301\n/start/ /install/ 301\n');
 });

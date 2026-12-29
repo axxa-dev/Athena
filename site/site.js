@@ -117,9 +117,6 @@ export default {
       description: 'Try Athena commands in a local browser demo without contacting a device.' },
     { at: '/install/', nav: 'Install', title: 'Install', sections: [start],
       description: 'Build the client, pair a phone or grant access on a server and open your first session.' },
-    // The address this page had first: links to it are out there.
-    { at: '/start/', title: 'Install', sections: ['start'],
-      description: 'Build the client, pair a phone or grant access on a server and open your first session.' },
     { at: '/architecture/', nav: 'Architecture', title: 'Architecture', sections: [architecture],
       description: 'An interactive map of Athena: what runs on each device, what crosses between them and who decides.' },
     { at: '/apps/', nav: 'Apps', title: 'Apps using Athena', sections: [directory],
