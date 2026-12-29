@@ -42,11 +42,13 @@ jobs:
           cargo xtask dist
           python3 scripts/package-macos.py target/distribution/macos-*/*.tar.gz
           target/release/athena --version
-          ls -l target/distribution/macos-*
+          # Beside the folder, not in it: with the folder in its path, the archive would arrive in a release as a folder.
+          mv target/distribution/macos-*/*.zip target/distribution/
+          ls -l target/distribution
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extra-macos-${{ matrix.processor }}
-          path: target/distribution/macos-*/*.zip
+          path: target/distribution/*.zip
           if-no-files-found: error
           overwrite: true
           retention-days: 14
