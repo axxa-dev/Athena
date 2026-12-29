@@ -213,11 +213,10 @@ impl Phones {
     pub fn find(&self, what: &str) -> Result<Phone, Sentence> {
         let what = what.trim();
         let phones = self.list();
-        // A whole key comes first: a device may call itself by the key of another.
-        if let Some(phone) = phones.iter().find(|p| p.key.eq_ignore_ascii_case(what)) {
-            return Ok(phone.clone());
-        }
-        if let Some(phone) = phones.iter().find(|p| p.name.eq_ignore_ascii_case(what)) {
+        // A whole key is never taken for a name: a device may call itself by the key of another.
+        let whole_key = what.len() == 64 && what.bytes().all(|b| b.is_ascii_hexdigit());
+        if !whole_key && let Some(phone) = phones.iter().find(|p| p.name.eq_ignore_ascii_case(what))
+        {
             return Ok(phone.clone());
         }
         let by_key: Vec<&Phone> = phones
@@ -330,6 +329,14 @@ mod tests {
         assert_eq!(phones.list()[0].name, wanted);
         assert_eq!(phones.find(&wanted).unwrap().key, wanted);
         assert_eq!(phones.find(&wanted.to_uppercase()).unwrap().key, wanted);
+
+        // Nor when the device of that key is not known any more.
+        phones.forget(&wanted).unwrap();
+        assert!(
+            phones
+                .find(&wanted)
+                .map_or(true, |phone| phone.key != impostor)
+        );
     }
 
     #[test]
