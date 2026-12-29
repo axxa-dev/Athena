@@ -21,12 +21,18 @@ Pair once. Connect directly when possible, or through an encrypted relay when ne
 | Linux (x86-64) | `curl -fsSL https://athena.axxa.dev/install.sh \| sh` |
 | Linux, without installing | The AppImage from the [newest release](https://github.com/axxa-dev/Athena/releases): make it executable and open it |
 | Linux, as a Flatpak | The `.flatpak` from the [newest release](https://github.com/axxa-dev/Athena/releases): `flatpak install --user FILE` |
-| Android 11 or later | The APK from the [newest release](https://github.com/axxa-dev/Athena/releases) |
+| Android 11 or later | Google Play, closed testing (see below), or the APK from the [newest release](https://github.com/axxa-dev/Athena/releases) |
 | Windows (x86-64) | Unpack the archive from the [newest release](https://github.com/axxa-dev/Athena/releases) and open `athena-desktop.exe` |
 | macOS (Apple silicon or Intel) | Unzip `Athena.app` from the [newest release](https://github.com/axxa-dev/Athena/releases). It is not notarized: allow it once in System Settings, Privacy & Security. It has not been tried on a real Mac yet |
 
 The Linux installer puts Athena in `~/.local` for your user, without administrator rights. Before anything runs it checks
 the release's signed list and the archive; read [`install.sh`](../site/install.sh) first if you prefer.
+
+**Android testers.** Google Play gives Athena only to testers for now. With the Google account you use in Play:
+
+1. Join the [Athena testers group](https://groups.google.com/g/athena-testers).
+2. Open the [testing page](https://play.google.com/apps/testing/ro.athena) and choose **Become a tester**.
+3. Install Athena from Google Play, and stay in the test for at least 14 days: Google asks for that before Athena may be public.
 
 ## Quick start
 
