@@ -7,7 +7,8 @@ is asked for by a person, and its last step, publishing, is a person's too.
 
 | Artifact | Made by | Signed with |
 | --- | --- | --- |
-| `athena-<release>-android-aarch64.apk` | `cargo xtask android-release` | The application's signing key (`apksigner`, scheme 3: the oldest Android it installs on is 11, which reads it). |
+| `athena-<release>-android-<processor>.apk` (`aarch64`, `x86_64`) | `cargo xtask android-release` | The application's signing key (`apksigner`, scheme 3: the oldest Android it installs on is 11, which reads it). |
+| `athena-<release>-android-<processor>-debug.apk` (`aarch64`, `x86_64`) | The same command | The same key, and an attestation of the build. Debuggable: for whoever looks for a fault. |
 | `athena-<release>-linux-x86_64.tar.gz` | `cargo xtask dist` on Linux | Through the list. |
 | `athena-<release>-windows-x86_64.tar.gz` | `cargo xtask dist` on Windows | Through the list. |
 | `athena-<release>-linux-x86_64.AppImage` | `scripts/build-appimage.py`, from the Linux archive | An attestation of the build. |
@@ -23,7 +24,7 @@ The list has the SHA-256 of each file and of each program in an archive, in the 
 what an installed Athena trusts: it takes a file only if the list, signed for its channel, names it, whatever GitHub says.
 Its text is signed after the line `athena-sums-v1`, so a signature of anything else is not one of a release.
 
-The AppImage, the Flatpak and the macOS application are not on the list, since an installed Athena is never replaced with
+The debuggable APKs, the AppImage, the Flatpak and the macOS application are not on the list, since an installed Athena is never replaced with
 one: it says that there is a newer release, and the person fetches it. Which build made a file is told by
 `gh attestation verify FILE --repo axxa-dev/Athena`.
 
@@ -116,7 +117,8 @@ next ones by itself. Lost, the next release has to be installed by hand once.
 `cargo xtask android-release` never puts the password on a command line (`apksigner` reads it from the environment). It
 packages unsigned, signs, and then checks the result as a stranger would
 (aligned for 16 KiB pages, exactly one signer, the expected certificate when one is named, the package name, version
-code and version name, not debuggable, `arm64-v8a` alone).
+code and version name, debuggable only where the name says `-debug`, one processor alone). The usual and the debuggable
+package have the same key and version code, so either installs over the other and keeps everything.
 
 ### The phones that run development builds
 

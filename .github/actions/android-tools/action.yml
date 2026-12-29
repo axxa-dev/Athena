@@ -22,5 +22,5 @@ runs:
         # A composite step runs with pipefail, and `yes` always ends by a closed pipe.
         { yes || true; } 2> /dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
           'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' > /dev/null
-        rustup target add aarch64-linux-android
+        rustup target add aarch64-linux-android x86_64-linux-android
         sh scripts/install-ci-tools.sh cargo-ndk

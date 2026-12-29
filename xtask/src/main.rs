@@ -118,16 +118,25 @@ struct Processor {
     abi: &'static str,
     target: &'static str,
 }
-/// That of the phones Athena is tested on, and of all that is published.
+/// That of the phones Athena is tested on, and of the bundle for Google Play.
 const PHONES: Processor = Processor {
     abi: "arm64-v8a",
     target: "aarch64-linux-android",
 };
-/// That of an emulator on a computer, for a trial that needs no phone.
+/// That of an emulator on a computer and of the few devices with such a processor.
 const EMULATOR: Processor = Processor {
     abi: "x86_64",
     target: "x86_64-linux-android",
 };
+
+impl Processor {
+    /// What a published file calls it, which is what Rust does: the updater looks for that name.
+    fn name(self) -> &'static str {
+        self.target
+            .split_once('-')
+            .map_or(self.target, |(name, _)| name)
+    }
+}
 
 /// The native library as it was linked, with its symbols.
 struct Linked {
@@ -467,8 +476,9 @@ fn apk_signers(printed: &str) -> Vec<String> {
         .collect()
 }
 
-/// The package people install: not debuggable, built fresh, signed here with the application's own key and checked before
-/// it is staged. The key is seen by `apksigner` alone.
+/// The packages people install, built fresh, signed here with the application's own key and checked before they are staged:
+/// for each processor the usual one, and beside it a debuggable one (`-debug`) for whoever looks for a fault. One key and one
+/// version code, so either installs over the other and keeps everything. The key is seen by `apksigner` alone.
 ///
 /// The key is a keystore outside the repository, named by `ATHENA_ANDROID_KEYSTORE`; `apksigner` reads its password from
 /// `ATHENA_ANDROID_KEYSTORE_PASSWORD` itself, so it is on no command line. `ATHENA_ANDROID_KEY_ALIAS` names the key when the
@@ -488,22 +498,45 @@ fn android_release() -> Result<(), String> {
         return Err("ATHENA_ANDROID_KEYSTORE does not name a file".into());
     }
     let android = Android::find()?;
-    let linked = android.native(PHONES)?;
     let engine = engine_java()?;
-    let unsigned = android.unsigned(&app(
-        &[APP, "android/app/src/release", API, &engine],
-        Some(&linked),
-        build,
-        For::All,
-    ))?;
     let output = Path::new("target/distribution/android/release");
-    std::fs::create_dir_all(output).map_err(|e| e.to_string())?;
-    let apk = output.join(release::name("android", "aarch64", updates::Kind::Package)?);
+    // What another build left here would be published with this one.
+    if output.exists() {
+        std::fs::remove_dir_all(output).map_err(|e| e.to_string())?;
+    }
+    for processor in [PHONES, EMULATOR] {
+        let linked = android.native(processor)?;
+        let symbols = output.join(processor.name());
+        stage_symbols(&linked, &symbols)?;
+        let usual = release::name("android", processor.name(), updates::Kind::Package)?;
+        let debug = usual.replace(".apk", "-debug.apk");
+        for (whose, own, name) in [
+            (For::All, "android/app/src/release", usual),
+            (For::Its, "android/app/src/debug", debug),
+        ] {
+            let sources = [APP, own, API, &engine];
+            let unsigned = android.unsigned(&app(&sources, Some(&linked), build, whose))?;
+            let apk = output.join(name);
+            sign_release(&android, &keystore, &unsigned, &apk)?;
+            check_release(&android, &apk, build, processor, whose == For::Its)?;
+            eprintln!("APK: {}", apk.display());
+        }
+    }
+    Ok(())
+}
+
+/// Signs a package with the application's own key.
+fn sign_release(
+    android: &Android,
+    keystore: &str,
+    unsigned: &str,
+    apk: &Path,
+) -> Result<(), String> {
     let apk_text = apk.to_str().ok_or("the APK path is not UTF-8")?;
     let mut sign = vec![
         "sign",
         "--ks",
-        keystore.as_str(),
+        keystore,
         "--ks-pass",
         "env:ATHENA_ANDROID_KEYSTORE_PASSWORD",
         // The signature that travels beside the package (`.idsig`) is for incremental installs from a computer only.
@@ -516,10 +549,19 @@ fn android_release() -> Result<(), String> {
     if let Some(alias) = &alias {
         sign.extend(["--ks-key-alias", alias.as_str()]);
     }
-    sign.extend(["--out", apk_text, unsigned.as_str()]);
-    run(&android.tool("apksigner"), &sign)?;
+    sign.extend(["--out", apk_text, unsigned]);
+    run(&android.tool("apksigner"), &sign)
+}
 
-    // What was signed is what is published: checked as a stranger would check it.
+/// What was signed is what is published: checked as a stranger would check it.
+fn check_release(
+    android: &Android,
+    apk: &Path,
+    build: u32,
+    processor: Processor,
+    debuggable: bool,
+) -> Result<(), String> {
+    let apk_text = apk.to_str().ok_or("the APK path is not UTF-8")?;
     run(
         &android.tool("zipalign"),
         &["-c", "-P", "16", "4", apk_text],
@@ -540,7 +582,7 @@ fn android_release() -> Result<(), String> {
         .filter(|e| !e.is_empty())
         && !expected.eq_ignore_ascii_case(signer)
     {
-        let _ = std::fs::remove_file(&apk);
+        let _ = std::fs::remove_file(apk);
         return Err(format!(
             "the APK is signed by {signer}, not by the application's key {expected}; it was removed"
         ));
@@ -554,16 +596,14 @@ fn android_release() -> Result<(), String> {
             badging.lines().next().unwrap_or_default()
         ));
     }
-    if badging.lines().any(|line| line == "application-debuggable") {
-        return Err("the release APK is debuggable".into());
+    if badging.lines().any(|line| line == "application-debuggable") != debuggable {
+        return Err(format!("{apk_text} must say debuggable: {debuggable}"));
     }
-    let abi = PHONES.abi;
+    let abi = processor.abi;
     if lines_after(&badging, "native-code: ") != [format!("'{abi}'")] {
         return Err(format!("the APK does not carry {abi} alone"));
     }
-    stage_symbols(&linked, output)?;
     eprintln!("signer SHA-256: {signer}");
-    eprintln!("APK: {}", apk.display());
     Ok(())
 }
 

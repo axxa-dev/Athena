@@ -21,7 +21,7 @@ on:
         type: boolean
         default: true
       android:
-        description: Android package (APK)
+        description: Android packages (APK), usual and debuggable, for both processors
         type: boolean
         default: true
       windows:
@@ -125,7 +125,7 @@ jobs:
 
   android:
     if: inputs.android
-    name: Android package
+    name: Android packages
     needs: identity
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -148,7 +148,7 @@ jobs:
           test -n "$ATHENA_ANDROID_SIGNER_SHA256" || { echo "the ANDROID_SIGNER_SHA256 variable is not set"; exit 1; }
           umask 077
           printf '%s' "$ANDROID_APP_SIGNING_KEYSTORE" | base64 -d > "$RUNNER_TEMP/app-signing.p12"
-      - name: Android package, signed and checked
+      - name: Android packages, signed and checked
         env:
           ATHENA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_APP_SIGNING_PASSWORD }}
         run: ATHENA_ANDROID_KEYSTORE="$RUNNER_TEMP/app-signing.p12" cargo xtask android-release
@@ -222,7 +222,7 @@ jobs:
       release: ${{ inputs.channel }}.${{ inputs.build }}
 
   # The files a GitHub release carries, under their names, with their signed list: only when Linux, Android and Windows were
-  # built. The AppImage, the Flatpak and the macOS application go beside them, not on the list: an installed Athena is never
+  # built. The debuggable APKs, the AppImage, the Flatpak and the macOS application go beside them, not on the list: an installed Athena is never
   # replaced with one. Each says by its attestation which build it is from. A macOS that did not build does not hold a release back.
   files:
     if: ${{ !cancelled() && needs.linux.result == 'success' && needs.android.result == 'success' && needs.windows.result == 'success' }}
@@ -269,9 +269,12 @@ jobs:
           target/debug/xtask release-files files \
             linux:x86_64:"$(echo built/athena-*-linux-x86_64.tar.gz)" \
             android:aarch64:"$(echo built/athena-*-android-aarch64.apk)" \
+            android:x86_64:"$(echo built/athena-*-android-x86_64.apk)" \
             windows:x86_64:"$(echo built/athena-*-windows-x86_64.tar.gz)"
           ls -l files
           cat files/SHA256SUMS
+          # Beside the list, not on it: an installed Athena is never replaced with a debuggable one. Both, or no release.
+          cp built/athena-*-android-aarch64-debug.apk built/athena-*-android-x86_64-debug.apk files/
           (cd files && sha256sum --check --ignore-missing SHA256SUMS)
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -281,6 +284,7 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
+            files/*-debug.apk
             files/*.AppImage
             files/*.flatpak
             files/*.zip
