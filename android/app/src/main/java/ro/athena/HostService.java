@@ -93,9 +93,26 @@ public class HostService extends Service {
     private final BroadcastReceiver sleepWatch = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            wakefulness.announced(Intent.ACTION_SCREEN_ON.equals(intent.getAction()));
             reportSleep();
         }
     };
+    private final Wakefulness wakefulness = new Wakefulness();
+
+    /** The window has the person's attention: the phone is awake, whatever was missed before. */
+    static void windowFocused(Context context) {
+        if (!screenLit(context)) return;
+        if (current == null) Multicast.hold(context);
+        else if (current.wakefulness.seen()) current.reportSleep();
+    }
+
+    /** The phone's own screen: a window can also be in front on a virtual one, while the phone sleeps. */
+    private static boolean screenLit(Context context) {
+        android.hardware.display.DisplayManager displays =
+                context.getSystemService(android.hardware.display.DisplayManager.class);
+        android.view.Display screen = displays == null ? null : displays.getDisplay(android.view.Display.DEFAULT_DISPLAY);
+        return screen != null && screen.getState() == android.view.Display.STATE_ON;
+    }
 
     static void resumed(Context context) {
         // A service object can survive the system withdrawing foreground status.
@@ -193,20 +210,17 @@ public class HostService extends Service {
     }
 
     private void reportSleep() {
-        PowerManager power = getSystemService(PowerManager.class);
-        if (power != null) {
-            // Asleep and reached beyond this network: multicast is let go, so that the network's chatter does not wake the
-            // phone. Awake, or found by nothing but this network: held.
-            boolean awake = power.isInteractive();
-            if (asleepChanged(getFilesDir().getAbsolutePath(), !awake)) {
-                Multicast.rest();
-            } else {
-                Multicast.hold(this);
-            }
-            if (!ready) return;
-            if (awake) watchListener();
-            else restDiscovery();
+        // Asleep and reached beyond this network: multicast is let go, so that the network's chatter does not wake the phone.
+        // Awake, or found by nothing but this network: held.
+        boolean awake = wakefulness.awake();
+        if (asleepChanged(getFilesDir().getAbsolutePath(), !awake)) {
+            Multicast.rest();
+        } else {
+            Multicast.hold(this);
         }
+        if (!ready) return;
+        if (awake) watchListener();
+        else restDiscovery();
     }
 
     @Override
@@ -285,6 +299,8 @@ public class HostService extends Service {
         }
         // Do native and multicast work only after promotion. Do not reacquire
         // multicast unconditionally after reportSleep released it in Doze.
+        PowerManager power = getSystemService(PowerManager.class);
+        wakefulness.started(power == null || power.isInteractive() || lifecycle.visible() && screenLit(this));
         reportSleep();
         if (intent == null || ACTION_RESUME.equals(intent.getAction())) {
             // Brought back by the system after it killed the process: the host is started again here, off the main thread,
@@ -321,8 +337,7 @@ public class HostService extends Service {
         } catch (RuntimeException unavailable) {
             adbSwitch = null;
         }
-        PowerManager power = getSystemService(PowerManager.class);
-        if (power == null || power.isInteractive() || BootReceiver.waiting()) watchListener();
+        if (wakefulness.awake() || BootReceiver.waiting()) watchListener();
     }
 
     private void watchListener() {

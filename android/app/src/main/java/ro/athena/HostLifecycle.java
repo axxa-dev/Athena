@@ -20,6 +20,8 @@ final class HostLifecycle {
 
     void paused() { visible = false; }
 
+    boolean visible() { return visible; }
+
     Action request(boolean on) {
         if (wanted != on) deferred = false;
         wanted = on;

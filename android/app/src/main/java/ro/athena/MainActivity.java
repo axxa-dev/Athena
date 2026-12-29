@@ -85,6 +85,12 @@ public class MainActivity extends XenActivity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) HostService.windowFocused(this);
+    }
+
+    @Override
     protected void onPause() {
         HostService.paused();
         super.onPause();
