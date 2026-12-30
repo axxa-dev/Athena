@@ -628,6 +628,9 @@ impl DesktopBackend for Remote {
     fn unpair_guest(&self, device: &DeviceId) -> Result<(), Sentence> {
         self.act(Call::UnpairGuest(device.clone()))
     }
+    fn revoke_service(&self, device: &DeviceId, service: &str) -> Result<(), Sentence> {
+        self.act(Call::RevokeService(device.clone(), service.to_owned()))
+    }
     fn guest_requests(&self) -> Vec<DeviceRequest> {
         self.snapshot().guest_requests.clone()
     }

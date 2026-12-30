@@ -373,6 +373,9 @@ pub trait DesktopBackend: Send + Sync + 'static {
     fn unpair_guest(&self, _device: &DeviceId) -> Result<(), Sentence> {
         Err(t!("This computer cannot host."))
     }
+    fn revoke_service(&self, _device: &DeviceId, _service: &str) -> Result<(), Sentence> {
+        Err(t!("This computer cannot host."))
+    }
     /// Devices beside this computer that ask to pair with it.
     fn guest_requests(&self) -> Vec<DeviceRequest> {
         Vec::new()
@@ -475,6 +478,9 @@ impl Backend for Bridge {
     }
     fn revoke_device(&self, device: &DeviceId) -> Result<(), Sentence> {
         self.0.unpair_guest(device)
+    }
+    fn revoke_service(&self, device: &DeviceId, service: &str) -> Result<(), Sentence> {
+        self.0.revoke_service(device, service)
     }
     fn device_requests(&self) -> Vec<DeviceRequest> {
         self.0.guest_requests()

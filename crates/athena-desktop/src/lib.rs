@@ -592,6 +592,10 @@ impl DesktopBackend for Window {
         view::revoke_device(self.permissions()?, device)
     }
 
+    fn revoke_service(&self, device: &DeviceId, service: &str) -> Result<(), Sentence> {
+        view::revoke_service(self.permissions()?, device, service)
+    }
+
     fn guest_requests(&self) -> Vec<DeviceRequest> {
         self.permissions()
             .map(view::device_requests)

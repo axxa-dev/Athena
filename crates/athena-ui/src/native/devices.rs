@@ -338,6 +338,31 @@ impl Ui<'_> {
                 Action::Revoke(g.id.clone()).confirm(t!("Revoke access for {who}?", who = &g.who)),
                 false,
             );
+            for service in &g.services {
+                let r = self.row(52.);
+                self.label(
+                    r.at(54., 1., r.w - 153., 26.),
+                    t!("Reaches {service}", service = &service.name),
+                    14.,
+                    self.p.ink,
+                );
+                self.label(
+                    r.at(54., 26., r.w - 153., 22.),
+                    &service.left,
+                    12.,
+                    self.p.muted,
+                );
+                self.button(
+                    r.at(r.w - 92., 4., 92., 44.),
+                    t!("Revoke"),
+                    Action::RevokeService(g.id.clone(), service.name.clone()).confirm(t!(
+                        "Stop {who} from reaching {service}?",
+                        who = &g.who,
+                        service = &service.name
+                    )),
+                    false,
+                );
+            }
         }
     }
 }

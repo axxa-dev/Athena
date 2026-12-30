@@ -1951,6 +1951,10 @@ msgstr ""
 msgid "Reach"
 msgstr ""
 
+#: crates/athena-ui/src/native/devices.rs
+msgid "Reaches {service}"
+msgstr ""
+
 #: crates/athena-ui/src/about.rs
 msgid "Reads and writes the saved permissions and the messages between the parts of Athena."
 msgstr ""
@@ -2067,7 +2071,7 @@ msgstr ""
 msgid "Return to live shell"
 msgstr ""
 
-#: crates/athena-ui/src/native/mobile.rs
+#: crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/mobile.rs
 msgid "Revoke"
 msgstr ""
 
@@ -2337,6 +2341,10 @@ msgstr ""
 
 #: crates/athena-ui/src/native/mobile.rs
 msgid "Stop the privileged service?"
+msgstr ""
+
+#: crates/athena-ui/src/native/devices.rs
+msgid "Stop {who} from reaching {service}?"
 msgstr ""
 
 #: crates/athena-ui/src/native/terminal.rs
@@ -2883,7 +2891,7 @@ msgstr ""
 msgid "Unrestricted: Android leaves the host running while the phone is idle."
 msgstr ""
 
-#: crates/athena-android/src/lib.rs
+#: crates/athena-android/src/lib.rs crates/athena-view/src/lib.rs
 msgid "Until revoked"
 msgstr ""
 

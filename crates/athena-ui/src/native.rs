@@ -374,6 +374,7 @@ enum Action {
     Access(AccessTab),
     Sort(AccessSort),
     Revoke(DeviceId),
+    RevokeService(DeviceId, String),
     RevokeApp(AppId),
     RevokeAppLink(AppLinkRow),
     Grant(AppId, Allow),

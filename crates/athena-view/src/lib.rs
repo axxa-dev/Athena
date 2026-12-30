@@ -14,11 +14,11 @@ use athena_app::{
     settings::Settings,
     updates::Updates,
 };
-use athena_core::{PeerKey, Principal};
+use athena_core::{Lifetime, PeerKey, Principal, services::Address};
 use athena_net::{Permissions, discovery::Found, permissions::now};
 use athena_ui::{
     DeviceId, DeviceRequest, DeviceRow, EndingRow, Face, FailureRow, LanguageChoices, LanguageRow,
-    LanguageStep, NetworkChoices, UpdateStage, UpdateStep,
+    LanguageStep, NetworkChoices, ServiceRow, UpdateStage, UpdateStep,
     desktop::{
         ConsoleItem, DevicePresence, LineTone, NearbyItem, PhoneItem, PhoneLink, PhonePairing,
         RunItem,
@@ -79,6 +79,8 @@ pub fn device_rows(
     unnamed: impl Fn(&PeerKey) -> String,
 ) -> Vec<DeviceRow> {
     let now = now();
+    // A device with two permissions has two rows, and its services are under the first.
+    let mut named = Vec::new();
     permissions
         .list()
         .into_iter()
@@ -89,6 +91,8 @@ pub fn device_rows(
                 return None;
             };
             let seconds = permissions.seconds_left(&grant.principal, grant.capability);
+            let first = !named.contains(key);
+            named.push(*key);
             Some(DeviceRow {
                 id: DeviceId(key.to_string()),
                 who: card_name(permissions, &grant.principal).unwrap_or_else(|| unnamed(key)),
@@ -97,9 +101,48 @@ pub fn device_rows(
                 always: seconds.is_none(),
                 seconds_left: seconds,
                 since: grant.granted_at,
+                services: match first {
+                    true => service_rows(permissions, &grant.principal),
+                    false => Vec::new(),
+                },
             })
         })
         .collect()
+}
+
+/// The programs of this device that `principal` may reach. What an app of a phone offers is listed with that app instead.
+fn service_rows(permissions: &Permissions, principal: &Principal) -> Vec<ServiceRow> {
+    let (table, now) = (permissions.services(), now());
+    let rows = permissions.services_of(principal).into_iter();
+    rows.filter(|(name, _)| {
+        (table.service(name)).is_some_and(|s| !matches!(s.address, Address::App { .. }))
+    })
+    .map(|(name, lifetime)| ServiceRow {
+        name: name.to_string(),
+        left: match lifetime {
+            Lifetime::Always => sentence!("Until revoked"),
+            Lifetime::Until { unix } => {
+                left(Some(unix.saturating_sub(now)), &sentence!("Until revoked"))
+            }
+        },
+    })
+    .collect()
+}
+
+/// Take back one service from `device`, and end what it has open there.
+pub fn revoke_service(
+    permissions: &Permissions,
+    device: &DeviceId,
+    service: &str,
+) -> Result<(), Sentence> {
+    let (key, service) = (
+        device.0.parse()?,
+        service.parse().map_err(Sentence::quoted)?,
+    );
+    permissions
+        .deny_service(&Principal::peer(key), &service)
+        .map(|_| ())
+        .map_err(Sentence::quoted)
 }
 
 /// The devices that ask to pair now.
@@ -363,4 +406,47 @@ pub fn console_items(lines: Vec<ConsoleLine>) -> Vec<ConsoleItem> {
             text: line.text,
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use athena_api::Capability;
+    use athena_core::Service;
+
+    #[test]
+    fn a_service_is_listed_once_under_its_device_and_goes_without_the_pairing() {
+        let permissions = Permissions::in_memory();
+        let key = PeerKey::from_bytes([1; 32]);
+        let device = Principal::peer(key);
+        for right in [Capability::Shell, Capability::AdbTunnel] {
+            permissions.pair(device.clone(), right).unwrap();
+        }
+        let service = Service {
+            name: "notes".parse().unwrap(),
+            address: Address::Port { port: 9 },
+            told: false,
+        };
+        let name = service.name.clone();
+        permissions.register_service(service).unwrap();
+        permissions
+            .allow_service(device, name, Lifetime::Always)
+            .unwrap();
+        let rows = || {
+            device_rows(
+                &permissions,
+                &sentence!("Until unpaired"),
+                PeerKey::to_string,
+            )
+        };
+        let services = |rows: Vec<DeviceRow>| -> Vec<_> {
+            let services = rows.into_iter().flat_map(|row| row.services);
+            services.map(|service| service.name).collect()
+        };
+        let before = rows();
+        assert_eq!(services(before.clone()), ["notes"]);
+        revoke_service(&permissions, &before[0].id, "notes").unwrap();
+        assert_eq!(rows().len(), before.len());
+        assert!(services(rows()).is_empty());
+    }
 }

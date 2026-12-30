@@ -79,6 +79,15 @@ pub struct DeviceRow {
     pub seconds_left: Option<u64>,
     /// When it was allowed, in seconds since the epoch: what "Newest" sorts by.
     pub since: u64,
+    /// The programs of this device it may reach besides.
+    pub services: Vec<ServiceRow>,
+}
+
+/// A program of this device, by the name of its service, that a paired one may reach.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ServiceRow {
+    pub name: String,
+    pub left: Sentence,
 }
 
 /// One app allowed to call this phone's privileged service.
@@ -743,6 +752,11 @@ pub trait Backend: Send + Sync + 'static {
     /// The computers allowed to reach this phone's ADB.
     fn devices(&self) -> Vec<DeviceRow>;
     fn revoke_device(&self, device: &DeviceId) -> Result<(), Sentence>;
+    /// Take back one of [`DeviceRow::services`]; the device stays paired.
+    fn revoke_service(&self, device: &DeviceId, service: &str) -> Result<(), Sentence> {
+        let _ = (device, service);
+        Ok(())
+    }
     fn device_requests(&self) -> Vec<DeviceRequest>;
     /// The person tapped `sequence` for the pairing with `device` (none: they cancelled).
     fn answer_pairing(&self, device: &DeviceId, sequence: Option<Vec<u8>>) -> Result<(), Sentence>;

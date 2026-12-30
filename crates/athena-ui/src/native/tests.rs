@@ -15,6 +15,8 @@ pub(super) struct PhoneFixture {
     requests: Mutex<Vec<DeviceRequest>>,
     sample_app: bool,
     app_link: Mutex<Option<AppLinkRow>>,
+    /// A program the first paired device may reach.
+    service: Mutex<Option<String>>,
     // Plausible, fictional names for the Play screenshots instead of the tests' markers.
     store: bool,
     icon_reads: std::sync::atomic::AtomicUsize,
@@ -138,8 +140,20 @@ impl Backend for PhoneFixture {
                 always: true,
                 seconds_left: None,
                 since: 0,
+                services: (self.service.lock().unwrap().iter())
+                    .filter(|_| name == "Studio")
+                    .map(|service| ServiceRow {
+                        name: service.clone(),
+                        left: t!("Until revoked"),
+                    })
+                    .collect(),
             })
             .into()
+    }
+    fn revoke_service(&self, device: &DeviceId, service: &str) -> Result<(), Sentence> {
+        assert_eq!(device.0, "Studio");
+        self.service.lock().unwrap().take_if(|kept| kept == service);
+        Ok(())
     }
     fn revoke_device(&self, _: &DeviceId) -> Result<(), Sentence> {
         panic!("unexpected revocation")
@@ -304,6 +318,20 @@ fn circular_mask_preserves_center_alpha_and_cuts_the_corners() {
     assert_eq!(pixels[(8 * 16 + 8) * 4 + 3], 172);
     assert_eq!(pixels[(2 * 16 + 2) * 4 + 3], pixels[(13 * 16 + 13) * 4 + 3]);
     assert!((1..172).contains(&pixels[(2 * 16 + 2) * 4 + 3]));
+}
+#[test]
+fn a_program_a_paired_device_reaches_is_shown_under_it_and_taken_back() {
+    let phone = Arc::new(PhoneFixture::default());
+    *phone.service.lock().unwrap() = Some("notes".into());
+    let mut app = App::new(phone.clone(), None).unwrap();
+    app.go(Page::Connect);
+    let shown = frame(&mut app, 4000.).text;
+    assert_eq!(shown.matches("Reaches notes").count(), 1, "{shown}");
+    app.apply(Action::RevokeService(
+        DeviceId("Studio".into()),
+        "notes".into(),
+    ));
+    assert!(!frame(&mut app, 4000.).text.contains("Reaches notes"));
 }
 #[test]
 fn what_an_app_may_open_on_a_device_is_shown_and_taken_back() {
