@@ -7,6 +7,8 @@ What is planned and not built yet, by area. Nothing here is promised in this ord
 - A colour of its own for each device, chosen on its card.
 - A QR code of the connect code on the phone, and a scan of it.
 - Files sent to a device and fetched from it.
+- Named services: another program's own stream to a paired device, allowed for one service at a time
+  ([decision 0003](decisions/0003-named-services.md)).
 - An icon in the system's tray, for a host that stays on without a window.
 - Notifications on Windows and macOS. Today only Linux and Android have them.
 - The system's wish for less motion on Windows and macOS. Today only Linux and Android are asked.

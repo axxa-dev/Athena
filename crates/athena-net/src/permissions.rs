@@ -1,6 +1,8 @@
 //! The grant table shared by everything in one process, kept on disk, and able to tell a live
 //! session the moment its grant changes.
 //!
+//! The rights to named services are beside it, in a file of their own (`services`).
+//!
 //! Every change is written to disk atomically *before* it takes effect in memory, so a failed
 //! write leaves both as they were and a crash never leaves a half-written table.
 use crate::cards::Cards;
@@ -9,7 +11,8 @@ use athena_api::Sentence;
 use athena_api::{Capability, Card};
 use athena_api::{says, sentence};
 use athena_core::{
-    AuditEntry, AuditLog, Decision, Grant, GrantTable, Lifetime, Outcome, Principal, TableError,
+    AuditEntry, AuditLog, Decision, Grant, GrantTable, Lifetime, Outcome, Principal, ServiceError,
+    ServiceTable, TableError,
 };
 use std::{
     collections::VecDeque,
@@ -19,6 +22,8 @@ use std::{
 };
 use tokio::sync::watch;
 
+mod services;
+
 /// The file's name in the state directory.
 pub const FILE: &str = "grants.json";
 const AUDIT_CAPACITY: usize = 256;
@@ -26,15 +31,22 @@ const AUDIT_CAPACITY: usize = 256;
 #[derive(Debug)]
 pub enum PermissionError {
     Table(TableError),
+    Services(ServiceError),
     Save(std::io::Error),
 }
 says!(PermissionError {
     Self::Table(error) => error.sentence(),
+    Self::Services(error) => error.sentence(),
     Self::Save(error) => sentence!("the permissions could not be saved: {reason}", reason = error),
 });
 impl From<TableError> for PermissionError {
     fn from(error: TableError) -> Self {
         Self::Table(error)
+    }
+}
+impl From<ServiceError> for PermissionError {
+    fn from(error: ServiceError) -> Self {
+        Self::Services(error)
     }
 }
 impl From<std::io::Error> for PermissionError {
@@ -85,6 +97,7 @@ struct Pairing {
 
 struct State {
     table: GrantTable,
+    services: ServiceTable,
     audit: AuditLog,
     requests: VecDeque<Request>,
     // Delivery state, not authorization. Cleared on a new question for this
@@ -165,12 +178,18 @@ pub fn now() -> u64 {
 }
 
 impl Permissions {
-    fn build(table: GrantTable, path: Option<PathBuf>, cards: Cards) -> Self {
+    fn build(
+        table: GrantTable,
+        services: ServiceTable,
+        path: Option<PathBuf>,
+        cards: Cards,
+    ) -> Self {
         let (changed, _) = watch::channel(0);
         Self {
             inner: Arc::new(Inner {
                 state: Mutex::new(State {
                     table,
+                    services,
                     audit: AuditLog::new(AUDIT_CAPACITY),
                     requests: VecDeque::new(),
                     denied_apps: VecDeque::new(),
@@ -187,7 +206,12 @@ impl Permissions {
 
     /// A table that lives and dies with the process.
     pub fn in_memory() -> Self {
-        Self::build(GrantTable::new(), None, Cards::in_memory())
+        Self::build(
+            GrantTable::new(),
+            ServiceTable::default(),
+            None,
+            Cards::in_memory(),
+        )
     }
 
     /// The table stored in `directory`: empty if nothing is stored, an error if what is stored is
@@ -199,7 +223,13 @@ impl Permissions {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => GrantTable::new(),
             Err(e) => return Err(e.into()),
         };
-        Ok(Self::build(table, Some(path), Cards::open(directory)))
+        let services = services::read(&path)?;
+        Ok(Self::build(
+            table,
+            services,
+            Some(path),
+            Cards::open(directory),
+        ))
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -254,6 +284,8 @@ impl Permissions {
         let mut next = state.table.clone();
         let result = change(&mut next)?;
         if next != state.table {
+            // First, so that a device that is let go never keeps what it was allowed beside its pairing.
+            self.keep_services(state, &next)?;
             self.save(&next)?;
             state.table = next;
             self.bump(state);
@@ -520,10 +552,11 @@ impl Permissions {
         }
         let mut state = self.state();
         let loaded = self.stored()?.unwrap_or_default();
-        if loaded != state.table {
+        let services = self.stored_services()?.unwrap_or_default();
+        if loaded != state.table || services != state.services {
             state.table = loaded;
-            state.generation += 1;
-            self.inner.changed.send_replace(state.generation);
+            state.services = services;
+            self.bump(&mut state);
         }
         Ok(())
     }
@@ -753,6 +786,7 @@ mod tests {
         let blocker = tempfile::NamedTempFile::new().unwrap();
         let broken = Permissions::build(
             GrantTable::new(),
+            ServiceTable::default(),
             Some(blocker.path().join(FILE)),
             Cards::in_memory(),
         );

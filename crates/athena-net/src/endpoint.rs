@@ -1,5 +1,7 @@
 //! Binding the encrypted endpoint. This is the only place a socket is opened.
-use athena_api::{ALPN_ADB, ALPN_CARD, ALPN_CONTROL, ALPN_PAIR, ALPN_PRESENCE, ALPN_SHELL};
+use athena_api::{
+    ALPN_ADB, ALPN_CARD, ALPN_CONTROL, ALPN_PAIR, ALPN_PRESENCE, ALPN_SERVICE, ALPN_SHELL,
+};
 use athena_api::{says, sentence};
 use iroh::{
     Endpoint, RelayMap, RelayMode, RelayUrl, SecretKey, TransportAddr,
@@ -240,6 +242,7 @@ fn alpns() -> Vec<Vec<u8>> {
         ALPN_SHELL,
         ALPN_PRESENCE,
         ALPN_CARD,
+        ALPN_SERVICE,
     ]
     .iter()
     .map(|alpn| alpn.to_vec())

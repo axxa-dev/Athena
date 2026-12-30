@@ -85,7 +85,10 @@ pub async fn serve_connection(connection: Connection, permissions: Permissions) 
         return;
     }
     let answered = tokio::time::timeout(STEP, async {
-        let welcome = Welcome::answer(&hello, &granted, permissions.own_card())?;
+        let mut welcome = Welcome::answer(&hello, &granted, permissions.own_card())?;
+        // An older caller passes over a word it does not know.
+        let services = permissions.services_of(&principal);
+        (welcome.offered).extend(services.iter().map(|(name, _)| name.offered()));
         write_frame(&mut tx, &welcome).await.ok()?;
         tx.finish().ok()?;
         Some(())

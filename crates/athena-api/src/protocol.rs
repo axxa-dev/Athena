@@ -25,3 +25,7 @@ pub const ALPN_PRESENCE: &[u8] = b"athena/presence/1";
 /// Who a device says it is, changed from a device it lets in: one request, one answer (see `card::Change`). The name and
 /// picture are the device's own, kept there; nothing a caller keeps about another device is edited by hand.
 pub const ALPN_CARD: &[u8] = b"athena/card/1";
+
+/// Another program's own stream: the caller names a service this host's person registered and allowed it, and from then on
+/// the bytes are that program's (see the `service` module).
+pub const ALPN_SERVICE: &[u8] = b"athena/service/1";

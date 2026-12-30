@@ -16,6 +16,7 @@ pub mod outside;
 pub mod pair;
 pub mod permissions;
 pub mod presence;
+pub mod service;
 pub mod shell;
 pub mod store;
 pub mod tunnel;

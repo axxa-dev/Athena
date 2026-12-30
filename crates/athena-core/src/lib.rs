@@ -7,7 +7,9 @@ pub mod audit;
 pub mod grants;
 pub mod pairing;
 pub mod principal;
+pub mod services;
 
 pub use audit::{AuditEntry, AuditLog, Outcome};
 pub use grants::{Decision, Deny, Grant, GrantTable, Lifetime, MAX_GRANTS, TableError};
 pub use principal::{Cert, PeerKey, Principal};
+pub use services::{Service, ServiceError, ServiceTable};

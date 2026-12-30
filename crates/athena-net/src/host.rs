@@ -2,9 +2,10 @@
 //!
 //! iroh hands every connection to a single acceptor, so two loops on one endpoint would steal each
 //! other's callers. Routing therefore happens here, in one place.
-use crate::{Permissions, card_change, control, pair, presence, tunnel};
+use crate::{Permissions, card_change, control, pair, presence, service, tunnel};
 use athena_api::{
-    ALPN_ADB, ALPN_CARD, ALPN_CONTROL, ALPN_PAIR, ALPN_PRESENCE, ALPN_SHELL, Capability, close,
+    ALPN_ADB, ALPN_CARD, ALPN_CONTROL, ALPN_PAIR, ALPN_PRESENCE, ALPN_SERVICE, ALPN_SHELL,
+    Capability, close,
 };
 use iroh::{Endpoint, endpoint::Connection};
 use std::{collections::VecDeque, sync::Arc, time::Duration};
@@ -137,6 +138,8 @@ impl Host {
                                 }
                             } else if alpn == ALPN_CONTROL {
                                 control::serve_connection(connection, permissions).await;
+                            } else if alpn == ALPN_SERVICE {
+                                service::serve_connection(connection, permissions).await;
                             } else if alpn == ALPN_CARD {
                                 card_change::serve_connection(connection, permissions).await;
                             } else if alpn == ALPN_PRESENCE {

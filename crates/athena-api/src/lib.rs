@@ -15,12 +15,15 @@ pub mod pair;
 pub mod presence;
 pub mod protocol;
 pub mod sentence;
+pub mod service;
 pub mod shell;
 
 pub use capability::{Audience, Capability, Risk};
 pub use card::Card;
 pub use languages::{self, Words};
 pub use protocol::{
-    ALPN_ADB, ALPN_CARD, ALPN_CONTROL, ALPN_PAIR, ALPN_PRESENCE, ALPN_SHELL, PROTOCOL_VERSION,
+    ALPN_ADB, ALPN_CARD, ALPN_CONTROL, ALPN_PAIR, ALPN_PRESENCE, ALPN_SERVICE, ALPN_SHELL,
+    PROTOCOL_VERSION,
 };
 pub use sentence::{Said, Sentence, Speech};
+pub use service::ServiceName;

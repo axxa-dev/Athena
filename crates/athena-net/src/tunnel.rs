@@ -472,6 +472,11 @@ impl Direct {
         Direct::with_alpn(endpoint, peer, athena_api::ALPN_SHELL)
     }
 
+    /// The named services of `peer` (see [`crate::service`]).
+    pub fn services(endpoint: Endpoint, peer: impl Into<EndpointAddr>) -> Self {
+        Direct::with_alpn(endpoint, peer, athena_api::ALPN_SERVICE)
+    }
+
     fn with_alpn(endpoint: Endpoint, peer: impl Into<EndpointAddr>, alpn: &'static [u8]) -> Self {
         Direct {
             endpoint,
@@ -494,6 +499,17 @@ impl Direct {
 
     /// One stream to the device, both ways.
     pub async fn open_bi(&self) -> Result<(SendStream, RecvStream), Sentence> {
+        let connection = self.connected().await?;
+        connection.open_bi().await.map_err(|error| {
+            sentence!(
+                "the device closed the connection: {reason}",
+                reason = error.to_string()
+            )
+        })
+    }
+
+    /// The connection the streams are on: the one there is, or a new one.
+    pub(crate) async fn connected(&self) -> Result<Connection, Sentence> {
         let mut slot = self.connection.lock().await;
         let live = slot
             .as_ref()
@@ -518,13 +534,7 @@ impl Direct {
                 fresh
             }
         };
-        drop(slot);
-        connection.open_bi().await.map_err(|error| {
-            sentence!(
-                "the device closed the connection: {reason}",
-                reason = error.to_string()
-            )
-        })
+        Ok(connection)
     }
 
     /// See [`carried`]. Zero while the connection is being made.
