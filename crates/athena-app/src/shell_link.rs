@@ -21,6 +21,7 @@ pub use unix::{attach, lend, reach, serve};
 mod unix {
     use super::{Path, Request, serve_socket, socket};
     use crate::look::{Look, Looked};
+    use crate::service_link::{self, Links};
     use crate::{phones::Phones, profile::Profile};
     use athena_api::frame;
     use athena_api::{Sentence, sentence};
@@ -125,6 +126,7 @@ mod unix {
     enum Asked {
         Look(Look),
         Shell(Request),
+        Service(service_link::Request),
     }
 
     /// Lend `endpoint`, a host's with no window, to the commands this person runs beside it, and `look` again at what is kept
@@ -146,12 +148,14 @@ mod unix {
         // What was changed before anybody could ask.
         let _ = look();
         let look = std::sync::Arc::new(look);
+        let links = Links::default();
         loop {
             let (mut socket, _) = listener.accept().await?;
             if !socket.peer_cred().is_ok_and(|peer| peer.uid() == mine) {
                 continue;
             }
             let (home, endpoint, look) = (home.clone(), endpoint.clone(), look.clone());
+            let links = links.clone();
             tokio::spawn(async move {
                 let asked = tokio::time::timeout(Duration::from_secs(5), async {
                     let mut head = [0; 4];
@@ -164,6 +168,11 @@ mod unix {
                     Ok(Some(Asked::Shell(request))) => {
                         let shell = reach(&home, &endpoint, &request.shell_stream).await;
                         serve(socket, shell).await;
+                    }
+                    Ok(Some(Asked::Service(request))) => {
+                        let wanted = request.service_stream;
+                        let opened = links.open(&home, &endpoint, &wanted).await;
+                        service_link::serve(socket, opened).await;
                     }
                     Ok(Some(Asked::Look(Look::Look))) => {
                         if let Ok(answer) = frame::encode(&look()) {

@@ -9,8 +9,9 @@ mod scrollback;
 
 #[path = "main/extension.rs"]
 mod extension;
+mod offer;
 
-use athena_api::{Capability, Sentence};
+use athena_api::{Capability, Sentence, ServiceName};
 use athena_app::{
     adb, ago,
     devices::Devices,
@@ -112,12 +113,23 @@ enum Command {
         #[command(subcommand)]
         action: extension::Action,
     },
+    /// Programs of this computer that paired devices may be let to, each by a name and for one device at a time.
+    Offer {
+        #[command(subcommand)]
+        action: offer::Action,
+    },
     /// Connect to a device, as `ssh` does. A computer: a terminal on it, until its shell ends. A phone: a local port
     /// that forwards to its ADB, with this computer's `adb` connected to it, until Ctrl-C.
     Connect {
         /// A name, key prefix or connect code (KEY@ip:port or KEY@dns:port). A code is remembered.
         #[arg(value_name = "DEVICE")]
         phone: String,
+        /// Another program's service there, by its name (`athena offer` on that device), in place of a terminal.
+        #[arg(value_name = "SERVICE", requires = "stdio")]
+        service: Option<ServiceName>,
+        /// Carry that service over this program's input and output.
+        #[arg(long, requires = "service", conflicts_with_all = ["port", "no_adb"])]
+        stdio: bool,
         /// For a phone: the local port. A free one by default.
         #[arg(long, default_value_t = 0)]
         port: u16,
@@ -485,11 +497,23 @@ async fn obey(cli: Cli) -> Result<ExitCode, String> {
             }
             host.close().await;
         }
+        Command::Offer { action } => {
+            for line in offer::run(&home, action)? {
+                println!("{line}");
+            }
+        }
+        Command::Connect {
+            phone,
+            service: Some(name),
+            internet,
+            ..
+        } => return offer::connect(&home, &phone, name, internet).await,
         Command::Connect {
             phone,
             port,
             internet,
             no_adb,
+            ..
         } => {
             return operate(&home, &phone, internet, Action::Connect { port, no_adb }).await;
         }

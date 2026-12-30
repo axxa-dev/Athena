@@ -13,7 +13,7 @@ holds an Ed25519 key and speaks what is written here is a client, whoever made i
 * [iroh](https://iroh.computer) QUIC connections between two Ed25519 keys. Each side's **identity** is its public key,
   written as 64 hexadecimal characters; the handshake proves it, so a caller is always known by the key it holds, never
   by a name it claims.
-* Six ALPN protocols, each a connection of its own, routed by the name the handshake agreed:
+* Seven ALPN protocols, each a connection of its own, routed by the name the handshake agreed:
 
   | ALPN | Purpose |
   | --- | --- |
@@ -23,6 +23,7 @@ holds an Ed25519 key and speaks what is written here is a client, whoever made i
   | `athena/adb/1` | A phone's ADB: raw TCP bytes, one QUIC bidirectional stream per TCP connection. |
   | `athena/shell/1` | A computer's shell: one QUIC bidirectional stream per command, or per terminal. |
   | `athena/card/1` | A device's own name and picture, changed from a device it lets in. |
+  | `athena/service/1` | Another program's own stream, by the name of a service: one QUIC bidirectional stream each. |
 
 * **Network**, chosen by the person on each device (the Network card; `reach`, `relay`, `listen` and `discoverable` in
   the settings file):
@@ -200,6 +201,37 @@ caller                                                       computer
 * A computer from before terminals does not read the frame (it has a field it does not know) and resets the stream
   with close code `5`; a caller says then that the computer's Athena is older.
 
+## Another program's stream: `athena/service/1`
+
+The person of a device names a program that runs there and allows it to one paired device ([building on
+Athena](building-on-athena.md), [decision 0003](decisions/0003-named-services.md)). Each bidirectional stream is one use of it.
+
+```text
+caller                                  device
+  {"service":"notes"}  (one frame)  ─▶
+                                    ◀─  one byte, 0: the program is reached
+  bytes of the program             ◀─▶  bytes of the program
+```
+
+* A name is 1 to 32 small letters, digits and `-`, a letter first. The caller never names an address.
+* After the byte nothing is Athena's: no record, no bound, no order but that of the stream. Either side may end its own
+  direction; when the program ends its, the stream is over.
+* What cannot be served is a reset with a close code. `1`: no such service, or not for this caller, which are not told apart.
+  `2`: allowed, and the program does not run. `3`: 8 streams are open on this connection. `4`: the right ended while the stream
+  was open. `5`: the frame is not one. A caller with no service at all has its connection closed with `1`.
+* A stream that nobody reads holds up itself alone.
+* `Welcome.offered` names what the caller may reach as `service:NAME`. An older caller passes over it. An older device does not
+  know the protocol, and the connection is not made.
+
+A program on a socket may be told who calls, before the caller's first byte: one line of JSON, at most 4 KiB with its `\n`.
+
+```json
+{"version":1,"key":"<64 hexadecimal digits>","name":"Pocket"}
+```
+
+`key` is what the connection proved. `name` is the caller's claim and may be missing. More may be said later, so a program
+passes over what it does not know.
+
 ## A device's own name and picture: `athena/card/1`
 
 A device's name and picture are its own, kept on it; another device keeps only what it was last told, to show while
@@ -262,6 +294,7 @@ another is closed with `REFUSED`, and one whose last grant ends while it listens
 | `adb_tunnel` | a remote device | Reach the host's ADB port through the tunnel: full control of the device, as over USB. |
 | `local_api` | an app on the phone | Use Athena's native Binder API or a supported compatibility interface. Never offered over the network. |
 | `shell` | a remote device | Run commands on a computer as the person signed in there, as `ssh` does: full control of that account. |
+| `service:NAME` | a remote device | Reach that one program and nothing else. Kept apart from the others, in `services.json`; it needs a pairing and goes with it. |
 
 A grant is `(principal, capability, lifetime)`; a lifetime is *until revoked* or *until a moment*. A remote device's
 principal is its key; an app's is (Android user, package, signing certificate), so a grant of one kind can never admit

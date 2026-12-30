@@ -156,6 +156,7 @@ this says so.
 | `forget DEVICE` | Forget a device. | `forgot NAME` |
 | `caps DEVICE` | Ask a device what it lets this computer do. | `name NAME`, then one capability per line (`adb_tunnel` a phone's ADB, `shell` a computer's commands and terminal) or `nothing offered` |
 | `connect DEVICE [--port P] [--no-adb]` | A computer: a terminal on it. A phone: open a local port to it and connect adb to it, until Ctrl-C; `--no-adb` only opens the port. | the terminal; for a phone `adb -s 127.0.0.1:P` (or `adb connect 127.0.0.1:P`) |
+| `connect DEVICE SERVICE --stdio` | Another program's service on that device, over this program's input and output ([building-on-athena.md](building-on-athena.md)). | what that program sends |
 | `adb PHONE ARGS…` | Run `adb -s <phone> ARGS…`. | adb's own; exit code adb's |
 | `shell DEVICE [COMMAND…]` | One command on the device, or its shell without one: a computer's own shell (a terminal, as `connect`), a phone's `adb shell`. | the shell's; exit code the command's |
 | `logcat PHONE [ARGS…]` | `adb logcat ARGS…`, until Ctrl-C. | the log |
@@ -178,6 +179,10 @@ computer's own ADB offered to them (which is how the tunnel is tested without a 
 | `service install --shell [--internet]` (or `--adb ADDR`) | Write a service of yours for that `serve` and start it: the system starts it with the computer and brings it back when it fails. Again, to change what it offers. Linux with systemd; it says so when the system will stop it at sign-out. |
 | `service status` / `service remove` | Whether it runs; stop it and take it away (the key and the grants stay). |
 | `grant KEY --always --allow shell` | Allow a device this computer's commands: what a line of `authorized_keys` gives. `--allow adb_tunnel` (the default) allows the ADB instead; `--for 2h` in place of `--always` (`90s`, `15m`, `2h`, `7d`). |
+| `offer add NAME --socket PATH [--plain]`, `offer add NAME --port P` | Name a program of this computer that paired devices may be let to. Nobody is let to it by this. On a socket it is told which device calls, unless `--plain`. |
+| `offer allow NAME --on DEVICE --always` | Let one paired device to it; `--for 2h` in place of `--always`. |
+| `offer deny NAME --on DEVICE`, `offer remove NAME` | Take that back, or offer it no more. Open streams end at once. |
+| `offer list` | What is offered, where it is, and to whom. |
 | `revoke KEY` | Take it back; its open sessions end, in a running `serve` or service alike. |
 | `list` | Who is let in here, what each may do and for how long: `peer:KEY  WHAT  until revoked  NAME`. Not the devices this computer reaches: that is `devices`. |
 
@@ -202,7 +207,7 @@ off before its end stops the command. A computer whose Athena is older refuses a
 you do not know; a `version` other than 1 means something else.
 
 ```json
-{"version": 1, "devices": [{"key": "9f3c…", "name": "Lab", "kind": "computer", "paired": true, "state": "here", "terminal": true}]}
+{"version": 1, "devices": [{"key": "9f3c…", "name": "Lab", "kind": "computer", "paired": true, "state": "here", "terminal": true, "services": ["notes"]}]}
 ```
 
 | Field | |
@@ -212,6 +217,7 @@ you do not know; a `version` other than 1 means something else.
 | `paired` | Both people agreed: it lets this computer in, and is let in here. |
 | `state` | `here`, `asleep` (reached, and it says so), `away`, or `unknown`: it is not paired, or the background service does not run. |
 | `terminal` | `athena connect KEY` gives a terminal on it. |
+| `services` | The services of other programs it offers this computer, as it last said: `athena connect KEY notes --stdio`. |
 
 `--watch` writes the whole line again whenever something in it is different, and ends with the service. Why `connect` ended is in
 its [code](#exit-codes).
@@ -245,6 +251,7 @@ All in the `--home` folder:
 | `extensions/` | The extensions, what each may do on which device (`rights.json`), what each keeps (`kept/`), and what they did (`did/`). |
 | `diagnostics/` | What was kept of the times Athena failed (`athena reports`). |
 | `grants.json`, `cards.json` | Only when serving: who is allowed, and the names and pictures they sent. |
+| `services.json` | The services offered here, and which device may reach which. |
 
 ## Exit codes
 
@@ -255,7 +262,8 @@ that far:
 | | |
 | --- | --- |
 | `69` | The device was not reached: its host is off, or it is away. |
-| `77` | The device does not let this one in: it was never paired, or was unpaired there. |
+| `76` | The device allows that service, and the program behind it does not run there. |
+| `77` | The device does not let this one in: it was never paired, or was unpaired there. For a service: there is none of that name for this computer. |
 | `255` | Anything else, as with `ssh`. |
 
 A shell may end with any of these too. A terminal that was open says `Connection to NAME closed.` on standard error as it

@@ -1,6 +1,8 @@
 //! Athena on a computer, for a window: the phones it knows and whether each is open for `adb`, the commands run on
 //! them (the terminal), and what happened (the console). Every call returns at once; the work runs on the runtime it was
 //! given, and [`Desk::changes`] wakes whoever shows it when anything changed.
+#[cfg(all(feature = "desktop", unix))]
+use crate::service_link::{Links, Refusal, Stream, Wanted};
 #[cfg(feature = "desktop")]
 use crate::{adb, picture};
 use crate::{
@@ -219,6 +221,9 @@ struct Inner {
     /// [`Desk::share_endpoint`]).
     shared: Mutex<Option<SharedEndpoint>>,
     state: Mutex<State>,
+    /// The connections lent to programs that run beside the service.
+    #[cfg(all(feature = "desktop", unix))]
+    services: Links,
     changed: watch::Sender<u64>,
     /// Discovery and pairing changes only, not UI refreshes or terminal output.
     reconnect: watch::Sender<()>,
@@ -268,6 +273,8 @@ impl Desk {
                 endpoint: tokio::sync::Mutex::new(None),
                 shared: Mutex::new(None),
                 state: Mutex::new(State::default()),
+                #[cfg(all(feature = "desktop", unix))]
+                services: Links::default(),
                 changed,
                 reconnect: watch::channel(()).0,
                 announced: watch::channel(()).0,
@@ -1370,6 +1377,14 @@ impl Desk {
         }
         let endpoint = self.endpoint().await?;
         crate::shell_link::reach(&self.inner.home, &endpoint, key).await
+    }
+
+    /// A named service of another device from this desk's endpoint, for a program that runs beside the service.
+    #[cfg(all(feature = "desktop", unix))]
+    pub async fn lend_service(&self, wanted: &Wanted) -> Result<Stream, Refusal> {
+        let endpoint = self.endpoint().await?;
+        let links = &self.inner.services;
+        links.open(&self.inner.home, &endpoint, wanted).await
     }
 
     /// Whether the device `key` is a computer that is open: the terminal runs its commands, and it has no phone log.

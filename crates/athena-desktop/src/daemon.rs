@@ -362,6 +362,20 @@ mod service {
                     }
                     return;
                 }
+                #[cfg(unix)]
+                Call::Service(request) => {
+                    let desk = window.desk().clone();
+                    let _inside = handle.enter();
+                    if stream.set_nonblocking(true).is_ok()
+                        && let Ok(stream) = tokio::net::UnixStream::from_std(stream)
+                    {
+                        handle.spawn(async move {
+                            let opened = desk.lend_service(&request.service_stream).await;
+                            athena_app::service_link::serve(stream, opened).await;
+                        });
+                    }
+                    return;
+                }
                 Call::Program(key, words) => {
                     let ended = match gone(&stream) {
                         Ok(gone) => handle.block_on(window.desk().program(&key, words, gone)),

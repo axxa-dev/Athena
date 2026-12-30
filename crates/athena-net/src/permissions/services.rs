@@ -8,7 +8,8 @@ use athena_core::{
 };
 use std::{io::ErrorKind, path::Path};
 
-const FILE: &str = "services.json";
+/// The name of the file they are kept in, beside the grants.
+pub const FILE: &str = "services.json";
 
 /// What is stored beside the grants at `grants`; empty when nothing is.
 pub(super) fn read(grants: &Path) -> Result<ServiceTable, PermissionError> {

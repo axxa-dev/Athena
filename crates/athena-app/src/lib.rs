@@ -26,6 +26,8 @@ pub mod program;
 #[cfg(feature = "desktop")]
 pub mod service;
 #[cfg(feature = "desk")]
+pub mod service_link;
+#[cfg(feature = "desk")]
 pub mod session;
 pub mod settings;
 #[cfg(feature = "desktop")]

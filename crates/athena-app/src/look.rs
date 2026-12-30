@@ -28,9 +28,10 @@ pub enum Look {
 pub type Looked = Result<(), Sentence>;
 
 /// When each of the files that a service or its window reads was written, and how long it is.
-pub fn kept(home: &Path) -> [Option<(SystemTime, u64)>; 7] {
+pub fn kept(home: &Path) -> [Option<(SystemTime, u64)>; 8] {
     [
         permissions::FILE,
+        permissions::SERVICES_FILE,
         identity::FILE,
         phones::FILE,
         settings::FILE,

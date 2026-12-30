@@ -3091,6 +3091,10 @@ msgstr ""
 msgid "a line cannot end with \\"
 msgstr ""
 
+#: crates/athena-core/src/services.rs
+msgid "a program can be told which device calls only on a socket, not on a port"
+msgstr ""
+
 #: crates/athena-app/src/adb.rs
 msgid "a quote is not closed"
 msgstr ""
@@ -3101,6 +3105,18 @@ msgstr ""
 
 #: crates/athena-net/src/endpoint.rs
 msgid "a relay of your own is used only when reaching beyond this network"
+msgstr ""
+
+#: crates/athena-core/src/services.rs
+msgid "a service is allowed to a device that is paired with this computer"
+msgstr ""
+
+#: crates/athena-core/src/services.rs
+msgid "a service is at a whole path, from /, or at a port from 1"
+msgstr ""
+
+#: crates/athena-api/src/service.rs
+msgid "a service is called with small letters, digits and -, a letter first, {most} at most"
 msgstr ""
 
 #: crates/athena-app/src/settings.rs
@@ -3139,6 +3155,10 @@ msgstr ""
 msgid "an app is named user:package:certificate"
 msgstr ""
 
+#: crates/athena-net/src/service.rs
+msgid "as many streams are open to that device as it allows at once"
+msgstr ""
+
 #: crates/athena-app/src/failures.rs
 msgid "athena serve"
 msgstr ""
@@ -3159,7 +3179,7 @@ msgstr ""
 msgid "cannot open the local port: {reason}"
 msgstr ""
 
-#: crates/athena-app/src/shell_link.rs
+#: crates/athena-app/src/service_link.rs crates/athena-app/src/shell_link.rs
 msgid "cannot reach the local service: {reason}"
 msgstr ""
 
@@ -3311,6 +3331,10 @@ msgstr ""
 msgid "no device is called `{what}`: give its name, the start of its key, or its connect code"
 msgstr ""
 
+#: crates/athena-core/src/services.rs
+msgid "no service is called {name} here"
+msgstr ""
+
 #: crates/athena-net/src/pair.rs
 msgid "nobody answered in time"
 msgstr ""
@@ -3447,7 +3471,7 @@ msgstr ""
 msgid "the connection to the device was lost before it answered: it may be starting again"
 msgstr ""
 
-#: crates/athena-net/src/tunnel.rs
+#: crates/athena-net/src/service.rs crates/athena-net/src/tunnel.rs
 msgid "the device closed the connection: {reason}"
 msgstr ""
 
@@ -3459,7 +3483,7 @@ msgstr ""
 msgid "the device did not answer at {address}: is the host on in Athena there?"
 msgstr ""
 
-#: crates/athena-desktop/src/demo.rs crates/athena-net/src/tunnel.rs
+#: crates/athena-desktop/src/demo.rs crates/athena-net/src/service.rs crates/athena-net/src/tunnel.rs
 msgid "the device did not answer in time"
 msgstr ""
 
@@ -3469,6 +3493,14 @@ msgstr ""
 
 #: crates/athena-net/src/presence.rs
 msgid "the device does not let this one see it"
+msgstr ""
+
+#: crates/athena-net/src/service.rs
+msgid "the device does not offer that service to this one"
+msgstr ""
+
+#: crates/athena-net/src/service.rs
+msgid "the device no longer allows this one that service"
 msgstr ""
 
 #: crates/athena-app/src/session.rs
@@ -3507,11 +3539,11 @@ msgstr ""
 msgid "the input ended before it was whole"
 msgstr ""
 
-#: crates/athena-app/src/shell_link.rs
+#: crates/athena-app/src/service_link.rs crates/athena-app/src/shell_link.rs
 msgid "the local service belongs to another user"
 msgstr ""
 
-#: crates/athena-app/src/shell_link.rs
+#: crates/athena-app/src/service_link.rs crates/athena-app/src/shell_link.rs
 msgid "the local service did not answer in time"
 msgstr ""
 
@@ -3599,6 +3631,10 @@ msgstr ""
 msgid "the phone's pairing service could not be reached: {reason}"
 msgstr ""
 
+#: crates/athena-net/src/service.rs
+msgid "the program behind that service does not run on the device"
+msgstr ""
+
 #: crates/athena-app/src/look.rs
 msgid "the running service did not answer: {reason}"
 msgstr ""
@@ -3631,6 +3667,10 @@ msgstr ""
 msgid "the stored identity is not valid; it has not been replaced"
 msgstr ""
 
+#: crates/athena-core/src/services.rs
+msgid "the stored services are not valid: {reason}"
+msgstr ""
+
 #: crates/athena-core/src/grants.rs
 msgid "the table holds {most} grants; revoke one first"
 msgstr ""
@@ -3641,6 +3681,10 @@ msgstr ""
 
 #: crates/athena-desktop/src/remote.rs
 msgid "the window cannot follow the service: {reason}"
+msgstr ""
+
+#: crates/athena-core/src/services.rs
+msgid "there are as many services, or devices allowed to them, as are kept; remove one first"
 msgstr ""
 
 #: crates/athena-app/src/owner.rs

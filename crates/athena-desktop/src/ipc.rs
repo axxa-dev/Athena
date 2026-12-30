@@ -170,6 +170,9 @@ pub enum Call {
     Program(String, Vec<String>),
     #[serde(untagged)]
     Shell(athena_app::shell_link::Request),
+    /// A named service of another device, for a program that runs here; the connection is that stream from then on.
+    #[serde(untagged)]
+    Service(athena_app::service_link::Request),
 }
 
 /// What a window is told over the connection of its [`Call::Watch`].
@@ -318,7 +321,8 @@ pub fn answer(window: &Window, call: Call) -> Answer {
         | Call::Watch
         | Call::Front(_)
         | Call::Program(..)
-        | Call::Shell(_) => Err(sentence!("that is the socket's own call")),
+        | Call::Shell(_)
+        | Call::Service(_) => Err(sentence!("that is the socket's own call")),
         Call::Look => done(window.look()),
         Call::Snapshot(feed) => value(Snapshot::capture(window, feed)),
         Call::Diagnostics => value(diagnostics::report()),

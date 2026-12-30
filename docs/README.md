@@ -6,6 +6,7 @@ and the Shizuku and Stellar interfaces.
 
 | Document | For |
 | --- | --- |
+| [building-on-athena.md](building-on-athena.md) | For developers: your own program between two devices, over Athena's connection and rights, with one that works. |
 | [cli.md](cli.md) | The `athena` command line: using a phone like `adb`, every command, files, exit codes. |
 | [desktop.md](desktop.md) | The `athena-desktop` window, its pages, the read-only `--demo`, headless pictures. |
 | [protocol.md](protocol.md) | The wire contract: transport and the network choices, discovery, pairing, control frames, the card, presence, the ADB tunnel, the shell, close codes, capabilities; how to write a client. |

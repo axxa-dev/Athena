@@ -6,7 +6,7 @@ use crate::{
     paths::{UnixStream, socket},
     phones::{Phone, Phones},
 };
-use athena_api::{Sentence, sentence};
+use athena_api::{Sentence, ServiceName, sentence};
 use serde::{Deserialize, Serialize};
 use std::{
     io::{self, Write},
@@ -38,6 +38,9 @@ pub struct Device {
     pub state: State,
     /// `athena connect` gives a terminal on it.
     pub terminal: bool,
+    /// The services of other programs it offers this one, as it last said.
+    #[serde(default)]
+    pub services: Vec<ServiceName>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -80,6 +83,9 @@ impl Device {
             paired: phone.paired,
             state,
             terminal: phone.paired && kind == Kind::Computer,
+            services: (phone.offers.iter())
+                .filter_map(|offer| ServiceName::from_offered(offer))
+                .collect(),
             key: phone.key,
             name: phone.name,
         }
@@ -166,7 +172,7 @@ mod tests {
     fn what_another_program_reads_stays_as_it_is() {
         let home = tempfile::tempdir().unwrap();
         let kept = serde_json::json!([
-            {"key": "k1", "code": "", "name": "Lab", "paired": true, "offers": ["shell"]},
+            {"key": "k1", "code": "", "name": "Lab", "paired": true, "offers": ["shell", "service:notes"]},
             {"key": "k2", "code": "", "name": "NX", "paired": true, "offers": ["adb_tunnel"]},
             {"key": "k3", "code": "", "name": "New"},
         ]);
@@ -174,9 +180,9 @@ mod tests {
         assert_eq!(
             serde_json::to_value(Devices::read(home.path())).unwrap(),
             serde_json::json!({"version": 1, "devices": [
-                {"key": "k1", "name": "Lab", "kind": "computer", "paired": true, "state": "unknown", "terminal": true},
-                {"key": "k2", "name": "NX", "kind": "phone", "paired": true, "state": "unknown", "terminal": false},
-                {"key": "k3", "name": "New", "kind": "unknown", "paired": false, "state": "unknown", "terminal": false},
+                {"key": "k1", "name": "Lab", "kind": "computer", "paired": true, "state": "unknown", "terminal": true, "services": ["notes"]},
+                {"key": "k2", "name": "NX", "kind": "phone", "paired": true, "state": "unknown", "terminal": false, "services": []},
+                {"key": "k3", "name": "New", "kind": "unknown", "paired": false, "state": "unknown", "terminal": false, "services": []},
             ]})
         );
         // Nobody would ever say that something is different.

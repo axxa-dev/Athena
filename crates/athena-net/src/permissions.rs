@@ -23,6 +23,7 @@ use std::{
 use tokio::sync::watch;
 
 mod services;
+pub use services::FILE as SERVICES_FILE;
 
 /// The file's name in the state directory.
 pub const FILE: &str = "grants.json";
