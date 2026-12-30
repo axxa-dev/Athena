@@ -5,8 +5,8 @@ encrypts, and knows who is allowed. You write what goes through. You make no acc
 own, and Athena does not know your program: any program may do this.
 
 **State: in development.** It works between computers, tried on Linux and built for macOS. On Windows a program can be reached on a port and is
-not told who calls yet. An Android app reaches a program on a computer and can be reached by one, tried on an emulator and not yet on
-a real phone.
+not told who calls yet. An Android app reaches a program on a computer and can be reached by one, tried on a RedMagic with
+Android 16 and on an emulator.
 
 ## What each side does
 

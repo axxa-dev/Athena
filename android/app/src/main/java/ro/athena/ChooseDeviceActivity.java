@@ -189,7 +189,10 @@ public class ChooseDeviceActivity extends Activity {
         }
         if (rows.length() == 0) {
             TextView none = PermissionPanel.text(this,
-                    Words.of(this, "No device is paired with this phone yet. Pair one in Athena first."), 15, c[4], face);
+                    question.offered()
+                            ? Words.of(this, "None of your devices can reach this phone yet. Pair with it from that device first.")
+                            : Words.of(this, "No device is paired with this phone yet. Pair one in Athena first."),
+                    15, c[4], face);
             none.setGravity(Gravity.CENTER);
             card.addView(none, below(14));
         }

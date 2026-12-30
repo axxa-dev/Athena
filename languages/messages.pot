@@ -1519,6 +1519,10 @@ msgstr ""
 msgid "None"
 msgstr ""
 
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
+msgid "None of your devices can reach this phone yet. Pair with it from that device first."
+msgstr ""
+
 #: crates/athena-ui/src/native/settings.rs
 msgid "None yet."
 msgstr ""
