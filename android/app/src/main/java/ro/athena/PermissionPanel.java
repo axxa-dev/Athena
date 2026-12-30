@@ -241,13 +241,19 @@ final class PermissionPanel {
 
     // ---- the card ----
 
-    private static boolean draw(Context app, String key, Callers.Caller caller) {
-        boolean dark = (app.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
+    /** {@link #colours}, none of them see-through. */
+    static int[] opaque(Context app, boolean dark) {
         int[] c = colours(files(app), dark);
         for (int i = 0; i < c.length; i++) {
             c[i] |= 0xFF000000;
         }
+        return c;
+    }
+
+    private static boolean draw(Context app, String key, Callers.Caller caller) {
+        boolean dark = (app.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        int[] c = opaque(app, dark);
         WindowManager windows = app.getSystemService(WindowManager.class);
         boolean blur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windows.isCrossWindowBlurEnabled();
         View view = build(app, key, caller, c, blur);
@@ -443,7 +449,7 @@ final class PermissionPanel {
     }
 
     /** The first 12 hexadecimal characters of the certificate, in groups of four: one line, as the Access page shows it. */
-    private static String signer(String certificate) {
+    static String signer(String certificate) {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < 12 && i < certificate.length(); i += 4) {
             if (text.length() > 0) {
@@ -454,7 +460,7 @@ final class PermissionPanel {
         return text.toString().toUpperCase(java.util.Locale.ROOT) + " …";
     }
 
-    private static View fact(Context app, String name, String value, int[] c) {
+    static View fact(Context app, String name, String value, int[] c) {
         LinearLayout row = new LinearLayout(app);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, dp(app, 3), 0, dp(app, 3));
@@ -472,7 +478,7 @@ final class PermissionPanel {
         return new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
     }
 
-    private static TextView text(Context app, String words, int size, int colour, Typeface face) {
+    static TextView text(Context app, String words, int size, int colour, Typeface face) {
         TextView view = new TextView(app);
         view.setText(words);
         view.setTextSize(size);
@@ -481,7 +487,7 @@ final class PermissionPanel {
         return view;
     }
 
-    private static TextView button(Context app, String words, int colour, int fill, int stroke, Typeface face) {
+    static TextView button(Context app, String words, int colour, int fill, int stroke, Typeface face) {
         TextView view = text(app, words, 15, colour, face);
         view.setGravity(Gravity.CENTER);
         view.setBackground(shape(fill, stroke, dp(app, 16), stroke == 0 ? 0 : dp(app, 1)));
@@ -490,7 +496,7 @@ final class PermissionPanel {
         return view;
     }
 
-    private static GradientDrawable shape(int fill, int stroke, int radius, int strokeWidth) {
+    static GradientDrawable shape(int fill, int stroke, int radius, int strokeWidth) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(fill);
         drawable.setCornerRadius(radius);
@@ -500,7 +506,7 @@ final class PermissionPanel {
         return drawable;
     }
 
-    private static int dp(Context app, int value) {
+    static int dp(Context app, int value) {
         return Math.round(value * app.getResources().getDisplayMetrics().density);
     }
 

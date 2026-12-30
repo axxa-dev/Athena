@@ -29,6 +29,7 @@ tokio.workspace = true
 bytes.workspace = true
 jni.workspace = true
 xen.workspace = true
+serde_json.workspace = true
 log.workspace = true
 # A panic's frames as library and offset, for a crash nobody can reproduce (crash.rs).
 incidents.workspace = true

@@ -56,7 +56,9 @@ impl PhoneDesk {
         // While the host runs, other phones are reached from its endpoint: one key is one endpoint to the relay, where two
         // would push each other out.
         let host = Arc::downgrade(&owner);
-        desk.share_endpoint(move || host.upgrade()?.endpoint());
+        desk.share_endpoint(move || {
+            (host.upgrade()?.endpoint()).or_else(crate::connections::endpoint)
+        });
         // With the screen off nobody reads the list: the paired devices are followed again when it comes on.
         desk.follow_while_awake(owner.sleeping());
         // A phone that was connected comes back by itself when it is reachable again, as Peersus devices do.
@@ -192,7 +194,11 @@ impl DesktopBackend for PhoneDesk {
     }
 
     fn forget(&self, key: &str) -> Result<(), Sentence> {
-        self.desk.forget_phone(key)
+        self.desk.forget_phone(key)?;
+        if let Ok(device) = key.parse() {
+            (self.owner.permissions().forget_app_links(&device)).map_err(Sentence::quoted)?;
+        }
+        Ok(())
     }
 
     fn rename(&self, key: &str, name: &str) -> Result<(), Sentence> {

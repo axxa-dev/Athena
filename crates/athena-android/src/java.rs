@@ -1253,3 +1253,123 @@ pub extern "system" fn Java_ro_athena_MainActivity_profilePicture<'local>(
     });
     outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
+
+/// The app a caller is, as `Callers.java` was told by the system.
+fn app(
+    env: &mut jni::Env<'_>,
+    user: jint,
+    package: &JString<'_>,
+    certificate: &JString<'_>,
+) -> Result<Option<athena_core::Principal>, Error> {
+    let (package, certificate) = (package.try_to_string(env)?, certificate.try_to_string(env)?);
+    Ok(athena_core::Principal::from_app_id(&format!("{user}:{package}:{certificate}")).ok())
+}
+
+/// `ConnectionsService.devices`: what the app may open, as JSON.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ConnectionsService_devices<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    user: jint,
+    package: JString<'local>,
+    certificate: JString<'local>,
+    files: JString<'local>,
+) -> JString<'local> {
+    let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
+        let files = files.try_to_string(env)?;
+        let rows = match app(env, user, &package, &certificate)? {
+            Some(app) => crate::connections::of(std::path::Path::new(&files), &app),
+            None => Ok("[]".to_owned()),
+        };
+        let rows = rows.unwrap_or_else(|error| {
+            log::error!("connections: {error}");
+            "[]".to_owned()
+        });
+        JString::new(env, rows)
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// `ConnectionsService.open`: carries a service over `local`. Empty when it does, else the reason's number and its words.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ConnectionsService_open<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    user: jint,
+    package: JString<'local>,
+    certificate: JString<'local>,
+    device: JString<'local>,
+    service: JString<'local>,
+    files: JString<'local>,
+    local: jint,
+) -> JString<'local> {
+    // SAFETY: Java detached this descriptor for us, and has no other hold on it.
+    let local = unsafe { UnixStream::from_raw_fd(local) };
+    let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
+        let files = files.try_to_string(env)?;
+        let (device, service) = (device.try_to_string(env)?, service.try_to_string(env)?);
+        let opened = match app(env, user, &package, &certificate)? {
+            Some(app) => {
+                let files = std::path::Path::new(&files);
+                crate::connections::open(files, app, &device, &service, local)
+            }
+            None => Err((0, String::new())),
+        };
+        JString::new(
+            env,
+            match opened {
+                Ok(()) => String::new(),
+                Err((why, words)) => format!("{why} {words}"),
+            },
+        )
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// `ChooseDeviceActivity.choices`: the paired devices as JSON; empty when `service` is no name of one.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_choices<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    service: JString<'local>,
+    files: JString<'local>,
+) -> JString<'local> {
+    let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
+        let (service, files) = (service.try_to_string(env)?, files.try_to_string(env)?);
+        let rows = crate::connections::choices(std::path::Path::new(&files), &service);
+        JString::new(env, rows.unwrap_or_default())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// `ChooseDeviceActivity.allow`: the person chose that device for the app. Whether it was kept.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_allow<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    user: jint,
+    package: JString<'local>,
+    certificate: JString<'local>,
+    device: JString<'local>,
+    service: JString<'local>,
+    files: JString<'local>,
+) -> bool {
+    let outcome = env.with_env(|env| -> Result<bool, Error> {
+        let files = files.try_to_string(env)?;
+        let (device, service) = (device.try_to_string(env)?, service.try_to_string(env)?);
+        let Some(app) = app(env, user, &package, &certificate)? else {
+            return Ok(false);
+        };
+        let allowed =
+            crate::connections::allow(std::path::Path::new(&files), app, &device, &service);
+        if let Err(error) = &allowed {
+            log::error!("connections: {error}");
+        }
+        Ok(allowed.is_ok())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}

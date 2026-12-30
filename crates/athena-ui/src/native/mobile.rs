@@ -18,8 +18,17 @@ pub(super) struct ViewData {
     rivals: OnceCell<Vec<Rival>>,
     pub requests: OnceCell<Vec<AppRequest>>,
     apps: OnceCell<Vec<AppRow>>,
+    app_links: OnceCell<Vec<AppLinkRow>>,
     icons: std::cell::RefCell<std::collections::HashMap<String, Option<xen::Picture>>>,
     pub heard: super::seek::Heard,
+}
+fn matching_links(app: &App) -> Vec<&AppLinkRow> {
+    let rows = (app.view.app_links).get_or_init(|| app.backend.app_links());
+    let matches = |d: &&AppLinkRow| {
+        let words = [&*d.label, &d.package, &d.device_name, &d.service];
+        matches_search(&app.query, &words, true, None)
+    };
+    rows.iter().filter(matches).collect()
 }
 impl Ui<'_> {
     pub fn phone(&mut self) {
@@ -451,7 +460,8 @@ impl Ui<'_> {
                 |d| d.seconds_left,
                 |d| d.since,
             );
-            if rows.is_empty() {
+            let links = matching_links(app);
+            if rows.is_empty() && links.is_empty() {
                 self.text(t!("No matching apps."));
             }
             for d in rows {
@@ -473,6 +483,39 @@ impl Ui<'_> {
                 let about: Vec<_> = place.iter().chain(&d.apis).map(String::as_str).collect();
                 self.text(plain(about.join(" · ")));
             }
+            self.app_links(links);
+        }
+    }
+    /// What apps may open on other devices: a right of its own, which says nothing about this phone's privileged service.
+    fn app_links(&mut self, rows: Vec<&AppLinkRow>) {
+        if rows.is_empty() {
+            return;
+        }
+        self.section(t!("Apps that reach your devices"));
+        for d in rows {
+            let r = self.row(60.);
+            self.app_picture(r.at(0., 8., 44., 44.), &d.package, &d.label);
+            xen::Label::new(&d.label, 15., self.p.ink)
+                .shrink_to_fit(10.)
+                .paint(self.s, r.at(54., 2., r.w - 152., 27.));
+            self.label(
+                r.at(54., 29., r.w - 152., 25.),
+                t!(
+                    "{service} on {device}",
+                    service = &d.service,
+                    device = &d.device_name
+                ),
+                13.,
+                self.p.muted,
+            );
+            self.button(
+                r.at(r.w - 90., 7., 90., 44.),
+                t!("Revoke"),
+                Action::RevokeAppLink(d.clone())
+                    .confirm(t!("Revoke access for {label}?", label = &d.label)),
+                false,
+            );
+            self.text(plain(&d.package));
         }
     }
     pub fn activity(&mut self) {

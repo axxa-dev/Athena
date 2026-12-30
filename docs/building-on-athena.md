@@ -5,7 +5,8 @@ encrypts, and knows who is allowed. You write what goes through. You make no acc
 own, and Athena does not know your program: any program may do this.
 
 **State: in development.** It works between computers, tried on Linux and built for macOS. On Windows a program can be reached on a port and is
-not told who calls yet. An API for Android apps is being built.
+not told who calls yet. An Android app reaches a program on a computer, tried on an emulator and not yet on a real phone; it cannot
+offer one of its own yet.
 
 ## What each side does
 
@@ -56,6 +57,40 @@ echo 'something' | athena connect Desktop notes --stdio
 
 `athena devices --json` says which devices there are, whether each is there, and in `services` what it offers this one, as it
 last said. `--watch` says it again whenever something is different ([cli.md](cli.md#for-another-program)).
+
+## From an Android app
+
+The library is `android/api`, with no dependency of its own: `cargo xtask android-dev` leaves it in
+`target/distribution/android/debug/sdk/athena-api.aar`. No permission is declared, and Athena's privileged service need not run.
+
+```java
+AthenaConnections.bind(this, new AthenaConnections.Listener() {
+    @Override public void ready(AthenaConnections athena) {
+        if (athena.devices().isEmpty()) {
+            // The person chooses one of their devices, in a window of Athena's over yours.
+            startIntentSenderForResult(athena.choose("notes").getIntentSender(), 1, null, 0, 0, 0);
+        }
+    }
+    @Override public void gone(String why) { }
+});
+
+// Later, on a thread of your own:
+AthenaConnections.Device device = athena.devices().get(0);
+try (AthenaConnections.Stream stream = athena.open(device.key, device.service)) {
+    stream.output().write("something\n".getBytes(StandardCharsets.UTF_8));
+    int count = stream.input().read(buffer);
+}
+```
+
+- Your app learns only of the devices its person chose for it, not of the others nor how many there are. Ask again with `choose`
+  for one more. The person takes a choice back in Athena, under Access, and its open streams end.
+- Two people's words are needed: here the person chooses the device for the app, and the device allows this phone the service.
+  `Refused.why` tells the cases apart: `REFUSED_NOT_CHOSEN`, `REFUSED_AWAY`, `REFUSED_NOT_OFFERED`, `REFUSED_NOT_RUNNING`.
+- The program on the computer is told the key and the name of the phone, not which app of it calls.
+- Bind while your window is in front, and close the streams when it leaves: they keep the network of the phone awake.
+- Pin Athena's certificate with `bind(context, signingSha256, listener)` if a false Athena would harm your app.
+
+`android/client-athena` is a small app that does all of this.
 
 ## What to know
 

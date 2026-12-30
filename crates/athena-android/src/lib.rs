@@ -4,6 +4,7 @@
 #![cfg(target_os = "android")]
 
 mod announce;
+mod connections;
 mod crash;
 mod extensions;
 mod java;
@@ -20,9 +21,9 @@ use athena_app::{
 use athena_core::{Lifetime, Outcome, PeerKey, Principal};
 use athena_net::permissions::{Standing, now};
 use athena_ui::{
-    Accent, ActivityRow, Allow, AppId, AppRequest, AppRow, Appearance, Backend, DeviceId,
-    DeviceRequest, DeviceRow, Face, FailureStep, Failures, Flag, LanguageChoices, LanguageStep,
-    NetworkChoices, ServiceInfo, StartMethod, Tone, UpdateStep, Updates,
+    Accent, ActivityRow, Allow, AppId, AppLinkRow, AppRequest, AppRow, Appearance, Backend,
+    DeviceId, DeviceRequest, DeviceRow, Face, FailureStep, Failures, Flag, LanguageChoices,
+    LanguageStep, NetworkChoices, ServiceInfo, StartMethod, Tone, UpdateStep, Updates,
 };
 use athena_view as view;
 use std::{
@@ -334,6 +335,7 @@ fn start_host(owner: &Owner) -> Result<bool, Sentence> {
     // On the network as the person chose (athena_app::network); pairing itself needs the two devices beside each other
     // whatever that is (athena_net::pair).
     owner.start()?;
+    connections::endpoint_changed();
     Ok(port.is_some())
 }
 
@@ -601,6 +603,7 @@ impl Backend for Bridge {
         self.owner.set_turned_off(!on)?;
         if !on {
             self.owner.stop();
+            connections::endpoint_changed();
             if let Some(desk) = &self.desk {
                 desk.endpoint_changed();
             }
@@ -631,6 +634,7 @@ impl Backend for Bridge {
         let choices = view::chosen_network(choices)?;
         // The other phones are reached from the host's endpoint: they let go of the old one, and take the new one.
         self.owner.set_network(&choices, || {
+            connections::endpoint_changed();
             if let Some(desk) = &self.desk {
                 desk.endpoint_changed();
             }
@@ -695,6 +699,37 @@ impl Backend for Bridge {
         self.owner
             .permissions()
             .revoke_principal(&principal)
+            .map(|_| ())
+            .map_err(Sentence::quoted)
+    }
+
+    fn app_links(&self) -> Vec<AppLinkRow> {
+        let phones = athena_app::phones::Phones::new(self.owner.home());
+        athena_app::app_links::named(self.owner.permissions(), &phones)
+            .into_iter()
+            .filter_map(|(link, device_name)| {
+                let id = link.app.app_id()?;
+                let Principal::App { user, package, .. } = &link.app else {
+                    return None;
+                };
+                Some(AppLinkRow {
+                    app: AppId(id),
+                    label: self.app_label(*user, package),
+                    package: package.clone(),
+                    device: link.device.to_string(),
+                    device_name,
+                    service: link.service.to_string(),
+                })
+            })
+            .collect()
+    }
+
+    fn revoke_app_link(&self, link: &AppLinkRow) -> Result<(), Sentence> {
+        let app = Principal::from_app_id(&link.app.0)?;
+        let service = link.service.parse().map_err(Sentence::quoted)?;
+        self.owner
+            .permissions()
+            .deny_app_link(&app, &link.device.parse()?, &service)
             .map(|_| ())
             .map_err(Sentence::quoted)
     }
@@ -977,6 +1012,7 @@ impl Backend for Bridge {
             // The host was on: it comes back with the new key, and its notification with the new line.
             self.set_host(true)?;
         }
+        connections::endpoint_changed();
         if let Some(desk) = &self.desk {
             desk.identity_replaced();
         }
@@ -1166,7 +1202,11 @@ pub fn android_main(app: AndroidApp) {
     };
     let activity = Arc::new(activity);
     let desk = match phones::PhoneDesk::open(owner.clone(), activity.clone()) {
-        Ok(desk) => Some(Arc::new(desk)),
+        Ok(desk) => {
+            let desk = Arc::new(desk);
+            connections::set_window(&desk);
+            Some(desk)
+        }
         Err(error) => {
             log::error!("desk: {error}");
             None

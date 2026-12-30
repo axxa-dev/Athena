@@ -115,17 +115,56 @@ impl Links {
     }
 }
 
+/// Carries the stream until either side is done with it.
 #[cfg(unix)]
+pub(crate) async fn carry(local: &mut tokio::net::UnixStream, stream: &mut Stream) {
+    use tokio::io::copy;
+    let whole = std::os::fd::AsFd::as_fd(&*local).try_clone_to_owned();
+    let (mut from, mut to) = local.split();
+    let up = async {
+        // The end of what is written here is the end of this side only: the program there may still answer.
+        if copy(&mut from, &mut stream.tx).await.is_ok() && stream.tx.finish().is_ok() {
+            left(whole).await;
+        }
+    };
+    tokio::select! {
+        // The other side ended, or was cut: nothing more comes.
+        _ = copy(&mut stream.rx, &mut to) => {}
+        () = up => {}
+    }
+}
+
+/// Ends when the program let go of its socket altogether, which reading does not tell from the end of what it writes: one that
+/// died would keep the stream for as long as the other side says nothing.
+#[cfg(unix)]
+async fn left(socket: std::io::Result<std::os::fd::OwnedFd>) {
+    use tokio::{io::Interest, net::UnixStream};
+    // A handle of its own: what is cleared here is not cleared for whoever writes.
+    let Ok(socket) = socket.and_then(|fd| UnixStream::from_std(fd.into())) else {
+        return std::future::pending().await;
+    };
+    while let Ok(ready) = socket.ready(Interest::WRITABLE).await {
+        if ready.is_write_closed() {
+            return;
+        }
+        // Until something changes.
+        let _ = socket.try_io(Interest::WRITABLE, || {
+            std::io::Result::<()>::Err(std::io::ErrorKind::WouldBlock.into())
+        });
+    }
+}
+
+#[cfg(all(unix, feature = "desktop"))]
 pub use unix::{attach, serve};
 
-#[cfg(unix)]
+#[cfg(all(unix, feature = "desktop"))]
 mod unix {
     use super::{Refusal, Request, Stream, Wanted};
     use crate::paths::{serve_socket, socket};
     use athena_api::{Sentence, frame, sentence};
     use std::{io::ErrorKind, path::Path, time::Duration};
     use tokio::{
-        io::{AsyncReadExt, AsyncWriteExt, copy},
+        io::{AsyncReadExt, AsyncWriteExt},
         net::UnixStream,
         time::timeout,
     };
@@ -196,17 +235,26 @@ mod unix {
             return;
         }
         let Some(mut stream) = stream else { return };
-        let (mut from, mut to) = local.split();
-        let up = async {
-            // The end of what is written here is the end of this side only: the program there may still answer.
-            if copy(&mut from, &mut stream.tx).await.is_ok() && stream.tx.finish().is_ok() {
-                std::future::pending::<()>().await;
-            }
-        };
-        tokio::select! {
-            // The other side ended, or was cut: nothing more comes.
-            _ = copy(&mut stream.rx, &mut to) => {}
-            () = up => {}
-        }
+        super::carry(&mut local, &mut stream).await;
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::left;
+    use std::{net::Shutdown, os::unix::net::UnixStream, time::Duration};
+    use tokio::time::timeout;
+
+    #[tokio::test]
+    async fn a_program_that_only_stopped_writing_has_not_left() {
+        let (here, program) = UnixStream::pair().unwrap();
+        here.set_nonblocking(true).unwrap();
+        let watched = left(Ok(here.into()));
+        tokio::pin!(watched);
+        program.shutdown(Shutdown::Write).unwrap();
+        let soon = Duration::from_millis(100);
+        assert!(timeout(soon, &mut watched).await.is_err());
+        drop(program);
+        timeout(Duration::from_secs(5), watched).await.unwrap();
     }
 }

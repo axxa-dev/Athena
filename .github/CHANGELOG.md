@@ -5,6 +5,7 @@
 This is the initial source preview. No stable release or compatibility guarantee is implied.
 
 - Any program can have its own connection between two of your paired devices, over Athena: you name it with `athena offer`, allow it for one device, and the program on the other reaches it with `athena connect DEVICE NAME --stdio`. Pairing alone lets nobody to it. How a developer does it is in [docs/building-on-athena.md](docs/building-on-athena.md).
+- An app on your phone can reach such a program too. It asks, you choose the device for it in a window of Athena's, and it learns of no other. You take that back under **Access → Apps**.
 - Athena also comes as an AppImage, as a Flatpak and as a macOS application. In the Flatpak, the terminal and `adb` are your computer's own, outside the sandbox.
 - A phone whose system hides the wireless-debugging port from applications is reached too: before, its host was on and closed every connection.
 - Athena speaks your language, once somebody translated it: the window, the notifications and the panel that asks for a permission. It follows the device, or what you choose under Language, and a file of your own can be added. Romanian is the first. See [languages](docs/languages.md).

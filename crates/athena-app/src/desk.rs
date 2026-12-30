@@ -1062,6 +1062,12 @@ impl Desk {
         self.bump();
     }
 
+    /// The endpoint this desk opened for itself, while there is one.
+    pub fn endpoint_now(&self) -> Option<Endpoint> {
+        let slot = self.inner.endpoint.try_lock().ok()?;
+        slot.clone().filter(|e| !e.is_closed())
+    }
+
     async fn endpoint(&self) -> Result<Endpoint, Sentence> {
         let shared = self
             .inner

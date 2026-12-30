@@ -24,9 +24,10 @@ talk with its own half on a computer has two ways today. It pairs by itself, and
 | What is refused has one answer: not registered, not allowed and unknown are the same `REFUSED` | A device learns nothing of what else is there |
 | A device that is allowed is told apart when the program is not there: its stream is ended with `UNAVAILABLE` | "It does not run on that computer" is another thing to do for a person than "no connection" or "not allowed" |
 | At most 8 streams on one connection at once | What the ADB tunnel allows. Attyx needs one for a window, two while it connects again |
-| An app on the phone asks Athena for a stream by the computer's key and the service's name, and is given the two ends of a pipe. The person allows it for that app, that computer and that service | The key stays in Athena, and an app is its user, package and certificate |
+| An app on the phone asks Athena for a stream by the computer's key and the service's name, and is given one end of a socket. The person allows it for that app, that computer and that service | The key stays in Athena, and an app is its user, package and certificate |
+| The person chooses the device in a window of Athena's, which the app starts from its own. The app is told of what was chosen for it and of nothing else. What was allowed is in `app-links.json`, and goes when the device is forgotten | Which devices a person has, and what they call them, is not for every app installed |
 | An app on the phone may also offer a service, as a program on a computer does: it is known by its user, package and certificate, the person allows it for a device, and the app is handed each stream with the same first line | A phone's files are wanted from a computer as much as the other way around |
-| Which devices there are, how each is, and which services it offers this one, is told to a program that asks, and again when it is different | Nobody has to ask from time to time |
+| On a computer, which devices there are, how each is, and which services it offers this one, is told to a program that asks, and again when it is different | Nobody has to ask from time to time |
 | On Linux, `athena connect DEVICE NAME --stdio` gives the same on the standard input and output | One contract for whoever writes a program, in any language |
 | No name of a program is in Athena's code | A service is somebody's, and any program may have one |
 

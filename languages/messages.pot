@@ -131,7 +131,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: crates/athena-ui/src/native/permissions.rs
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java crates/athena-ui/src/native/permissions.rs
 msgid "Allow"
 msgstr ""
 
@@ -241,6 +241,10 @@ msgstr ""
 
 #: android/app/src/main/java/ro/athena/RivalNotice.java
 msgid "Apps take whichever service reaches them first, so some will not see Athena. Stop {names}'s service while Athena runs; you can start it again in {names} later."
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "Apps that reach your devices"
 msgstr ""
 
 #: crates/athena-ui/src/about.rs
@@ -435,7 +439,7 @@ msgstr ""
 msgid "Can reach this device"
 msgstr ""
 
-#: android/app/src/main/java/ro/athena/PairingService.java crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/window.rs
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java android/app/src/main/java/ro/athena/PairingService.java crates/athena-ui/src/native/devices.rs crates/athena-ui/src/native/extensions.rs crates/athena-ui/src/native/window.rs
 msgid "Cancel"
 msgstr ""
 
@@ -987,6 +991,10 @@ msgstr ""
 msgid "Graphics card"
 msgstr ""
 
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
+msgid "Has not offered this to your phone"
+msgstr ""
+
 #: crates/athena-ui/src/native/mobile.rs
 msgid "Hidden"
 msgstr ""
@@ -1149,6 +1157,10 @@ msgstr ""
 
 #: crates/athena-app/src/extensions.rs
 msgid "It keeps as much as an extension may already."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
+msgid "It learns only of the device you choose. You can take this back in Athena, under Access."
 msgstr ""
 
 #: crates/athena-ui/src/native/lend.rs
@@ -1421,6 +1433,10 @@ msgstr ""
 
 #: crates/athena-ui/src/native/actions.rs
 msgid "No device connection"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
+msgid "No device is paired with this phone yet. Pair one in Athena first."
 msgstr ""
 
 #: crates/athena-ui/src/native/extensions.rs
@@ -1731,7 +1747,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: android/app/src/main/java/ro/athena/PermissionPanel.java
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java android/app/src/main/java/ro/athena/PermissionPanel.java
 msgid "Package"
 msgstr ""
 
@@ -2203,7 +2219,7 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: android/app/src/main/java/ro/athena/PermissionPanel.java
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java android/app/src/main/java/ro/athena/PermissionPanel.java
 msgid "Signed by"
 msgstr ""
 
@@ -3155,6 +3171,10 @@ msgstr ""
 msgid "an app is named user:package:certificate"
 msgstr ""
 
+#: crates/athena-core/src/app_links.rs
+msgid "as many apps may open services as are kept; take one back first"
+msgstr ""
+
 #: crates/athena-net/src/service.rs
 msgid "as many streams are open to that device as it allows at once"
 msgstr ""
@@ -3345,6 +3365,10 @@ msgstr ""
 
 #: crates/athena-ui/src/native/settings.rs
 msgid "only a CPU driver available"
+msgstr ""
+
+#: crates/athena-core/src/app_links.rs
+msgid "only an app of this phone can be allowed that"
 msgstr ""
 
 #: crates/athena-desktop/src/demo.rs crates/athena-view/src/lib.rs
@@ -3671,6 +3695,10 @@ msgstr ""
 msgid "the stored services are not valid: {reason}"
 msgstr ""
 
+#: crates/athena-core/src/app_links.rs
+msgid "the stored services of apps are not valid: {reason}"
+msgstr ""
+
 #: crates/athena-core/src/grants.rs
 msgid "the table holds {most} grants; revoke one first"
 msgstr ""
@@ -3685,6 +3713,10 @@ msgstr ""
 
 #: crates/athena-core/src/services.rs
 msgid "there are as many services, or devices allowed to them, as are kept; remove one first"
+msgstr ""
+
+#: crates/athena-android/src/connections.rs
+msgid "this app was not given that service of that device"
 msgstr ""
 
 #: crates/athena-app/src/owner.rs
@@ -3709,6 +3741,10 @@ msgstr ""
 
 #: android/app/src/main/java/ro/athena/PermissionPanel.java
 msgid "via {api}"
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
+msgid "wants to reach {service} on one of your devices"
 msgstr ""
 
 #: android/app/src/main/java/ro/athena/PermissionPanel.java
@@ -3951,6 +3987,10 @@ msgstr ""
 
 #: crates/athena-app/src/failures.rs
 msgid "{program} had an error of its own"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "{service} on {device}"
 msgstr ""
 
 #: crates/athena-view/src/lib.rs

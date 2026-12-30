@@ -98,6 +98,18 @@ pub struct AppRow {
     pub apis: Vec<String>,
 }
 
+/// One service of a paired device that an app of this phone may open.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AppLinkRow {
+    pub app: AppId,
+    pub label: String,
+    pub package: String,
+    /// The whole key of the device.
+    pub device: String,
+    pub device_name: String,
+    pub service: String,
+}
+
 /// A device beside this one that asks to pair, waiting for the person to compare the code.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DeviceRequest {
@@ -739,6 +751,14 @@ pub trait Backend: Send + Sync + 'static {
     /// The apps on this phone allowed to call its privileged service.
     fn apps(&self) -> Vec<AppRow>;
     fn revoke_app(&self, app: &AppId) -> Result<(), Sentence>;
+    /// What the apps of this phone may open on paired devices.
+    fn app_links(&self) -> Vec<AppLinkRow> {
+        Vec::new()
+    }
+    fn revoke_app_link(&self, link: &AppLinkRow) -> Result<(), Sentence> {
+        let _ = link;
+        Ok(())
+    }
     fn app_requests(&self) -> Vec<AppRequest>;
     fn allow_app(&self, app: &AppId, how: Allow) -> Result<(), Sentence>;
     fn dismiss_app(&self, app: &AppId);

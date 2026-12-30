@@ -1,7 +1,7 @@
 //! The grant table shared by everything in one process, kept on disk, and able to tell a live
 //! session the moment its grant changes.
 //!
-//! The rights to named services are beside it, in a file of their own (`services`).
+//! The rights to named services are beside it, in files of their own (`services`, `app_links`).
 //!
 //! Every change is written to disk atomically *before* it takes effect in memory, so a failed
 //! write leaves both as they were and a crash never leaves a half-written table.
@@ -11,8 +11,8 @@ use athena_api::Sentence;
 use athena_api::{Capability, Card};
 use athena_api::{says, sentence};
 use athena_core::{
-    AuditEntry, AuditLog, Decision, Grant, GrantTable, Lifetime, Outcome, Principal, ServiceError,
-    ServiceTable, TableError,
+    AppLinkError, AppLinkTable, AuditEntry, AuditLog, Decision, Grant, GrantTable, Lifetime,
+    Outcome, Principal, ServiceError, ServiceTable, TableError,
 };
 use std::{
     collections::VecDeque,
@@ -22,7 +22,9 @@ use std::{
 };
 use tokio::sync::watch;
 
+mod app_links;
 mod services;
+pub use app_links::FILE as APP_LINKS_FILE;
 pub use services::FILE as SERVICES_FILE;
 
 /// The file's name in the state directory.
@@ -33,11 +35,13 @@ const AUDIT_CAPACITY: usize = 256;
 pub enum PermissionError {
     Table(TableError),
     Services(ServiceError),
+    AppLinks(AppLinkError),
     Save(std::io::Error),
 }
 says!(PermissionError {
     Self::Table(error) => error.sentence(),
     Self::Services(error) => error.sentence(),
+    Self::AppLinks(error) => error.sentence(),
     Self::Save(error) => sentence!("the permissions could not be saved: {reason}", reason = error),
 });
 impl From<TableError> for PermissionError {
@@ -48,6 +52,11 @@ impl From<TableError> for PermissionError {
 impl From<ServiceError> for PermissionError {
     fn from(error: ServiceError) -> Self {
         Self::Services(error)
+    }
+}
+impl From<AppLinkError> for PermissionError {
+    fn from(error: AppLinkError) -> Self {
+        Self::AppLinks(error)
     }
 }
 impl From<std::io::Error> for PermissionError {
@@ -99,6 +108,7 @@ struct Pairing {
 struct State {
     table: GrantTable,
     services: ServiceTable,
+    app_links: AppLinkTable,
     audit: AuditLog,
     requests: VecDeque<Request>,
     // Delivery state, not authorization. Cleared on a new question for this
@@ -182,6 +192,7 @@ impl Permissions {
     fn build(
         table: GrantTable,
         services: ServiceTable,
+        app_links: AppLinkTable,
         path: Option<PathBuf>,
         cards: Cards,
     ) -> Self {
@@ -191,6 +202,7 @@ impl Permissions {
                 state: Mutex::new(State {
                     table,
                     services,
+                    app_links,
                     audit: AuditLog::new(AUDIT_CAPACITY),
                     requests: VecDeque::new(),
                     denied_apps: VecDeque::new(),
@@ -210,6 +222,7 @@ impl Permissions {
         Self::build(
             GrantTable::new(),
             ServiceTable::default(),
+            AppLinkTable::default(),
             None,
             Cards::in_memory(),
         )
@@ -225,9 +238,11 @@ impl Permissions {
             Err(e) => return Err(e.into()),
         };
         let services = services::read(&path)?;
+        let app_links = app_links::read(&path)?;
         Ok(Self::build(
             table,
             services,
+            app_links,
             Some(path),
             Cards::open(directory),
         ))
@@ -554,9 +569,11 @@ impl Permissions {
         let mut state = self.state();
         let loaded = self.stored()?.unwrap_or_default();
         let services = self.stored_services()?.unwrap_or_default();
-        if loaded != state.table || services != state.services {
+        let app_links = self.stored_app_links()?.unwrap_or_default();
+        if loaded != state.table || services != state.services || app_links != state.app_links {
             state.table = loaded;
             state.services = services;
+            state.app_links = app_links;
             self.bump(&mut state);
         }
         Ok(())
@@ -788,6 +805,7 @@ mod tests {
         let broken = Permissions::build(
             GrantTable::new(),
             ServiceTable::default(),
+            AppLinkTable::default(),
             Some(blocker.path().join(FILE)),
             Cards::in_memory(),
         );

@@ -173,8 +173,11 @@ caller                                  computer
   ended it. `4` `FAILED`: UTF-8 saying why the command could not be started; the stream ends after it.
 * The caller ends a command by stopping the stream; the computer then ends the command and everything it started. The
   same happens when the caller's grant ends.
-* Not in this version: input to a command that is not on a terminal, output and error apart, forwarded ports and
-  files. They are separate capabilities to come, each with its own name in `Welcome.offered` (`docs/cli-design.md`).
+* With `"input":true` in the frame the caller keeps its side open and the command reads what it sends: records of the same
+  form, `1` `INPUT`, and an empty one for the end of the input. A stream that ends without that one was cut off, and the
+  computer ends the command. A computer whose Athena is older refuses the frame.
+* Not in this version: output and error apart, and files. They are separate capabilities to come, each with its own name in
+  `Welcome.offered` (`docs/cli-design.md`). Another program's port or socket is a [named service](building-on-athena.md).
 
 ### A terminal
 
@@ -301,6 +304,9 @@ principal is its key; an app's is (Android user, package, signing certificate), 
 the other.
 
 ## Native Android client
+
+This is the privileged service. For a program on a paired device, which needs none of it, see
+[Building on Athena](building-on-athena.md#from-an-android-app).
 
 The single native Binder contract is API 1, independent of network protocols. `Athena.connect(context)`
 checks the package owning `ro.athena.api`; use the certificate-pinned overload when the publisher

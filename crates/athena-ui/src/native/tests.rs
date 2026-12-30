@@ -14,6 +14,7 @@ pub(super) struct PhoneFixture {
     look: Mutex<(Appearance, Accent)>,
     requests: Mutex<Vec<DeviceRequest>>,
     sample_app: bool,
+    app_link: Mutex<Option<AppLinkRow>>,
     // Plausible, fictional names for the Play screenshots instead of the tests' markers.
     store: bool,
     icon_reads: std::sync::atomic::AtomicUsize,
@@ -170,6 +171,13 @@ impl Backend for PhoneFixture {
     fn revoke_app(&self, _: &AppId) -> Result<(), Sentence> {
         panic!("unexpected revocation")
     }
+    fn app_links(&self) -> Vec<AppLinkRow> {
+        self.app_link.lock().unwrap().iter().cloned().collect()
+    }
+    fn revoke_app_link(&self, link: &AppLinkRow) -> Result<(), Sentence> {
+        self.app_link.lock().unwrap().take_if(|kept| kept == link);
+        Ok(())
+    }
     fn app_requests(&self) -> Vec<AppRequest> {
         if !self.sample_app {
             return Vec::new();
@@ -296,6 +304,26 @@ fn circular_mask_preserves_center_alpha_and_cuts_the_corners() {
     assert_eq!(pixels[(8 * 16 + 8) * 4 + 3], 172);
     assert_eq!(pixels[(2 * 16 + 2) * 4 + 3], pixels[(13 * 16 + 13) * 4 + 3]);
     assert!((1..172).contains(&pixels[(2 * 16 + 2) * 4 + 3]));
+}
+#[test]
+fn what_an_app_may_open_on_a_device_is_shown_and_taken_back() {
+    let phone = Arc::new(PhoneFixture::default());
+    let (label, package) = phone.sample();
+    let link = AppLinkRow {
+        app: AppId("fixture".into()),
+        label,
+        package,
+        device: "key".into(),
+        device_name: "Lab".into(),
+        service: "notes".into(),
+    };
+    *phone.app_link.lock().unwrap() = Some(link.clone());
+    let mut app = App::new(phone.clone(), None).unwrap();
+    app.go(Page::Access);
+    app.access = AccessTab::Apps;
+    assert!(frame(&mut app, 1800.).text.contains("notes on Lab"));
+    app.apply(Action::RevokeAppLink(link));
+    assert!(!frame(&mut app, 1800.).text.contains("notes on Lab"));
 }
 #[test]
 fn app_requests_and_grants_share_a_decoded_launcher_icon() {

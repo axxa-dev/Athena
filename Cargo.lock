@@ -265,6 +265,7 @@ dependencies = [
  "bytes",
  "jni 0.22.5",
  "log",
+ "serde_json",
  "tokio",
  "xen-ui",
 ]

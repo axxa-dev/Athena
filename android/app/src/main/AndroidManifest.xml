@@ -117,6 +117,21 @@
         <service
             android:name=".BrokerService"
             android:exported="true" />
+        <!-- Programs on the paired devices, for the apps of this phone. Exported on purpose: an app may open only what the person
+             chose for it in the activity below, which is reached only by an intent this service made for that app. -->
+        <service
+            android:name=".ConnectionsService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="ro.athena.api.CONNECTIONS" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name=".ChooseDeviceActivity"
+            android:exported="false"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Dialog" />
         <!-- Brevent's command API, for the apps written for it: the command runs only for an app the person allows, judged by who
              started the activity as the system says. -->
         <activity

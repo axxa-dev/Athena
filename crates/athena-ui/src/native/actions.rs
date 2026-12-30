@@ -396,6 +396,7 @@ impl App {
             Action::Sort(sort) => self.sort = sort,
             Action::Revoke(id) => b.revoke_device(&id)?,
             Action::RevokeApp(id) => b.revoke_app(&id)?,
+            Action::RevokeAppLink(link) => b.revoke_app_link(&link)?,
             Action::Grant(id, how) => b.allow_app(&id, how)?,
             Action::Dismiss(id) => b.dismiss_app(&id),
             Action::ClearActivity => b.clear_activity(),

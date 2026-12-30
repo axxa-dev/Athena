@@ -3,6 +3,8 @@
 //! `desktop`) what only a computer does.
 #[cfg(feature = "desktop")]
 pub mod adb;
+#[cfg(all(feature = "desk", unix))]
+pub mod app_links;
 #[cfg(feature = "desk")]
 pub mod desk;
 #[cfg(feature = "desktop")]

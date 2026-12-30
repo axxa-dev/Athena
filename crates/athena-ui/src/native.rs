@@ -375,6 +375,7 @@ enum Action {
     Sort(AccessSort),
     Revoke(DeviceId),
     RevokeApp(AppId),
+    RevokeAppLink(AppLinkRow),
     Grant(AppId, Allow),
     Dismiss(AppId),
     ClearActivity,

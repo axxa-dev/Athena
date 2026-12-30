@@ -17,10 +17,12 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 import ro.athena.api.Athena;
+import ro.athena.api.AthenaConnections;
 
 // A plain user of Athena's own API. An adb `am start --es step <name>` runs one step; what each step sees is appended to
 // files/result.txt (and shown), because this phone shows nothing in logcat. Steps: status, listen, request, exec, service, brevent
-// (Brevent's command intent, which Athena answers too, started for a result).
+// (Brevent's command intent, which Athena answers too, started for a result); and for a program of a paired device: devices, choose, open.
+// `open` sends `cmd` to `service` on the first device chosen, ends its side, and notes the answer.
 public class MainActivity extends Activity {
     private TextView view;
     private File result;
@@ -47,10 +49,15 @@ public class MainActivity extends Activity {
     }
 
     private static final int BREVENT = 9;
+    private static final int CHOOSE = 10;
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == CHOOSE) {
+            note("choose: result=" + result + (data == null ? "" : " name=" + data.getStringExtra("name")
+                    + " service=" + data.getStringExtra("service")));
+        }
         if (request == BREVENT) {
             note("brevent: result=" + result + " exit=" + (data == null ? "none" : data.getIntExtra("ro.athena.extra.EXIT", -9))
                     + " output=" + (data == null ? "" : String.valueOf(data.getStringExtra("ro.athena.extra.OUTPUT")).trim()));
@@ -113,8 +120,70 @@ public class MainActivity extends Activity {
                                             intent.getStringExtra("cmd") == null ? "id" : intent.getStringExtra("cmd")),
                             BREVENT));
                     case "service" -> service();
+                    case "devices", "choose", "open" -> runOnUiThread(() -> connections(name, intent));
                     default -> note("no step " + name);
                 }
+            } catch (Throwable error) {
+                note(name + " failed: " + error);
+            }
+        }, "step-" + name).start();
+    }
+
+    private AthenaConnections connections;
+
+    private void connections(String name, Intent intent) {
+        if (connections != null) {
+            connected(name, intent);
+            return;
+        }
+        AthenaConnections.bind(this, new AthenaConnections.Listener() {
+            @Override
+            public void ready(AthenaConnections athena) {
+                connections = athena;
+                connected(name, intent);
+            }
+
+            @Override
+            public void gone(String why) {
+                connections = null;
+                note("connections: gone: " + why);
+            }
+        });
+    }
+
+    private void connected(String name, Intent intent) {
+        AthenaConnections athena = connections;
+        String service = intent.getStringExtra("service") == null ? "notes" : intent.getStringExtra("service");
+        String sent = intent.getStringExtra("cmd") == null ? "hello" : intent.getStringExtra("cmd");
+        new Thread(() -> {
+            try {
+                if (name.equals("choose")) {
+                    startIntentSenderForResult(athena.choose(service).getIntentSender(), CHOOSE, null, 0, 0, 0);
+                    return;
+                }
+                java.util.List<AthenaConnections.Device> devices = athena.devices();
+                for (AthenaConnections.Device device : devices) {
+                    note("devices: name=" + device.name + " service=" + device.service);
+                }
+                if (name.equals("devices")) {
+                    note("devices: count=" + devices.size());
+                    return;
+                }
+                String key = devices.isEmpty() ? "00".repeat(32) : devices.get(0).key;
+                try (AthenaConnections.Stream stream = athena.open(key, service)) {
+                    note("open: opened");
+                    stream.output().write((sent + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    if (!intent.getBooleanExtra("stay", false)) {
+                        stream.endOutput();
+                    }
+                    byte[] part = new byte[4096];
+                    for (int count; (count = stream.input().read(part)) > 0; ) {
+                        note("open: read=" + new String(part, 0, count, java.nio.charset.StandardCharsets.UTF_8).trim());
+                    }
+                    note("open: ended");
+                }
+            } catch (AthenaConnections.Refused refused) {
+                note("open: refused why=" + refused.why + " words=" + refused.getMessage());
             } catch (Throwable error) {
                 note(name + " failed: " + error);
             }
