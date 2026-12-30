@@ -320,6 +320,23 @@ fn circular_mask_preserves_center_alpha_and_cuts_the_corners() {
     assert!((1..172).contains(&pixels[(2 * 16 + 2) * 4 + 3]));
 }
 #[test]
+fn the_window_is_drawn_again_at_a_change_of_either_part() {
+    use tokio::sync::watch;
+    let (allowed, devices) = (watch::channel(0u64).0, watch::channel(0u64).0);
+    let (drawn, draws) = std::sync::mpsc::channel();
+    let changes = vec![allowed.subscribe(), devices.subscribe()];
+    let _watch = Watch::new(changes, move || drawn.send(()).unwrap());
+    let soon = Duration::from_secs(10);
+    devices.send_modify(|n| *n += 1);
+    draws.recv_timeout(soon).unwrap();
+    allowed.send_modify(|n| *n += 1);
+    draws.recv_timeout(soon).unwrap();
+    // One part that is gone does not silence the other.
+    drop(allowed);
+    devices.send_modify(|n| *n += 1);
+    draws.recv_timeout(soon).unwrap();
+}
+#[test]
 fn a_program_a_paired_device_reaches_is_shown_under_it_and_taken_back() {
     let phone = Arc::new(PhoneFixture::default());
     *phone.service.lock().unwrap() = Some("notes".into());

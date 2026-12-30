@@ -129,6 +129,17 @@ fn chosen_from(choices: &[Choice]) -> String {
     serde_json::Value::from_iter(rows).to_string()
 }
 
+/// Asks the paired devices whether they offer the service now, and waits for them: `[{"device", "offers"}]` for each that
+/// answered.
+pub(crate) fn ask_offers(directory: &Path, service: &str) -> Result<String, Sentence> {
+    let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
+    let answers = phones::runtime().block_on(links(directory)?.ask_offers(&service));
+    let rows = answers.iter().map(
+        |(device, offers)| serde_json::json!({"device": device.to_string(), "offers": offers}),
+    );
+    Ok(serde_json::Value::from_iter(rows).to_string())
+}
+
 pub(crate) fn allow(
     directory: &Path,
     app: Principal,

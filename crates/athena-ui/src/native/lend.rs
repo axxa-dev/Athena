@@ -1032,7 +1032,8 @@ impl Render for Lend {
     type Action = u64;
     fn mounted(&mut self, redraw: Redraw) {
         let changes = self.app.backend.changes();
-        self.app.watch = Some(Watch::new(changes, redraw.clone()));
+        let again = redraw.clone();
+        self.app.watch = Some(Watch::new(vec![changes], move || again.request()));
         self.app.redraw = Some(redraw.clone());
         if let Err(why) = self.lender.open(redraw.clone()) {
             *self.shut.lock().unwrap_or_else(|e| e.into_inner()) = Some(Sentence::quoted(why));

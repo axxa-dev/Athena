@@ -457,13 +457,38 @@ struct Watch {
     thread: Option<std::thread::JoinHandle<()>>,
 }
 impl Watch {
-    fn new(mut changes: tokio::sync::watch::Receiver<u64>, redraw: Redraw) -> Self {
+    /// Calls `redraw` at a change of any of `changes`, until all of them are gone.
+    fn new(
+        changes: Vec<tokio::sync::watch::Receiver<u64>>,
+        redraw: impl Fn() + Send + 'static,
+    ) -> Self {
         let (cancel, mut done) = tokio::sync::oneshot::channel();
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_current_thread()
                 .build()
                 .expect("watch runtime");
-            runtime.block_on(async{loop{tokio::select!{_=&mut done=>break,result=changes.changed()=>{if result.is_err(){break;}redraw.request();}}}});
+            runtime.block_on(async {
+                let each = changes.into_iter().map(|mut changes| {
+                    let redraw = &redraw;
+                    Box::pin(async move {
+                        while changes.changed().await.is_ok() {
+                            redraw();
+                        }
+                    })
+                });
+                let mut each: Vec<_> = each.collect();
+                let all = std::future::poll_fn(|context| {
+                    each.retain_mut(|one| one.as_mut().poll(context).is_pending());
+                    match each.is_empty() {
+                        true => std::task::Poll::Ready(()),
+                        false => std::task::Poll::Pending,
+                    }
+                });
+                tokio::select! {
+                    _ = &mut done => {}
+                    () = all => {}
+                }
+            });
         });
         Self {
             cancel: Some(cancel),
@@ -1147,7 +1172,12 @@ impl Render for App {
     }
     fn mounted(&mut self, redraw: Redraw) {
         self.redraw = Some(redraw.clone());
-        self.watch = Some(Watch::new(self.backend.changes(), redraw));
+        // On a phone the devices it reaches are kept apart from who may reach it, and each says its own changes.
+        let mut changes = vec![self.backend.changes()];
+        if !self.backend.is_computer() {
+            changes.extend(self.desk.as_ref().map(|desk| desk.changes()));
+        }
+        self.watch = Some(Watch::new(changes, move || redraw.request()));
         // It may have been opened for that.
         self.hear_the_call();
     }

@@ -10,6 +10,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -22,7 +23,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 // The person chooses which of their devices an app may reach, for one service, or which may reach what the app offers. The app starts it from its own screen with the
 // intent `ConnectionsService.choose` gave it, and learns only the device that is chosen: neither the others nor how many there are.
@@ -38,6 +41,10 @@ public class ChooseDeviceActivity extends Activity {
     private static native boolean allow(int user, String packageName, String certificate, String device, String service,
             String files, boolean offered);
 
+    /** The devices that answered, each with whether it offers the service now, as JSON. Waits for them. */
+    private static native String askOffers(String service, String files);
+
+    private final Map<String, TextView> unoffered = new HashMap<>();
     private ConnectionsService.Question question;
     private JSONObject chosen;
 
@@ -78,6 +85,30 @@ public class ChooseDeviceActivity extends Activity {
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         // Nobody else is asked in the place of the person by a window drawn over this one.
         getWindow().getDecorView().setFilterTouchesWhenObscured(true);
+        if (!unoffered.isEmpty()) {
+            ask();
+        }
+    }
+
+    private void ask() {
+        String service = question.service();
+        String files = getFilesDir().getAbsolutePath();
+        new Thread(() -> {
+            String answers = askOffers(service, files);
+            runOnUiThread(() -> {
+                try {
+                    JSONArray rows = new JSONArray(answers);
+                    for (int i = 0; i < rows.length(); i++) {
+                        TextView not = unoffered.get(rows.getJSONObject(i).getString("device"));
+                        if (not != null && !rows.getJSONObject(i).getBoolean("offers")) {
+                            not.setVisibility(View.VISIBLE);
+                        }
+                    }
+                } catch (JSONException impossible) {
+                    throw new IllegalStateException(impossible);
+                }
+            });
+        }, "athena-offers").start();
     }
 
     private ScrollView card(JSONArray rows) throws JSONException {
@@ -136,7 +167,11 @@ public class ChooseDeviceActivity extends Activity {
             row.setBackground(row(c, false));
             row.addView(PermissionPanel.text(this, device.getString("name"), 16, c[4], bold));
             if (!device.getBoolean("offers")) {
-                row.addView(PermissionPanel.text(this, Words.of(this, "Has not offered this to your phone"), 13, c[5], face));
+                // What it said last may be old: this is shown once it says so now.
+                TextView not = PermissionPanel.text(this, Words.of(this, "Has not offered this to your phone"), 13, c[5], face);
+                not.setVisibility(View.GONE);
+                unoffered.put(device.getString("device"), not);
+                row.addView(not);
             }
             row.setClickable(true);
             row.setFocusable(true);

@@ -1423,6 +1423,23 @@ pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_choices<'local>(
     outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
 
+/// `ChooseDeviceActivity.askOffers`: which devices offer the service now, as JSON. Waits for them.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_askOffers<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    service: JString<'local>,
+    files: JString<'local>,
+) -> JString<'local> {
+    let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
+        let (service, files) = (service.try_to_string(env)?, files.try_to_string(env)?);
+        let rows = crate::connections::ask_offers(std::path::Path::new(&files), &service);
+        JString::new(env, rows.unwrap_or_else(|_| "[]".to_owned()))
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
 /// `ChooseDeviceActivity.allow`: the person chose that device for the app. Whether it was kept.
 // SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
 #[unsafe(no_mangle)]

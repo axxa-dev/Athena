@@ -8,9 +8,20 @@ use crate::{
 };
 use athena_api::{Sentence, ServiceName};
 use athena_core::{AppLink, Lifetime, PeerKey, Principal, services::Address};
-use athena_net::{Endpoint, bind, identity, permissions::Permissions};
-use std::sync::{Arc, Mutex};
+use athena_net::{
+    Endpoint, bind,
+    control::{self, ControlError},
+    identity,
+    permissions::Permissions,
+};
+use std::{
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 use tokio::net::UnixStream;
+
+/// How long a device may take to say what it offers, while the person looks at the choice.
+const ASKING: Duration = Duration::from_secs(10);
 
 /// Gives an endpoint with this device's key that another part of this process has open.
 type Elsewhere = Box<dyn Fn() -> Option<Endpoint> + Send + Sync>;
@@ -52,6 +63,44 @@ impl AppLinks {
     /// The paired devices, those that offer `service` first.
     pub fn choices(&self, service: &ServiceName) -> Vec<Choice> {
         choices(Phones::new(self.owner.home()).list(), service)
+    }
+
+    /// Asks every paired device what it offers now: a right given since the last connection is not known here. Those that
+    /// answered in time, and whether each offers `service`.
+    pub async fn ask_offers(&self, service: &ServiceName) -> Vec<(PeerKey, bool)> {
+        let Ok(endpoint) = self.endpoint().await else {
+            return Vec::new();
+        };
+        let phones = Phones::new(self.owner.home());
+        let card = self.owner.permissions().own_card();
+        let mut asked = tokio::task::JoinSet::new();
+        for phone in phones.list().into_iter().filter(|phone| phone.paired) {
+            let Ok((_, address)) = crate::parse_connect_code(&phone.code) else {
+                continue;
+            };
+            let (endpoint, card, phones) = (
+                endpoint.clone(),
+                card.clone(),
+                Phones::new(self.owner.home()),
+            );
+            let offered = service.offered();
+            asked.spawn(async move {
+                let hello = control::hello(&endpoint, address, card);
+                let offers = match tokio::time::timeout(ASKING, hello).await {
+                    Ok(Ok(welcome)) => welcome.offered,
+                    // It answered, and lets this phone do nothing.
+                    Ok(Err(ControlError::Refused)) => Vec::new(),
+                    _ => return None,
+                };
+                let _ = phones.offered(&phone.key, &offers);
+                Some((phone.key.parse().ok()?, offers.contains(&offered)))
+            });
+        }
+        let mut answers = Vec::new();
+        while let Some(answer) = asked.join_next().await {
+            answers.extend(answer.ok().flatten());
+        }
+        answers
     }
 
     /// What `app` may open, with the name each device has here. Nothing else of the devices is told to an app.
