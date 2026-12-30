@@ -286,4 +286,40 @@ mod tests {
             assert!(ServiceTable::from_json(&wrong).is_err());
         }
     }
+
+    #[test]
+    fn an_app_takes_a_name_with_its_first_right_and_frees_it_with_the_last() {
+        let app = |cert| Principal::app(0, "a.b", crate::Cert::from_bytes([cert; 32]));
+        let name: ServiceName = "files".parse().unwrap();
+        let right = |n| Right {
+            principal: peer(n),
+            service: name.clone(),
+            lifetime: Lifetime::Always,
+            granted_at: 0,
+        };
+        let mut table = ServiceTable::default();
+        table.allow_app(app(1), right(1)).unwrap();
+        table.allow_app(app(1), right(2)).unwrap();
+        // Again for the same device, and the same package signed by someone else.
+        table.allow_app(app(1), right(2)).unwrap();
+        let taken = Err(ServiceError::Taken(name.clone()));
+        assert_eq!(table.allow_app(app(2), right(3)), taken);
+        assert_eq!(ServiceTable::from_json(&table.to_json()).unwrap(), table);
+        table.deny(&peer(1), &name);
+        assert!(table.service(&name).is_some());
+        table.keep(0, |principal| principal != &peer(2));
+        assert_eq!(table, ServiceTable::default());
+
+        let socket = Service {
+            name: name.clone(),
+            address: Address::Socket {
+                path: "/run/files".into(),
+            },
+            told: true,
+        };
+        table.register(socket).unwrap();
+        assert_eq!(table.allow_app(app(1), right(1)), taken);
+        table.deny(&peer(1), &name);
+        assert!(table.service(&name).is_some());
+    }
 }

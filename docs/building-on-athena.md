@@ -5,8 +5,8 @@ encrypts, and knows who is allowed. You write what goes through. You make no acc
 own, and Athena does not know your program: any program may do this.
 
 **State: in development.** It works between computers, tried on Linux and built for macOS. On Windows a program can be reached on a port and is
-not told who calls yet. An Android app reaches a program on a computer, tried on an emulator and not yet on a real phone; it cannot
-offer one of its own yet.
+not told who calls yet. An Android app reaches a program on a computer and can be reached by one, tried on an emulator and not yet on
+a real phone.
 
 ## What each side does
 
@@ -89,6 +89,32 @@ try (AthenaConnections.Stream stream = athena.open(device.key, device.service)) 
 - The program on the computer is told the key and the name of the phone, not which app of it calls.
 - Bind while your window is in front, and close the streams when it leaves: they keep the network of the phone awake.
 - Pin Athena's certificate with `bind(context, signingSha256, listener)` if a false Athena would harm your app.
+
+### Being reached
+
+An app can also be the side that waits, for a computer or another phone that wants something of it:
+
+```java
+athena.offer("files", (stream, caller) -> {
+    // On a thread of its own for each stream. `caller.key` is proved, `caller.name` is what the device calls itself.
+    try (stream) {
+        stream.input().transferTo(somewhere);
+    }
+});
+if (athena.callers().isEmpty()) {
+    // The person lets one of the paired devices in, in a window of Athena's over yours.
+    startIntentSenderForResult(athena.chooseCaller("files").getIntentSender(), 2, null, 0, 0, 0);
+}
+```
+
+On the computer it is a service like any other: `athena connect Phone files --stdio`.
+
+- A name belongs to the app the person first let a device to, until the last such right is taken back. `chooseCaller` refuses a
+  name that another app has.
+- Offer again after every `bind`: what is offered goes with the connection. The right stays.
+- **Android freezes an app nobody sees**, and then the computer is told that the program does not run. Hold a foreground service
+  of your own for as long as devices should reach you, and no longer.
+- The person must have Athena on, for this phone to be reached at all: `reachable()`.
 
 `android/client-athena` is a small app that does all of this.
 

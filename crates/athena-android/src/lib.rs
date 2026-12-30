@@ -705,9 +705,12 @@ impl Backend for Bridge {
 
     fn app_links(&self) -> Vec<AppLinkRow> {
         let phones = athena_app::phones::Phones::new(self.owner.home());
-        athena_app::app_links::named(self.owner.permissions(), &phones)
-            .into_iter()
-            .filter_map(|(link, device_name)| {
+        let permissions = self.owner.permissions();
+        let opened = athena_app::app_links::named(permissions, &phones);
+        let offered = athena_app::app_links::inward(permissions, &phones);
+        (opened.into_iter().map(|row| (row, false)))
+            .chain(offered.into_iter().map(|row| (row, true)))
+            .filter_map(|((link, device_name), offered)| {
                 let id = link.app.app_id()?;
                 let Principal::App { user, package, .. } = &link.app else {
                     return None;
@@ -719,6 +722,7 @@ impl Backend for Bridge {
                     device: link.device.to_string(),
                     device_name,
                     service: link.service.to_string(),
+                    offered,
                 })
             })
             .collect()
@@ -727,11 +731,12 @@ impl Backend for Bridge {
     fn revoke_app_link(&self, link: &AppLinkRow) -> Result<(), Sentence> {
         let app = Principal::from_app_id(&link.app.0)?;
         let service = link.service.parse().map_err(Sentence::quoted)?;
-        self.owner
-            .permissions()
-            .deny_app_link(&app, &link.device.parse()?, &service)
-            .map(|_| ())
-            .map_err(Sentence::quoted)
+        let (permissions, device) = (self.owner.permissions(), link.device.parse()?);
+        let denied = match link.offered {
+            true => permissions.deny_service(&Principal::peer(device), &service),
+            false => permissions.deny_app_link(&app, &device, &service),
+        };
+        denied.map(|_| ()).map_err(Sentence::quoted)
     }
 
     fn app_requests(&self) -> Vec<AppRequest> {

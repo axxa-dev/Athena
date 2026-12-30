@@ -7,7 +7,7 @@ use crate::{
     service_link::{self, Links, Refusal, Stream, Wanted},
 };
 use athena_api::{Sentence, ServiceName};
-use athena_core::{AppLink, PeerKey, Principal};
+use athena_core::{AppLink, Lifetime, PeerKey, Principal, services::Address};
 use athena_net::{Endpoint, bind, identity, permissions::Permissions};
 use std::sync::{Arc, Mutex};
 use tokio::net::UnixStream;
@@ -75,6 +75,48 @@ impl AppLinks {
             .permissions()
             .allow_app_link(app, device, service)
             .map_err(Sentence::quoted)
+    }
+
+    /// The devices the person may let to what `app` offers under `service`; an error when another program has that name.
+    pub fn callers(&self, app: &Principal, service: &ServiceName) -> Result<Vec<Choice>, Sentence> {
+        let permissions = self.owner.permissions();
+        (permissions.services().free_for(app, service)).map_err(Sentence::quoted)?;
+        let phones = Phones::new(self.owner.home()).list();
+        let paired = permissions.list().into_iter().filter_map(|grant| {
+            let Principal::Peer { key } = &grant.principal else {
+                return None;
+            };
+            (grant.lifetime == Lifetime::Always).then(|| Choice {
+                key: *key,
+                name: called(permissions, &phones, key),
+                offers: true,
+            })
+        });
+        let mut paired: Vec<_> = paired.collect();
+        paired.sort_by_key(|choice| (choice.name.to_lowercase(), choice.key.to_string()));
+        paired.dedup_by_key(|choice| choice.key);
+        Ok(paired)
+    }
+
+    /// The person let `device` to what `app` offers.
+    pub fn let_in(
+        &self,
+        app: Principal,
+        device: PeerKey,
+        service: ServiceName,
+    ) -> Result<(), Sentence> {
+        self.owner
+            .permissions()
+            .allow_app_service(app, Principal::peer(device), service)
+            .map_err(Sentence::quoted)
+    }
+
+    /// The devices that may reach what `app` offers, with the name each has here.
+    pub fn let_in_by(&self, app: &Principal) -> Vec<(AppLink, String)> {
+        inward(self.owner.permissions(), &Phones::new(self.owner.home()))
+            .into_iter()
+            .filter(|(link, _)| &link.app == app)
+            .collect()
     }
 
     /// Opens the service for `app`; `None` when the person has not allowed it that.
@@ -166,6 +208,36 @@ pub fn named(permissions: &Permissions, phones: &Phones) -> Vec<(AppLink, String
         .collect()
 }
 
+/// Every device that may reach what an app of this phone offers, as [`named`] gives the other direction.
+pub fn inward(permissions: &Permissions, phones: &Phones) -> Vec<(AppLink, String)> {
+    let (table, kept) = (permissions.services(), phones.list());
+    let rows = table.rights().iter().filter_map(|right| {
+        let Address::App { app } = &table.service(&right.service)?.address else {
+            return None;
+        };
+        let Principal::Peer { key } = &right.principal else {
+            return None;
+        };
+        let link = AppLink {
+            app: app.clone(),
+            device: *key,
+            service: right.service.clone(),
+            granted_at: right.granted_at,
+        };
+        Some((link, called(permissions, &kept, key)))
+    });
+    rows.collect()
+}
+
+/// The name the person gave the device, else the one it says it has, else the start of its key.
+fn called(permissions: &Permissions, phones: &[Phone], key: &PeerKey) -> String {
+    let text = key.to_string();
+    let kept = phones.iter().find(|phone| phone.key == text);
+    kept.map(|phone| phone.name.clone())
+        .or_else(|| Some(permissions.card(&Principal::peer(*key))?.name))
+        .unwrap_or_else(|| text[..8].to_owned())
+}
+
 fn choices(phones: Vec<Phone>, service: &ServiceName) -> Vec<Choice> {
     let offered = service.offered();
     let mut choices: Vec<_> = phones
@@ -223,6 +295,28 @@ mod tests {
         let shown = choices(phones.list(), &notes);
         let shown: Vec<_> = shown.iter().map(|c| (c.key, c.offers)).collect();
         assert_eq!(shown, [(b, true), (a, false)]);
+    }
+
+    #[test]
+    fn an_app_is_reached_by_the_device_the_person_let_to_it() {
+        let home = tempfile::tempdir().unwrap();
+        let owner = Arc::new(Owner::open(home.path()).unwrap());
+        let device = kept(home.path(), 1, "Desk");
+        let principal = Principal::peer(device);
+        let links = AppLinks::new(owner.clone(), || None);
+        let app = |cert| Principal::app(0, "a.b", Cert::from_bytes([cert; 32]));
+        let files: ServiceName = "files".parse().unwrap();
+        // Known, and not let in: it is no choice.
+        assert!(links.callers(&app(1), &files).unwrap().is_empty());
+        assert!(links.let_in(app(1), device, files.clone()).is_err());
+        (owner.permissions())
+            .pair(principal, athena_api::Capability::AdbTunnel)
+            .unwrap();
+        assert_eq!(links.callers(&app(1), &files).unwrap()[0].name, "Desk");
+        links.let_in(app(1), device, files.clone()).unwrap();
+        assert_eq!(links.let_in_by(&app(1))[0].1, "Desk");
+        assert!(links.let_in_by(&app(2)).is_empty());
+        assert!(links.callers(&app(2), &files).is_err());
     }
 
     #[tokio::test]

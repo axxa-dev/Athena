@@ -166,12 +166,23 @@ pub enum OwnChange {
 type Keeper =
     Arc<dyn Fn(&Permissions, &Principal, OwnChange) -> Result<(), Sentence> + Send + Sync>;
 
+/// Hands one end of a stream to an app of this phone, for the service it offers under that name; `false` when it does not run
+/// ([`Permissions::hand_apps_with`]).
+#[cfg(unix)]
+type Door = Arc<
+    dyn Fn(&Principal, &athena_api::ServiceName, std::os::unix::net::UnixStream) -> bool
+        + Send
+        + Sync,
+>;
+
 struct Inner {
     state: Mutex<State>,
     path: Option<PathBuf>,
     changed: watch::Sender<u64>,
     cards: Cards,
     keeper: Mutex<Option<Keeper>>,
+    #[cfg(unix)]
+    door: Mutex<Option<Door>>,
 }
 
 /// A cheap handle; clones share one table.
@@ -213,6 +224,8 @@ impl Permissions {
                 changed,
                 cards,
                 keeper: Mutex::new(None),
+                #[cfg(unix)]
+                door: Mutex::new(None),
             }),
         }
     }
@@ -479,6 +492,29 @@ impl Permissions {
         + 'static,
     ) {
         *self.inner.keeper.lock().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(keeper));
+    }
+
+    /// How an app that offers a service is given its streams. It may block: it is never run on the network's own threads.
+    #[cfg(unix)]
+    pub fn hand_apps_with(
+        &self,
+        door: impl Fn(&Principal, &athena_api::ServiceName, std::os::unix::net::UnixStream) -> bool
+        + Send
+        + Sync
+        + 'static,
+    ) {
+        *self.inner.door.lock().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(door));
+    }
+
+    #[cfg(unix)]
+    pub(crate) fn hand_to_app(
+        &self,
+        app: &Principal,
+        service: &athena_api::ServiceName,
+        stream: std::os::unix::net::UnixStream,
+    ) -> bool {
+        let door = (self.inner.door.lock().unwrap_or_else(|e| e.into_inner())).clone();
+        door.is_some_and(|door| door(app, service, stream))
     }
 
     /// Keep `change`, asked by `principal`; `None` when this device takes no changes.

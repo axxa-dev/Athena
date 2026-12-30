@@ -113,6 +113,29 @@ impl Permissions {
         })
     }
 
+    /// The person let a paired device to what an app of this phone offers under `service`.
+    pub fn allow_app_service(
+        &self,
+        app: Principal,
+        principal: Principal,
+        service: ServiceName,
+    ) -> Result<(), PermissionError> {
+        self.change_services(|grants, table| {
+            if !paired(grants, &principal) {
+                return Err(ServiceError::NotPaired);
+            }
+            table.allow_app(
+                app,
+                Right {
+                    principal,
+                    service,
+                    lifetime: Lifetime::Always,
+                    granted_at: now(),
+                },
+            )
+        })
+    }
+
     /// Takes that back, and with it every stream it has open. `true` if there was something to take.
     pub fn deny_service(
         &self,

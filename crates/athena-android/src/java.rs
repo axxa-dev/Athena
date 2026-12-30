@@ -1265,7 +1265,68 @@ fn app(
     Ok(athena_core::Principal::from_app_id(&format!("{user}:{package}:{certificate}")).ok())
 }
 
-/// `ConnectionsService.devices`: what the app may open, as JSON.
+/// `ConnectionsService`, kept for the life of the process: it hands streams to the apps that offer something.
+pub struct ConnectionsService(Global<JClass<'static>>);
+
+impl ConnectionsService {
+    /// Gives the descriptor `stream` to the app; `false` when it does not offer that now.
+    pub fn hand(&self, app: &str, service: &str, stream: std::os::fd::RawFd) -> bool {
+        let handed = attach(|env| {
+            let (app, service) = (JString::new(env, app)?, JString::new(env, service)?);
+            let signature =
+                RuntimeMethodSignature::from_str("(Ljava/lang/String;Ljava/lang/String;I)Z")?;
+            env.call_static_method(
+                &self.0,
+                JNIString::new("hand"),
+                signature.method_signature(),
+                &[
+                    JValue::Object(&app),
+                    JValue::Object(&service),
+                    JValue::Int(stream),
+                ],
+            )?
+            .z()
+        });
+        handed.unwrap_or_else(|why| {
+            log::error!("connections: {why}");
+            false
+        })
+    }
+}
+
+/// `ConnectionsService.follow`: from here on the devices that call for what an app offers are handed to it.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ConnectionsService_follow<'local>(
+    mut env: EnvUnowned<'local>,
+    class: JClass<'local>,
+    files: JString<'local>,
+) {
+    let outcome = env.with_env(|env| -> Result<(), Error> {
+        let files = files.try_to_string(env)?;
+        let apps = ConnectionsService(env.new_global_ref(class)?);
+        crate::connections::follow(std::path::Path::new(&files), apps);
+        Ok(())
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>();
+}
+
+/// `ConnectionsService.reachable`: whether paired devices can reach this phone now.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ConnectionsService_reachable<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    files: JString<'local>,
+) -> bool {
+    let outcome = env.with_env(|env| -> Result<bool, Error> {
+        let files = files.try_to_string(env)?;
+        Ok(crate::connections::reachable(std::path::Path::new(&files)))
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// `ConnectionsService.devices`: what the app may open, or with `offered` who may reach what it offers, as JSON.
 // SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_ro_athena_ConnectionsService_devices<'local>(
@@ -1275,11 +1336,18 @@ pub extern "system" fn Java_ro_athena_ConnectionsService_devices<'local>(
     package: JString<'local>,
     certificate: JString<'local>,
     files: JString<'local>,
+    offered: bool,
 ) -> JString<'local> {
     let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
         let files = files.try_to_string(env)?;
         let rows = match app(env, user, &package, &certificate)? {
-            Some(app) => crate::connections::of(std::path::Path::new(&files), &app),
+            Some(app) => {
+                let files = std::path::Path::new(&files);
+                match offered {
+                    true => crate::connections::let_in_by(files, &app),
+                    false => crate::connections::of(files, &app),
+                }
+            }
             None => Ok("[]".to_owned()),
         };
         let rows = rows.unwrap_or_else(|error| {
@@ -1328,18 +1396,28 @@ pub extern "system" fn Java_ro_athena_ConnectionsService_open<'local>(
     outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
 
-/// `ChooseDeviceActivity.choices`: the paired devices as JSON; empty when `service` is no name of one.
+/// `ChooseDeviceActivity.choices`: the paired devices as JSON, with `offered` those that may be let to what the app offers;
+/// empty when `service` is no name it can have.
 // SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_choices<'local>(
     mut env: EnvUnowned<'local>,
     _class: JClass<'local>,
+    user: jint,
+    package: JString<'local>,
+    certificate: JString<'local>,
     service: JString<'local>,
     files: JString<'local>,
+    offered: bool,
 ) -> JString<'local> {
     let outcome = env.with_env(|env| -> Result<JString<'local>, Error> {
         let (service, files) = (service.try_to_string(env)?, files.try_to_string(env)?);
-        let rows = crate::connections::choices(std::path::Path::new(&files), &service);
+        let files = std::path::Path::new(&files);
+        let rows = match app(env, user, &package, &certificate)? {
+            Some(app) if offered => crate::connections::callers(files, &app, &service),
+            Some(_) => crate::connections::choices(files, &service),
+            None => return JString::new(env, ""),
+        };
         JString::new(env, rows.unwrap_or_default())
     });
     outcome.resolve::<ThrowRuntimeExAndDefault>()
@@ -1357,6 +1435,7 @@ pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_allow<'local>(
     device: JString<'local>,
     service: JString<'local>,
     files: JString<'local>,
+    offered: bool,
 ) -> bool {
     let outcome = env.with_env(|env| -> Result<bool, Error> {
         let files = files.try_to_string(env)?;
@@ -1364,8 +1443,11 @@ pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_allow<'local>(
         let Some(app) = app(env, user, &package, &certificate)? else {
             return Ok(false);
         };
-        let allowed =
-            crate::connections::allow(std::path::Path::new(&files), app, &device, &service);
+        let files = std::path::Path::new(&files);
+        let allowed = match offered {
+            true => crate::connections::let_in(files, app, &device, &service),
+            false => crate::connections::allow(files, app, &device, &service),
+        };
         if let Err(error) = &allowed {
             log::error!("connections: {error}");
         }

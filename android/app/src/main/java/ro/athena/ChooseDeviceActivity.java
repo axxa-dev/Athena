@@ -24,25 +24,28 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-// The person chooses which of their devices an app may reach, for one service. The app starts it from its own screen with the
+// The person chooses which of their devices an app may reach, for one service, or which may reach what the app offers. The app starts it from its own screen with the
 // intent `ConnectionsService.choose` gave it, and learns only the device that is chosen: neither the others nor how many there are.
 public class ChooseDeviceActivity extends Activity {
     static {
         System.loadLibrary("athena_android");
     }
 
-    /** The paired devices as JSON, those that offer the service first; empty when `service` is no name of one. */
-    private static native String choices(String service, String files);
+    /** The paired devices as JSON, those that offer the service first; empty when it is no name the app can ask for. */
+    private static native String choices(int user, String packageName, String certificate, String service, String files,
+            boolean offered);
 
     private static native boolean allow(int user, String packageName, String certificate, String device, String service,
-            String files);
+            String files, boolean offered);
 
     private ConnectionsService.Question question;
     private JSONObject chosen;
 
-    /** Null when `service` is not a name a service can have. */
-    static JSONArray rows(Context context, String service) {
-        String rows = choices(service, context.getFilesDir().getAbsolutePath());
+    /** Null when the service is not a name the app can ask for. */
+    static JSONArray rows(Context context, ConnectionsService.Question question) {
+        Callers.Caller caller = question.caller();
+        String rows = choices(caller.user, caller.packageName, caller.certificate, question.service(),
+                context.getFilesDir().getAbsolutePath(), question.offered());
         try {
             return rows.isEmpty() ? null : new JSONArray(rows);
         } catch (JSONException impossible) {
@@ -57,7 +60,7 @@ public class ChooseDeviceActivity extends Activity {
         setResult(RESULT_CANCELED);
         String name = getIntent().getData() == null ? null : getIntent().getData().getSchemeSpecificPart();
         question = ConnectionsService.take(name);
-        JSONArray rows = question == null ? null : rows(this, question.service());
+        JSONArray rows = question == null ? null : rows(this, question);
         if (rows == null) {
             // Asked before Athena was stopped, or twice: the app asks again.
             finish();
@@ -106,8 +109,10 @@ public class ChooseDeviceActivity extends Activity {
         TextView title = PermissionPanel.text(this, label.toString(), 22, c[4], bold);
         title.setGravity(Gravity.CENTER);
         card.addView(title, below(12));
-        TextView ask = PermissionPanel.text(this, Words.of(this, "wants to reach {service} on one of your devices",
-                "service", question.service()), 15, c[5], face);
+        TextView ask = PermissionPanel.text(this, question.offered()
+                ? Words.of(this, "wants to let one of your devices reach {service} on this phone", "service", question.service())
+                : Words.of(this, "wants to reach {service} on one of your devices", "service", question.service()),
+                15, c[5], face);
         ask.setGravity(Gravity.CENTER);
         card.addView(ask, below(2));
 
@@ -153,8 +158,9 @@ public class ChooseDeviceActivity extends Activity {
             none.setGravity(Gravity.CENTER);
             card.addView(none, below(14));
         }
-        TextView after = PermissionPanel.text(this,
-                Words.of(this, "It learns only of the device you choose. You can take this back in Athena, under Access."),
+        TextView after = PermissionPanel.text(this, question.offered()
+                ? Words.of(this, "Only the device you choose is let in. You can take this back in Athena, under Access.")
+                : Words.of(this, "It learns only of the device you choose. You can take this back in Athena, under Access."),
                 13, c[5], face);
         after.setGravity(Gravity.CENTER);
         card.addView(after, below(14));
@@ -194,7 +200,7 @@ public class ChooseDeviceActivity extends Activity {
         Callers.Caller caller = question.caller();
         String device = chosen.optString("device");
         if (allow(caller.user, caller.packageName, caller.certificate, device, question.service(),
-                getFilesDir().getAbsolutePath())) {
+                getFilesDir().getAbsolutePath(), question.offered())) {
             setResult(RESULT_OK, new Intent().putExtra("device", device).putExtra("name", chosen.optString("name"))
                     .putExtra("service", question.service()));
         }

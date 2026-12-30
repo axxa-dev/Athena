@@ -271,3 +271,54 @@ async fn a_stream_nobody_reads_holds_up_itself_alone_in_both_directions() {
     let (_, _, back) = timeout(SOON, all).await.expect("the other stream waited");
     assert!(back.unwrap() == much);
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_app_is_handed_the_stream_once_it_says_that_it_has_it() {
+    let rig = rig().await;
+    let app = Principal::app(0, "a.b", athena_core::Cert::from_bytes([1; 32]));
+    (rig.permissions)
+        .allow_app_service(app.clone(), rig.principal.clone(), name("files"))
+        .unwrap();
+    // Nobody hands streams to apps, then the app does not run.
+    assert!(matches!(
+        rig.refused("files").await,
+        ServiceError::NotRunning
+    ));
+    rig.permissions.hand_apps_with(|_, _, _| false);
+    assert!(matches!(
+        rig.refused("files").await,
+        ServiceError::NotRunning
+    ));
+
+    let (given, mut streams) = tokio::sync::mpsc::unbounded_channel();
+    rig.permissions.hand_apps_with(move |who, called, stream| {
+        assert!(who == &app && called == &name("files"));
+        given.send(stream).is_ok()
+    });
+    let program = tokio::spawn(async move {
+        let stream = streams.recv().await.unwrap();
+        stream.set_nonblocking(true).unwrap();
+        let mut stream = BufReader::new(tokio::net::UnixStream::from_std(stream).unwrap());
+        let mut line = String::new();
+        stream.read_line(&mut line).await.unwrap();
+        stream.write_all(&[0]).await.unwrap();
+        stream.write_all(b"yours").await.unwrap();
+        // Kept open: only the right that ends will end it.
+        let mut rest = Vec::new();
+        let _ = stream.read_to_end(&mut rest).await;
+        serde_json::from_str::<Caller>(&line).unwrap()
+    });
+    let (_tx, mut rx) = service::open(&rig.device, name("files")).await.unwrap();
+    let mut first = [0u8; 5];
+    timeout(SOON, rx.read_exact(&mut first))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(&first, b"yours");
+    rig.permissions
+        .deny_service(&rig.principal, &name("files"))
+        .unwrap();
+    assert!(cut(&mut rx).await);
+    let key = peer_key(rig.caller.id()).to_string();
+    assert_eq!(timeout(SOON, program).await.unwrap().unwrap().key, key);
+}

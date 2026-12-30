@@ -316,14 +316,25 @@ fn what_an_app_may_open_on_a_device_is_shown_and_taken_back() {
         device: "key".into(),
         device_name: "Lab".into(),
         service: "notes".into(),
+        offered: false,
     };
     *phone.app_link.lock().unwrap() = Some(link.clone());
     let mut app = App::new(phone.clone(), None).unwrap();
     app.go(Page::Access);
     app.access = AccessTab::Apps;
     assert!(frame(&mut app, 1800.).text.contains("notes on Lab"));
-    app.apply(Action::RevokeAppLink(link));
+    app.apply(Action::RevokeAppLink(link.clone()));
     assert!(!frame(&mut app, 1800.).text.contains("notes on Lab"));
+
+    let offered = AppLinkRow {
+        offered: true,
+        ..link
+    };
+    *phone.app_link.lock().unwrap() = Some(offered);
+    app.go(Page::Access);
+    let shown = frame(&mut app, 1800.).text;
+    assert!(shown.contains("Apps your devices reach") && shown.contains("notes, from Lab"));
+    assert!(!shown.contains("Apps that reach your devices"));
 }
 #[test]
 fn app_requests_and_grants_share_a_decoded_launcher_icon() {

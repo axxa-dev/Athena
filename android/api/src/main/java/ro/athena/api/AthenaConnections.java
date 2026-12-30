@@ -16,6 +16,10 @@ import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -24,7 +28,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -51,7 +57,7 @@ import java.util.concurrent.TimeoutException;
  * Streams live while this is bound. Close it when the app no longer needs them.
  */
 public final class AthenaConnections implements Closeable {
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final String ACTION = "ro.athena.api.CONNECTIONS";
     private static final String MANAGER = "ro.athena";
     /** Longer than Athena itself waits for a device. */
@@ -65,7 +71,7 @@ public final class AthenaConnections implements Closeable {
         void gone(String why);
     }
 
-    /** A service of a device that the person chose for this app. */
+    /** A device that the person chose for this app, and the service it is for. */
     public static final class Device {
         /** What names the device: its key. */
         public final String key;
@@ -77,6 +83,25 @@ public final class AthenaConnections implements Closeable {
             key = from.getString("device");
             name = from.getString("name");
             service = from.getString("service");
+        }
+    }
+
+    /** What this app offers to the devices the person lets to it. */
+    public interface Program {
+        /** A device opened a stream. Called on a thread of its own; close the stream when done. */
+        void reached(Stream stream, Caller caller) throws IOException;
+    }
+
+    /** The device at the other end of a stream. */
+    public static final class Caller {
+        /** Proved by Athena: decide by this. */
+        public final String key;
+        /** What the device calls itself, or empty: show it, decide nothing by it. */
+        public final String name;
+
+        private Caller(JSONObject said) throws JSONException {
+            key = said.getString("key");
+            name = said.isNull("name") ? "" : said.getString("name");
         }
     }
 
@@ -183,6 +208,7 @@ public final class AthenaConnections implements Closeable {
     };
     private volatile IAthenaConnections service;
     private volatile boolean closed;
+    private final Set<String> offered = ConcurrentHashMap.newKeySet();
 
     private AthenaConnections(Context context, Listener listener) {
         this.context = context.getApplicationContext();
@@ -235,15 +261,104 @@ public final class AthenaConnections implements Closeable {
 
     /** What the person chose for this app; empty until they do. */
     public List<Device> devices() {
-        List<Device> devices = new ArrayList<>();
         try {
-            for (Bundle device : service().devices()) {
-                devices.add(new Device(device));
-            }
+            return devices(service().devices());
         } catch (RemoteException e) {
             throw new IllegalStateException("Athena went away", e);
         }
+    }
+
+    private static List<Device> devices(List<Bundle> given) {
+        List<Device> devices = new ArrayList<>();
+        for (Bundle device : given) {
+            devices.add(new Device(device));
+        }
         return devices;
+    }
+
+    /**
+     * Answers for {@code name} while this is bound and the app runs. That alone lets no device in: see {@link #chooseCaller}.
+     * Android freezes an app nobody sees, and one that is frozen is not reached: hold a foreground service for as long as the
+     * devices should reach it.
+     */
+    public void offer(String name, Program program) {
+        boolean taken;
+        try {
+            taken = service().offer(name, new IAthenaProgram.Stub() {
+                @Override
+                public void reached(ParcelFileDescriptor stream) {
+                    new Thread(() -> serve(new Stream(stream), program), "athena-" + name).start();
+                }
+            });
+        } catch (RemoteException e) {
+            throw new IllegalStateException("Athena went away", e);
+        }
+        if (!taken) {
+            throw new IllegalArgumentException("Not a name a service can have, or one too many: " + name);
+        }
+        offered.add(name);
+    }
+
+    private static void serve(Stream stream, Program program) {
+        try {
+            stream.output().write(0);
+            ByteArrayOutputStream line = new ByteArrayOutputStream();
+            for (int next; (next = stream.input().read()) != '\n'; ) {
+                if (next < 0 || line.size() >= 4096) {
+                    throw new IOException("No caller was told");
+                }
+                line.write(next);
+            }
+            program.reached(stream, new Caller(new JSONObject(line.toString("UTF-8"))));
+        } catch (IOException | JSONException ended) {
+            try {
+                stream.close();
+            } catch (IOException alreadyClosed) {
+                // It is let go either way.
+            }
+        }
+    }
+
+    /** Offers it no more. Streams that are open stay. */
+    public void withdraw(String name) {
+        offered.remove(name);
+        try {
+            service().withdraw(name);
+        } catch (RemoteException e) {
+            // Athena went away, and what was offered with it.
+        }
+    }
+
+    /** The devices that may reach what this app offers; empty until the person lets one in. */
+    public List<Device> callers() {
+        try {
+            return devices(service().callers());
+        } catch (RemoteException e) {
+            throw new IllegalStateException("Athena went away", e);
+        }
+    }
+
+    /** Whether devices can reach this phone now. If not, the person has to turn Athena on, in its window. */
+    public boolean reachable() {
+        try {
+            return service().reachable();
+        } catch (RemoteException e) {
+            return false;
+        }
+    }
+
+    /** Has the person let one of their devices to {@code name}, which this app offers. Started as {@link #choose}. */
+    public PendingIntent chooseCaller(String name) {
+        PendingIntent asked;
+        try {
+            asked = service().chooseCaller(name);
+        } catch (RemoteException e) {
+            throw new IllegalStateException("Athena went away", e);
+        }
+        if (asked == null) {
+            throw new IllegalArgumentException("Not a name a service can have, or another program's: " + name);
+        }
+        return asked;
     }
 
     /**
@@ -313,6 +428,11 @@ public final class AthenaConnections implements Closeable {
     public void close() {
         if (closed) {
             return;
+        }
+        for (String name : offered) {
+            if (service != null) {
+                withdraw(name);
+            }
         }
         closed = true;
         service = null;

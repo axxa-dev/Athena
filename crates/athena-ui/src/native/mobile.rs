@@ -483,15 +483,18 @@ impl Ui<'_> {
                 let about: Vec<_> = place.iter().chain(&d.apis).map(String::as_str).collect();
                 self.text(plain(about.join(" · ")));
             }
-            self.app_links(links);
+            let (offered, reached) = links.into_iter().partition(|d| d.offered);
+            self.app_links(t!("Apps that reach your devices"), reached);
+            self.app_links(t!("Apps your devices reach"), offered);
         }
     }
-    /// What apps may open on other devices: a right of its own, which says nothing about this phone's privileged service.
-    fn app_links(&mut self, rows: Vec<&AppLinkRow>) {
+    /// What apps may open on other devices, or these in them: rights of their own, which say nothing about this phone's
+    /// privileged service.
+    fn app_links(&mut self, title: Sentence, rows: Vec<&AppLinkRow>) {
         if rows.is_empty() {
             return;
         }
-        self.section(t!("Apps that reach your devices"));
+        self.section(title);
         for d in rows {
             let r = self.row(60.);
             self.app_picture(r.at(0., 8., 44., 44.), &d.package, &d.label);
@@ -500,11 +503,18 @@ impl Ui<'_> {
                 .paint(self.s, r.at(54., 2., r.w - 152., 27.));
             self.label(
                 r.at(54., 29., r.w - 152., 25.),
-                t!(
-                    "{service} on {device}",
-                    service = &d.service,
-                    device = &d.device_name
-                ),
+                match d.offered {
+                    true => t!(
+                        "{service}, from {device}",
+                        service = &d.service,
+                        device = &d.device_name
+                    ),
+                    false => t!(
+                        "{service} on {device}",
+                        service = &d.service,
+                        device = &d.device_name
+                    ),
+                },
                 13.,
                 self.p.muted,
             );

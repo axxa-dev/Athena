@@ -244,8 +244,35 @@ async fn carry(
             let (from, to) = program.into_split();
             both_ways(tx, rx, from, to).await
         }
+        #[cfg(unix)]
+        Address::App { app } => {
+            let (ours, theirs) = std::os::unix::net::UnixStream::pair()?;
+            ours.set_nonblocking(true)?;
+            let handed = {
+                let (permissions, app) = (permissions.clone(), app.clone());
+                let name = service.name.clone();
+                tokio::task::spawn_blocking(move || permissions.hand_to_app(&app, &name, theirs))
+            };
+            let handed = timeout(STEP, handed).await.map_err(late)?;
+            if !handed.map_err(io::Error::other)? {
+                return Err(io::ErrorKind::NotConnected.into());
+            }
+            let mut program = tokio::net::UnixStream::from_std(ours)?;
+            // An app that Android has frozen is given the stream and does nothing with it. So it says that it has it.
+            let taken = async {
+                program
+                    .write_all(&caller(permissions, principal).line())
+                    .await?;
+                program.read_u8().await
+            };
+            if timeout(STEP, taken).await.map_err(late)?? != OPEN {
+                return Err(io::ErrorKind::InvalidData.into());
+            }
+            let (from, to) = program.into_split();
+            both_ways(tx, rx, from, to).await
+        }
         #[cfg(not(unix))]
-        Address::Socket { .. } => {
+        Address::Socket { .. } | Address::App { .. } => {
             let _ = (permissions, principal, late);
             Err(io::ErrorKind::Unsupported.into())
         }

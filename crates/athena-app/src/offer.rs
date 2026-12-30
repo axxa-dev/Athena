@@ -142,6 +142,7 @@ fn list(permissions: &Permissions) -> Vec<String> {
         let at = match &service.address {
             Address::Socket { path } => path.display().to_string(),
             Address::Port { port } => format!("port {port}"),
+            Address::App { app } => app.to_string(),
         };
         let told = if service.told {
             "told who calls"

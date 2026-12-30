@@ -3,12 +3,12 @@
 use crate::{phones, shared_owner};
 use athena_api::{Sentence, ServiceName, sentence};
 use athena_app::{
-    app_links::AppLinks,
+    app_links::{AppLinks, Choice},
     service_link::{Refusal, Why},
 };
-use athena_core::{PeerKey, Principal};
+use athena_core::{AppLink, PeerKey, Principal};
 use std::{
-    os::unix::net::UnixStream,
+    os::{fd::IntoRawFd, unix::net::UnixStream},
     path::Path,
     sync::{Arc, Mutex, OnceLock, Weak},
 };
@@ -51,31 +51,82 @@ pub(crate) fn endpoint_changed() {
     }
 }
 
+/// From here on a device that calls for what an app offers is handed to that app.
+pub(crate) fn follow(directory: &Path, apps: crate::java::ConnectionsService) {
+    match shared_owner(directory) {
+        Ok(owner) => owner
+            .permissions()
+            .hand_apps_with(move |app, service, stream| {
+                let Some(app) = app.app_id() else {
+                    return false;
+                };
+                apps.hand(&app, &service.to_string(), stream.into_raw_fd())
+            }),
+        Err(error) => log::error!("connections: {error}"),
+    }
+}
+
+/// Whether paired devices can reach this phone now.
+pub(crate) fn reachable(directory: &Path) -> bool {
+    shared_owner(directory).is_ok_and(|owner| owner.is_running())
+}
+
+/// The devices that may reach what the app offers, as [`of`] gives those it may open.
+pub(crate) fn let_in_by(directory: &Path, app: &Principal) -> Result<String, Sentence> {
+    Ok(rows(&links(directory)?.let_in_by(app)))
+}
+
+/// The devices the person may let to what the app offers, as [`choices`]; an error too when another program has the name.
+pub(crate) fn callers(
+    directory: &Path,
+    app: &Principal,
+    service: &str,
+) -> Result<String, Sentence> {
+    let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
+    Ok(chosen_from(&links(directory)?.callers(app, &service)?))
+}
+
+pub(crate) fn let_in(
+    directory: &Path,
+    app: Principal,
+    device: &str,
+    service: &str,
+) -> Result<(), Sentence> {
+    let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
+    links(directory)?.let_in(app, device.parse()?, service)
+}
+
 /// What the app may open, as JSON: `[{"device", "name", "service"}]`.
 pub(crate) fn of(directory: &Path, app: &Principal) -> Result<String, Sentence> {
-    let rows = links(directory)?.of(app);
-    let rows = rows.iter().map(|(link, name)| {
+    Ok(rows(&links(directory)?.of(app)))
+}
+
+fn rows(links: &[(AppLink, String)]) -> String {
+    let rows = links.iter().map(|(link, name)| {
         serde_json::json!({
             "device": link.device.to_string(),
             "name": name,
             "service": link.service.to_string(),
         })
     });
-    Ok(serde_json::Value::from_iter(rows).to_string())
+    serde_json::Value::from_iter(rows).to_string()
 }
 
 /// The devices to choose from, as JSON: `[{"device", "name", "offers"}]`; an error when that is no name of a service.
 pub(crate) fn choices(directory: &Path, service: &str) -> Result<String, Sentence> {
     let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
-    let rows = links(directory)?.choices(&service);
-    let rows = rows.iter().map(|choice| {
+    Ok(chosen_from(&links(directory)?.choices(&service)))
+}
+
+fn chosen_from(choices: &[Choice]) -> String {
+    let rows = choices.iter().map(|choice| {
         serde_json::json!({
             "device": choice.key.to_string(),
             "name": choice.name,
             "offers": choice.offers,
         })
     });
-    Ok(serde_json::Value::from_iter(rows).to_string())
+    serde_json::Value::from_iter(rows).to_string()
 }
 
 pub(crate) fn allow(

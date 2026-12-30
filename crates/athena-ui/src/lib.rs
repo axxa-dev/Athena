@@ -98,7 +98,7 @@ pub struct AppRow {
     pub apis: Vec<String>,
 }
 
-/// One service of a paired device that an app of this phone may open.
+/// One service that an app of this phone may open on a paired device, or that such a device may open in the app.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AppLinkRow {
     pub app: AppId,
@@ -108,6 +108,8 @@ pub struct AppLinkRow {
     pub device: String,
     pub device_name: String,
     pub service: String,
+    /// The app offers it, and the device reaches it.
+    pub offered: bool,
 }
 
 /// A device beside this one that asks to pair, waiting for the person to compare the code.
@@ -751,7 +753,7 @@ pub trait Backend: Send + Sync + 'static {
     /// The apps on this phone allowed to call its privileged service.
     fn apps(&self) -> Vec<AppRow>;
     fn revoke_app(&self, app: &AppId) -> Result<(), Sentence>;
-    /// What the apps of this phone may open on paired devices.
+    /// What the apps of this phone may open on paired devices, and these in them.
     fn app_links(&self) -> Vec<AppLinkRow> {
         Vec::new()
     }

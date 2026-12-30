@@ -21,7 +21,8 @@ import ro.athena.api.AthenaConnections;
 
 // A plain user of Athena's own API. An adb `am start --es step <name>` runs one step; what each step sees is appended to
 // files/result.txt (and shown), because this phone shows nothing in logcat. Steps: status, listen, request, exec, service, brevent
-// (Brevent's command intent, which Athena answers too, started for a result); and for a program of a paired device: devices, choose, open.
+// (Brevent's command intent, which Athena answers too, started for a result); and for a program of a paired device: devices, choose, open;
+// and for one this app offers: offer, let, callers. `offer` answers each line with "phone heard: " and the line.
 // `open` sends `cmd` to `service` on the first device chosen, ends its side, and notes the answer.
 public class MainActivity extends Activity {
     private TextView view;
@@ -120,7 +121,7 @@ public class MainActivity extends Activity {
                                             intent.getStringExtra("cmd") == null ? "id" : intent.getStringExtra("cmd")),
                             BREVENT));
                     case "service" -> service();
-                    case "devices", "choose", "open" -> runOnUiThread(() -> connections(name, intent));
+                    case "devices", "choose", "open", "offer", "let", "callers" -> runOnUiThread(() -> connections(name, intent));
                     default -> note("no step " + name);
                 }
             } catch (Throwable error) {
@@ -159,6 +160,33 @@ public class MainActivity extends Activity {
             try {
                 if (name.equals("choose")) {
                     startIntentSenderForResult(athena.choose(service).getIntentSender(), CHOOSE, null, 0, 0, 0);
+                    return;
+                }
+                if (name.equals("let")) {
+                    startIntentSenderForResult(athena.chooseCaller(service).getIntentSender(), CHOOSE, null, 0, 0, 0);
+                    return;
+                }
+                if (name.equals("offer")) {
+                    athena.offer(service, (stream, caller) -> {
+                        try (stream) {
+                            note("offer: reached by=" + caller.name + " key=" + caller.key);
+                            java.io.BufferedReader lines = new BufferedReader(new InputStreamReader(stream.input()));
+                            for (String line; (line = lines.readLine()) != null; ) {
+                                stream.output().write(("phone heard: " + line + "\n")
+                                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                            }
+                        } finally {
+                            note("offer: ended");
+                        }
+                    });
+                    note("offer: offered reachable=" + athena.reachable());
+                    return;
+                }
+                if (name.equals("callers")) {
+                    for (AthenaConnections.Device device : athena.callers()) {
+                        note("callers: name=" + device.name + " service=" + device.service);
+                    }
+                    note("callers: count=" + athena.callers().size());
                     return;
                 }
                 java.util.List<AthenaConnections.Device> devices = athena.devices();
