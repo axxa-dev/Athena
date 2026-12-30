@@ -182,7 +182,7 @@ computer's own ADB offered to them (which is how the tunnel is tested without a 
 | `offer add NAME --socket PATH [--plain]`, `offer add NAME --port P` | Name a program of this computer that paired devices may be let to. Nobody is let to it by this. On a socket it is told which device calls, unless `--plain`. |
 | `offer allow NAME --on DEVICE --always` | Let one paired device to it; `--for 2h` in place of `--always`. |
 | `offer deny NAME --on DEVICE`, `offer remove NAME` | Take that back, or offer it no more. Open streams end at once. |
-| `offer list` | What is offered, where it is, and to whom. |
+| `offer list [--json]` | What is offered, where it is, and to whom. With `--json`, for another program: who is let in now, by key; `until` is a Unix time, or null when it is until it is taken back. |
 | `revoke KEY` | Take it back; its open sessions end, in a running `serve` or service alike. |
 | `list` | Who is let in here, what each may do and for how long: `peer:KEY  WHAT  until revoked  NAME`. Not the devices this computer reaches: that is `devices`. |
 

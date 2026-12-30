@@ -54,7 +54,11 @@ pub enum Action {
         on: String,
     },
     /// What is offered, where it is, and to whom.
-    List,
+    List {
+        /// For another program: one line of JSON, with the devices let to each service now.
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 fn device(home: &Path, said: &str) -> Result<Principal, Sentence> {
@@ -130,7 +134,8 @@ pub fn run(home: &Path, action: Action) -> Result<Vec<String>, String> {
                 format!("{on} was not let to {name}")
             }
         }
-        Action::List => return Ok(list(&permissions)),
+        Action::List { json: true } => return Ok(vec![json(&permissions)]),
+        Action::List { json: false } => return Ok(list(&permissions)),
     };
     Ok(vec![line])
 }
@@ -162,6 +167,29 @@ fn list(permissions: &Permissions) -> Vec<String> {
         lines.push("no service is offered".to_owned());
     }
     lines
+}
+
+/// What another program may read. What is here once stays as it is, and more may come beside it.
+fn json(permissions: &Permissions) -> String {
+    let (table, now) = (permissions.services(), now());
+    let services = table.services().iter().map(|service| {
+        let rights = table.rights().iter();
+        let holds = rights.filter(|r| r.service == service.name && r.lifetime.holds_at(now));
+        let allowed = holds.filter_map(|right| {
+            let Principal::Peer { key } = &right.principal else {
+                return None;
+            };
+            let until = match right.lifetime {
+                Lifetime::Always => None,
+                Lifetime::Until { unix } => Some(unix),
+            };
+            Some(serde_json::json!({"key": key.to_string(), "until": until}))
+        });
+        let allowed = serde_json::Value::from_iter(allowed);
+        serde_json::json!({"name": service.name, "allowed": allowed})
+    });
+    let services = serde_json::Value::from_iter(services);
+    serde_json::json!({"version": 1, "services": services}).to_string()
 }
 
 /// Carries this program's input and output over the service `name` of `device`, until that side ends or this output closes.
@@ -236,5 +264,38 @@ async fn carry(mut rx: impl AsyncRead + Unpin, mut tx: impl AsyncWrite + Unpin) 
     tokio::select! {
         () = shown => {}
         () = sent => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn another_program_reads_who_is_let_in_now() {
+        let permissions = Permissions::in_memory();
+        let device = |n| Principal::peer(PeerKey::from_bytes([n; 32]));
+        let notes: ServiceName = "notes".parse().unwrap();
+        let service = Service {
+            name: notes.clone(),
+            address: Address::Port { port: 9 },
+            told: false,
+        };
+        permissions.register_service(service).unwrap();
+        let ended = Lifetime::Until { unix: 1 };
+        for (n, lifetime) in [(1, Lifetime::Always), (2, ended)] {
+            (permissions.pair(device(n), athena_api::Capability::Shell)).unwrap();
+            (permissions.allow_service(device(n), notes.clone(), lifetime)).unwrap();
+        }
+        let line = json(&permissions);
+        assert!(!line.contains('\n'));
+        let said: serde_json::Value = serde_json::from_str(&line).unwrap();
+        let key = PeerKey::from_bytes([1; 32]).to_string();
+        let allowed = serde_json::json!([{"key": key, "until": null}]);
+        let services = serde_json::json!([{"name": "notes", "allowed": allowed}]);
+        assert_eq!(
+            said,
+            serde_json::json!({"version": 1, "services": services})
+        );
     }
 }
