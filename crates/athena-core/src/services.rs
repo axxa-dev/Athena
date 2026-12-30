@@ -18,6 +18,8 @@ pub enum Address {
     Socket { path: PathBuf },
     /// A port on loopback.
     Port { port: u16 },
+    /// An app of this phone, which is handed each stream while it runs. Kept only while a device may reach it.
+    App { app: Principal },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,7 +27,7 @@ pub enum Address {
 pub struct Service {
     pub name: ServiceName,
     pub address: Address,
-    /// Whether the program is told which device calls. Only on a socket: a port does not say who wrote to it.
+    /// Whether the program is told which device calls. Not on a port, which does not say who wrote to it; an app always is.
     pub told: bool,
 }
 
@@ -47,6 +49,8 @@ pub enum ServiceError {
     ToldOnPort,
     NotOneAddress,
     NotPaired,
+    /// The name is another program's.
+    Taken(ServiceName),
 }
 says!(ServiceError {
     Self::Full => sentence!("there are as many services, or devices allowed to them, as are kept; remove one first"),
@@ -55,6 +59,7 @@ says!(ServiceError {
     Self::ToldOnPort => sentence!("a program can be told which device calls only on a socket, not on a port"),
     Self::NotOneAddress => sentence!("a service is at a whole path, from /, or at a port from 1"),
     Self::NotPaired => sentence!("a service is allowed to a device that is paired with this computer"),
+    Self::Taken(name) => sentence!("another program here is called {name} already", name = name.to_string()),
 });
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,6 +74,9 @@ fn checked(service: &Service) -> Result<(), ServiceError> {
         Address::Port { .. } if service.told => Err(ServiceError::ToldOnPort),
         Address::Port { port: 0 } => Err(ServiceError::NotOneAddress),
         Address::Socket { path } if !path.is_absolute() => Err(ServiceError::NotOneAddress),
+        Address::App { app } if !service.told || !matches!(app, Principal::App { .. }) => {
+            Err(ServiceError::Invalid("not an app".to_owned()))
+        }
         _ => Ok(()),
     }
 }
@@ -139,11 +147,32 @@ impl ServiceTable {
         self.services.len() != before
     }
 
+    /// The service `name` of `app`, or a name it could have. One that is another program's stays that program's.
+    pub fn free_for(&self, app: &Principal, name: &ServiceName) -> Result<(), ServiceError> {
+        match self.service(name).map(|s| &s.address) {
+            None => Ok(()),
+            Some(Address::App { app: owner }) if owner == app => Ok(()),
+            Some(_) => Err(ServiceError::Taken(name.clone())),
+        }
+    }
+
+    /// Registers what `app` offers and lets one device to it, together: an app takes no name before a person says yes.
+    pub fn allow_app(&mut self, app: Principal, right: Right) -> Result<(), ServiceError> {
+        self.free_for(&app, &right.service)?;
+        self.register(Service {
+            name: right.service.clone(),
+            address: Address::App { app },
+            told: true,
+        })?;
+        self.allow(right)
+    }
+
     pub fn allow(&mut self, right: Right) -> Result<(), ServiceError> {
         if self.service(&right.service).is_none() {
             return Err(ServiceError::NotRegistered(right.service));
         }
-        self.deny(&right.principal, &right.service);
+        self.rights
+            .retain(|r| !(r.principal == right.principal && r.service == right.service));
         if self.rights.len() >= MAX_RIGHTS {
             return Err(ServiceError::Full);
         }
@@ -156,13 +185,23 @@ impl ServiceTable {
         let before = self.rights.len();
         self.rights
             .retain(|r| !(&r.principal == principal && &r.service == name));
+        self.drop_unused_apps();
         self.rights.len() != before
+    }
+
+    /// The name an app took is free again with its last right: there is no other way to take it back.
+    fn drop_unused_apps(&mut self) {
+        let rights = &self.rights;
+        self.services.retain(|s| {
+            !matches!(s.address, Address::App { .. }) || rights.iter().any(|r| r.service == s.name)
+        });
     }
 
     /// Keeps the rights of the devices for which `stays` holds, and none that ended by `now`.
     pub fn keep(&mut self, now: u64, stays: impl Fn(&Principal) -> bool) {
         self.rights
             .retain(|r| r.lifetime.holds_at(now) && stays(&r.principal));
+        self.drop_unused_apps();
     }
 
     /// The service `name`, when `principal` may reach it at `now`, and until when.
