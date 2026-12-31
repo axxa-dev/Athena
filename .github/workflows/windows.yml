@@ -10,6 +10,11 @@ on:
         type: string
         required: true
   workflow_dispatch:
+    inputs:
+      release:
+        description: The release this is, as dev.42, for a package that goes to the Microsoft Store; empty for a trial
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -19,7 +24,7 @@ jobs:
     timeout-minutes: 180
     env:
       CARGO_INCREMENTAL: '0'
-      # Empty when it is asked for by itself: such a build is no release, and looks for none.
+      # Empty for a trial: such a build is no release, and looks for none.
       ATHENA_RELEASE: ${{ inputs.release }}
     defaults:
       run:
