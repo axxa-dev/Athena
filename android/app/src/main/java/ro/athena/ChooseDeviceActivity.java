@@ -165,7 +165,13 @@ public class ChooseDeviceActivity extends Activity {
             int inside = PermissionPanel.dp(this, 14);
             row.setPadding(inside, inside, inside, inside);
             row.setBackground(row(c, false));
-            row.addView(PermissionPanel.text(this, device.getString("name"), 16, c[4], bold));
+            boolean every = device.getString("device").isEmpty();
+            row.addView(PermissionPanel.text(this, every ? Words.of(this, "All my paired devices") : device.getString("name"),
+                    16, c[4], bold));
+            if (every) {
+                row.addView(PermissionPanel.text(this,
+                        Words.of(this, "Also those you pair later. The app reaches them, and they reach it."), 13, c[5], face));
+            }
             if (!device.getBoolean("offers")) {
                 // What it said last may be old: this is shown once it says so now.
                 TextView not = PermissionPanel.text(this, Words.of(this, "Has not offered this to your phone"), 13, c[5], face);
@@ -197,8 +203,8 @@ public class ChooseDeviceActivity extends Activity {
             card.addView(none, below(14));
         }
         TextView after = PermissionPanel.text(this, question.offered()
-                ? Words.of(this, "Only the device you choose is let in. You can take this back in Athena, under Access.")
-                : Words.of(this, "It learns only of the device you choose. You can take this back in Athena, under Access."),
+                ? Words.of(this, "Only what you choose is let in. You can take this back in Athena, under Access.")
+                : Words.of(this, "It learns only of what you choose. You can take this back in Athena, under Access."),
                 13, c[5], face);
         after.setGravity(Gravity.CENTER);
         card.addView(after, below(14));

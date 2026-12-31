@@ -105,10 +105,54 @@ impl AppLinks {
 
     /// What `app` may open, with the name each device has here. Nothing else of the devices is told to an app.
     pub fn of(&self, app: &Principal) -> Vec<(AppLink, String)> {
-        named(self.owner.permissions(), &Phones::new(self.owner.home()))
-            .into_iter()
-            .filter(|(link, _)| &link.app == app)
-            .collect()
+        let (permissions, phones) = (self.owner.permissions(), Phones::new(self.owner.home()));
+        let mut rows = named(permissions, &phones);
+        rows.retain(|(link, _)| &link.app == app);
+        // With every device: those that offer it now.
+        for one in permissions
+            .apps_everywhere()
+            .iter()
+            .filter(|e| &e.app == app)
+        {
+            for choice in choices(phones.list(), &one.service) {
+                let same = |(link, _): &(AppLink, String)| {
+                    link.device == choice.key && link.service == one.service
+                };
+                if choice.offers && !rows.iter().any(same) {
+                    let link = AppLink {
+                        app: app.clone(),
+                        device: choice.key,
+                        service: one.service.clone(),
+                        granted_at: one.granted_at,
+                    };
+                    rows.push((link, choice.name));
+                }
+            }
+        }
+        rows
+    }
+
+    /// Whether the person may give `app` every device for `service`: no other program here has that name.
+    pub fn may_be_everywhere(&self, app: &Principal, service: &ServiceName) -> bool {
+        let permissions = self.owner.permissions();
+        permissions.services().free_for(app, service).is_ok()
+            && (permissions.app_everywhere(service)).is_none_or(|has| &has == app)
+    }
+
+    /// The person gave `app` every paired device for `service`, in both directions.
+    pub fn allow_everywhere(&self, app: Principal, service: ServiceName) -> Result<(), Sentence> {
+        (self.owner.permissions())
+            .allow_app_everywhere(app, service)
+            .map_err(Sentence::quoted)
+    }
+
+    pub fn is_everywhere(&self, app: &Principal, service: &ServiceName) -> bool {
+        self.owner.permissions().app_everywhere(service).as_ref() == Some(app)
+    }
+
+    /// Whether any device is paired so that it could be let to what an app offers.
+    pub fn any_caller(&self) -> bool {
+        !paired_here(self.owner.permissions()).is_empty()
     }
 
     /// The person chose `device` for `app`.
@@ -129,21 +173,18 @@ impl AppLinks {
     /// The devices the person may let to what `app` offers under `service`; an error when another program has that name.
     pub fn callers(&self, app: &Principal, service: &ServiceName) -> Result<Vec<Choice>, Sentence> {
         let permissions = self.owner.permissions();
-        (permissions.services().free_for(app, service)).map_err(Sentence::quoted)?;
+        if !self.may_be_everywhere(app, service) {
+            let taken = athena_core::ServiceError::Taken(service.clone());
+            return Err(Sentence::quoted(taken));
+        }
         let phones = Phones::new(self.owner.home()).list();
-        let paired = permissions.list().into_iter().filter_map(|grant| {
-            let Principal::Peer { key } = &grant.principal else {
-                return None;
-            };
-            (grant.lifetime == Lifetime::Always).then(|| Choice {
-                key: *key,
-                name: called(permissions, &phones, key),
-                offers: true,
-            })
+        let paired = paired_here(permissions).into_iter().map(|key| Choice {
+            name: called(permissions, &phones, &key),
+            key,
+            offers: true,
         });
         let mut paired: Vec<_> = paired.collect();
         paired.sort_by_key(|choice| (choice.name.to_lowercase(), choice.key.to_string()));
-        paired.dedup_by_key(|choice| choice.key);
         Ok(paired)
     }
 
@@ -162,10 +203,27 @@ impl AppLinks {
 
     /// The devices that may reach what `app` offers, with the name each has here.
     pub fn let_in_by(&self, app: &Principal) -> Vec<(AppLink, String)> {
-        inward(self.owner.permissions(), &Phones::new(self.owner.home()))
-            .into_iter()
-            .filter(|(link, _)| &link.app == app)
-            .collect()
+        let (permissions, phones) = (self.owner.permissions(), Phones::new(self.owner.home()));
+        let mut rows = inward(permissions, &phones);
+        rows.retain(|(link, _)| &link.app == app);
+        for one in permissions
+            .apps_everywhere()
+            .iter()
+            .filter(|e| &e.app == app)
+        {
+            rows.retain(|(link, _)| link.service != one.service);
+            let kept = phones.list();
+            rows.extend(paired_here(permissions).into_iter().map(|device| {
+                let link = AppLink {
+                    app: app.clone(),
+                    device,
+                    service: one.service.clone(),
+                    granted_at: one.granted_at,
+                };
+                (link, called(permissions, &kept, &device))
+            }));
+        }
+        rows
     }
 
     /// Opens the service for `app`; `None` when the person has not allowed it that.
@@ -175,8 +233,7 @@ impl AppLinks {
         device: PeerKey,
         service: ServiceName,
     ) -> Option<Result<Stream, Refusal>> {
-        let permissions = self.owner.permissions();
-        if !permissions.app_may_open(app, &device, &service) {
+        if !self.may_open(app, &device, &service) {
             return None;
         }
         let wanted = Wanted {
@@ -191,6 +248,24 @@ impl AppLinks {
         Some(opened)
     }
 
+    /// The person allowed `app` this device, or every one and this is paired.
+    fn may_open(&self, app: &Principal, device: &PeerKey, service: &ServiceName) -> bool {
+        if (self.owner.permissions()).app_may_open(app, device, service) {
+            return true;
+        }
+        let paired = || Phones::new(self.owner.home()).get(&device.to_string());
+        self.is_everywhere(app, service) && paired().is_ok_and(|phone| phone.paired)
+    }
+
+    async fn taken_back(&self, app: &Principal, device: &PeerKey, service: &ServiceName) {
+        let mut changed = self.owner.permissions().subscribe();
+        while self.may_open(app, device, service) {
+            if changed.changed().await.is_err() {
+                return;
+            }
+        }
+    }
+
     /// Carries what [`open`](Self::open) gave until either side is done or the person takes the right back.
     pub async fn carry(
         &self,
@@ -200,11 +275,10 @@ impl AppLinks {
         mut local: UnixStream,
         mut stream: Stream,
     ) {
-        let permissions = self.owner.permissions();
         tokio::select! {
             // A right that ended is seen before anything else is carried.
             biased;
-            () = taken_back(permissions, app, &device, &service) => {}
+            () = self.taken_back(app, &device, &service) => {}
             () = service_link::carry(&mut local, &mut stream) => {}
         }
     }
@@ -278,6 +352,19 @@ pub fn inward(permissions: &Permissions, phones: &Phones) -> Vec<(AppLink, Strin
     rows.collect()
 }
 
+/// The devices that are paired so that they may reach this one, each once.
+fn paired_here(permissions: &Permissions) -> Vec<PeerKey> {
+    let mut keys = Vec::new();
+    for grant in permissions.list() {
+        if let (Principal::Peer { key }, Lifetime::Always) = (&grant.principal, grant.lifetime)
+            && !keys.contains(key)
+        {
+            keys.push(*key);
+        }
+    }
+    keys
+}
+
 /// The name the person gave the device, else the one it says it has, else the start of its key.
 fn called(permissions: &Permissions, phones: &[Phone], key: &PeerKey) -> String {
     let text = key.to_string();
@@ -302,20 +389,6 @@ fn choices(phones: Vec<Phone>, service: &ServiceName) -> Vec<Choice> {
         .collect();
     choices.sort_by_key(|choice| !choice.offers);
     choices
-}
-
-async fn taken_back(
-    permissions: &Permissions,
-    app: &Principal,
-    device: &PeerKey,
-    service: &ServiceName,
-) {
-    let mut changed = permissions.subscribe();
-    while permissions.app_may_open(app, device, service) {
-        if changed.changed().await.is_err() {
-            return;
-        }
-    }
 }
 
 #[cfg(test)]
@@ -366,6 +439,38 @@ mod tests {
         assert_eq!(links.let_in_by(&app(1))[0].1, "Desk");
         assert!(links.let_in_by(&app(2)).is_empty());
         assert!(links.callers(&app(2), &files).is_err());
+    }
+
+    #[tokio::test]
+    async fn one_word_gives_an_app_every_paired_device_that_offers_it_and_no_other() {
+        let home = tempfile::tempdir().unwrap();
+        let owner = Arc::new(Owner::open(home.path()).unwrap());
+        let links = AppLinks::new(owner.clone(), || None);
+        let app = |cert| Principal::app(0, "a.b", Cert::from_bytes([cert; 32]));
+        let files: ServiceName = "files".parse().unwrap();
+        let phones = Phones::new(home.path());
+        links.allow_everywhere(app(1), files.clone()).unwrap();
+        // Paired after the word was given.
+        let (offers, silent) = (kept(home.path(), 1, "A"), kept(home.path(), 2, "B"));
+        let stranger = kept(home.path(), 3, "not paired");
+        for key in [offers, silent] {
+            phones.set_paired(&key.to_string(), true).unwrap();
+        }
+        (phones.offered(&offers.to_string(), &[files.offered()])).unwrap();
+        let shown: Vec<_> = links.of(&app(1)).iter().map(|(l, _)| l.device).collect();
+        assert_eq!(shown, [offers]);
+        assert!(links.may_open(&app(1), &silent, &files));
+        assert!(!links.may_open(&app(1), &stranger, &files));
+        assert!(!links.may_open(&app(2), &offers, &files));
+        // The other direction, by the pairing of that direction.
+        assert!(links.let_in_by(&app(1)).is_empty() && !links.any_caller());
+        (owner.permissions())
+            .pair(Principal::peer(silent), athena_api::Capability::AdbTunnel)
+            .unwrap();
+        assert_eq!(links.let_in_by(&app(1))[0].0.device, silent);
+        // Unpaired, it is reached no more.
+        phones.set_paired(&offers.to_string(), false).unwrap();
+        assert!(!links.may_open(&app(1), &offers, &files) && links.of(&app(1)).is_empty());
     }
 
     #[tokio::test]

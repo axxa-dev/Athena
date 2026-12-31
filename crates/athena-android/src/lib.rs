@@ -708,7 +708,22 @@ impl Backend for Bridge {
         let permissions = self.owner.permissions();
         let opened = athena_app::app_links::named(permissions, &phones);
         let offered = athena_app::app_links::inward(permissions, &phones);
-        (opened.into_iter().map(|row| (row, false)))
+        let everywhere = permissions.apps_everywhere().into_iter().filter_map(|one| {
+            let Principal::App { user, package, .. } = &one.app else {
+                return None;
+            };
+            Some(AppLinkRow {
+                app: AppId(one.app.app_id()?),
+                label: self.app_label(*user, package),
+                package: package.clone(),
+                device: String::new(),
+                device_name: String::new(),
+                service: one.service.to_string(),
+                offered: false,
+                everywhere: true,
+            })
+        });
+        let single = (opened.into_iter().map(|row| (row, false)))
             .chain(offered.into_iter().map(|row| (row, true)))
             .filter_map(|((link, device_name), offered)| {
                 let id = link.app.app_id()?;
@@ -723,15 +738,21 @@ impl Backend for Bridge {
                     device_name,
                     service: link.service.to_string(),
                     offered,
+                    everywhere: false,
                 })
-            })
-            .collect()
+            });
+        everywhere.chain(single).collect()
     }
 
     fn revoke_app_link(&self, link: &AppLinkRow) -> Result<(), Sentence> {
         let app = Principal::from_app_id(&link.app.0)?;
         let service = link.service.parse().map_err(Sentence::quoted)?;
-        let (permissions, device) = (self.owner.permissions(), link.device.parse()?);
+        let permissions = self.owner.permissions();
+        if link.everywhere {
+            let denied = permissions.deny_app_everywhere(&app, &service);
+            return denied.map(|_| ()).map_err(Sentence::quoted);
+        }
+        let device = link.device.parse()?;
         let denied = match link.offered {
             true => permissions.deny_service(&Principal::peer(device), &service),
             false => permissions.deny_app_link(&app, &device, &service),

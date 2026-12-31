@@ -45,6 +45,10 @@ public class ConnectionsService extends Service {
 
     private static native boolean reachable(String files);
 
+    private static native boolean everywhere(int user, String packageName, String certificate, String service, String files);
+
+    private static native boolean anyCaller(String files);
+
     /** Takes the descriptor `local` whatever the answer: empty when the stream is open, else the reason's number and its words. */
     private static native String open(int user, String packageName, String certificate, String device, String service,
             String files, int local);
@@ -125,6 +129,18 @@ public class ConnectionsService extends Service {
         @Override
         public boolean reachable() {
             return ConnectionsService.reachable(files());
+        }
+
+        @Override
+        public boolean everywhere(String service) {
+            Callers.Caller caller = Callers.of(ConnectionsService.this, Binder.getCallingUid());
+            return caller != null && service != null && ConnectionsService.everywhere(caller.user, caller.packageName,
+                    caller.certificate, service, files());
+        }
+
+        @Override
+        public boolean anyCaller() {
+            return ConnectionsService.anyCaller(files());
         }
 
         @Override

@@ -184,7 +184,7 @@ computer's own ADB offered to them (which is how the tunnel is tested without a 
 | `offer deny NAME --on DEVICE`, `offer remove NAME` | Take that back, or offer it no more. Open streams end at once. |
 | `offer list [--json]` | What is offered, where it is, and to whom. With `--json`, for another program: who is let in now, by key; `until` is a Unix time, or null when it is until it is taken back. |
 | `revoke KEY` | Take it back; its open sessions end, in a running `serve` or service alike. |
-| `list` | Who is let in here, what each may do and for how long: `peer:KEY  WHAT  until revoked  NAME`. Not the devices this computer reaches: that is `devices`. |
+| `list` | Who is let in here, what each may do and for how long: `peer:KEY  WHAT  until revoked  NAME`. Not the devices this computer reaches: that is `devices`. `list --json` says it to another program in one line: `{"version":1,"allowed":[{"key","name","what","until"}]}`, those let in now, `until` a Unix time or null. |
 
 Whatever a command changes here, a `serve` or a desktop service that runs in the same folder has read when the command
 ends: who is let in, the devices, this computer's name, picture and identity, the settings. If it does not answer, the

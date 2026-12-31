@@ -694,9 +694,33 @@ impl Desk {
                     link.forget_failures();
                 }
                 self.inner.reconnect.send_replace(());
+                self.hear_offers(key);
             }
         }
         self.bump();
+    }
+
+    /// Asks a device that came what it lets this one do: what it offers may be another since it was last asked.
+    fn hear_offers(&self, key: &str) {
+        let (desk, key) = (self.clone(), key.to_owned());
+        self.inner.runtime.spawn(async move {
+            let Ok(phone) = desk.inner.phones.get(&key) else {
+                return;
+            };
+            let Ok((_, address)) = crate::parse_connect_code(&phone.code) else {
+                return;
+            };
+            let Ok(endpoint) = desk.endpoint().await else {
+                return;
+            };
+            let card = desk.profile().card();
+            if let Ok(welcome) = control::hello(&endpoint, address, card).await
+                && welcome.offered != phone.offers
+                && desk.inner.phones.offered(&key, &welcome.offered).is_ok()
+            {
+                desk.bump();
+            }
+        });
     }
 
     /// Reopen paired devices that want it when discovery or their presence stream reports them reachable.

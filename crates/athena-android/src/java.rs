@@ -1326,6 +1326,42 @@ pub extern "system" fn Java_ro_athena_ConnectionsService_reachable<'local>(
     outcome.resolve::<ThrowRuntimeExAndDefault>()
 }
 
+/// `ConnectionsService.everywhere`: whether the app has every paired device for the service.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ConnectionsService_everywhere<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    user: jint,
+    package: JString<'local>,
+    certificate: JString<'local>,
+    service: JString<'local>,
+    files: JString<'local>,
+) -> bool {
+    let outcome = env.with_env(|env| -> Result<bool, Error> {
+        let (service, files) = (service.try_to_string(env)?, files.try_to_string(env)?);
+        let files = std::path::Path::new(&files);
+        Ok(app(env, user, &package, &certificate)?
+            .is_some_and(|app| crate::connections::is_everywhere(files, &app, &service)))
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
+/// `ConnectionsService.anyCaller`: whether a device is paired that could be let to what an app offers.
+// SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ro_athena_ConnectionsService_anyCaller<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    files: JString<'local>,
+) -> bool {
+    let outcome = env.with_env(|env| -> Result<bool, Error> {
+        let files = files.try_to_string(env)?;
+        Ok(crate::connections::any_caller(std::path::Path::new(&files)))
+    });
+    outcome.resolve::<ThrowRuntimeExAndDefault>()
+}
+
 /// `ConnectionsService.devices`: what the app may open, or with `offered` who may reach what it offers, as JSON.
 // SAFETY: as for `Java_ro_athena_BrokerService_decide`, this library exports no other symbol of this name.
 #[unsafe(no_mangle)]
@@ -1415,7 +1451,7 @@ pub extern "system" fn Java_ro_athena_ChooseDeviceActivity_choices<'local>(
         let files = std::path::Path::new(&files);
         let rows = match app(env, user, &package, &certificate)? {
             Some(app) if offered => crate::connections::callers(files, &app, &service),
-            Some(_) => crate::connections::choices(files, &service),
+            Some(app) => crate::connections::choices(files, &app, &service),
             None => return JString::new(env, ""),
         };
         JString::new(env, rows.unwrap_or_default())

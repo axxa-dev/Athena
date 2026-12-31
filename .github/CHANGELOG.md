@@ -7,6 +7,8 @@ This is the initial source preview. No stable release or compatibility guarantee
 - Any program can have its own connection between two of your paired devices, over Athena: you name it with `athena offer`, allow it for one device, and the program on the other reaches it with `athena connect DEVICE NAME --stdio`. Pairing alone lets nobody to it. The window shows it under the paired device, with a button to take it back. How a developer does it is in [docs/building-on-athena.md](docs/building-on-athena.md).
 - An app on your phone can reach such a program too. It asks, you choose the device for it in a window of Athena's, and it learns of no other. You take that back under **Access → Apps**.
 - An app on your phone can also be reached from a computer: it offers something under a name, and you let one paired device to it. It is listed and taken back in the same place.
+- You can give an app all your paired devices at once, also those you pair later, in both directions: it then never asks again for each.
+- `athena list --json` tells another program who is let in. What a device offers is asked again when it comes back, not only when it is connected.
 - On a phone, the numbers of a pairing you began there, and the pairing itself, show at once. The screen used to wait for the next touch.
 - Athena also comes as an AppImage, as a Flatpak and as a macOS application. In the Flatpak, the terminal and `adb` are your computer's own, outside the sandbox.
 - A phone whose system hides the wireless-debugging port from applications is reached too: before, its host was on and closed every connection.

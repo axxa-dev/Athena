@@ -362,6 +362,7 @@ fn what_an_app_may_open_on_a_device_is_shown_and_taken_back() {
         device_name: "Lab".into(),
         service: "notes".into(),
         offered: false,
+        everywhere: false,
     };
     *phone.app_link.lock().unwrap() = Some(link.clone());
     let mut app = App::new(phone.clone(), None).unwrap();
@@ -370,6 +371,17 @@ fn what_an_app_may_open_on_a_device_is_shown_and_taken_back() {
     assert!(frame(&mut app, 1800.).text.contains("notes on Lab"));
     app.apply(Action::RevokeAppLink(link.clone()));
     assert!(!frame(&mut app, 1800.).text.contains("notes on Lab"));
+
+    let every = AppLinkRow {
+        everywhere: true,
+        device: String::new(),
+        device_name: String::new(),
+        ..link.clone()
+    };
+    *phone.app_link.lock().unwrap() = Some(every);
+    app.go(Page::Access);
+    let shown = frame(&mut app, 1800.).text;
+    assert!(shown.contains("notes, all your devices"));
 
     let offered = AppLinkRow {
         offered: true,

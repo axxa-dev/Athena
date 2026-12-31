@@ -84,6 +84,9 @@ try (AthenaConnections.Stream stream = athena.open(device.key, device.service)) 
 
 - Your app learns only of the devices its person chose for it, not of the others nor how many there are. Ask again with `choose`
   for one more. The person takes a choice back in Athena, under Access, and its open streams end.
+- **Once for all.** The first choice in that window is "All my paired devices": then `devices()` is every paired device that offers
+  the service, `callers()` every one that may reach the phone, also those paired later, and `everywhere(name)` is true. One word
+  holds for both directions, so ask for `choose` or `chooseCaller`, not for both, and for neither while `everywhere` is true.
 - Two people's words are needed: here the person chooses the device for the app, and the device allows this phone the service.
   `Refused.why` tells the cases apart: `REFUSED_NOT_CHOSEN`, `REFUSED_AWAY`, `REFUSED_NOT_OFFERED`, `REFUSED_NOT_RUNNING`.
 - The program on the computer is told the key and the name of the phone, not which app of it calls.
@@ -111,6 +114,8 @@ On the computer it is a service like any other: `athena connect Phone files --st
 
 - A name belongs to the app the person first let a device to, until the last such right is taken back. `chooseCaller` refuses a
   name that another app has.
+- Pairing is one direction at a time: a device the phone reaches may not reach the phone. `anyCaller()` says whether one could be
+  let in at all; if not, `chooseCaller` has nothing to choose, and the person pairs with the phone from that device first.
 - Offer again after every `bind`: what is offered goes with the connection. The right stays.
 - **Android freezes an app nobody sees**, and then the computer is told that the program does not run. Hold a foreground service
   of your own for as long as devices should reach you, and no longer.

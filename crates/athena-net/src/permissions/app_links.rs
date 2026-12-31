@@ -2,7 +2,7 @@
 use super::{PermissionError, Permissions, now};
 use crate::store;
 use athena_api::ServiceName;
-use athena_core::{AppLink, AppLinkError, AppLinkTable, PeerKey, Principal};
+use athena_core::{AppEverywhere, AppLink, AppLinkError, AppLinkTable, PeerKey, Principal};
 use std::{io::ErrorKind, path::Path};
 
 /// The name of the file they are kept in, beside the grants.
@@ -73,18 +73,57 @@ impl Permissions {
         self.change_app_links(|table| Ok(table.deny(app, device, service)))
     }
 
-    /// Lets go of what every app was allowed on a device that is kept no more.
+    /// Lets go of what every app was allowed on a device that is kept no more. Said also when nothing was: an app that has
+    /// every device has that one no more.
     pub fn forget_app_links(&self, device: &PeerKey) -> Result<(), PermissionError> {
         self.change_app_links(|table| {
             table.forget_device(device);
             Ok(())
+        })?;
+        self.touch();
+        Ok(())
+    }
+
+    /// Lets an app of this phone and every paired device reach each other under `service` (see [`AppEverywhere`]).
+    pub fn allow_app_everywhere(
+        &self,
+        app: Principal,
+        service: ServiceName,
+    ) -> Result<(), PermissionError> {
+        self.services().free_for(&app, &service)?;
+        self.change_app_links(|table| {
+            table.allow_everywhere(AppEverywhere {
+                app,
+                service,
+                granted_at: now(),
+            })
         })
+    }
+
+    /// Takes that back, and with it every stream it has open. What was allowed for one device stays.
+    pub fn deny_app_everywhere(
+        &self,
+        app: &Principal,
+        service: &ServiceName,
+    ) -> Result<bool, PermissionError> {
+        self.change_app_links(|table| Ok(table.deny_everywhere(app, service)))
+    }
+
+    pub fn apps_everywhere(&self) -> Vec<AppEverywhere> {
+        self.state().app_links.everywhere().to_vec()
+    }
+
+    /// The app that has `service` with every paired device.
+    pub fn app_everywhere(&self, service: &ServiceName) -> Option<Principal> {
+        let state = self.state();
+        Some(state.app_links.everywhere_of(service)?.app.clone())
     }
 
     pub fn app_links(&self) -> Vec<AppLink> {
         self.state().app_links.links().to_vec()
     }
 
+    /// Whether `device` was allowed the app by itself; see [`Self::app_everywhere`] for the other way.
     pub fn app_may_open(&self, app: &Principal, device: &PeerKey, service: &ServiceName) -> bool {
         self.state().app_links.allowed(app, device, service)
     }

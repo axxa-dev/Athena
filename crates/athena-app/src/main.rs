@@ -75,7 +75,11 @@ enum Command {
     Revoke { peer: String },
     /// Who is let in here: the devices that may use this computer, and what each may do. The devices this computer
     /// reaches are another list: `athena devices`.
-    List,
+    List {
+        /// For another program: one line of JSON, with those that are let in now.
+        #[arg(long)]
+        json: bool,
+    },
     /// Be a host without a window: this computer's commands (`--shell`, a server) or an ADB port (`--adb`), for the
     /// devices it granted.
     Serve {
@@ -379,7 +383,11 @@ async fn obey(cli: Cli) -> Result<ExitCode, String> {
                 println!("a running host ends its sessions now");
             }
         }
-        Command::List => {
+        Command::List { json: true } => {
+            let permissions = Permissions::open(&home).map_err(|e| e.to_string())?;
+            println!("{}", list_json(&permissions));
+        }
+        Command::List { json: false } => {
             let permissions = Permissions::open(&home).map_err(|e| e.to_string())?;
             let grants = permissions.list();
             // Said beside the list, not in it: these are the devices let in here, not the ones this computer reaches.
@@ -1346,6 +1354,30 @@ async fn wait_for_stop(look: impl Fn() -> Looked) {
 #[cfg(not(unix))]
 async fn wait_for_stop(_: impl Fn() -> Looked) {
     asked_to_end().await;
+}
+
+/// Who is let in here now, for another program. What is here once stays as it is, and more may come beside it.
+fn list_json(permissions: &Permissions) -> String {
+    let now = now();
+    let grants = permissions.list().into_iter();
+    let allowed = grants.filter(|grant| grant.lifetime.holds_at(now));
+    let allowed = allowed.filter_map(|grant| {
+        let Principal::Peer { key } = &grant.principal else {
+            return None;
+        };
+        let until = match grant.lifetime {
+            Lifetime::Always => None,
+            Lifetime::Until { unix } => Some(unix),
+        };
+        Some(serde_json::json!({
+            "key": key.to_string(),
+            "name": permissions.card(&grant.principal).map(|card| card.name),
+            "what": grant.capability.to_string(),
+            "until": until,
+        }))
+    });
+    let allowed = serde_json::Value::from_iter(allowed);
+    serde_json::json!({"version": 1, "allowed": allowed}).to_string()
 }
 
 #[cfg(test)]

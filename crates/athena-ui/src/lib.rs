@@ -119,6 +119,8 @@ pub struct AppLinkRow {
     pub service: String,
     /// The app offers it, and the device reaches it.
     pub offered: bool,
+    /// Every paired device, in both directions: `device` and its name are empty.
+    pub everywhere: bool,
 }
 
 /// A device beside this one that asks to pair, waiting for the person to compare the code.

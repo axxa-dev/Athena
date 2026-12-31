@@ -504,6 +504,7 @@ impl Ui<'_> {
             self.label(
                 r.at(54., 29., r.w - 152., 25.),
                 match d.offered {
+                    _ if d.everywhere => t!("{service}, all your devices", service = &d.service),
                     true => t!(
                         "{service}, from {device}",
                         service = &d.service,

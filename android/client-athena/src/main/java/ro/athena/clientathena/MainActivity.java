@@ -186,7 +186,8 @@ public class MainActivity extends Activity {
                     for (AthenaConnections.Device device : athena.callers()) {
                         note("callers: name=" + device.name + " service=" + device.service);
                     }
-                    note("callers: count=" + athena.callers().size());
+                    note("callers: count=" + athena.callers().size() + " everywhere=" + athena.everywhere(service)
+                            + " any=" + athena.anyCaller());
                     return;
                 }
                 java.util.List<AthenaConnections.Device> devices = athena.devices();

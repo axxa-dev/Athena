@@ -4,7 +4,8 @@ use super::{PermissionError, Permissions, State, now};
 use crate::store;
 use athena_api::ServiceName;
 use athena_core::{
-    GrantTable, Lifetime, Principal, Service, ServiceError, ServiceTable, services::Right,
+    GrantTable, Lifetime, Principal, Service, ServiceError, ServiceTable,
+    services::{Address, Right},
 };
 use std::{io::ErrorKind, path::Path};
 
@@ -24,6 +25,18 @@ fn paired(table: &GrantTable, principal: &Principal) -> bool {
     table
         .iter()
         .any(|g| &g.principal == principal && g.lifetime == Lifetime::Always)
+}
+
+/// What an app of this phone offers to every paired device under `name`. A program that was registered under it since goes
+/// first.
+fn everywhere(state: &State, name: &ServiceName) -> Option<Service> {
+    let app = &state.app_links.everywhere_of(name)?.app;
+    (state.services.free_for(app, name)).ok()?;
+    Some(Service {
+        name: name.clone(),
+        address: Address::App { app: app.clone() },
+        told: true,
+    })
 }
 
 impl Permissions {
@@ -120,6 +133,9 @@ impl Permissions {
         principal: Principal,
         service: ServiceName,
     ) -> Result<(), PermissionError> {
+        if self.app_everywhere(&service).is_some_and(|has| has != app) {
+            return Err(ServiceError::Taken(service).into());
+        }
         self.change_services(|grants, table| {
             if !paired(grants, &principal) {
                 return Err(ServiceError::NotPaired);
@@ -156,7 +172,14 @@ impl Permissions {
         if !paired(&state.table, principal) {
             return Vec::new();
         }
-        state.services.of(principal, now())
+        let mut services = state.services.of(principal, now());
+        for one in state.app_links.everywhere() {
+            if everywhere(&state, &one.service).is_some() {
+                services.retain(|(name, _)| name != &one.service);
+                services.push((one.service.clone(), Lifetime::Always));
+            }
+        }
+        services
     }
 
     /// The service `name`, when `principal` may reach it now, and until when.
@@ -169,6 +192,9 @@ impl Permissions {
         if !paired(&state.table, principal) {
             return None;
         }
+        if let Some(service) = everywhere(&state, name) {
+            return Some((service, Lifetime::Always));
+        }
         let (service, lifetime) = state.services.allowed(principal, name, now())?;
         Some((service.clone(), lifetime))
     }
@@ -178,7 +204,7 @@ impl Permissions {
 mod tests {
     use super::*;
     use athena_api::Capability;
-    use athena_core::{PeerKey, services::Address};
+    use athena_core::PeerKey;
 
     fn service(port: u16) -> Service {
         Service {
@@ -223,5 +249,26 @@ mod tests {
         std::fs::write(&file, b"{").unwrap();
         assert!(Permissions::open(home.path()).is_err());
         assert_eq!(std::fs::read(&file).unwrap(), b"{");
+    }
+
+    #[test]
+    fn an_app_let_to_every_device_is_reached_by_each_that_is_paired_and_by_no_other() {
+        let host = Permissions::in_memory();
+        let app = |cert| Principal::app(0, "a.b", athena_core::Cert::from_bytes([cert; 32]));
+        let files: ServiceName = "files".parse().unwrap();
+        let [early, late] = [1, 2].map(|n| Principal::peer(PeerKey::from_bytes([n; 32])));
+        host.pair(early.clone(), Capability::Shell).unwrap();
+        host.allow_app_everywhere(app(1), files.clone()).unwrap();
+        assert!(host.service_for(&early, &files).is_some());
+        assert!(host.services_of(&late).is_empty());
+        // One that is paired later needs no other word.
+        host.pair(late.clone(), Capability::Shell).unwrap();
+        assert_eq!(host.services_of(&late).len(), 1);
+        // The name is that app's.
+        assert!(host.allow_app_everywhere(app(2), files.clone()).is_err());
+        let taken = host.allow_app_service(app(2), early.clone(), files.clone());
+        assert!(taken.is_err());
+        assert!(host.deny_app_everywhere(&app(1), &files).unwrap());
+        assert!(host.service_for(&early, &files).is_none());
     }
 }

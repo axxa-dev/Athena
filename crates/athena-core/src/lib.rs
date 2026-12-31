@@ -10,7 +10,7 @@ pub mod pairing;
 pub mod principal;
 pub mod services;
 
-pub use app_links::{AppLink, AppLinkError, AppLinkTable};
+pub use app_links::{AppEverywhere, AppLink, AppLinkError, AppLinkTable};
 pub use audit::{AuditEntry, AuditLog, Outcome};
 pub use grants::{Decision, Deny, Grant, GrantTable, Lifetime, MAX_GRANTS, TableError};
 pub use principal::{Cert, PeerKey, Principal};

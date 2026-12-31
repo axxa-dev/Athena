@@ -57,7 +57,9 @@ import java.util.concurrent.TimeoutException;
  * Streams live while this is bound. Close it when the app no longer needs them.
  */
 public final class AthenaConnections implements Closeable {
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
+    /** The oldest Athena this works with; what is newer says so. */
+    private static final int OLDEST = 2;
     public static final String ACTION = "ro.athena.api.CONNECTIONS";
     private static final String MANAGER = "ro.athena";
     /** Longer than Athena itself waits for a device. */
@@ -177,7 +179,8 @@ public final class AthenaConnections implements Closeable {
         public void onServiceConnected(ComponentName name, IBinder binder) {
             IAthenaConnections given = IAthenaConnections.Stub.asInterface(binder);
             try {
-                if (given.version() < VERSION) {
+                version = given.version();
+                if (version < OLDEST) {
                     end("Athena is older than this app needs");
                     return;
                 }
@@ -207,6 +210,7 @@ public final class AthenaConnections implements Closeable {
         }
     };
     private volatile IAthenaConnections service;
+    private volatile int version;
     private volatile boolean closed;
     private final Set<String> offered = ConcurrentHashMap.newKeySet();
 
@@ -338,6 +342,31 @@ public final class AthenaConnections implements Closeable {
         }
     }
 
+    /**
+     * Whether the person gave this app all their paired devices for {@code name}, in both directions and also those paired later:
+     * then neither {@link #choose} nor {@link #chooseCaller} is needed for it. They may in either of the two windows. False with
+     * an Athena from before version 3, which has no such choice.
+     */
+    public boolean everywhere(String name) {
+        try {
+            return version >= 3 && service().everywhere(name);
+        } catch (RemoteException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether any device is paired so that {@link #chooseCaller} has one to choose. If not, the person pairs with this phone from
+     * that device first. True with an Athena from before version 3, which does not tell.
+     */
+    public boolean anyCaller() {
+        try {
+            return version < 3 || service().anyCaller();
+        } catch (RemoteException e) {
+            return false;
+        }
+    }
+
     /** Whether devices can reach this phone now. If not, the person has to turn Athena on, in its window. */
     public boolean reachable() {
         try {
@@ -363,7 +392,8 @@ public final class AthenaConnections implements Closeable {
 
     /**
      * Has the person choose a device for {@code name}: start it with {@code startIntentSenderForResult} from a screen of this
-     * app. On {@code RESULT_OK} the intent has the extras {@code device}, {@code name} and {@code service}.
+     * app. On {@code RESULT_OK} the intent has the extras {@code device}, {@code name} and {@code service}; {@code device} is empty
+     * when they chose all: see {@link #everywhere}.
      */
     public PendingIntent choose(String name) {
         PendingIntent asked;

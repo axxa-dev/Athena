@@ -131,6 +131,10 @@ msgstr ""
 msgid "All"
 msgstr ""
 
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
+msgid "All my paired devices"
+msgstr ""
+
 #: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java crates/athena-ui/src/native/permissions.rs
 msgid "Allow"
 msgstr ""
@@ -145,6 +149,10 @@ msgstr ""
 
 #: android/app/src/main/java/ro/athena/PermissionPanel.java
 msgid "Allowed, it can do what ADB can on this phone: run commands, change settings and the permissions of other apps."
+msgstr ""
+
+#: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
+msgid "Also those you pair later. The app reaches them, and they reach it."
 msgstr ""
 
 #: android/app/src/main/java/ro/athena/PermissionPanel.java crates/athena-ui/src/native/mobile.rs
@@ -1168,7 +1176,7 @@ msgid "It keeps as much as an extension may already."
 msgstr ""
 
 #: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
-msgid "It learns only of the device you choose. You can take this back in Athena, under Access."
+msgid "It learns only of what you choose. You can take this back in Athena, under Access."
 msgstr ""
 
 #: crates/athena-ui/src/native/lend.rs
@@ -1668,7 +1676,7 @@ msgid "Only some of the programs are new. Install Athena again: {reason}"
 msgstr ""
 
 #: android/app/src/main/java/ro/athena/ChooseDeviceActivity.java
-msgid "Only the device you choose is let in. You can take this back in Athena, under Access."
+msgid "Only what you choose is let in. You can take this back in Athena, under Access."
 msgstr ""
 
 #: crates/athena-desktop/src/announce.rs
@@ -3199,7 +3207,7 @@ msgstr ""
 msgid "an app is named user:package:certificate"
 msgstr ""
 
-#: crates/athena-core/src/services.rs
+#: crates/athena-core/src/app_links.rs crates/athena-core/src/services.rs
 msgid "another program here is called {name} already"
 msgstr ""
 
@@ -4027,6 +4035,10 @@ msgstr ""
 
 #: crates/athena-ui/src/native/mobile.rs
 msgid "{service} on {device}"
+msgstr ""
+
+#: crates/athena-ui/src/native/mobile.rs
+msgid "{service}, all your devices"
 msgstr ""
 
 #: crates/athena-ui/src/native/mobile.rs

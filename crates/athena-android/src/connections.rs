@@ -83,7 +83,8 @@ pub(crate) fn callers(
     service: &str,
 ) -> Result<String, Sentence> {
     let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
-    Ok(chosen_from(&links(directory)?.callers(app, &service)?))
+    let links = links(directory)?;
+    Ok(chosen_from(&links.callers(app, &service)?, true))
 }
 
 pub(crate) fn let_in(
@@ -93,7 +94,11 @@ pub(crate) fn let_in(
     service: &str,
 ) -> Result<(), Sentence> {
     let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
-    links(directory)?.let_in(app, device.parse()?, service)
+    let links = links(directory)?;
+    match device {
+        EVERY => links.allow_everywhere(app, service),
+        device => links.let_in(app, device.parse()?, service),
+    }
 }
 
 /// What the app may open, as JSON: `[{"device", "name", "service"}]`.
@@ -112,13 +117,38 @@ fn rows(links: &[(AppLink, String)]) -> String {
     serde_json::Value::from_iter(rows).to_string()
 }
 
-/// The devices to choose from, as JSON: `[{"device", "name", "offers"}]`; an error when that is no name of a service.
-pub(crate) fn choices(directory: &Path, service: &str) -> Result<String, Sentence> {
+/// The devices to choose from, as JSON: `[{"device", "name", "offers"}]`; an error when that is no name of a service. Where
+/// the app may have them all, the first is [`EVERY`], without a name.
+pub(crate) fn choices(
+    directory: &Path,
+    app: &Principal,
+    service: &str,
+) -> Result<String, Sentence> {
     let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
-    Ok(chosen_from(&links(directory)?.choices(&service)))
+    let links = links(directory)?;
+    let every = links.may_be_everywhere(app, &service);
+    Ok(chosen_from(&links.choices(&service), every))
 }
 
-fn chosen_from(choices: &[Choice]) -> String {
+/// In the place of a device's key: every one that is paired, or will be.
+const EVERY: &str = "";
+
+/// Whether the person gave the app every paired device for the service.
+pub(crate) fn is_everywhere(directory: &Path, app: &Principal, service: &str) -> bool {
+    let (Ok(service), Ok(links)) = (service.parse(), links(directory)) else {
+        return false;
+    };
+    links.is_everywhere(app, &service)
+}
+
+/// Whether a device is paired that could be let to what an app offers.
+pub(crate) fn any_caller(directory: &Path) -> bool {
+    links(directory).is_ok_and(|links| links.any_caller())
+}
+
+fn chosen_from(choices: &[Choice], every: bool) -> String {
+    let first = (every && !choices.is_empty())
+        .then(|| serde_json::json!({"device": EVERY, "name": "", "offers": true}));
     let rows = choices.iter().map(|choice| {
         serde_json::json!({
             "device": choice.key.to_string(),
@@ -126,7 +156,7 @@ fn chosen_from(choices: &[Choice]) -> String {
             "offers": choice.offers,
         })
     });
-    serde_json::Value::from_iter(rows).to_string()
+    serde_json::Value::from_iter(first.into_iter().chain(rows)).to_string()
 }
 
 /// Asks the paired devices whether they offer the service now, and waits for them: `[{"device", "offers"}]` for each that
@@ -147,7 +177,11 @@ pub(crate) fn allow(
     service: &str,
 ) -> Result<(), Sentence> {
     let service: ServiceName = service.parse().map_err(Sentence::quoted)?;
-    links(directory)?.allow(app, device.parse()?, service)
+    let links = links(directory)?;
+    match device {
+        EVERY => links.allow_everywhere(app, service),
+        device => links.allow(app, device.parse()?, service),
+    }
 }
 
 /// Opens the service and carries it over `local` from then on. Waits for the device; the reason when there is no stream.
