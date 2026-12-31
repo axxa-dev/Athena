@@ -74,7 +74,7 @@ impl Permissions {
 
     fn change_services<T>(
         &self,
-        change: impl FnOnce(&GrantTable, &mut ServiceTable) -> Result<T, ServiceError>,
+        change: impl FnOnce(&State, &mut ServiceTable) -> Result<T, ServiceError>,
     ) -> Result<T, PermissionError> {
         let mut state = self.state();
         let _lock = (self.inner.path.as_ref())
@@ -87,8 +87,11 @@ impl Permissions {
         if let Some(services) = self.stored_services()? {
             state.services = services;
         }
+        if let Some(app_links) = self.stored_app_links()? {
+            state.app_links = app_links;
+        }
         let mut next = state.services.clone();
-        let result = change(&state.table, &mut next);
+        let result = change(&state, &mut next);
         if result.is_ok() && next != state.services {
             self.take_services(&mut state, next)?;
         }
@@ -113,8 +116,8 @@ impl Permissions {
         service: ServiceName,
         lifetime: Lifetime,
     ) -> Result<(), PermissionError> {
-        self.change_services(|grants, table| {
-            if !paired(grants, &principal) {
+        self.change_services(|state, table| {
+            if !paired(&state.table, &principal) {
                 return Err(ServiceError::NotPaired);
             }
             table.allow(Right {
@@ -133,11 +136,12 @@ impl Permissions {
         principal: Principal,
         service: ServiceName,
     ) -> Result<(), PermissionError> {
-        if self.app_everywhere(&service).is_some_and(|has| has != app) {
-            return Err(ServiceError::Taken(service).into());
-        }
-        self.change_services(|grants, table| {
-            if !paired(grants, &principal) {
+        self.change_services(|state, table| {
+            let everywhere = state.app_links.everywhere_of(&service);
+            if everywhere.is_some_and(|has| has.app != app) {
+                return Err(ServiceError::Taken(service));
+            }
+            if !paired(&state.table, &principal) {
                 return Err(ServiceError::NotPaired);
             }
             table.allow_app(
@@ -270,5 +274,34 @@ mod tests {
         assert!(taken.is_err());
         assert!(host.deny_app_everywhere(&app(1), &files).unwrap());
         assert!(host.service_for(&early, &files).is_none());
+    }
+
+    #[test]
+    fn a_name_is_one_apps_also_when_two_programs_give_it() {
+        let app = |cert| Principal::app(0, "a.b", athena_core::Cert::from_bytes([cert; 32]));
+        let files: ServiceName = "files".parse().unwrap();
+        let device = Principal::peer(PeerKey::from_bytes([1; 32]));
+        for everywhere_first in [false, true] {
+            let home = tempfile::tempdir().unwrap();
+            let one = Permissions::open(home.path()).unwrap();
+            one.pair(device.clone(), Capability::Shell).unwrap();
+            // Read before the first gives the name, and told nothing since.
+            let other = Permissions::open(home.path()).unwrap();
+            let (first, second) = match everywhere_first {
+                true => (
+                    one.allow_app_everywhere(app(1), files.clone()),
+                    other.allow_app_service(app(2), device.clone(), files.clone()),
+                ),
+                false => (
+                    one.allow_app_service(app(1), device.clone(), files.clone()),
+                    other.allow_app_everywhere(app(2), files.clone()),
+                ),
+            };
+            first.unwrap();
+            assert!(second.unwrap_err().to_string().contains("already"));
+            other.reload().unwrap();
+            let (service, _) = other.service_for(&device, &files).unwrap();
+            assert_eq!(service.address, Address::App { app: app(1) });
+        }
     }
 }

@@ -2,7 +2,9 @@
 use super::{PermissionError, Permissions, now};
 use crate::store;
 use athena_api::ServiceName;
-use athena_core::{AppEverywhere, AppLink, AppLinkError, AppLinkTable, PeerKey, Principal};
+use athena_core::{
+    AppEverywhere, AppLink, AppLinkError, AppLinkTable, PeerKey, Principal, ServiceTable,
+};
 use std::{io::ErrorKind, path::Path};
 
 /// The name of the file they are kept in, beside the grants.
@@ -24,7 +26,7 @@ impl Permissions {
 
     fn change_app_links<T>(
         &self,
-        change: impl FnOnce(&mut AppLinkTable) -> Result<T, AppLinkError>,
+        change: impl FnOnce(&ServiceTable, &mut AppLinkTable) -> Result<T, AppLinkError>,
     ) -> Result<T, PermissionError> {
         let mut state = self.state();
         let _lock = (self.inner.path.as_ref())
@@ -34,8 +36,11 @@ impl Permissions {
         if let Some(stored) = self.stored_app_links()? {
             state.app_links = stored;
         }
+        if let Some(stored) = self.stored_services()? {
+            state.services = stored;
+        }
         let mut next = state.app_links.clone();
-        let result = change(&mut next)?;
+        let result = change(&state.services, &mut next)?;
         if next != state.app_links {
             if let Some(path) = &self.inner.path {
                 store::write(&path.with_file_name(FILE), &next.to_json())?;
@@ -53,7 +58,7 @@ impl Permissions {
         device: PeerKey,
         service: ServiceName,
     ) -> Result<(), PermissionError> {
-        self.change_app_links(|table| {
+        self.change_app_links(|_, table| {
             table.allow(AppLink {
                 app,
                 device,
@@ -70,13 +75,13 @@ impl Permissions {
         device: &PeerKey,
         service: &ServiceName,
     ) -> Result<bool, PermissionError> {
-        self.change_app_links(|table| Ok(table.deny(app, device, service)))
+        self.change_app_links(|_, table| Ok(table.deny(app, device, service)))
     }
 
     /// Lets go of what every app was allowed on a device that is kept no more. Said also when nothing was: an app that has
     /// every device has that one no more.
     pub fn forget_app_links(&self, device: &PeerKey) -> Result<(), PermissionError> {
-        self.change_app_links(|table| {
+        self.change_app_links(|_, table| {
             table.forget_device(device);
             Ok(())
         })?;
@@ -90,8 +95,11 @@ impl Permissions {
         app: Principal,
         service: ServiceName,
     ) -> Result<(), PermissionError> {
-        self.services().free_for(&app, &service)?;
-        self.change_app_links(|table| {
+        // Under the lock of both: another program may have given the name since this one last read.
+        self.change_app_links(|services, table| {
+            if services.free_for(&app, &service).is_err() {
+                return Err(AppLinkError::Taken(service));
+            }
             table.allow_everywhere(AppEverywhere {
                 app,
                 service,
@@ -106,7 +114,7 @@ impl Permissions {
         app: &Principal,
         service: &ServiceName,
     ) -> Result<bool, PermissionError> {
-        self.change_app_links(|table| Ok(table.deny_everywhere(app, service)))
+        self.change_app_links(|_, table| Ok(table.deny_everywhere(app, service)))
     }
 
     pub fn apps_everywhere(&self) -> Vec<AppEverywhere> {
