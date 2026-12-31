@@ -88,6 +88,11 @@ impl Place {
     /// a file that is gone after an update.
     pub fn of_this_computer() -> Self {
         use ::updates::{Kept, Programs};
+        if crate::paths::from_the_store() {
+            return Self::Elsewhere(sentence!(
+                "The Microsoft Store keeps this Athena up to date."
+            ));
+        }
         let programs = std::env::current_exe().and_then(|own| Programs::beside(&own));
         let programs = match programs {
             Ok(programs) => programs,

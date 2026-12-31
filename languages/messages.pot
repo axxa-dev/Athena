@@ -967,6 +967,10 @@ msgstr ""
 msgid "From a Flatpak, Athena cannot start with your session. The AppImage and the archive can."
 msgstr ""
 
+#: crates/athena-desktop/src/startup.rs
+msgid "From the Microsoft Store, Athena cannot start with your session. The archive can."
+msgstr ""
+
 #: crates/athena-ui/src/lib.rs
 msgid "Full"
 msgstr ""
@@ -2453,6 +2457,10 @@ msgstr ""
 
 #: crates/athena-app/src/picture.rs
 msgid "That picture is too large to use."
+msgstr ""
+
+#: crates/athena-app/src/updates.rs
+msgid "The Microsoft Store keeps this Athena up to date."
 msgstr ""
 
 #: crates/athena-desktop/src/ipc.rs

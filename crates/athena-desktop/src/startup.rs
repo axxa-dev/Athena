@@ -170,6 +170,15 @@ pub(crate) fn startup(change: Option<bool>) -> Result<bool, Sentence> {
 #[cfg(windows)]
 pub(crate) fn startup(change: Option<bool>) -> Result<bool, Sentence> {
     use windows_registry::CURRENT_USER;
+    // What a packaged program writes there only it can see, so Windows would start nothing.
+    if athena_app::paths::from_the_store() {
+        return match change {
+            Some(true) => Err(sentence!(
+                "From the Microsoft Store, Athena cannot start with your session. The archive can."
+            )),
+            _ => Ok(false),
+        };
+    }
     const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
     const NAME: &str = "AthenaDesktop";
     const NOT_FOUND: i32 = 0x80070002_u32 as i32;
