@@ -1,0 +1,7 @@
+Athena connects devices of one person, so most of it needs a second device with Athena. There is no account and nothing to sign in to.
+
+On one computer: open Athena. Devices, Terminal (a terminal of this computer), Appearance and Computer work without a second device. In a Windows terminal, "athena --help" shows the command line.
+
+With a second device: install Athena there too, from https://github.com/axxa-dev/Athena/releases (Windows, Linux, macOS or Android). On the same network each shows the other under Nearby. Press Add, then tap the five numbers in the same order on both. After that each shows the other as connected, and Terminal opens a shell on the paired computer.
+
+runFullTrust is needed because Athena is a desktop program: it runs the person's shell in a pseudo console, keeps a background process that holds the encrypted connections, and starts the person's own adb when a phone is used. It does not ask for administrator rights, installs no driver and no service.

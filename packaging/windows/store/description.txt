@@ -1,0 +1,28 @@
+Athena connects the devices you own, from any network. Open a terminal on your other computers, much like SSH. Use your Android phone's ADB as if it were plugged in. What the devices say is encrypted end to end between their keys, and there is no account.
+
+A TERMINAL ON YOUR COMPUTERS
+Open a terminal on a computer or server you paired. It feels like SSH, but there are no passwords and no ports to open on your router. Athena is not an SSH server or client: both sides run Athena.
+
+YOUR PHONE'S ADB, FROM ANYWHERE
+Pair a phone that runs Athena, and adb, Android Studio, scrcpy and every tool that uses adb see it at a local port of this computer. The adb program itself is not included: install it from Google's Android platform tools.
+
+THIS IS REMOTE CONTROL, AND IT SAYS SO
+While the host is on, a paired device can run commands on this computer as you. Pair only devices that are yours, and unpair what you no longer use. The switch for it is always in the window.
+
+PAIRING IN PERSON
+Both screens show the same five numbers in a different order; you tap them in an order you choose on one, then in the same order on the other. A single press never allows anything, and a wrong sequence refuses the pairing.
+
+YOU CHOOSE THE NETWORK
+This network only, the public relays, or a relay of your own. Devices connect directly whenever they can. When they cannot, an encrypted relay carries the traffic: it cannot read it, but it can see that a connection happened, between which network addresses, and how much data moved.
+
+FOR OTHER PROGRAMS TOO
+A program of yours can have its own encrypted connection between two of your devices. You allow it for one device at a time and take it back when you want.
+
+NO ACCOUNT, NO TRACKING
+No sign-up, no analytics, no ads. Nothing is collected and nothing is sent to the author. Your key, your paired devices and your choices stay on your devices.
+
+PRE-RELEASE: PLEASE READ
+- Athena is unfinished. Formats and settings can change between versions.
+- The encryption has not been audited by an independent expert. Do not rely on it for anything secret.
+- From the Store, Athena cannot start by itself when you sign in to Windows.
+- Free software under the Apache-2.0 licence, provided as is, without warranty.
